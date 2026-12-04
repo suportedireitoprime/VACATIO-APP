@@ -141,6 +141,7 @@ export function AdminHojeCards() {
   const [provOpen, setProvOpen] = useState<string | null>(null);
   const [provRows, setProvRows] = useState<Row[]>([]);
   const [provLoading, setProvLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const fetchRows = useCallback(async (id: CardId, date: Date) => {
     setLoading(true);
@@ -269,7 +270,7 @@ export function AdminHojeCards() {
     const fiveMinAgo = new Date(now.getTime() - 5 * 60 * 1000).toISOString();
     const oneMinFuture = new Date(now.getTime() + 60 * 1000).toISOString();
 
-    const [{ data }, { data: actRows }] = await Promise.all([
+    const [{ data, error: rpcError }, { data: actRows, error: actError }] = await Promise.all([
       supabase.rpc('admin_metricas_dia' as any, { _dia: isoDate(hoje) }),
       supabase.from('user_activity_log')
         .select('*')
@@ -277,6 +278,14 @@ export function AdminHojeCards() {
         .lte('last_seen_at', oneMinFuture)
         .order('last_seen_at', { ascending: false }),
     ]);
+
+    if (rpcError || actError) {
+      const err = rpcError || actError;
+      console.error('[AdminHojeCards] Erro ao carregar métricas:', err);
+      setErrorMsg(err?.message || 'Erro ao carregar métricas do Supabase');
+    } else {
+      setErrorMsg(null);
+    }
 
     const nowMs = now.getTime();
     const fiveMinMs = 5 * 60 * 1000;
@@ -385,6 +394,11 @@ export function AdminHojeCards() {
 
   return (
     <>
+      {errorMsg && (
+        <div className="mb-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          Erro ao carregar métricas: {errorMsg}
+        </div>
+      )}
       <div className="grid grid-cols-4 gap-2 mb-3">
         {CARDS.map(({ id, label, icon: Icon }) => (
           <button
