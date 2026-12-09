@@ -5,8 +5,6 @@ import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTotalLivrosCount } from '@/hooks/useTotalLivrosCount';
 
-import bibliotecaCoverImg from '@/assets/biblioteca-cover.webp';
-
 interface Props {
   onBuscar?: () => void;
   children?: React.ReactNode;
@@ -35,13 +33,13 @@ const BibliotecaHero = ({ children }: Props) => {
       <AnimatePresence>
         <motion.img
           key="biblioteca-cover"
-          src={bibliotecaCoverImg}
+          src="/images/biblioteca-hero-philosopher.jpg"
           alt="Biblioteca Jurídica"
           initial={{ opacity: 0, scale: 1.03 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.2 }}
-          className="absolute inset-0 w-full h-full object-cover object-[32%_center] md:object-center z-0 pointer-events-none opacity-90"
+          className="absolute inset-0 w-full h-full object-cover object-right-top z-0 pointer-events-none select-none"
         />
       </AnimatePresence>
 
@@ -83,7 +81,7 @@ const BibliotecaHero = ({ children }: Props) => {
                 transition={{ duration: 0.6 }}
                 className="flex flex-col items-center w-full"
               >
-                <h1 className="font-serif italic text-white text-[16px] sm:text-[18px] leading-[1.05] font-semibold tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.55)] whitespace-nowrap">
+                <h1 className="font-serif italic text-white text-[22px] sm:text-[24px] leading-[1.05] font-bold tracking-tight drop-shadow-md whitespace-nowrap">
                   Biblioteca Jurídica
                 </h1>
                 
