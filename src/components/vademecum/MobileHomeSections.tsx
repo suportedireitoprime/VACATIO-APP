@@ -506,6 +506,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   // #41 — Continuar Leitura: inicialização síncrona imediata (zero layout shift na abertura)
   const [ultimaLei, setUltimaLei] = useState<ReturnType<typeof getRecentes>[0] | null>(resolveUltimaLeiSnapshot);
   const [catalogoPage, setCatalogoPage] = useState<0 | 1>(0);
+  const [catalogoSheetOpen, setCatalogoSheetOpen] = useState(false);
   useEffect(() => {
     const carregarUltima = () => {
       setUltimaLei(resolveUltimaLeiSnapshot());
@@ -630,7 +631,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
     <div className="space-y-6 pt-2">
 
       {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida sem bordas laterais + Continuar onde você parou integrado */}
-      <div className="relative overflow-hidden -mx-4 sm:-mx-6 px-4 sm:px-6 py-4 space-y-2.5 bg-[#141416]">
+      <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-4 space-y-2.5 bg-[#141416]">
         <div className="pointer-events-none opacity-45">
           <HeroAnimatedWave themeColor="#52525B" />
         </div>
@@ -664,24 +665,38 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
           const displayNome = leiCat?.nome || formatFriendlyLeiName(ultimaLei.nome) || ultimaLei.nome;
           const base = leiCat ? leiPath(leiCat) : `/legislacao/${tipoToSlug(ultimaLei.tipo)}/${leiToSlug({ id: ultimaLei.leiId, nome: ultimaLei.nome })}`;
           const to = ultimaLei.artigoNumero ? `${base}/${encodeURIComponent(ultimaLei.artigoNumero)}` : base;
+          const isCf = ultimaLei.leiId === 'cf' || ultimaLei.tipo?.toLowerCase().includes('constituic');
+          const IconeLei = isCf ? Landmark : (LAW_ICON_MAP[ultimaLei.leiId] || BookOpen);
           return (
             <button
               type="button"
               onClick={() => navigate(to)}
-              className="relative z-10 w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-black/55 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.55)] text-left hover:bg-black/65 active:scale-[0.98] transition-all cursor-pointer"
+              style={{
+                background: `linear-gradient(to right, ${bgCor}33, ${bgCor}0D)`,
+                borderColor: `${bgCor}4D`,
+              }}
+              className="relative z-10 w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.55)] text-left hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
             >
               <div className="min-w-0 flex-1 flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0 animate-pulse shadow-sm" style={{ backgroundColor: bgCor }} />
+                <div
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
+                  style={{
+                    backgroundColor: `${bgCor}26`,
+                    borderColor: `${bgCor}55`,
+                  }}
+                >
+                  <IconeLei className="w-4 h-4 text-white drop-shadow-sm" />
+                </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-body text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] leading-none mb-1 text-white/65 drop-shadow-sm">
-                    Continuar onde você parou {parouTexto ? `· ${parouTexto}` : ''}
+                  <p className="font-body text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] leading-none mb-1 text-white/75 drop-shadow-sm">
+                    Continuar onde você parou
                   </p>
                   <p className="font-serif italic text-[14px] sm:text-[16px] font-semibold text-white truncate leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]">
                     {displayNome}
                   </p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-white/80 shrink-0 drop-shadow-sm" />
+              <ArrowRight className="w-4 h-4 text-white/85 shrink-0 drop-shadow-sm" />
             </button>
           );
         })()}
@@ -725,11 +740,20 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         </div>
       </div>
 
-      {/* Explorar Catálogo (Carrossel 2 páginas com indicadores) */}
+      {/* Explorar Catálogo (Carrossel 2 páginas com indicadores + Ver todos) */}
       <div className="space-y-2.5">
-        <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70 px-1">
-          Explorar Catálogo
-        </p>
+        <div className="flex items-center justify-between px-1">
+          <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70">
+            Explorar Catálogo
+          </p>
+          <button
+            type="button"
+            onClick={() => setCatalogoSheetOpen(true)}
+            className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+          >
+            Ver todos
+          </button>
+        </div>
         <div
           onScroll={(e) => {
             const el = e.currentTarget;
@@ -782,6 +806,72 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
           ))}
         </div>
       </div>
+
+      {/* Bottom Sheet: Explorar Catálogo completo (de baixo para cima) */}
+      <AnimatePresence>
+        {catalogoSheetOpen && (
+          <div className="fixed inset-0 z-50 flex items-end justify-center">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setCatalogoSheetOpen(false)}
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+              className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#18181B] border-t border-white/10 p-5 pb-8 max-h-[82vh] flex flex-col shadow-2xl"
+            >
+              <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
+              <div className="flex items-center justify-between mb-4 shrink-0">
+                <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
+                  Explorar Catálogo
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setCatalogoSheetOpen(false)}
+                  className="px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-white/80 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+                >
+                  Fechar
+                </button>
+              </div>
+              <div className="overflow-y-auto space-y-2 pr-1">
+                {[
+                  { nome: 'Constituição', to: '/legislacao/constituicao' },
+                  { nome: 'Códigos', to: '/legislacao/codigo' },
+                  { nome: 'Estatutos', to: '/legislacao/estatuto' },
+                  { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial' },
+                  { nome: 'Súmulas', to: '/jurisprudencia' },
+                  { nome: 'OAB', to: '/legislacao/oab' },
+                  { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria' },
+                  { nome: 'Complementares', to: '/legislacao/lei-complementar' },
+                  { nome: 'Decretos', to: '/legislacao/decreto' },
+                  { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei' },
+                  { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria' },
+                  { nome: 'Leis Especiais', to: '/legislacao/lei-especial' },
+                ].map((c) => (
+                  <button
+                    key={c.nome}
+                    type="button"
+                    onClick={() => {
+                      setCatalogoSheetOpen(false);
+                      navigate(c.to);
+                    }}
+                    className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-body text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <span>{c.nome}</span>
+                    <ChevronRight className="w-4 h-4 text-white/45 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* 1. NO LUGAR DE NOTÍCIAS: CARROSSEL DO EM ALTA (Cards vermelhos com degradê + Personalizar) */}
       <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
