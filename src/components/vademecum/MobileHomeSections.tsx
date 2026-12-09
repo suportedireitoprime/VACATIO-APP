@@ -632,8 +632,8 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
 
       {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida */}
       <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-5 space-y-2.5 bg-[#141416]">
-        <div className="pointer-events-none opacity-45">
-          <HeroAnimatedWave themeColor="#52525B" />
+        <div className="pointer-events-none opacity-90">
+          <HeroAnimatedWave themeColor="#71717A" />
         </div>
         <h2 className="relative z-10 font-display text-lg sm:text-xl font-bold text-white leading-tight uppercase">
           O que você quer consultar agora?
