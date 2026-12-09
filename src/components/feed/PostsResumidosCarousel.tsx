@@ -14,9 +14,9 @@ const BUILTIN_POSTS: PostResumido[] = [
     id: 'aristoteles',
     drive_folder_id: '1vaxQwLUqwtWlUZdK09yV7vF8fupWTNGN',
     titulo: 'Aristóteles — Filosofia do Direito',
-    capa_url: '/images/biblioteca-hero-philosopher.jpg',
+    capa_url: '/posts/aristoteles-capa.jpg',
     slides: [],
-    total_slides: 10,
+    total_slides: 16,
     html_url: '/posts/aristoteles.html?v=3',
   },
 ];
