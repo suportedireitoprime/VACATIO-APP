@@ -136,24 +136,24 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
           <HomeBrandBanner perfilLabel={perfilLabel} />
         </div>
 
-        {/* Barra de Pesquisa Elegante em Vermelho Chamativo */}
+        {/* Barra de Pesquisa Elegante na cor cinza do rodapé (#1C1C1E) */}
         <div className="relative z-10 px-3 sm:px-5 pt-2 pb-3">
           <button
             type="button"
             onClick={() => (onOpenSearch ? onOpenSearch() : setSearchOpen(true))}
             aria-label="Pesquisar leis, artigos e súmulas"
-            className="group relative w-full h-[56px] mx-auto flex items-center justify-between gap-3 px-4 rounded-full bg-gradient-to-r from-[#E61942] via-[#F22C55] to-[#C81136] border border-white/25 shadow-[0_10px_28px_rgba(230,25,66,0.48),inset_0_1px_0_rgba(255,255,255,0.3)] hover:brightness-105 active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden"
+            className="group relative w-full h-[56px] mx-auto flex items-center justify-between gap-3 px-4 rounded-full bg-[#1C1C1E] border border-white/15 shadow-[0_10px_28px_rgba(0,0,0,0.55)] hover:bg-[#252528] active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0">
-                <Search className="w-4.5 h-4.5 text-white" strokeWidth={2.4} />
+              <span className="w-9 h-9 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                <Search className="w-4.5 h-4.5 text-primary" strokeWidth={2.4} />
               </span>
-              <span className="font-body text-[14px] sm:text-[15px] font-medium text-white/95 truncate tracking-[-0.01em]">
+              <span className="font-body text-[14px] sm:text-[15px] font-medium text-white/90 truncate tracking-[-0.01em]">
                 Pesquisar leis, artigos, súmulas...
               </span>
             </div>
-            <span className="w-8 h-8 rounded-full bg-black/20 border border-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-              <ArrowRight className="w-4 h-4 text-white" strokeWidth={2.2} />
+            <span className="w-8 h-8 rounded-full bg-white/10 border border-white/10 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight className="w-4 h-4 text-white/80" strokeWidth={2.2} />
             </span>
           </button>
         </div>

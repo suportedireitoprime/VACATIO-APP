@@ -383,13 +383,13 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
         data-bottom-nav
         className={`fixed bottom-[calc(0.85rem+var(--sai-bottom,0px))] left-3 right-3 mx-auto max-w-[440px] z-50 ${
           forceVisible ? "" : "lg:hidden"
-        } rounded-full border border-white/15 bg-[#161618]/92 backdrop-blur-2xl shadow-[0_14px_40px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.06)] transition-all duration-300 ease-out ${
+        } rounded-full border border-white/15 bg-[#1C1C1E] shadow-[0_14px_40px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.06)] transition-all duration-300 ease-out ${
           hideNav
             ? "translate-y-[150%] opacity-0 pointer-events-none"
             : "translate-y-0 opacity-100"
         }`}
       >
-        <div className="relative z-10 grid grid-cols-5 items-center px-1.5 py-1.5">
+        <div className="relative z-10 grid grid-cols-5 items-center px-2 py-2.5">
           {/* 1. Leis */}
           {(() => {
             const active = path === "/" || path.startsWith("/legislacao");
@@ -401,7 +401,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="leis"
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
                   active
                     ? "bg-primary/20 text-primary"
                     : "text-white/75 hover:text-white"
@@ -409,10 +409,10 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 aria-label="Leis"
               >
                 <Scale
-                  className={`w-5 h-5 transition-transform ${active ? "scale-105" : ""}`}
+                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
                   strokeWidth={active ? 2.2 : 1.7}
                 />
-                <span className={`font-body text-[10.5px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
                   Leis
                 </span>
               </button>
@@ -430,7 +430,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="biblioteca"
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
                   active
                     ? "bg-primary/20 text-primary"
                     : "text-white/75 hover:text-white"
@@ -438,10 +438,10 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 aria-label="Biblioteca"
               >
                 <Library
-                  className={`w-5 h-5 transition-transform ${active ? "scale-105" : ""}`}
+                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
                   strokeWidth={active ? 2.2 : 1.7}
                 />
-                <span className={`font-body text-[10.5px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
                   Biblioteca
                 </span>
               </button>
@@ -459,7 +459,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="em-audio"
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
                   active
                     ? "bg-primary/20 text-primary"
                     : "text-white/75 hover:text-white"
@@ -467,10 +467,10 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 aria-label="Em áudio"
               >
                 <Headphones
-                  className={`w-5 h-5 transition-transform ${active ? "scale-105" : ""}`}
+                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
                   strokeWidth={active ? 2.2 : 1.7}
                 />
-                <span className={`font-body text-[10.5px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
                   Em áudio
                 </span>
               </button>
@@ -485,11 +485,11 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             }}
             data-track="bottom_nav_click"
             data-track-destino="chat"
-            className="flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 text-white/75 hover:text-white"
+            className="flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 text-white/75 hover:text-white"
             aria-label="Chat"
           >
-            <MessageCircle className="w-5 h-5" strokeWidth={1.7} />
-            <span className="font-body text-[10.5px] font-medium leading-none truncate">
+            <MessageCircle className="w-6 h-6" strokeWidth={1.7} />
+            <span className="font-body text-[11px] font-medium leading-none truncate">
               Chat
             </span>
           </button>
@@ -505,7 +505,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="ferramentas"
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
                   active
                     ? "bg-primary/20 text-primary"
                     : "text-white/75 hover:text-white"
@@ -513,10 +513,10 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 aria-label="Ferramentas"
               >
                 <Wrench
-                  className={`w-5 h-5 transition-transform ${active ? "scale-105" : ""}`}
+                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
                   strokeWidth={active ? 2.2 : 1.7}
                 />
-                <span className={`font-body text-[10.5px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
                   Ferramentas
                 </span>
               </button>
