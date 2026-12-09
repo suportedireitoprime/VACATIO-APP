@@ -668,33 +668,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         </div>
       </div>
 
-      {/* Explorar Catálogo (igual ao modelo #09) */}
-      <div className="space-y-2.5">
-        <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70 px-1">
-          Explorar Catálogo
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { nome: 'Constituição', to: '/legislacao/constituicao' },
-            { nome: 'Códigos', to: '/legislacao/codigo' },
-            { nome: 'Estatutos', to: '/legislacao/estatuto' },
-            { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial' },
-            { nome: 'Súmulas', to: '/jurisprudencia' },
-            { nome: 'OAB', to: '/legislacao/oab' },
-          ].map((c) => (
-            <button
-              key={c.nome}
-              type="button"
-              onClick={() => navigate(c.to)}
-              className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 text-[13px] font-semibold text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <span>{c.nome}</span>
-              <ChevronRight className="w-3.5 h-3.5 text-white/40" />
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Bloco #09 — Meus Fixados (4x2) */}
       <div>
         <div className="flex items-center justify-between mb-2.5 px-1">
@@ -728,33 +701,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               <span className="text-[10px] text-white/75 truncate w-full text-center">
                 {item.area}
               </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Explorar Catálogo (igual ao modelo #09) */}
-      <div className="space-y-2.5">
-        <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70 px-1">
-          Explorar Catálogo
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { nome: 'Constituição', to: '/legislacao/constituicao' },
-            { nome: 'Códigos', to: '/legislacao/codigo' },
-            { nome: 'Estatutos', to: '/legislacao/estatuto' },
-            { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial' },
-            { nome: 'Súmulas', to: '/jurisprudencia' },
-            { nome: 'OAB', to: '/legislacao/oab' },
-          ].map((c) => (
-            <button
-              key={c.nome}
-              type="button"
-              onClick={() => navigate(c.to)}
-              className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 text-[13px] font-semibold text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <span>{c.nome}</span>
-              <ChevronRight className="w-3.5 h-3.5 text-white/40" />
             </button>
           ))}
         </div>
