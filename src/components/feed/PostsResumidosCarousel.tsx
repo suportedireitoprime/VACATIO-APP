@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Layers } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativeHaptics';
+import { ARISTOTELES_SLIDES } from '@/data/posts/aristotelesPost';
 import type { PostResumido } from './PostsResumidosViewer';
 
 interface PostsResumidosCarouselProps {
@@ -16,8 +17,8 @@ const BUILTIN_POSTS: PostResumido[] = [
     titulo: 'Aristóteles — Filosofia do Direito',
     capa_url: '/posts/aristoteles-capa.jpg',
     slides: [],
-    total_slides: 16,
-    html_url: '/posts/aristoteles.html?v=4',
+    total_slides: ARISTOTELES_SLIDES.length,
+    native_slides: ARISTOTELES_SLIDES,
   },
 ];
 
