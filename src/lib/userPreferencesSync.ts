@@ -4,6 +4,7 @@ export const PREFS_HYDRATED_EVENT = 'vacatio:prefs-hydrated';
 
 const MEDIUM_PRIORITY_KEYS = new Set<string>([
   'leitor_prefs',
+  'biblioteca_pdf_reader_prefs',
   'vacatio_leitura_store',
   'vacatio:grifo_ia_default',
   'aula_settings',

@@ -13,7 +13,8 @@ import type { LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import { openPdfNative } from '@/lib/fileOpener';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
 import { useIsDesktop } from '@/hooks/use-desktop';
-import PdfScrollReader from './PdfScrollReader';
+import PdfHdReader from './PdfHdReader';
+import type { PdfLeituraOpcoes, PdfEdicaoTema } from './LerAgoraDialog';
 import LeitorNativo from './LeitorNativo';
 import LerAgoraDialog, { LerModo } from './LerAgoraDialog';
 import InAppWebView from './InAppWebView';
@@ -47,6 +48,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
   const [pdfCached, setPdfCached] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState<null | number>(null);
   const [pdfUrlForReader, setPdfUrlForReader] = useState<string | null>(null);
+  const [pdfOpts, setPdfOpts] = useState<PdfLeituraOpcoes>({ edicao: 'escuro', navegacao: 'folhear' });
+  const [edicaoSel, setEdicaoSel] = useState<PdfEdicaoTema>('escuro');
   const [fav, setFav] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [lembreteOpen, setLembreteOpen] = useState(false);
@@ -159,12 +162,12 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
     if (!livro.download) return;
     if (!Capacitor.isNativePlatform()) {
       const { openExternal } = await import('@/lib/nativeBrowser');
-      openExternal(livro.download);
+      openExternal(selectedPdfUrl);
       return;
     }
     try {
       setDownloadingPdf(0);
-      await downloadPdf(livro.download, (loaded, total) => {
+      await downloadPdf(selectedPdfUrl, (loaded, total) => {
         if (total > 0) setDownloadingPdf(Math.round((loaded / total) * 100));
       });
       setDownloadingPdf(null);
@@ -176,8 +179,9 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
     }
   };
 
-  const onSelectModo = async (modo: LerModo, isPreview: boolean = false) => {
+  const onSelectModo = async (modo: LerModo, isPreview: boolean = false, opts?: PdfLeituraOpcoes) => {
     setIsPreviewMode(isPreview);
+    if (opts) setPdfOpts(opts);
 
     // Se NÃO for preview, aplicamos o bloqueio
     if (!isPreview && !canUse) { setLerDialog(false); setGateOpen(true); return; }
@@ -494,8 +498,10 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
       <LerAgoraDialog
         open={lerDialog}
         onClose={() => setLerDialog(false)}
-        onSelect={(m) => onSelectModo(m, false)}
-        onSelectExample={(m) => onSelectModo(m, true)}
+        onSelect={(m, o) => onSelectModo(m, false, o)}
+        onSelectExample={(m, o) => onSelectModo(m, true, o)}
+        onEdicaoChange={setEdicaoSel}
+        hasDualEdition={!!livro.pdfClaro && !!livro.pdfEscuro}
         hasPdf={hasPdf}
         hasOnline={hasOnline}
         pdfCached={pdfCached}
@@ -504,9 +510,13 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
 
       {/* Leitores em fullscreen */}
       {readerMode === 'pdf' && (pdfUrlForReader || livro.download) && (
-        <PdfScrollReader
-          url={pdfUrlForReader || livro.download!}
+        <PdfHdReader
           titulo={livro.titulo}
+          urlClaro={livro.pdfClaro || livro.download}
+          urlEscuro={livro.pdfEscuro}
+          initialEdicao={pdfOpts.edicao}
+          initialModo={pdfOpts.navegacao}
+          progressKey={`${livro.colecaoId}:${livro.id}`}
           isPreview={isPreviewMode}
           onClose={() => { setReaderMode(null); setPdfUrlForReader(null); setIsPreviewMode(false); }}
         />

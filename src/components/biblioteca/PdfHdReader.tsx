@@ -1,0 +1,381 @@
+import { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import HTMLFlipBook from 'react-pageflip';
+import { ArrowLeft, Loader2, Sun, Moon, BookOpenCheck, ScrollText, ChevronLeft, ChevronRight } from 'lucide-react';
+import { haptic } from '@/lib/nativeHaptics';
+import { syncUserPreference } from '@/lib/userPreferencesSync';
+import { loadPdfDocumentFast, renderPdfPageHiDpi, releaseCanvasMemory } from './pdfHiDpiRender';
+import type { PdfEdicaoTema, PdfNavegacaoModo } from './LerAgoraDialog';
+
+interface Props {
+  titulo: string;
+  urlClaro?: string | null;
+  urlEscuro?: string | null;
+  initialEdicao: PdfEdicaoTema;
+  initialModo: PdfNavegacaoModo;
+  progressKey: string;
+  isPreview?: boolean;
+  onClose: () => void;
+}
+
+const PREFS_KEY = 'biblioteca_pdf_reader_prefs';
+const PAGE_KEY = (k: string, ed: string) => `pdf-hd:${k}:${ed}:page`;
+const WINDOW = 2;
+
+interface PageCanvasProps {
+  pdf: any;
+  pageNumber: number;
+  width: number;
+  height?: number;
+  fit: 'width' | 'contain';
+  edicao: PdfEdicaoTema;
+  active: boolean;
+}
+
+/** Canvas HiDPI que só aloca memória enquanto `active` for true. */
+const PageCanvas = memo(function PageCanvas({ pdf, pageNumber, width, height, fit, edicao, active }: PageCanvasProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    if (!active || !pdf || width < 10) {
+      releaseCanvasMemory(canvas);
+      setReady(false);
+      return;
+    }
+    const h = renderPdfPageHiDpi({ pdf, pageNumber, canvas, cssWidth: width, cssHeight: height, fitMode: fit, edicao });
+    h.promise.then(() => setReady(true)).catch(() => {});
+    return () => h.cancel();
+  }, [active, pdf, pageNumber, width, height, fit, edicao]);
+
+  useEffect(() => () => releaseCanvasMemory(ref.current), []);
+
+  return (
+    <>
+      <canvas ref={ref} className="block mx-auto" style={{ opacity: ready ? 1 : 0, transition: 'opacity .2s' }} />
+      {!ready && active && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Loader2 className="w-5 h-5 animate-spin text-white/40" />
+        </div>
+      )}
+    </>
+  );
+});
+
+const FlipPage = forwardRef<HTMLDivElement, PageCanvasProps & { bg: string }>(function FlipPage(
+  { bg, ...p },
+  ref,
+) {
+  return (
+    <div ref={ref} className="relative flex items-center justify-center overflow-hidden" style={{ background: bg }}>
+      <PageCanvas {...p} />
+    </div>
+  );
+});
+
+const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, progressKey, isPreview, onClose }: Props) => {
+  const hasBoth = !!urlClaro && !!urlEscuro;
+  const [edicao, setEdicao] = useState<PdfEdicaoTema>(
+    hasBoth ? initialEdicao : urlClaro ? 'claro' : 'escuro',
+  );
+  const [modo, setModo] = useState<PdfNavegacaoModo>(initialModo);
+  const url = edicao === 'claro' ? urlClaro || urlEscuro : urlEscuro || urlClaro;
+
+  const [pdf, setPdf] = useState<any>(null);
+  const [total, setTotal] = useState(0);
+  const [aspect, setAspect] = useState(1.414);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [pct, setPct] = useState(0);
+  const [current, setCurrent] = useState(1);
+  const currentRef = useRef(1);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const [dims, setDims] = useState({ w: 0, h: 0 });
+  const flipRef = useRef<any>(null);
+  const bg = edicao === 'escuro' ? '#121215' : '#FFFFFF';
+
+  const persistPrefs = (e: PdfEdicaoTema, m: PdfNavegacaoModo) => {
+    const next = { edicao: e, navegacao: m };
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      syncUserPreference(PREFS_KEY, next);
+    } catch { /* ignore */ }
+  };
+
+  // Carrega o PDF (recarrega ao trocar edição, preservando a página atual)
+  useEffect(() => {
+    if (!url) return;
+    let cancelled = false;
+    let doc: any = null;
+    setLoading(true);
+    setError(null);
+    setPct(0);
+    (async () => {
+      try {
+        doc = await loadPdfDocumentFast(url, setPct);
+        if (cancelled) return;
+        const p1 = await doc.getPage(1);
+        const vp = p1.getViewport({ scale: 1 });
+        const n = isPreview ? Math.min(doc.numPages, 5) : doc.numPages;
+        const saved = Number(localStorage.getItem(PAGE_KEY(progressKey, 'shared')) || '1');
+        const startAt = Math.min(Math.max(currentRef.current > 1 ? currentRef.current : saved, 1), n);
+        setAspect(vp.height / vp.width);
+        setTotal(n);
+        setCurrent(startAt);
+        currentRef.current = startAt;
+        setPdf(doc);
+        setLoading(false);
+      } catch (e: any) {
+        if (!cancelled) {
+          setError(e?.message || 'Falha ao carregar o PDF.');
+          setLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+      try { doc?.destroy?.(); } catch { /* ignore */ }
+    };
+  }, [url, progressKey, isPreview]);
+
+  useLayoutEffect(() => {
+    const el = areaRef.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setDims({ w: Math.floor(r.width), h: Math.floor(r.height) });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    currentRef.current = current;
+    try { localStorage.setItem(PAGE_KEY(progressKey, 'shared'), String(current)); } catch { /* ignore */ }
+  }, [current, progressKey]);
+
+  // Bloqueia scroll do body atrás do leitor
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
+  const changeEdicao = (e: PdfEdicaoTema) => {
+    if (e === edicao || !hasBoth) return;
+    haptic.selection();
+    setPdf(null);
+    setEdicao(e);
+    persistPrefs(e, modo);
+  };
+  const changeModo = (m: PdfNavegacaoModo) => {
+    if (m === modo) return;
+    haptic.selection();
+    setModo(m);
+    persistPrefs(edicao, m);
+  };
+
+  // Dimensões da página
+  const pad = 12;
+  const maxW = Math.max(1, dims.w - pad * 2);
+  const maxH = Math.max(1, dims.h - pad * 2);
+  const flipW = Math.floor(Math.min(maxW, maxH / aspect));
+  const flipH = Math.floor(flipW * aspect);
+  const scrollW = Math.min(maxW, 900);
+  const scrollH = Math.floor(scrollW * aspect);
+
+  // ---- Scroll mode
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState<Set<number>>(new Set());
+  useEffect(() => {
+    if (modo !== 'scrollar' || !pdf || !scrollRef.current) return;
+    const root = scrollRef.current;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setVisible((prev) => {
+          const next = new Set(prev);
+          entries.forEach((en) => {
+            const n = Number((en.target as HTMLElement).dataset.page);
+            if (en.isIntersecting) next.add(n);
+            else next.delete(n);
+          });
+          return next;
+        });
+        entries.forEach((en) => {
+          if (en.isIntersecting && en.intersectionRatio > 0.5) {
+            setCurrent(Number((en.target as HTMLElement).dataset.page));
+          }
+        });
+      },
+      { root, rootMargin: '700px 0px', threshold: [0, 0.5] },
+    );
+    root.querySelectorAll('[data-page]').forEach((n) => io.observe(n));
+    const t = requestAnimationFrame(() => {
+      root.querySelector<HTMLElement>(`[data-page="${currentRef.current}"]`)?.scrollIntoView({ block: 'start' });
+    });
+    return () => { cancelAnimationFrame(t); io.disconnect(); };
+  }, [modo, pdf, total, scrollW]);
+
+  const go = useCallback((delta: number) => {
+    if (modo === 'folhear') {
+      const pf = flipRef.current?.pageFlip?.();
+      if (!pf) return;
+      delta > 0 ? pf.flipNext() : pf.flipPrev();
+    } else {
+      const n = Math.min(Math.max(currentRef.current + delta, 1), total);
+      scrollRef.current?.querySelector<HTMLElement>(`[data-page="${n}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [modo, total]);
+
+  const chip = (active: boolean) =>
+    `h-9 px-3 rounded-full flex items-center gap-1.5 text-[12px] font-semibold transition-colors ${
+      active ? 'bg-white text-black' : 'bg-white/10 text-white/80'
+    }`;
+
+  const reader = (
+    <div className="fixed inset-0 z-[1300] h-[100dvh] flex flex-col" style={{ background: edicao === 'escuro' ? '#0B0B0D' : '#E7E4DC' }}>
+      <header
+        className="shrink-0 bg-neutral-950/95 backdrop-blur border-b border-white/10 px-3 flex items-center gap-2"
+        style={{ paddingTop: 'calc(var(--sai-top, 0px) + 6px)', paddingBottom: 6, minHeight: 56 }}
+      >
+        <button onClick={onClose} aria-label="Voltar" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+          <ArrowLeft className="w-5 h-5 text-white" />
+        </button>
+        <p className="flex-1 min-w-0 text-[13px] font-semibold text-white truncate">{titulo}</p>
+        {hasBoth && (
+          <div className="flex gap-1 shrink-0">
+            <button aria-label="Versão clara" onClick={() => changeEdicao('claro')} className={chip(edicao === 'claro')}>
+              <Sun className="w-4 h-4" />
+            </button>
+            <button aria-label="Versão escura" onClick={() => changeEdicao('escuro')} className={chip(edicao === 'escuro')}>
+              <Moon className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+        <div className="flex gap-1 shrink-0">
+          <button aria-label="Folhear" onClick={() => changeModo('folhear')} className={chip(modo === 'folhear')}>
+            <BookOpenCheck className="w-4 h-4" />
+          </button>
+          <button aria-label="Scrollar" onClick={() => changeModo('scrollar')} className={chip(modo === 'scrollar')}>
+            <ScrollText className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      <div ref={areaRef} className="flex-1 min-h-0 relative overflow-hidden">
+        {loading && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70">
+            <Loader2 className="w-8 h-8 animate-spin" />
+            <p className="text-xs">Carregando PDF… {pct > 0 ? `${pct}%` : ''}</p>
+          </div>
+        )}
+        {error && (
+          <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white/80">{error}</div>
+        )}
+
+        {!loading && !error && pdf && modo === 'scrollar' && (
+          <div ref={scrollRef} className="absolute inset-0 overflow-y-auto overscroll-contain py-3" style={{ touchAction: 'pan-y pinch-zoom' }}>
+            {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+              <div
+                key={`${edicao}-${n}`}
+                data-page={n}
+                className="relative mx-auto mb-3 shadow-lg"
+                style={{ width: scrollW, height: scrollH, background: bg }}
+              >
+                <PageCanvas
+                  pdf={pdf}
+                  pageNumber={n}
+                  width={scrollW}
+                  fit="width"
+                  edicao={edicao}
+                  active={visible.has(n) || Math.abs(n - current) <= 1}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!loading && !error && pdf && modo === 'folhear' && dims.w > 0 && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <HTMLFlipBook
+              key={`${edicao}-${flipW}x${flipH}`}
+              ref={flipRef}
+              width={flipW}
+              height={flipH}
+              size="fixed"
+              minWidth={flipW}
+              maxWidth={flipW}
+              minHeight={flipH}
+              maxHeight={flipH}
+              usePortrait
+              showCover={false}
+              startPage={Math.max(0, current - 1)}
+              drawShadow
+              maxShadowOpacity={0.45}
+              flippingTime={560}
+              mobileScrollSupport={false}
+              swipeDistance={24}
+              showPageCorners={false}
+              clickEventForward
+              useMouseEvents
+              autoSize={false}
+              startZIndex={0}
+              style={{}}
+              className="pdf-hd-flip"
+              onFlip={(e: any) => {
+                if (typeof e?.data === 'number') {
+                  setCurrent(e.data + 1);
+                  haptic.selection();
+                }
+              }}
+            >
+              {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+                <FlipPage
+                  key={n}
+                  bg={bg}
+                  pdf={pdf}
+                  pageNumber={n}
+                  width={flipW}
+                  height={flipH}
+                  fit="contain"
+                  edicao={edicao}
+                  active={Math.abs(n - current) <= WINDOW}
+                />
+              ))}
+            </HTMLFlipBook>
+          </div>
+        )}
+      </div>
+
+      {!loading && !error && total > 0 && (
+        <footer
+          className="shrink-0 bg-neutral-950/95 border-t border-white/10 px-4 flex items-center gap-3 text-white"
+          style={{ paddingBottom: 'calc(var(--sai-bottom, 0px) + 8px)', paddingTop: 8 }}
+        >
+          <button aria-label="Página anterior" onClick={() => go(-1)} disabled={current <= 1} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center disabled:opacity-30">
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <div className="flex-1">
+            <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full bg-primary" style={{ width: `${(current / total) * 100}%` }} />
+            </div>
+            <p className="text-[11px] text-white/60 text-center mt-1 tabular-nums">
+              {current} / {total}
+            </p>
+          </div>
+          <button aria-label="Próxima página" onClick={() => go(1)} disabled={current >= total} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center disabled:opacity-30">
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </footer>
+      )}
+    </div>
+  );
+
+  return createPortal(reader, document.body);
+};
+
+export default PdfHdReader;

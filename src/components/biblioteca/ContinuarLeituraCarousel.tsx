@@ -17,6 +17,8 @@ const snapToNormalizado = (s: LivroSnapshot): LivroNormalizado => ({
   capa: s.capa ?? null,
   link: s.link ?? null,
   download: s.download ?? null,
+  pdfClaro: s.pdfClaro ?? s.download ?? null,
+  pdfEscuro: s.pdfEscuro ?? null,
   area: s.area ?? null,
   colecaoId: s.colecaoId,
 });

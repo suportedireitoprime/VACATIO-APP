@@ -80,14 +80,32 @@ export const COLECOES: ColecaoConfig[] = [
     gradient: 'from-stone-900 via-stone-800 to-neutral-950',
     modo: 'livros',
     table: 'biblioteca_classicos',
-    select: 'id, livro, autor, imagem, sobre, link, download, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    select: 'id, livro, autor, imagem, sobre, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
     tituloField: 'livro',
     autorField: 'autor',
     capaField: 'imagem',
     sobreField: 'sobre',
     linkField: 'link',
     downloadField: 'download',
-    orderBy: 'id',
+    orderBy: 'livro',
+  },
+  {
+    id: 'lideranca',
+    label: 'Liderança',
+    eyebrow: 'COLEÇÃO',
+    subtitle: 'Gestão, estratégia, inteligência emocional e alta performance.',
+    cover: capaLideranca,
+    gradient: 'from-slate-900 via-zinc-800 to-neutral-950',
+    modo: 'livros',
+    table: 'biblioteca_lideranca',
+    select: 'id, livro, autor, imagem, sobre, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    tituloField: 'livro',
+    autorField: 'autor',
+    capaField: 'imagem',
+    sobreField: 'sobre',
+    linkField: 'link',
+    downloadField: 'download',
+    orderBy: 'livro',
   },
   {
     id: 'oab',
@@ -98,7 +116,7 @@ export const COLECOES: ColecaoConfig[] = [
     gradient: 'from-red-900 via-rose-800 to-red-950',
     modo: 'categorias',
     table: 'biblioteca_oab',
-    select: 'id, area, ordem, tema, capa_livro, sobre, link, download, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    select: 'id, area, ordem, tema, capa_livro, sobre, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
     tituloField: 'tema',
     capaField: 'capa_livro',
     sobreField: 'sobre',
@@ -116,7 +134,7 @@ export const COLECOES: ColecaoConfig[] = [
     gradient: 'from-amber-900 via-yellow-800 to-orange-950',
     modo: 'livros',
     table: 'biblioteca_oratoria',
-    select: 'id, area, livro, autor, capa_livro, sobre, link, download, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    select: 'id, area, livro, autor, capa_livro, sobre, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
     tituloField: 'livro',
     autorField: 'autor',
     capaField: 'capa_livro',
@@ -141,6 +159,8 @@ export interface LivroNormalizado {
   capa?: string | null;
   link?: string | null;
   download?: string | null;
+  pdfClaro?: string | null;
+  pdfEscuro?: string | null;
   area?: string | null;
   colecaoId: string;
   // Novos campos de enriquecimento
@@ -161,6 +181,9 @@ export function normalizeLivro(row: any, colecao: ColecaoConfig): LivroNormaliza
       if (Array.isArray(parsed)) curiosidades = parsed.filter((x) => typeof x === 'string');
     } catch { /* ignore */ }
   }
+  const baseDownload = row[colecao.downloadField] ?? null;
+  const pdfClaro = row.pdf_claro_url ?? baseDownload;
+  const pdfEscuro = row.pdf_escuro_url ?? null;
   return {
     id: row.id,
     titulo: row[colecao.tituloField] ?? '',
@@ -168,7 +191,9 @@ export function normalizeLivro(row: any, colecao: ColecaoConfig): LivroNormaliza
     sobre: row[colecao.sobreField] ?? null,
     capa: row[colecao.capaField] ?? null,
     link: row[colecao.linkField] ?? null,
-    download: row[colecao.downloadField] ?? null,
+    download: pdfClaro ?? pdfEscuro ?? baseDownload,
+    pdfClaro,
+    pdfEscuro,
     area: colecao.areaField ? row[colecao.areaField] ?? null : null,
     colecaoId: colecao.id,
     capaHorizontal: row.capa_horizontal ?? null,

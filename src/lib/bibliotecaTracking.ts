@@ -6,7 +6,7 @@ const MAX_REC = 40;
 
 export type LivroSnapshot = Pick<
   LivroNormalizado,
-  'id' | 'titulo' | 'autor' | 'sobre' | 'capa' | 'link' | 'download' | 'area' | 'colecaoId'
+  'id' | 'titulo' | 'autor' | 'sobre' | 'capa' | 'link' | 'download' | 'pdfClaro' | 'pdfEscuro' | 'area' | 'colecaoId'
 > & { at?: number };
 
 const livroKey = (l: { colecaoId: string; id: string | number }) => `${l.colecaoId}:${l.id}`;
@@ -40,6 +40,8 @@ function toSnapshot(l: LivroNormalizado): LivroSnapshot {
     capa: l.capa ?? null,
     link: l.link ?? null,
     download: l.download ?? null,
+    pdfClaro: l.pdfClaro ?? l.download ?? null,
+    pdfEscuro: l.pdfEscuro ?? null,
     area: l.area ?? null,
     colecaoId: l.colecaoId,
   };
