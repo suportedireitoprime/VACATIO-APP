@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Headphones, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import HeroMotifs from '@/components/vademecum/HeroMotifs';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { AudioActionShortcuts } from '@/components/audio/AudioActionShortcuts';
 import { type AulaAudio } from '@/contexts/AudioaulasPlayerContext';
 import { haptic } from '@/lib/nativeHaptics';
@@ -183,43 +183,8 @@ export const AudioaulasHero: React.FC<AudioaulasHeroProps> = React.memo(
             </div>
           </div>
 
-          {/* Overlay Azul com gradiente e corte diagonal idêntico ao painel da Home */}
-          <div
-            className="absolute inset-0 z-[1] pointer-events-none"
-            style={{
-              filter: 'drop-shadow(25px 0 25px rgba(0,0,0,0.85)) drop-shadow(8px 0 10px rgba(0,0,0,0.95))',
-            }}
-          >
-            <div
-              className="absolute inset-0 overflow-hidden"
-              style={{
-                clipPath: 'polygon(0 0, 49% 0, 37% 100%, 0% 100%)',
-              }}
-            >
-              {/* Gradiente Azul Luxuoso correspondente ao Ícone de Áudio Aulas */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: 'linear-gradient(135deg, #27272a 0%, #1c1c1f 45%, #121214 85%, #09090b 100%)',
-                }}
-              />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(147,197,253,0.35),transparent_65%)]" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.6),transparent_70%)]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-
-              {/* Motifs jurídicos clássicos */}
-              <HeroMotifs />
-
-              {/* Grid Pattern Background */}
-              <div
-                className="absolute inset-0 opacity-15"
-                style={{
-                  backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px)',
-                  backgroundSize: '24px 24px',
-                }}
-              />
-            </div>
-          </div>
+          {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
+          <HeroAnimatedWave themeColor="#2563EB" />
 
           {/* Barra Superior Padronizada: Botão Voltar e Botão Pesquisar */}
           <header className="relative z-20 px-4 sm:px-6 lg:px-10 pt-3.5 pb-2 flex items-center justify-between">

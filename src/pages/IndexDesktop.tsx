@@ -11,7 +11,7 @@ import FerramentasPage from './Ferramentas';
 
 import DesktopTopHeader from '@/components/vademecum/DesktopTopHeader';
 import ShapeGrid from '@/components/ui/ShapeGrid';
-import HeroMotifs from '@/components/vademecum/HeroMotifs';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import HomeCard from '@/components/vademecum/HomeCard';
 import HomeAtalhosLeisCarousel from '@/components/vademecum/HomeAtalhosLeisCarousel';
 import { getLeiColor, shade } from '@/lib/leiTheme';
@@ -254,39 +254,8 @@ const IndexDesktop = () => {
             className="bg-hero-panel-yellow relative overflow-hidden rounded-b-[36px] shadow-2xl shadow-black/60 pt-6 pb-12 [@media(max-height:800px)]:pb-6 flex flex-col z-20"
             style={{ backgroundColor: '#050505' }}
           >
-            {/* Overlay vermelho com gradiente */}
-            <div
-              className="absolute inset-0 z-[1] pointer-events-none"
-              style={{ filter: 'drop-shadow(25px 0 25px rgba(0,0,0,0.8)) drop-shadow(8px 0 10px rgba(0,0,0,0.95))' }}
-            >
-              <div
-                className="absolute inset-0 overflow-hidden"
-                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)' }}
-              >
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 55%, hsl(var(--primary)) 100%)',
-                  }}
-                />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.25),transparent_60%)] pointer-events-none" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.16),transparent_65%)] pointer-events-none" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
-
-                {/* Motifs jurídicos clássicos com leve efeito flutuante (Parallax/Idle) */}
-                <div className="absolute inset-0 animate-[pulse_12s_ease-in-out_infinite]">
-                  <HeroMotifs />
-                </div>
-
-                <div
-                  className="absolute inset-0 opacity-10 pointer-events-none"
-                  style={{
-                    backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px)',
-                    backgroundSize: '24px 24px',
-                  }}
-                />
-              </div>
-            </div>
+            {/* Onda 3D Fluida e Animada na base */}
+            <HeroAnimatedWave colorScheme="red" />
 
             <div className="relative z-10 w-full max-w-7xl mx-auto px-8 flex flex-col lg:flex-row items-center gap-12 mt-6">
               {/* LADO ESQUERDO: Título e Busca */}

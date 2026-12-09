@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useCallback, useRef, useLayoutEffect, startTransition } from 'react';
 import { createPortal } from 'react-dom';
-import HeroMotifs from '@/components/vademecum/HeroMotifs';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { Search, BookOpen, ChevronRight, ChevronDown, Scale, ArrowLeft, Landmark, Shield, FileText, ScrollText, Loader2, Star, Heart, Gavel, Building2, Briefcase, ShieldCheck, DollarSign, Car, Vote, Droplets, Plane, Bus, ListMusic, Sparkles, StickyNote, Calendar, ExternalLink, ArrowUp, BadgeCheck, Ban, Play, Pause, CheckCircle2, Radar, GitBranch, Info, BookMarked, HeartPulse, History, Mic, MicOff, Volume2, Camera, LayoutGrid, Maximize2, Minimize2, GraduationCap, Layers, Target, Pencil, X as XIcon, Brain, Headphones } from 'lucide-react';
@@ -2925,38 +2925,8 @@ const CategoriaLegislacao = () => {
                 />
               </div>
 
-              {/* Overlay amarelo com corte diagonal (mesmo estilo da Home) */}
-              <div
-                className="absolute inset-0 z-[1] pointer-events-none"
-                style={{ filter: 'drop-shadow(25px 0 25px rgba(0,0,0,0.8)) drop-shadow(8px 0 10px rgba(0,0,0,0.95))' }}
-              >
-                <div
-                  className="absolute inset-0 overflow-hidden"
-                  style={{ clipPath: 'polygon(0 0, 47% 0, 36% 100%, 0% 100%)' }}
-                >
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background: `linear-gradient(135deg, ${baseColor} 0%, ${shade(baseColor, -0.2)} 55%, ${shade(baseColor, -0.4)} 100%)`,
-                    }}
-                  />
-                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.25),transparent_60%)]" />
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.16),transparent_65%)]" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
-
-                  {/* Motifs jurídicos clássicos */}
-                  <HeroMotifs />
-
-                  {/* Grid Pattern */}
-                  <div
-                    className="absolute inset-0 opacity-10"
-                    style={{
-                      backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px)',
-                      backgroundSize: '24px 24px',
-                    }}
-                  />
-                </div>
-              </div>
+              {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
+              <HeroAnimatedWave themeColor={baseColor} />
 
               {/* Botão flutuante — Favoritar */}
               {(() => {

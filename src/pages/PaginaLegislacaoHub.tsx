@@ -5,7 +5,7 @@ import { ArrowLeft, Bell, Menu as MenuIcon, Search, X, Gavel, BookMarked, type L
 import { LEIS_CATALOG, type LeiCatalogItem } from '@/data/leisCatalog';
 import { LAW_ICON_MAP, CODIGO_DISPLAY_NAMES, ESTATUTO_DISPLAY_NAMES } from '@/data/lawDisplay';
 import heroEstudanteImg from '@/assets/covers/hero-justice.webp';
-import HeroMotifs from '@/components/vademecum/HeroMotifs';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import HomeCard from '@/components/vademecum/HomeCard';
 import HomeActionShortcuts from '@/components/vademecum/HomeActionShortcuts';
 import ShapeGrid from '@/components/ui/ShapeGrid';
@@ -135,43 +135,13 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 1.2, ease: 'easeOut' }}
-                className="absolute top-0 bottom-0 right-0 h-full w-auto max-w-none object-contain object-right select-none"
+                className="w-full h-full object-cover object-center sm:object-right select-none"
               />
             </AnimatePresence>
           </div>
 
-          {/* Overlay amarelo com gradiente e sombra diagonal dupla */}
-          <div
-            className="absolute inset-0 z-[1] pointer-events-none"
-            style={{ filter: 'drop-shadow(25px 0 25px rgba(0,0,0,0.8)) drop-shadow(8px 0 10px rgba(0,0,0,0.95))' }}
-          >
-            <div
-              className="absolute inset-0 overflow-hidden"
-              style={{ clipPath: 'polygon(0 0, 47% 0, 36% 100%, 0% 100%)' }}
-            >
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 55%, hsl(var(--primary)) 100%)',
-                }}
-              />
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.25),transparent_60%)]" />
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.16),transparent_65%)]" />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
-
-              {/* Motifs jurídicos clássicos */}
-              <HeroMotifs />
-
-              {/* Grid Pattern Background */}
-              <div
-                className="absolute inset-0 opacity-10"
-                style={{
-                  backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px)',
-                  backgroundSize: '24px 24px',
-                }}
-              />
-            </div>
-          </div>
+          {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
+          <HeroAnimatedWave colorScheme="red" />
 
           {/* Header Superior: Botão Voltar à esquerda; Notificação e Menu à direita */}
           <header className="relative z-20 pt-[calc(0.75rem+var(--sai-top,var(--sai-top)))] md:pt-[calc(1rem+var(--sai-top,var(--sai-top)))] px-4 pb-2 flex items-center justify-between">

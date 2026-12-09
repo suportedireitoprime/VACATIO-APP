@@ -4,7 +4,7 @@ import { Bell, Menu as MenuIcon, Layers, Clock, Eye, Lightbulb, ScrollText, Quot
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileSummary } from '@/hooks/useProfileSummary';
 import heroEstudanteImg from '@/assets/covers/hero-advogados-tribunal.webp';
-import HeroMotifs from './HeroMotifs';
+import HeroAnimatedWave from './HeroAnimatedWave';
 import HomeBrandBanner from './HomeBrandBanner';
 import HomeActionShortcuts from './HomeActionShortcuts';
 
@@ -91,7 +91,7 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
           aria-hidden="true"
         />
 
-        {/* Imagem de Capa do Painel do Início (lado direito) — Enquadramento exibindo ambos os advogados e alinhando a maleta à borda direita */}
+        {/* Imagem de Capa do Painel do Início (imagem inteira) */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
           <img
             src={heroEstudanteImg}
@@ -100,42 +100,12 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            className="absolute top-0 bottom-0 right-0 h-full w-auto max-w-none object-contain object-right select-none translate-x-[17%] sm:translate-x-[10%] md:translate-x-0"
+            className="w-full h-full object-cover object-center sm:object-right select-none"
           />
         </div>
 
-        {/* Overlay amarelo com gradiente e sombra diagonal dupla (mesmo formato da divisória do painel de referência) */}
-        <div
-          className="absolute inset-0 z-[1] pointer-events-none"
-          style={{ filter: 'drop-shadow(25px 0 25px rgba(0,0,0,0.8)) drop-shadow(8px 0 10px rgba(0,0,0,0.95))' }}
-        >
-          <div
-            className="absolute inset-0 overflow-hidden"
-            style={{ clipPath: 'polygon(0 0, 44% 0, 34% 100%, 0% 100%)' }}
-          >
-            <div
-              className="absolute inset-0"
-              style={{
-                background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 55%, hsl(var(--primary)) 100%)',
-              }}
-            />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,180,180,0.22),transparent_60%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.5),transparent_65%)]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-
-            {/* Motifs jurídicos clássicos */}
-            <HeroMotifs />
-
-            {/* Grid Pattern Background */}
-            <div
-              className="absolute inset-0 opacity-10"
-              style={{
-                backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px)',
-                backgroundSize: '24px 24px',
-              }}
-            />
-          </div>
-        </div>
+        {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
+        <HeroAnimatedWave colorScheme="red" />
 
         {/* Botões de Notificação e Menu flutuantes no topo direito */}
         <header className="absolute top-0 right-0 left-0 z-20 pt-[calc(0.75rem+var(--sai-top,var(--sai-top)))] md:pt-[calc(1rem+var(--sai-top,var(--sai-top)))] lg:pt-[calc(1.5rem+var(--sai-top,var(--sai-top)))] pointer-events-none">

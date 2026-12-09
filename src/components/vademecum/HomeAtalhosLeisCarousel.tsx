@@ -413,9 +413,6 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
             <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
             <span className="truncate">Em Alta</span>
           </h3>
-          <p className="font-body text-muted-foreground text-[12.5px] leading-snug ml-3 truncate">
-            Meus atalhos de leis mais consultadas
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -464,9 +461,9 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
               setModalOpen(true);
             }}
             aria-label="Ver todas as leis em alta"
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-card hover:bg-neutral-800 px-3.5 py-1.5 text-[12px] font-semibold text-foreground active:scale-[0.96] transition-all shadow-sm cursor-pointer"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary hover:bg-primary/90 px-3.5 py-1.5 text-[12px] font-semibold text-primary-foreground active:scale-[0.96] transition-all shadow-sm cursor-pointer"
           >
-            <TrendingUp className="w-3.5 h-3.5 text-primary" />
+            <TrendingUp className="w-3.5 h-3.5 text-primary-foreground" />
             <span>Ver todos</span>
           </button>
         </div>
