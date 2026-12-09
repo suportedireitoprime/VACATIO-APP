@@ -715,24 +715,14 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
             {/* Rodapé dinâmico: Teclado Numérico 1–9/0 OU Barra de digitação Palavra-chave */}
             {!(inputMode === 'numero' && hasQuery && numericSubmitted) && (
             <div className="relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F] px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))]">
-              {recentLeis.length > 0 && !hasQuery && (
-                <div className="max-w-xl mx-auto w-full mb-2.5">
-                  <p className="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45">
-                    Pesquisadas por último
+              {!hasQuery && inputMode === 'numero' && (
+                <div className="max-w-md mx-auto w-full mb-3 text-center px-2">
+                  <p className="font-display font-bold text-[14px] text-white leading-tight">
+                    Qual artigo você procura?
                   </p>
-                  <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
-                    {recentLeis.map((lei) => (
-                      <button
-                        key={lei.id}
-                        type="button"
-                        onClick={() => emitSelect(lei)}
-                        className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1C1C1E] border border-white/15 text-[12px] font-semibold text-white/90 hover:bg-[#252528] active:scale-95 transition-transform cursor-pointer"
-                      >
-                        <Clock className="w-3.5 h-3.5 text-primary" />
-                        <span>{lei.sigla || lei.nome}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <p className="font-body text-[11.5px] text-white/55 mt-0.5">
+                    Digite o número abaixo (ex.: 5, 121, 927) para buscar em todas as leis
+                  </p>
                 </div>
               )}
               {inputMode === 'numero' && hasQuery && (
