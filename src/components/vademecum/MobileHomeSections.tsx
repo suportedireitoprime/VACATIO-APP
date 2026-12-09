@@ -630,8 +630,8 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   return (
     <div className="space-y-6 pt-2">
 
-      {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida sem bordas laterais + Continuar onde você parou integrado */}
-      <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-4 space-y-2.5 bg-[#141416]">
+      {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida + degradê vermelho→cinza→preto + Continuar onde você parou */}
+      <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-5 space-y-2.5 bg-gradient-to-b from-[#4A121C] via-[#18181B] via-65% to-transparent">
         <div className="pointer-events-none opacity-45">
           <HeroAnimatedWave themeColor="#52525B" />
         </div>
@@ -702,21 +702,22 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         })()}
       </div>
 
-      {/* Bloco #09 — Mais Usados no Dia a Dia (4x2) */}
+      {/* Bloco #09 — Mais Acessados (4x2) */}
       <div>
         <div className="flex items-center justify-between mb-2.5 px-1">
-          <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70">
-            Mais Usados no Dia a Dia
-          </p>
+          <h3 className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2">
+            <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
+            <span className="truncate">Mais Acessados</span>
+          </h3>
         </div>
         <div className="grid grid-cols-4 gap-2.5">
           {[
             { sigla: 'CF/88', area: 'Constitucional', cor: '#10B981', to: '/legislacao/constituicao/constituicao-federal' },
-            { sigla: 'CPC', area: 'Processual Civil', cor: '#2563EB', to: '/legislacao/codigo/codigo-de-processo-civil' },
+            { sigla: 'CPC', area: 'Proc. Civil', cor: '#2563EB', to: '/legislacao/codigo/codigo-de-processo-civil' },
             { sigla: 'CC', area: 'Civil', cor: '#3B82F6', to: '/legislacao/codigo/codigo-civil' },
             { sigla: 'CP', area: 'Penal', cor: '#DC2626', to: '/legislacao/codigo/codigo-penal' },
             { sigla: 'CLT', area: 'Trabalho', cor: '#0D9488', to: '/legislacao/codigo/clt' },
-            { sigla: 'CPP', area: 'Processual Penal', cor: '#E11D48', to: '/legislacao/codigo/codigo-de-processo-penal' },
+            { sigla: 'CPP', area: 'Proc. Penal', cor: '#E11D48', to: '/legislacao/codigo/codigo-de-processo-penal' },
             { sigla: 'CTN', area: 'Tributário', cor: '#D97706', to: '/legislacao/codigo/codigo-tributario-nacional' },
             { sigla: 'CDC', area: 'Consumidor', cor: '#0284C7', to: '/legislacao/codigo/codigo-de-defesa-do-consumidor' },
           ].map((item) => (
@@ -743,9 +744,10 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
       {/* Explorar Catálogo (Carrossel 2 páginas com indicadores + Ver todos) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70">
-            Explorar Catálogo
-          </p>
+          <h3 className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2">
+            <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
+            <span className="truncate">Explorar Catálogo</span>
+          </h3>
           <button
             type="button"
             onClick={() => setCatalogoSheetOpen(true)}
