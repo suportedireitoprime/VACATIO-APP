@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, memo } from 'react';
+import HeroAnimatedWave from './HeroAnimatedWave';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -627,16 +628,19 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   return (
     <div className="space-y-6 pt-2">
 
-      {/* Bloco #01 — Busca First (Spotlight) com degradê preto ↔ cinza nas laterais */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0D0D0F] via-[#1C1C1E] to-[#0D0D0F] border border-white/10 p-4 space-y-3 shadow-lg">
-        <h2 className="font-display text-lg sm:text-xl font-bold text-white leading-tight uppercase">
+      {/* Bloco #01 — Busca First (Spotlight) com onda cinza animada nas laterais */}
+      <div className="relative overflow-hidden rounded-3xl bg-[#141416] border border-white/10 p-4 space-y-3 shadow-lg">
+        <div className="pointer-events-none opacity-45">
+          <HeroAnimatedWave themeColor="#52525B" />
+        </div>
+        <h2 className="relative z-10 font-display text-lg sm:text-xl font-bold text-white leading-tight uppercase">
           O que você quer consultar agora?
         </h2>
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('vacatio:open-search'))}
           aria-label="Pesquisar leis, artigos ou temas"
-          className="w-full flex items-center gap-3 rounded-full bg-[#0D0D0F] border border-white/15 px-3.5 py-3 text-left hover:border-white/25 active:scale-[0.98] transition-all cursor-pointer"
+          className="relative z-10 w-full flex items-center gap-3 rounded-full bg-[#0D0D0F]/95 border border-white/15 px-3.5 py-3 text-left hover:border-white/25 active:scale-[0.98] transition-all cursor-pointer"
         >
           <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
             <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
@@ -742,7 +746,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               key={c.nome}
               type="button"
               onClick={() => navigate(c.to)}
-              className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 text-[13px] font-semibold text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+              className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-body text-[13px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
             >
               <span>{c.nome}</span>
               <ChevronRight className="w-3.5 h-3.5 text-white/40" />
