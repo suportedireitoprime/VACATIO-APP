@@ -693,6 +693,26 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
             {/* Rodapé dinâmico: Teclado Numérico 1–9/0 OU Barra de digitação Palavra-chave */}
             <div className="relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F] px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))]">
+              {recentLeis.length > 0 && !hasQuery && (
+                <div className="max-w-xl mx-auto w-full mb-2.5">
+                  <p className="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45">
+                    Pesquisadas por último
+                  </p>
+                  <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
+                    {recentLeis.map((lei) => (
+                      <button
+                        key={lei.id}
+                        type="button"
+                        onClick={() => emitSelect(lei)}
+                        className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1C1C1E] border border-white/15 text-[12px] font-semibold text-white/90 hover:bg-[#252528] active:scale-95 transition-transform cursor-pointer"
+                      >
+                        <Clock className="w-3.5 h-3.5 text-primary" />
+                        <span>{lei.sigla || lei.nome}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {inputMode === 'numero' ? (
                 <SearchNumericKeypad
                   value={query}
@@ -700,28 +720,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                   onSubmit={handleNumericSubmit}
                 />
               ) : (
-                <>
-                  {recentLeis.length > 0 && !hasQuery && (
-                    <div className="max-w-xl mx-auto w-full mb-2.5">
-                      <p className="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45">
-                        Pesquisadas por último
-                      </p>
-                      <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
-                        {recentLeis.map((lei) => (
-                          <button
-                            key={lei.id}
-                            type="button"
-                            onClick={() => emitSelect(lei)}
-                            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1C1C1E] border border-white/15 text-[12px] font-semibold text-white/90 hover:bg-[#252528] active:scale-95 transition-transform cursor-pointer"
-                          >
-                            <Clock className="w-3.5 h-3.5 text-primary" />
-                            <span>{lei.sigla || lei.nome}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <div className="max-w-xl mx-auto w-full flex items-center gap-2.5">
+                <div className="max-w-xl mx-auto w-full flex items-center gap-2.5">
                     <div className="relative flex-1 min-w-0">
                       <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60" />
                       <input
@@ -756,7 +755,6 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                       {voice.listening ? <MicOff className="w-5 h-5" strokeWidth={2.4} /> : <Mic className="w-5 h-5" strokeWidth={2.4} />}
                     </button>
                   </div>
-                </>
               )}
             </div>
           </motion.div>
