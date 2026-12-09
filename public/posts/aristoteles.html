@@ -43,11 +43,11 @@
       html,body{ height:100%; }
       body{
         margin:0; font-family:"Inter",system-ui,sans-serif; color:var(--ink);
-        background:var(--page-bg); min-height:100dvh; display:flex; flex-direction:column;
-        -webkit-tap-highlight-color:transparent; overflow-x:hidden;
+        background:var(--page-bg); height:100dvh; display:flex; flex-direction:column;
+        -webkit-tap-highlight-color:transparent; overflow:hidden;
       }
       @media (prefers-color-scheme: dark){ body{ color:#f3ead3; } }
-      .app{ flex:1; display:flex; flex-direction:column; width:100%; max-width:1120px; margin:0 auto; padding:10px 14px 0; --wmin:calc((100dvh - 268px) * 0.8); }
+      .app{ flex:1; height:100%; overflow:hidden; display:flex; flex-direction:column; width:100%; max-width:1120px; margin:0 auto; padding:6px 12px 6px; --wmin:calc((100dvh - 210px) * 0.8); }
 
       /* ---------- top bar ---------- */
       .topbar{ display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
@@ -58,14 +58,14 @@
       @media (prefers-color-scheme: dark){ .pill-btn.on{ background:var(--gold); color:#241a04; } }
 
       /* ---------- counter + progress ---------- */
-      .counter-row{ display:flex; align-items:center; gap:14px; margin:12px auto 2px; width:min(100%, 470px, var(--wmin, 470px)); }
+      .counter-row{ display:flex; align-items:center; gap:14px; margin:6px auto 2px; width:min(100%, 470px, var(--wmin, 470px)); }
       .counter{ font:800 .95rem "Inter",sans-serif; letter-spacing:.04em; white-space:nowrap; font-variant-numeric:tabular-nums; }
       .counter small{ color:var(--muted); font-weight:600; }
       .progress{ flex:1; height:6px; border-radius:99px; background:var(--trackbg); overflow:hidden; }
       #progressFill{ height:100%; width:6%; border-radius:99px; background:linear-gradient(90deg,var(--gold),var(--terra)); transition:width .55s cubic-bezier(.22,.9,.26,1); }
 
       /* ---------- stage ---------- */
-      .stage{ position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:10px; padding:10px 0 4px; min-height:0; }
+      .stage{ position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:10px; padding:4px 0; min-height:0; }
       .viewport{
         position:relative; overflow:hidden; border-radius:26px; flex:none;
         width:min(94vw, 470px, var(--wmin, 94vw));
@@ -87,7 +87,7 @@
       }
 
       /* ---------- action bar ---------- */
-      .actionbar{ display:flex; align-items:center; gap:6px; padding:8px 2px 2px; width:min(100%, 470px, var(--wmin, 470px)); margin:0 auto; }
+      .actionbar{ display:flex; align-items:center; gap:6px; padding:4px 2px 0; width:min(100%, 470px, var(--wmin, 470px)); margin:0 auto; }
       .act-btn{ width:46px; height:46px; border-radius:50%; border:0; background:transparent; color:inherit; cursor:pointer; display:grid; place-items:center; padding:0; }
       .act-btn svg{ width:27px; height:27px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
       .act-btn.save-pill{ width:auto; height:44px; border-radius:99px; display:inline-flex; align-items:center; gap:8px; padding:0 18px 0 14px; font:inherit; font-weight:700; font-size:.95rem; background:var(--panel); border:1px solid var(--panel-line); box-shadow:var(--bar-shadow); }
@@ -98,7 +98,7 @@
       .dots{ flex:1; display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:nowrap; }
       .dot{ width:6px; height:6px; border-radius:99px; background:currentColor; opacity:.28; transition:all .35s; }
       .dot.on{ opacity:1; width:20px; background:var(--gold); }
-      .hint{ text-align:center; color:var(--muted); font-size:.86rem; font-weight:600; margin:4px 0 12px; }
+      .hint{ text-align:center; color:var(--muted); font-size:.78rem; font-weight:600; margin:2px 0 4px; }
 
       /* ---------- cards ---------- */
       .card{ flex:0 0 100%; position:relative; overflow:hidden; container-type:inline-size; font-size:16px; }
