@@ -684,7 +684,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               >
                 {item.sigla}
               </div>
-              <span className="text-[10px] text-white/75 truncate w-full text-center">
+              <span className="text-[11.5px] sm:text-xs font-medium text-white/80 truncate w-full text-center">
                 {item.area}
               </span>
             </button>
