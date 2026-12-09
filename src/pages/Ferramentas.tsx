@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { BookOpen, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { lazy, Suspense, useState } from 'react';
 import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
@@ -33,8 +33,16 @@ const Ferramentas = () => {
   const itemOffline = DESKTOP_TOOLS_FLAT.find(t => t.id === 'offline');
   const itemAudioLeis = DESKTOP_TOOLS_FLAT.find(t => t.id === 'audio-leis');
   const itemAudioaulas = DESKTOP_TOOLS_FLAT.find(t => t.id === 'audioaulas');
-  
-  const primaryTools = [itemBiblioteca, itemDicionario, itemBoletins, itemOffline, itemAudioLeis, itemAudioaulas].filter(Boolean);
+  const itemBlog = DESKTOP_TOOLS_FLAT.find(t => t.id === 'blog') ?? {
+    id: 'blog',
+    label: 'Blog Jurídico',
+    description: 'Artigos e análises completas sobre o Direito',
+    route: '/blog',
+    icon: BookOpen,
+    color: '#E11D48',
+  };
+
+  const primaryTools = [itemBiblioteca, itemDicionario, itemBoletins, itemOffline, itemAudioLeis, itemAudioaulas, itemBlog].filter(Boolean);
 
   const toolsList = (
     <div className="space-y-6">

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { leiPath } from '@/lib/legislacaoSlugs';
 import HomeAtalhosLeisCarousel from './HomeAtalhosLeisCarousel';
-import HomeBlogSection from './home/HomeBlogSection';
+import HomeAreasDireitoSection from './home/HomeAreasDireitoSection';
 import HomeExplorarCatalogo from './home/HomeExplorarCatalogo';
 import HomeMaisAcessadosGrid from './home/HomeMaisAcessadosGrid';
 import HomeSearchSpotlight from './home/HomeSearchSpotlight';
@@ -54,7 +54,7 @@ const MobileHomeSections = (_props: MobileHomeSectionsProps = {}) => {
       <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
       <div className="cv-auto">
-        <HomeBlogSection />
+        <HomeAreasDireitoSection />
       </div>
     </div>
   );
