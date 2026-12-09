@@ -505,6 +505,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
 
   // #41 — Continuar Leitura: inicialização síncrona imediata (zero layout shift na abertura)
   const [ultimaLei, setUltimaLei] = useState<ReturnType<typeof getRecentes>[0] | null>(resolveUltimaLeiSnapshot);
+  const [catalogoPage, setCatalogoPage] = useState<0 | 1>(0);
   useEffect(() => {
     const carregarUltima = () => {
       setUltimaLei(resolveUltimaLeiSnapshot());
@@ -724,29 +725,60 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         </div>
       </div>
 
-      {/* Explorar Catálogo */}
+      {/* Explorar Catálogo (Carrossel 2 páginas com indicadores) */}
       <div className="space-y-2.5">
         <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70 px-1">
           Explorar Catálogo
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const page = el.scrollLeft > el.clientWidth * 0.4 ? 1 : 0;
+            if (page !== catalogoPage) setCatalogoPage(page);
+          }}
+          className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3"
+        >
           {[
-            { nome: 'Constituição', to: '/legislacao/constituicao' },
-            { nome: 'Códigos', to: '/legislacao/codigo' },
-            { nome: 'Estatutos', to: '/legislacao/estatuto' },
-            { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial' },
-            { nome: 'Súmulas', to: '/jurisprudencia' },
-            { nome: 'OAB', to: '/legislacao/oab' },
-          ].map((c) => (
-            <button
-              key={c.nome}
-              type="button"
-              onClick={() => navigate(c.to)}
-              className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-body text-[13px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <span>{c.nome}</span>
-              <ChevronRight className="w-3.5 h-3.5 text-white/40" />
-            </button>
+            [
+              { nome: 'Constituição', to: '/legislacao/constituicao' },
+              { nome: 'Códigos', to: '/legislacao/codigo' },
+              { nome: 'Estatutos', to: '/legislacao/estatuto' },
+              { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial' },
+              { nome: 'Súmulas', to: '/jurisprudencia' },
+              { nome: 'OAB', to: '/legislacao/oab' },
+            ],
+            [
+              { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria' },
+              { nome: 'Complementares', to: '/legislacao/lei-complementar' },
+              { nome: 'Decretos', to: '/legislacao/decreto' },
+              { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei' },
+              { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria' },
+              { nome: 'Leis Especiais', to: '/legislacao/lei-especial' },
+            ],
+          ].map((pagina, pIdx) => (
+            <div key={pIdx} className="w-full shrink-0 snap-start grid grid-cols-2 gap-2">
+              {pagina.map((c) => (
+                <button
+                  key={c.nome}
+                  type="button"
+                  onClick={() => navigate(c.to)}
+                  className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-body text-[13px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <span className="truncate">{c.nome}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-white/40 shrink-0" />
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center justify-center gap-1.5 pt-0.5">
+          {[0, 1].map((idx) => (
+            <span
+              key={idx}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                catalogoPage === idx ? 'w-5 bg-primary' : 'w-1.5 bg-white/30'
+              }`}
+            />
           ))}
         </div>
       </div>
