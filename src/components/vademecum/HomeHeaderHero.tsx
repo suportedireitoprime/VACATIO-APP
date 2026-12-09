@@ -101,13 +101,13 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
         {/* Imagem de Capa do Painel do Início (imagem inteira) */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
           <img
-            src="/images/hero-themis-v2.jpg"
+            src="/images/hero-themis-v3.jpg"
             alt=""
             aria-hidden="true"
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            className="w-full h-full object-cover object-right-top scale-[1.08] -translate-x-6 select-none"
+            className="w-full h-full object-cover object-right-top select-none"
           />
         </div>
 
@@ -135,17 +135,17 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
             className="absolute -bottom-8 right-[14%] w-40 h-60 bg-gradient-to-t from-[#f59e0b]/35 via-[#e61942]/20 to-transparent -rotate-[18deg] blur-xl"
           />
 
-          {/* Ícones jurídicos sutis subindo no brilho da base */}
+          {/* Ícones jurídicos bem visíveis e chamativos subindo no brilho da base */}
           {[
-            { Icon: Scale, left: '16%', delay: 0.2, dur: 6.0, size: 18, color: 'rgba(253, 164, 175, 0.35)' },
-            { Icon: Gavel, left: '42%', delay: 1.8, dur: 6.8, size: 16, color: 'rgba(251, 191, 36, 0.32)' },
-            { Icon: Landmark, left: '64%', delay: 0.9, dur: 6.4, size: 17, color: 'rgba(253, 164, 175, 0.30)' },
-            { Icon: ScrollText, left: '84%', delay: 2.5, dur: 7.0, size: 16, color: 'rgba(251, 191, 36, 0.28)' },
+            { Icon: Scale, left: '14%', delay: 0.2, dur: 5.5, size: 28, color: '#ff4d6d' },
+            { Icon: Gavel, left: '40%', delay: 1.5, dur: 6.2, size: 26, color: '#fbbf24' },
+            { Icon: Landmark, left: '62%', delay: 0.8, dur: 5.8, size: 28, color: '#fda4af' },
+            { Icon: ScrollText, left: '84%', delay: 2.1, dur: 6.4, size: 26, color: '#fbbf24' },
           ].map(({ Icon, left, delay, dur, size, color }, idx) => (
             <motion.div
               key={`legal-icon-${idx}`}
-              initial={{ y: 16, opacity: 0, rotate: -6 }}
-              animate={{ y: [-2, -72], opacity: [0, 0.85, 0], rotate: [-6, 6] }}
+              initial={{ y: 18, opacity: 0, rotate: -8, scale: 0.85 }}
+              animate={{ y: [-2, -88], opacity: [0, 0.95, 0], rotate: [-8, 8], scale: [0.85, 1.05, 0.95] }}
               transition={{
                 duration: dur,
                 delay,
@@ -156,11 +156,11 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
                 left,
                 bottom: '8px',
                 color,
-                filter: 'drop-shadow(0 0 8px rgba(230,25,66,0.55))',
+                filter: `drop-shadow(0 0 12px ${color})`,
               }}
               className="absolute"
             >
-              <Icon style={{ width: size, height: size }} strokeWidth={1.6} />
+              <Icon style={{ width: size, height: size }} strokeWidth={2} />
             </motion.div>
           ))}
 

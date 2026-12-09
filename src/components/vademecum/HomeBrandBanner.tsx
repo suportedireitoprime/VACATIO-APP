@@ -40,7 +40,7 @@ const HomeBrandBanner = ({ perfilLabel }: HomeBrandBannerProps) => {
       <div className="mt-2.5 flex items-center text-left gap-2 w-full justify-center">
         <div className="w-[2px] h-7 bg-white/40 rounded-full shrink-0" />
         <p className="font-serif italic text-white/80 text-[11px] sm:text-[12px] leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-          Consulte as leis,<br />domine o Direito.
+          A força da lei<br />na palma da sua mão.
         </p>
       </div>
     </div>

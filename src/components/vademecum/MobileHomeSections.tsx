@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useCallback, useMemo, memo } from 'react';
+import { useState, useEffect, useCallback, useMemo, memo } from 'react';
 import HeroAnimatedWave from './HeroAnimatedWave';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -634,8 +634,62 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
 
       {/* Bloco #01 â€” Busca First (Spotlight) com onda cinza fluida */}
       <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-5 space-y-2.5 bg-[#141416]">
-        <div className="pointer-events-none opacity-90">
-          <HeroAnimatedWave themeColor="#71717A" />
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white/10 via-white/5 to-transparent" />
+          <motion.div
+            animate={{ opacity: [0.35, 0.75, 0.35], scaleX: [0.95, 1.05, 0.95] }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute inset-x-6 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/50 to-transparent shadow-[0_0_16px_3px_rgba(255,255,255,0.25)]"
+          />
+          <motion.div
+            animate={{ opacity: [0.15, 0.35, 0.15], x: [-12, 12, -12] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-8 left-[12%] w-36 h-52 bg-gradient-to-t from-white/15 via-white/5 to-transparent rotate-[20deg] blur-xl"
+          />
+          <motion.div
+            animate={{ opacity: [0.12, 0.3, 0.12], x: [10, -10, 10] }}
+            transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-8 right-[16%] w-32 h-48 bg-gradient-to-t from-zinc-300/15 via-white/5 to-transparent -rotate-[18deg] blur-xl"
+          />
+          {[
+            { Icon: Scale, left: '15%', delay: 0.3, dur: 5.8, size: 24, color: 'rgba(228, 228, 231, 0.45)' },
+            { Icon: Gavel, left: '48%', delay: 1.6, dur: 6.4, size: 22, color: 'rgba(212, 212, 216, 0.4)' },
+            { Icon: Landmark, left: '80%', delay: 0.9, dur: 6.0, size: 24, color: 'rgba(228, 228, 231, 0.42)' },
+          ].map(({ Icon, left, delay, dur, size, color }, idx) => (
+            <motion.div
+              key={`search-legal-icon-${idx}`}
+              initial={{ y: 16, opacity: 0, rotate: -6 }}
+              animate={{ y: [-2, -78], opacity: [0, 0.85, 0], rotate: [-6, 6] }}
+              transition={{ duration: dur, delay, repeat: Infinity, ease: 'easeOut' }}
+              style={{ left, bottom: '6px', color, filter: 'drop-shadow(0 0 8px rgba(255,255,255,0.3))' }}
+              className="absolute"
+            >
+              <Icon style={{ width: size, height: size }} strokeWidth={1.8} />
+            </motion.div>
+          ))}
+          {[
+            { left: '18%', size: 3.5, delay: 0.2, dur: 4.0 },
+            { left: '36%', size: 3, delay: 1.1, dur: 4.6 },
+            { left: '58%', size: 3.5, delay: 0.6, dur: 4.2 },
+            { left: '74%', size: 3, delay: 1.7, dur: 4.8 },
+            { left: '88%', size: 2.5, delay: 0.9, dur: 4.3 },
+          ].map((p, idx) => (
+            <motion.span
+              key={`search-ember-${idx}`}
+              initial={{ y: 16, opacity: 0 }}
+              animate={{ y: [-4, -90], opacity: [0, 0.85, 0] }}
+              transition={{ duration: p.dur, delay: p.delay, repeat: Infinity, ease: 'easeOut' }}
+              style={{
+                left: p.left,
+                bottom: '4px',
+                width: p.size,
+                height: p.size,
+                backgroundColor: '#e4e4e7',
+                boxShadow: '0 0 8px 2px rgba(255,255,255,0.45)',
+              }}
+              className="absolute rounded-full"
+            />
+          ))}
         </div>
         <h2 className="relative z-10 font-display text-lg sm:text-xl font-bold text-white leading-tight uppercase">
           O que vocÃª quer consultar agora?
@@ -681,10 +735,13 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               className="flex flex-col items-center gap-1.5 group active:scale-95 transition-transform cursor-pointer"
             >
               <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center text-xs font-black text-white shadow-md border border-white/15 group-hover:brightness-110 transition-all"
-                style={{ backgroundColor: item.cor }}
+                className="relative w-14 h-14 rounded-2xl flex items-center justify-center text-xs font-black text-white shadow-[0_8px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] border border-white/20 overflow-hidden group-hover:brightness-110 transition-all"
+                style={{
+                  background: `linear-gradient(145deg, ${item.cor}, ${shade(item.cor, -0.32)})`,
+                }}
               >
-                {item.sigla}
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
+                <span className="relative z-10 drop-shadow-sm tracking-tight">{item.sigla}</span>
               </div>
               <span className="text-[11.5px] sm:text-xs font-medium text-white/80 truncate w-full text-center">
                 {item.area}
