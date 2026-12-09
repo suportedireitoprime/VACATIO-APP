@@ -389,7 +389,36 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
         }`}
       >
         <div className="relative z-10 grid grid-cols-5 items-center px-2 py-2.5">
-          {/* 1. Leis */}
+          {/* 1. Feed (Notícias Jurídicas) */}
+          {(() => {
+            const active = path.startsWith("/noticias");
+            return (
+              <button
+                onClick={() => {
+                  haptic.selection();
+                  navigate("/noticias");
+                }}
+                data-track="bottom_nav_click"
+                data-track-destino="feed"
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
+                  active
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-white/75 hover:text-white"
+                }`}
+                aria-label="Feed"
+              >
+                <Newspaper
+                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
+                  strokeWidth={active ? 2.2 : 1.7}
+                />
+                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                  Feed
+                </span>
+              </button>
+            );
+          })()}
+
+          {/* 2. Leis (selecionado por padrão no início) */}
           {(() => {
             const active = path === "/" || path.startsWith("/legislacao");
             return (
@@ -400,7 +429,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="leis"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-white/75 hover:text-white"
@@ -418,7 +447,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             );
           })()}
 
-          {/* 2. Biblioteca */}
+          {/* 3. Biblioteca */}
           {(() => {
             const active = path.startsWith("/biblioteca");
             return (
@@ -429,7 +458,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="biblioteca"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-white/75 hover:text-white"
@@ -447,35 +476,6 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             );
           })()}
 
-          {/* 3. Em áudio */}
-          {(() => {
-            const active = path.startsWith("/audio");
-            return (
-              <button
-                onClick={() => {
-                  haptic.selection();
-                  navigate("/audio-leis");
-                }}
-                data-track="bottom_nav_click"
-                data-track-destino="em-audio"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
-                  active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-white/75 hover:text-white"
-                }`}
-                aria-label="Em áudio"
-              >
-                <Headphones
-                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
-                  strokeWidth={active ? 2.2 : 1.7}
-                />
-                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
-                  Em áudio
-                </span>
-              </button>
-            );
-          })()}
-
           {/* 4. Chat */}
           <button
             onClick={() => {
@@ -484,7 +484,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             }}
             data-track="bottom_nav_click"
             data-track-destino="chat"
-            className="flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 text-white/75 hover:text-white"
+            className="flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 text-white/75 hover:text-white"
             aria-label="Chat"
           >
             <MessageCircle className="w-6 h-6" strokeWidth={1.7} />
@@ -493,9 +493,9 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             </span>
           </button>
 
-          {/* 5. Ferramentas */}
+          {/* 5. Ferramentas (inclui Áudio Leis e Audioaulas) */}
           {(() => {
-            const active = path.startsWith("/ferramentas");
+            const active = path.startsWith("/ferramentas") || path.startsWith("/audio");
             return (
               <button
                 onClick={() => {
@@ -504,7 +504,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="ferramentas"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-white/75 hover:text-white"

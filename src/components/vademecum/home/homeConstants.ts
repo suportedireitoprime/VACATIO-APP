@@ -29,7 +29,7 @@ export interface CatalogoItem {
 }
 
 export const MAIS_ACESSADOS_ITEMS: readonly MaisAcessadoItem[] = [
-  { sigla: 'CF/88', area: 'Constitucional', cor: '#10B981', to: '/legislacao/constituicao/constituicao-federal' },
+  { sigla: 'CF/88', area: 'Constituição', cor: '#10B981', to: '/legislacao/constituicao/constituicao-federal' },
   { sigla: 'CPC', area: 'Proc. Civil', cor: '#2563EB', to: '/legislacao/codigo/codigo-de-processo-civil' },
   { sigla: 'CC', area: 'Civil', cor: '#3B82F6', to: '/legislacao/codigo/codigo-civil' },
   { sigla: 'CLT', area: 'Trabalho', cor: '#0D9488', to: '/legislacao/codigo/clt' },
