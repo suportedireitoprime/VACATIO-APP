@@ -46,9 +46,9 @@ const Feed = () => {
   };
 
   return (
-    <main className="min-h-dvh bg-[#0B0B0D] pb-[calc(6.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
+    <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-[calc(6.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
       {/* Cabeçalho compacto do Feed */}
-      <header className="sticky top-0 z-20 bg-[#0B0B0D]/90 backdrop-blur-md border-b border-white/10 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3">
+      <header className="sticky top-0 z-40 bg-[#0B0B0D]/90 backdrop-blur-md border-b border-white/10 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
