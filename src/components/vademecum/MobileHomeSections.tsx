@@ -739,7 +739,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                   key={c.nome}
                   type="button"
                   onClick={() => navigate(c.to)}
-                  className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-body text-[13px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+                  className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[13.5px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <span className="truncate">{c.nome}</span>
                   <ChevronRight className="w-3.5 h-3.5 text-white/40 shrink-0" />
@@ -818,7 +818,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                         setCatalogoSheetOpen(false);
                         navigate(c.to);
                       }}
-                      className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-body text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
+                      className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
