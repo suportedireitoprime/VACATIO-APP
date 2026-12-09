@@ -706,8 +706,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
             transition={{ duration: 1.15, delay: 0.25, ease: 'easeInOut' }}
             className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
           />
-          className="relative z-10 w-full flex items-center gap-3 rounded-full bg-[#0D0D0F]/95 border border-white/15 px-3.5 py-3 text-left hover:border-white/25 active:scale-[0.98] transition-all cursor-pointer"
-        >
           <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
             <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
           </span>
