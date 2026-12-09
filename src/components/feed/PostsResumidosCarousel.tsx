@@ -9,11 +9,23 @@ interface PostsResumidosCarouselProps {
   onSelectPost: (post: PostResumido) => void;
 }
 
+const BUILTIN_POSTS: PostResumido[] = [
+  {
+    id: 'aristoteles',
+    drive_folder_id: '1vaxQwLUqwtWlUZdK09yV7vF8fupWTNGN',
+    titulo: 'Aristóteles — Filosofia do Direito',
+    capa_url: '/images/biblioteca-hero-philosopher.jpg',
+    slides: [],
+    total_slides: 10,
+    html_url: '/posts/aristoteles.html',
+  },
+];
+
 /**
  * Carrossel destacado de "Posts Resumidos" exibindo a primeira imagem de cada post.
  */
 const PostsResumidosCarousel = ({ onSelectPost }: PostsResumidosCarouselProps) => {
-  const { data: posts = [], isLoading } = useQuery({
+  const { data: remotePosts = [], isLoading } = useQuery({
     queryKey: ['posts-resumidos'],
     staleTime: 10 * 60 * 1000,
     queryFn: async () => {
@@ -25,6 +37,8 @@ const PostsResumidosCarousel = ({ onSelectPost }: PostsResumidosCarouselProps) =
       return data as PostResumido[];
     },
   });
+
+  const posts = remotePosts.length > 0 ? remotePosts : BUILTIN_POSTS;
 
   return (
     <section className="pt-2 pb-4">

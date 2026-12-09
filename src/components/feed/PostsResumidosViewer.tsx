@@ -9,6 +9,7 @@ export interface PostResumido {
   capa_url: string;
   slides: string[];
   total_slides: number;
+  html_url?: string;
 }
 
 interface PostsResumidosViewerProps {
@@ -18,6 +19,7 @@ interface PostsResumidosViewerProps {
 
 /**
  * Visualizador estilo carrossel do Instagram para passar os slides de um post.
+ * Suporta tanto posts em HTML autocontido (html_url via iframe) quanto arrays de imagens (slides).
  */
 const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -34,14 +36,40 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
     if (!post) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowRight') goTo(current + 1);
-      else if (e.key === 'ArrowLeft') goTo(current - 1);
+      else if (!post.html_url && e.key === 'ArrowRight') goTo(current + 1);
+      else if (!post.html_url && e.key === 'ArrowLeft') goTo(current - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [post, current]);
 
   if (!post) return null;
+
+  if (post.html_url) {
+    return (
+      <div className="fixed inset-0 z-[120] bg-black flex flex-col">
+        <header className="flex items-center justify-between gap-3 px-4 pt-[calc(0.65rem+var(--sai-top,0px))] pb-2.5 border-b border-white/10 bg-[#0B0B0D]">
+          <p className="font-display font-bold text-sm sm:text-base text-white truncate">
+            {post.titulo}
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar post"
+            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white shrink-0 active:scale-95 transition-transform cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </header>
+        <iframe
+          src={post.html_url}
+          title={post.titulo}
+          className="flex-1 w-full h-full border-0 bg-transparent"
+        />
+      </div>
+    );
+  }
+
   const slides = post.slides?.length ? post.slides : [post.capa_url];
 
   const goTo = (idx: number) => {
@@ -65,7 +93,6 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
 
   return (
     <div className="fixed inset-0 z-[120] bg-black/95 flex flex-col">
-      {/* Cabeçalho */}
       <header className="flex items-center justify-between gap-3 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3 border-b border-white/10">
         <div className="min-w-0">
           <p className="font-display font-bold text-sm sm:text-base text-white truncate">
@@ -85,7 +112,6 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
         </button>
       </header>
 
-      {/* Carrossel horizontal estilo Instagram */}
       <div className="relative flex-1 min-h-0 flex items-center justify-center">
         <div
           ref={trackRef}
@@ -108,7 +134,6 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
           ))}
         </div>
 
-        {/* Setas laterais (desktop / toque rápido) */}
         {current > 0 && (
           <button
             type="button"
@@ -131,7 +156,6 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
         )}
       </div>
 
-      {/* Bolinhas indicadoras estilo Instagram */}
       {slides.length > 1 && (
         <div className="flex items-center justify-center gap-1.5 py-4 pb-[calc(1rem+var(--sai-bottom,0px))]">
           {slides.map((_, i) => (
