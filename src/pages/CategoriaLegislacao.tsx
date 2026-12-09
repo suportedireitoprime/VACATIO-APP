@@ -2917,7 +2917,7 @@ const CategoriaLegislacao = () => {
 
               </div>
 
-              {/* Ações rápidas na base direita do painel (igual aos botões da Home): Favoritos e Anotações */}
+              {/* Ações rápidas na base direita do painel (igual aos 3 botões da Home): Favoritos, Anotações e Novidades */}
               <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
                 <button
                   type="button"
@@ -2936,6 +2936,15 @@ const CategoriaLegislacao = () => {
                   className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
                 >
                   <StickyNote className="w-6 h-6" strokeWidth={2.2} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOverlayPanel('novidades')}
+                  title="Novidades e Alterações"
+                  aria-label="Novidades e Alterações"
+                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
+                >
+                  <History className="w-6 h-6" strokeWidth={2.2} />
                 </button>
               </div>
             </div>
@@ -2988,7 +2997,7 @@ const CategoriaLegislacao = () => {
               </button>
             </div>
 
-            {/* Grade 4x2 com as 8 funções da lei (mesmo estilo de Dia a Dia) */}
+            {/* Grade de pastas com as funções da lei no lugar do card de Novidades */}
             <LawToolsGrid
               accentColor={leiAccent}
               onSelect={(tool) => {
@@ -3004,26 +3013,6 @@ const CategoriaLegislacao = () => {
             />
 
             <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
-
-            {/* NOVO CARROSSEL DE HISTÓRICO DE ATUALIZAÇÃO */}
-            <HistoricoAtualizacaoCarousel 
-              artigos={artigos} 
-              dbAlteracoes={dbAlteracoes} 
-              leiAccent={leiAccent} 
-              leiKey={selectedTabelaNome || selectedLeiId || initialLei?.tabela_nome || initialLei?.id || leiSlugParam || undefined}
-              onOpenNovidade={(item) => {
-                setOpenFromNovidades(true);
-                openArtigoWithRecent(item.artigo);
-                setOpenModInfo({
-                  tipo: item.tipo,
-                  referencia: item.referencia,
-                  leiNome: item.leiNome || selectedLeiNome,
-                  parteModificada: item.parteModificada,
-                  linhasModificadas: item.linhasModificadas || []
-                });
-              }} 
-              onViewAll={() => setOverlayPanel('novidades')}
-            />
 
 
             {/* CARROSSEL RECENTES */}
