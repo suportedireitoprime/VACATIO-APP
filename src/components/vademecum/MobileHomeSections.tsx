@@ -686,7 +686,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               key={c.nome}
               type="button"
               onClick={() => navigate(c.to)}
-              className="px-4 py-3 rounded-2xl bg-[#1C1C1E] border border-white/10 text-xs font-semibold text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+              className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 text-[13px] font-semibold text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
             >
               <span>{c.nome}</span>
               <ChevronRight className="w-3.5 h-3.5 text-white/40" />
@@ -751,7 +751,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               key={c.nome}
               type="button"
               onClick={() => navigate(c.to)}
-              className="px-4 py-3 rounded-2xl bg-[#1C1C1E] border border-white/10 text-xs font-semibold text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+              className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 text-[13px] font-semibold text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
             >
               <span>{c.nome}</span>
               <ChevronRight className="w-3.5 h-3.5 text-white/40" />
