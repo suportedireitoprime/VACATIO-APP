@@ -727,7 +727,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
             { sigla: 'CPP', area: 'Proc. Penal', cor: '#E11D48', to: '/legislacao/codigo/codigo-de-processo-penal' },
             { sigla: 'CTN', area: 'Tributário', cor: '#D97706', to: '/legislacao/codigo/codigo-tributario-nacional' },
             { sigla: 'CDC', area: 'Consumidor', cor: '#0284C7', to: '/legislacao/codigo/codigo-de-defesa-do-consumidor' },
-          ].map((item) => (
+          ].map((item, idx) => (
             <button
               key={item.sigla}
               type="button"
@@ -737,17 +737,31 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               <div
                 className="relative w-14 h-14 rounded-2xl flex items-center justify-center text-sm sm:text-base font-black text-white shadow-[0_8px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] border border-white/20 overflow-hidden group-hover:brightness-110 transition-all"
                 style={{
-                  background: `linear-gradient(145deg, ${item.cor}, ${shade(item.cor, -0.32)})`,
+                  background: `linear-gradient(155deg, ${shade(item.cor, 0.14)} 0%, ${item.cor} 48%, ${shade(item.cor, -0.45)} 100%)`,
                 }}
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
                 <span
-                  className="relative z-10 tracking-tight"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-5"
                   style={{
-                    textShadow:
-                      '-1px -1px 0 rgba(0,0,0,0.65), 1px -1px 0 rgba(0,0,0,0.65), -1px 1px 0 rgba(0,0,0,0.65), 1px 1px 0 rgba(0,0,0,0.65), 0 2px 4px rgba(0,0,0,0.75)',
+                    background: `linear-gradient(to top, ${shade(item.cor, 0.45)}66, transparent)`,
                   }}
-                >
+                />
+                <motion.span
+                  animate={{ y: [14, -26], opacity: [0, 0.65, 0] }}
+                  transition={{
+                    duration: 2.8 + (idx % 3) * 0.5,
+                    delay: idx * 0.25,
+                    repeat: Infinity,
+                    ease: 'easeOut',
+                  }}
+                  style={{
+                    backgroundColor: shade(item.cor, 0.65),
+                    boxShadow: `0 0 8px 2px ${shade(item.cor, 0.55)}`,
+                  }}
+                  className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
+                />
+                <span className="relative z-10 tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
                   {item.sigla}
                 </span>
               </div>
