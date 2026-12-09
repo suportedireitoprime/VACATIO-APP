@@ -105,6 +105,7 @@ const expandOrdinalArtigo = (text: string) =>
 const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   const [inputMode, setInputMode] = useState<InputMode>('numero');
   const [query, setQuery] = useState('');
+  const [numericSubmitted, setNumericSubmitted] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const [mode, setMode] = useState<SearchMode>('todos');
   const [vortexReady, setVortexReady] = useState(false);
@@ -146,6 +147,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     setQuery('');
     setMode('todos');
     setInputMode('numero');
+    setNumericSubmitted(false);
     const raf = requestAnimationFrame(() => setVortexReady(true));
     return () => cancelAnimationFrame(raf);
   }, [open]);
@@ -198,6 +200,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     haptic.selection();
     setInputMode(next);
     setQuery('');
+    setNumericSubmitted(false);
     setMode('todos');
     if (next === 'palavra') {
       // Foco seguro após renderização do campo de texto (evita resize jank)
@@ -349,10 +352,11 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   );
 
   const handleNumericSubmit = useCallback(() => {
-    if (artigoLeis.length > 0) {
-      openArtigoInLei(artigoLeis[0]);
+    if (query.trim().length > 0) {
+      haptic.selection();
+      setNumericSubmitted(true);
     }
-  }, [artigoLeis, openArtigoInLei]);
+  }, [query]);
 
   const formattedNumber = (() => {
     const d = query.trim();
@@ -500,32 +504,39 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
               {showTopOrbit && <SearchTopLeisOrbit leis={topOrbitLeis} onSelect={emitSelect} />}
 
-              {/* Resultados rápidos no modo Número (encaixados abaixo do buraco negro) */}
-              {inputMode === 'numero' && hasQuery && (
-                <div className="absolute inset-x-0 bottom-0 z-10 px-3 pb-2.5 pt-6 bg-gradient-to-t from-[#050507] via-[#050507]/90 to-transparent">
-                  <div className="max-w-xl mx-auto w-full">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55 mb-2 px-1">
-                      Abrir Art. {formattedNumber} em:
-                    </p>
-                    <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-0.5">
-                      {artigoLeis.slice(0, 12).map((lei) => (
-                        <button
-                          key={lei.id}
-                          type="button"
-                          onClick={() => openArtigoInLei(lei)}
-                          className="shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#141417]/95 border border-white/15 hover:border-primary/60 active:scale-95 transition-transform cursor-pointer touch-manipulation"
-                        >
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: lei.iconColor || '#e61942' }}
-                          />
-                          <span className="font-display font-bold text-[13px] text-white whitespace-nowrap">
-                            {lei.sigla || lei.nome}
-                          </span>
-                          <ChevronRight className="w-3.5 h-3.5 text-white/45" />
-                        </button>
-                      ))}
+              {/* Lista completa no modo Número após clicar em "Pesquisar" */}
+              {inputMode === 'numero' && hasQuery && numericSubmitted && (
+                <div className="absolute inset-0 overflow-y-auto px-3 pb-4 pt-3 z-10 bg-[#050507]/90">
+                  <div className="max-w-xl mx-auto w-full space-y-2">
+                    <div className="flex items-center justify-between px-1 pb-1">
+                      <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">
+                        Art. {formattedNumber} — Escolha a lei ({artigoLeis.length})
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setNumericSubmitted(false)}
+                        className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                      >
+                        Alterar número
+                      </button>
                     </div>
+                    {artigoLeis.map((lei) => (
+                      <button
+                        key={lei.id}
+                        type="button"
+                        onClick={() => openArtigoInLei(lei)}
+                        className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#121215]/95 border border-white/10 hover:border-primary/40 text-left active:scale-[0.99] transition-transform cursor-pointer"
+                      >
+                        <LeiIcon lei={lei} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[15px] font-semibold text-foreground truncate">
+                            Art. {formattedNumber} — {lei.nome}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
@@ -692,6 +703,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
             </div>
 
             {/* Rodapé dinâmico: Teclado Numérico 1–9/0 OU Barra de digitação Palavra-chave */}
+            {!(inputMode === 'numero' && hasQuery && numericSubmitted) && (
             <div className="relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F] px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))]">
               {recentLeis.length > 0 && !hasQuery && (
                 <div className="max-w-xl mx-auto w-full mb-2.5">
@@ -713,10 +725,25 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                   </div>
                 </div>
               )}
+              {inputMode === 'numero' && hasQuery && (
+                <div className="max-w-md mx-auto w-full mb-2.5">
+                  <button
+                    type="button"
+                    onClick={handleNumericSubmit}
+                    className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-display font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-primary/30 active:scale-[0.98] transition-transform cursor-pointer touch-manipulation"
+                  >
+                    <Search className="w-4 h-4" strokeWidth={2.5} />
+                    <span>Pesquisar Art. {formattedNumber}</span>
+                  </button>
+                </div>
+              )}
               {inputMode === 'numero' ? (
                 <SearchNumericKeypad
                   value={query}
-                  onChange={setQuery}
+                  onChange={(v) => {
+                    setNumericSubmitted(false);
+                    setQuery(v);
+                  }}
                   onSubmit={handleNumericSubmit}
                 />
               ) : (
@@ -757,6 +784,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                   </div>
               )}
             </div>
+            )}
           </motion.div>
         </>
       )}
