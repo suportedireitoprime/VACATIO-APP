@@ -758,6 +758,12 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                CATEGORIA_CARDS.find(c => c.id === activeTab)?.label || ''}
             </span>
           </h3>
+          <p className="font-body text-muted-foreground text-[12.5px] leading-snug ml-3 truncate mt-0.5">
+            {activeTab === 'categorias' && 'Constituição, Códigos, Estatutos e mais.'}
+            {activeTab === 'areas' && 'Penal, Civil, Constitucional e mais.'}
+            {activeTab === 'jurisprudencia' && 'Súmulas STF, STJ e Vinculantes.'}
+            {activeTab.startsWith('cat-') && CATEGORIA_CARDS.find(c => c.id === activeTab)?.sublabel}
+          </p>
         </div>
 
         <div className="h-[1.5px] bg-border/70 w-full mb-2" />
@@ -767,7 +773,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               key={c.id}
               icon={c.icon}
               label={c.label}
-              sublabel={c.sublabel}
               color={c.color}
               delay={i * 0.04}
               onClick={() => openCategory(c)}
@@ -782,7 +787,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               key={c.id}
               icon={c.icon}
               label={c.label}
-              sublabel={`${c.leiIds.length} leis disponíveis`}
               color={c.color}
               delay={i * 0.04}
               onClick={() => openCategory(c)}
@@ -797,7 +801,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               key={c.id}
               icon={c.icon}
               label={c.label}
-              sublabel={c.sublabel}
               color={c.color}
               delay={i * 0.04}
               onClick={() => openCategory(c)}
@@ -863,7 +866,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               key={c.id}
               icon={c.icon}
               label={c.label}
-              sublabel={c.sublabel}
               color={c.color}
               delay={i * 0.04}
               onClick={() => setJuriOpen(true)}
