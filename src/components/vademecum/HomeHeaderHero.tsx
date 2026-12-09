@@ -100,7 +100,7 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
         {/* Imagem de Capa do Painel do Início (imagem inteira) */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
           <img
-            src="/images/hero-themis.jpg"
+            src="/images/hero-themis-v2.jpg"
             alt=""
             aria-hidden="true"
             loading="eager"
@@ -110,8 +110,61 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
           />
         </div>
 
-        {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
-        <HeroAnimatedWave colorScheme="red" />
+        {/* Feixes de luz volumétricos, brasas luminosas e horizonte carmesim no lugar da onda */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-[5]">
+          {/* Brilho de horizonte carmesim na base */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#e61942]/45 via-[#870a20]/20 to-transparent"
+          />
+          <motion.div
+            animate={{ opacity: [0.45, 0.9, 0.45], scaleX: [0.96, 1.04, 0.96] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute inset-x-6 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#ff4d6d] to-transparent shadow-[0_0_18px_4px_rgba(230,25,66,0.65)]"
+          />
+
+          {/* Feixes de luz diagonais sutis */}
+          <motion.div
+            animate={{ opacity: [0.12, 0.28, 0.12], x: [-12, 12, -12] }}
+            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-10 left-[12%] w-40 h-56 bg-gradient-to-t from-[#e61942]/30 via-[#fb7185]/10 to-transparent rotate-[22deg] blur-xl"
+          />
+          <motion.div
+            animate={{ opacity: [0.1, 0.24, 0.1], x: [10, -10, 10] }}
+            transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-10 right-[18%] w-36 h-52 bg-gradient-to-t from-[#f59e0b]/20 via-[#e61942]/10 to-transparent -rotate-[18deg] blur-xl"
+          />
+
+          {/* Partículas / brasas luminosas subindo */}
+          {[
+            { left: '14%', size: 3, delay: 0, dur: 4.2, color: '#fda4af' },
+            { left: '28%', size: 2.5, delay: 1.1, dur: 5.0, color: '#fbbf24' },
+            { left: '44%', size: 3.5, delay: 0.6, dur: 4.6, color: '#fb7185' },
+            { left: '61%', size: 2.5, delay: 1.8, dur: 5.4, color: '#fde68a' },
+            { left: '76%', size: 3, delay: 0.9, dur: 4.4, color: '#fda4af' },
+            { left: '88%', size: 2, delay: 2.2, dur: 4.8, color: '#fbbf24' },
+          ].map((p, idx) => (
+            <motion.span
+              key={idx}
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: [-4, -110], opacity: [0, 0.95, 0] }}
+              transition={{
+                duration: p.dur,
+                delay: p.delay,
+                repeat: Infinity,
+                ease: 'easeOut',
+              }}
+              style={{
+                left: p.left,
+                bottom: '6px',
+                width: p.size,
+                height: p.size,
+                backgroundColor: p.color,
+                boxShadow: `0 0 8px 2px ${p.color}`,
+              }}
+              className="absolute rounded-full"
+            />
+          ))}
+        </div>
 
         {/* Botões de Notificação e Menu flutuantes no topo direito */}
         <header className="absolute top-0 right-0 left-0 z-20 pt-[calc(0.75rem+var(--sai-top,var(--sai-top)))] md:pt-[calc(1rem+var(--sai-top,var(--sai-top)))] lg:pt-[calc(1.5rem+var(--sai-top,var(--sai-top)))] pointer-events-none">
