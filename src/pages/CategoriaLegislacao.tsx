@@ -1066,11 +1066,11 @@ const CategoriaLegislacao = () => {
     if (!digits) { setPendingArtigoNumero(null); return; }
     const found =
       artigos.find((a) => {
-        const artNum = a.numero.replace(/^art\.?\s*/i, '').replace(/[º°]/g, '').trim();
+        const artNum = a.numero.replace(/^(?:artigo|art\.?)\s*/i, '').replace(/[º°]/g, '').trim();
         return artNum === digits;
       }) ||
       artigos.find((a) => {
-        const artNum = a.numero.replace(/^art\.?\s*/i, '').replace(/[º°]/g, '').trim();
+        const artNum = a.numero.replace(/^(?:artigo|art\.?)\s*/i, '').replace(/[º°]/g, '').trim();
         return artNum.startsWith(digits);
       });
     if (found) {
