@@ -100,7 +100,7 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
         {/* Imagem de Capa do Painel do Início (imagem inteira) */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
           <img
-            src={heroEstudanteImg}
+            src="/images/hero-themis.jpg"
             alt=""
             aria-hidden="true"
             loading="eager"
