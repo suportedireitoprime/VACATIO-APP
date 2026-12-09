@@ -627,25 +627,84 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   return (
     <div className="space-y-6 pt-2">
 
-      {/* Barra de Pesquisa (no lugar de Continuar Leitura) */}
-      <button
-        type="button"
-        onClick={() => window.dispatchEvent(new CustomEvent('vacatio:open-search'))}
-        aria-label="Pesquisar leis, artigos e súmulas"
-        className="group relative w-full h-[56px] mx-auto flex items-center justify-between gap-3 px-4 rounded-full bg-[#1C1C1E] border border-white/15 shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:bg-[#252528] active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden"
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
-            <Search className="w-4.5 h-4.5 text-primary-foreground" strokeWidth={2.4} />
+      {/* Bloco #01 — Busca First (Spotlight) */}
+      <div className="rounded-3xl bg-[#18181B] border border-white/10 p-4 space-y-3 shadow-lg">
+        <p className="text-[11px] uppercase tracking-widest text-primary font-bold">
+          Vade Mecum
+        </p>
+        <h2 className="font-display text-xl font-bold text-white leading-tight uppercase">
+          O que você quer consultar agora?
+        </h2>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('vacatio:open-search'))}
+          aria-label="Pesquisar leis, artigos ou temas"
+          className="w-full flex items-center gap-3 rounded-full bg-[#0D0D0F] border border-white/15 px-3.5 py-3 text-left hover:border-white/25 active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
+            <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
           </span>
-          <span className="font-body text-[14px] sm:text-[15px] font-medium text-white/90 truncate tracking-[-0.01em]">
-            Pesquisar leis, artigos, súmulas...
+          <span className="font-body text-sm text-white/65 truncate">
+            Digite lei, artigo ou tema...
           </span>
+        </button>
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
+          {[
+            { label: 'Art. 5º CF', to: '/legislacao/constituicao/constituicao-federal/5' },
+            { label: 'CPC 319', to: '/legislacao/codigo/codigo-de-processo-civil/319' },
+            { label: 'CP 121', to: '/legislacao/codigo/codigo-penal/121' },
+            { label: 'CLT 482', to: '/legislacao/codigo/clt/482' },
+            { label: 'Súmula 331', to: '/jurisprudencia' },
+          ].map((tag) => (
+            <button
+              key={tag.label}
+              type="button"
+              onClick={() => navigate(tag.to)}
+              className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-white/85 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            >
+              {tag.label}
+            </button>
+          ))}
         </div>
-        <span className="w-8 h-8 rounded-full bg-white/10 border border-white/10 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-          <ArrowRight className="w-4 h-4 text-white/80" strokeWidth={2.2} />
-        </span>
-      </button>
+      </div>
+
+      {/* Bloco #09 — Meus Fixados (4x2) */}
+      <div>
+        <div className="flex items-center justify-between mb-2.5 px-1">
+          <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70">
+            Meus Fixados
+          </p>
+        </div>
+        <div className="grid grid-cols-4 gap-2.5">
+          {[
+            { sigla: 'CF/88', area: 'Constitucional', cor: '#10B981', to: '/legislacao/constituicao/constituicao-federal' },
+            { sigla: 'CPC', area: 'Processual Civil', cor: '#2563EB', to: '/legislacao/codigo/codigo-de-processo-civil' },
+            { sigla: 'CC', area: 'Civil', cor: '#3B82F6', to: '/legislacao/codigo/codigo-civil' },
+            { sigla: 'CP', area: 'Penal', cor: '#DC2626', to: '/legislacao/codigo/codigo-penal' },
+            { sigla: 'CLT', area: 'Trabalho', cor: '#0D9488', to: '/legislacao/codigo/clt' },
+            { sigla: 'CPP', area: 'Processual Penal', cor: '#E11D48', to: '/legislacao/codigo/codigo-de-processo-penal' },
+            { sigla: 'CTN', area: 'Tributário', cor: '#D97706', to: '/legislacao/codigo/codigo-tributario-nacional' },
+            { sigla: 'CDC', area: 'Consumidor', cor: '#0284C7', to: '/legislacao/codigo/codigo-de-defesa-do-consumidor' },
+          ].map((item) => (
+            <button
+              key={item.sigla}
+              type="button"
+              onClick={() => navigate(item.to)}
+              className="flex flex-col items-center gap-1.5 group active:scale-95 transition-transform cursor-pointer"
+            >
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center text-xs font-black text-white shadow-md border border-white/15 group-hover:brightness-110 transition-all"
+                style={{ backgroundColor: item.cor }}
+              >
+                {item.sigla}
+              </div>
+              <span className="text-[10px] text-white/75 truncate w-full text-center">
+                {item.area}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* 1. NO LUGAR DE NOTÍCIAS: CARROSSEL DO EM ALTA (Cards vermelhos com degradê + Personalizar) */}
       <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
