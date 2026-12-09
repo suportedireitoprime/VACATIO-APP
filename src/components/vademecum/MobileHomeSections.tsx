@@ -871,81 +871,83 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         </div>
       </div>
 
-      {/* Bottom Sheet: Explorar Catálogo completo (de baixo para cima) */}
-      <AnimatePresence>
-        {catalogoSheetOpen && (
-          <div className="fixed inset-0 z-[100] flex items-end justify-center">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setCatalogoSheetOpen(false)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#18181B] border-t border-white/10 p-5 pb-8 max-h-[90vh] flex flex-col shadow-2xl"
-            >
-              <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
-              <div className="flex items-center justify-between mb-4 shrink-0">
-                <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
-                  <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
-                  <span>Explorar Catálogo</span>
-                </h3>
-                <button
-                  type="button"
-                  aria-label="Fechar"
+      {/* Bottom Sheet: Explorar Catálogo completo (de baixo para cima, via Portal acima do rodapé) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {catalogoSheetOpen && (
+              <div className="fixed inset-0 z-[999] flex items-end justify-center">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
                   onClick={() => setCatalogoSheetOpen(false)}
-                  className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+                  className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+                />
+                <motion.div
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                  className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#18181B] border-t border-white/10 p-5 pb-8 max-h-[90vh] flex flex-col shadow-2xl"
                 >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="overflow-y-auto space-y-2 pr-1">
-                {[
-                  { nome: 'Constituição', to: '/legislacao/constituicao', icon: Landmark },
-                  { nome: 'Códigos', to: '/legislacao/codigo', icon: BookOpen },
-                  { nome: 'Estatutos', to: '/legislacao/estatuto', icon: ScrollText },
-                  { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial', icon: Gavel },
-                  { nome: 'Súmulas', to: '/jurisprudencia', icon: Scale },
-                  { nome: 'OAB', to: '/legislacao/oab', icon: GraduationCap },
-                  { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria', icon: FileText },
-                  { nome: 'Complementares', to: '/legislacao/lei-complementar', icon: BookMarked },
-                  { nome: 'Decretos', to: '/legislacao/decreto', icon: Stamp },
-                  { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei', icon: FileCheck },
-                  { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria', icon: Clock },
-                  { nome: 'Leis Especiais', to: '/legislacao/lei-especial', icon: Sparkles },
-                ].map((c) => {
-                  const Icone = c.icon;
-                  return (
+                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
+                  <div className="flex items-center justify-between mb-4 shrink-0">
+                    <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                      <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
+                      <span>Explorar Catálogo</span>
+                    </h3>
                     <button
-                      key={c.nome}
                       type="button"
-                      onClick={() => {
-                        setCatalogoSheetOpen(false);
-                        navigate(c.to);
-                      }}
-                      className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
+                      aria-label="Fechar"
+                      onClick={() => setCatalogoSheetOpen(false)}
+                      className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                          <Icone className="w-4 h-4 text-primary" />
-                        </div>
-                        <span className="truncate">{c.nome}</span>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-white/45 shrink-0" />
+                      <X className="w-4 h-4" />
                     </button>
-                  );
-                })}
+                  </div>
+                  <div className="overflow-y-auto space-y-2 pr-1">
+                    {[
+                      { nome: 'Constituição', to: '/legislacao/constituicao', icon: Landmark, color: '#10B981' },
+                      { nome: 'Códigos', to: '/legislacao/codigo', icon: BookOpen, color: '#3B82F6' },
+                      { nome: 'Estatutos', to: '/legislacao/estatuto', icon: ScrollText, color: '#F59E0B' },
+                      { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial', icon: Gavel, color: '#EF4444' },
+                      { nome: 'Súmulas', to: '/jurisprudencia', icon: Scale, color: '#8B5CF6' },
+                      { nome: 'OAB', to: '/legislacao/oab', icon: GraduationCap, color: '#EC4899' },
+                      { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria', icon: FileText, color: '#06B6D4' },
+                      { nome: 'Complementares', to: '/legislacao/lei-complementar', icon: BookMarked, color: '#6366F1' },
+                      { nome: 'Decretos', to: '/legislacao/decreto', icon: Stamp, color: '#14B8A6' },
+                      { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei', icon: FileCheck, color: '#F97316' },
+                      { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria', icon: Clock, color: '#A855F7' },
+                      { nome: 'Leis Especiais', to: '/legislacao/lei-especial', icon: Sparkles, color: '#E11D48' },
+                    ].map((c) => {
+                      const Icone = c.icon;
+                      return (
+                        <button
+                          key={c.nome}
+                          type="button"
+                          onClick={() => {
+                            setCatalogoSheetOpen(false);
+                            navigate(c.to);
+                          }}
+                          className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <Icone className="w-6 h-6 shrink-0" style={{ color: c.color }} />
+                            <span className="truncate">{c.nome}</span>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-white/45 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
               </div>
-            </motion.div>
-          </div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
 
       <div className="h-px bg-white/10 mx-1" />
 
