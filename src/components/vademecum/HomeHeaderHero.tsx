@@ -107,7 +107,7 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            className="w-full h-full object-cover object-[78%_20%] select-none"
+            className="w-full h-full object-cover object-[94%_18%] select-none"
           />
         </div>
 
