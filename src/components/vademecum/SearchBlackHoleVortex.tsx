@@ -224,10 +224,10 @@ const SearchBlackHoleVortex = ({
             </div>
           ))}
 
-        {/* Disco de acreção — metade traseira (atrás do horizonte) */}
+        {/* Disco de acreção — metade traseira (inclinado estilo Interestelar, sem corte reto) */}
         <div
           className="absolute inset-0 flex items-center justify-center"
-          style={{ perspective: 720, clipPath: 'inset(0 0 50% 0)', zIndex: 1 }}
+          style={{ perspective: 720, clipPath: 'inset(0 0 48% 0)', zIndex: 1, transform: 'rotate(-6deg)' }}
         >
           <div style={{ transform: 'rotateX(75deg)' }}>
             <div
@@ -238,7 +238,7 @@ const SearchBlackHoleVortex = ({
                 background: palette.diskBg,
                 WebkitMaskImage: diskMask,
                 maskImage: diskMask,
-                animation: active ? 'vacatio-bh-disk-spin 14s linear infinite' : undefined,
+                animation: active ? 'vacatio-bh-disk-spin 11s linear infinite' : undefined,
                 willChange: 'transform',
               }}
             />
@@ -316,10 +316,10 @@ const SearchBlackHoleVortex = ({
           )}
         </div>
 
-        {/* Disco de acreção — metade frontal (cruza suavemente a borda inferior) */}
+        {/* Disco de acreção — metade frontal (cruza continuamente sem faixa vazia) */}
         <div
           className="absolute inset-0 flex items-center justify-center"
-          style={{ perspective: 720, clipPath: 'inset(56% 0 0 0)', zIndex: 5 }}
+          style={{ perspective: 720, clipPath: 'inset(50% 0 0 0)', zIndex: 5, transform: 'rotate(-6deg)' }}
         >
           <div style={{ transform: 'rotateX(75deg)' }}>
             <div
@@ -330,7 +330,7 @@ const SearchBlackHoleVortex = ({
                 background: palette.diskBg,
                 WebkitMaskImage: diskMask,
                 maskImage: diskMask,
-                animation: active ? 'vacatio-bh-disk-spin 14s linear infinite' : undefined,
+                animation: active ? 'vacatio-bh-disk-spin 11s linear infinite' : undefined,
                 willChange: 'transform',
               }}
             />

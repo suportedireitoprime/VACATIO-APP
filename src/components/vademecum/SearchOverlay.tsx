@@ -508,16 +508,21 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               {inputMode === 'numero' && hasQuery && numericSubmitted && (
                 <div className="absolute inset-0 overflow-y-auto px-3 pb-4 pt-3 z-10 bg-[#050507]/90">
                   <div className="max-w-xl mx-auto w-full space-y-2">
-                    <div className="flex items-center justify-between px-1 pb-1">
+                    <div className="flex items-center justify-between gap-2 px-1 pb-2">
                       <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">
-                        Art. {formattedNumber} — Escolha a lei ({artigoLeis.length})
+                        <span className="text-white font-black">Art. {formattedNumber}</span> — {artigoLeis.length} leis
                       </p>
                       <button
                         type="button"
-                        onClick={() => setNumericSubmitted(false)}
-                        className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                        onClick={() => {
+                          haptic.light();
+                          setQuery('');
+                          setNumericSubmitted(false);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white active:scale-95 transition-transform cursor-pointer"
                       >
-                        Alterar número
+                        <Hash className="w-3.5 h-3.5 text-primary" />
+                        <span>Outro número</span>
                       </button>
                     </div>
                     {artigoLeis.map((lei) => (
@@ -529,10 +534,15 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                       >
                         <LeiIcon lei={lei} />
                         <div className="min-w-0 flex-1">
-                          <p className="text-[15px] font-semibold text-foreground truncate">
-                            Art. {formattedNumber} — {lei.nome}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
+                          <div className="flex items-baseline gap-2 min-w-0">
+                            <span className="font-display font-black text-[15px] text-primary shrink-0">
+                              Art. {formattedNumber}
+                            </span>
+                            <span className="font-card font-semibold text-[14.5px] text-white truncate">
+                              {lei.nome}
+                            </span>
+                          </div>
+                          <p className="text-xs text-white/55 truncate mt-0.5">{lei.descricao}</p>
                         </div>
                         <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
                       </button>
