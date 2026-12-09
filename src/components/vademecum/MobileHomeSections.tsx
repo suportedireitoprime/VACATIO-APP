@@ -630,13 +630,8 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   return (
     <div className="space-y-6 pt-2">
 
-      {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida + degradê vertical vermelho→cinza→preto */}
-      <div
-        className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-6 space-y-2.5"
-        style={{
-          background: 'linear-gradient(to bottom, rgba(185, 28, 28, 0.55) 0%, #18181B 45%, rgba(9, 9, 11, 0) 100%)',
-        }}
-      >
+      {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida */}
+      <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-5 space-y-2.5 bg-[#141416]">
         <div className="pointer-events-none opacity-45">
           <HeroAnimatedWave themeColor="#52525B" />
         </div>
