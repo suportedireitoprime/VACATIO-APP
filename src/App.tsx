@@ -318,6 +318,9 @@ function ProtectedRoute({ children, requireOnboarding = true }: { children: Reac
 
   // Ouve evento global quando a triagem for finalizada
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     const handleCompleted = () => {
       setNeedsOnboarding(false);
       setInitialCheckDone(true);
@@ -331,6 +334,9 @@ function ProtectedRoute({ children, requireOnboarding = true }: { children: Reac
   }, []);
 
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     let cancelled = false;
     if (!user) {
       setInitialCheckDone(true);
@@ -400,6 +406,9 @@ function ProtectedRoute({ children, requireOnboarding = true }: { children: Reac
   }, [user, cacheKey, location.pathname]);
 
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     if (!loading && user && initialCheckDone) {
       markAppReady();
     }
@@ -504,6 +513,9 @@ function PresenceWrapper() {
 function NativeBootstrap() {
   useNativePermissions();
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     // Adia tudo para após o primeiro paint — não compete pela primeira renderização.
     const run = () => {
       import("@/lib/webPush").then((m) => m.trackPushLandingIfAny()).catch(() => {});
@@ -536,6 +548,9 @@ function PushNavListener() {
   const navigate = useNavigate();
   usePushJourneyTracker();
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail as { path?: string } | undefined;
       if (detail?.path) navigate(detail.path);
@@ -549,6 +564,9 @@ function PushNavListener() {
 function DeepLinkBootstrap() {
   const navigate = useNavigate();
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     import('@/lib/nativeDeepLinks').then((m) => m.initDeepLinkRouter(navigate));
     import('@/lib/nativeSharedIntent').then((m) => m.initSharedIntentListener(navigate));
     return () => {
@@ -576,6 +594,9 @@ function AnimatedRoutes() {
 
   // Se não houver usuário após o término da verificação de auth, app está pronto para rotas públicas (Landing/Auth)
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     if (!loading && !user) {
       markAppReady();
     }
@@ -586,6 +607,9 @@ function AnimatedRoutes() {
 
   // GA4: pageview em cada route change (mantido para compatibilidade).
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     trackPageview(location.pathname + location.search);
     markRouteChange(location.pathname + location.search);
     prefetchNearby(location.pathname);
@@ -593,11 +617,17 @@ function AnimatedRoutes() {
 
   // Sempre voltar ao topo ao navegar (voltar, avançar, clique).
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     resetGlobalScroll();
   }, [location.pathname, location.search]);
 
   // GA4/Meta: vincular user_id e propriedades quando autentica / desloga.
   useEffect(() => {
+    import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
+      initUserPreferencesSync();
+    }).catch(() => {});
     setAnalyticsUserWithProfile(user?.id ?? null, {
       email: user?.email,
       is_premium: profile?.isPremium ?? false,

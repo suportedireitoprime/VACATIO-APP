@@ -137,6 +137,9 @@ export function useLeitorPrefs() {
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(prefs));
+      import('@/lib/userPreferencesSync').then(({ syncUserPreference }) => {
+        syncUserPreference(KEY, prefs);
+      }).catch(() => {});
     } catch {}
   }, [prefs]);
 

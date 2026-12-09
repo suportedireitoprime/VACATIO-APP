@@ -75,6 +75,11 @@ export function salvarBgmConfig(ativo: boolean, trackId: string, volume: number)
     localStorage.setItem(BGM_STORAGE_KEYS.ATIVO, String(ativo));
     localStorage.setItem(BGM_STORAGE_KEYS.TRACK_ID, trackId);
     localStorage.setItem(BGM_STORAGE_KEYS.VOLUME, String(volume));
+    import('@/lib/userPreferencesSync').then(({ syncUserPreference }) => {
+      syncUserPreference(BGM_STORAGE_KEYS.ATIVO, String(ativo));
+      syncUserPreference(BGM_STORAGE_KEYS.TRACK_ID, trackId);
+      syncUserPreference(BGM_STORAGE_KEYS.VOLUME, String(volume));
+    }).catch(() => {});
   } catch {
     /* ignore */
   }

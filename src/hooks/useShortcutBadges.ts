@@ -19,6 +19,9 @@ function readSeen(): Record<Key, string | null> {
 function writeSeen(seen: Record<Key, string | null>) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(seen));
+    import('@/lib/userPreferencesSync').then(({ syncUserPreference }) => {
+      syncUserPreference(STORAGE_KEY, seen);
+    }).catch(() => {});
   } catch {}
 }
 
