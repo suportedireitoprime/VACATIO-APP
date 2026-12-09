@@ -30,104 +30,54 @@ export interface LawToolsGridProps {
 interface ToolItem {
   key: LawToolKey;
   label: string;
+  shortLabel: string;
   icon: LucideIcon;
   cor: string;
 }
 
 const LAW_TOOLS: readonly ToolItem[] = [
-  { key: 'audioleis', label: 'AudioLeis', icon: Headphones, cor: '#EF4444' },
-  { key: 'licoes', label: 'Lições', icon: Pencil, cor: '#38BDF8' },
-  { key: 'flashcards', label: 'Flashcards', icon: Layers, cor: '#10B981' },
-  { key: 'questoes', label: 'Questões', icon: Target, cor: '#F59E0B' },
-  { key: 'favoritos', label: 'Favoritos', icon: Heart, cor: '#E11D48' },
-  { key: 'anotacoes', label: 'Anotações', icon: StickyNote, cor: '#8B5CF6' },
-  { key: 'mapas', label: 'Mapas', icon: Brain, cor: '#06B6D4' },
-  { key: 'resumos', label: 'Resumos', icon: FileText, cor: '#3B82F6' },
+  { key: 'audioleis', label: 'AudioLeis', shortLabel: 'Áudio', icon: Headphones, cor: '#EF4444' },
+  { key: 'licoes', label: 'Lições', shortLabel: 'Lições', icon: Pencil, cor: '#38BDF8' },
+  { key: 'flashcards', label: 'Flashcards', shortLabel: 'Cards', icon: Layers, cor: '#10B981' },
+  { key: 'questoes', label: 'Questões', shortLabel: 'Quest.', icon: Target, cor: '#F59E0B' },
+  { key: 'favoritos', label: 'Favoritos', shortLabel: 'Fav.', icon: Heart, cor: '#E11D48' },
+  { key: 'anotacoes', label: 'Anotações', shortLabel: 'Notas', icon: StickyNote, cor: '#8B5CF6' },
+  { key: 'mapas', label: 'Mapas', shortLabel: 'Mapas', icon: Brain, cor: '#06B6D4' },
+  { key: 'resumos', label: 'Resumos', shortLabel: 'Resum.', icon: FileText, cor: '#3B82F6' },
 ] as const;
 
-const SPARKLES = [
-  { left: '24%', size: 2, offset: 0, dur: 2.4 },
-  { left: '52%', size: 2.5, offset: 0.7, dur: 2.8 },
-  { left: '76%', size: 2, offset: 1.3, dur: 2.6 },
-] as const;
-
-const LawToolsGrid = ({ onSelect, accentColor }: LawToolsGridProps) => {
+/**
+ * Teste: Ferramentas da Lei em formato de marcadores de pasta (divisórias de Vade Mecum)
+ * fixados na borda direita da tela, de cima para baixo.
+ */
+const LawToolsGrid = ({ onSelect }: LawToolsGridProps) => {
   return (
-    <section aria-labelledby="law-tools-heading" className="px-2 sm:px-0">
-      <div className="flex items-center justify-between mb-2.5 px-1">
-        <h3
-          id="law-tools-heading"
-          className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2"
-        >
-          <span
-            className="w-1 h-5 rounded-full shrink-0"
-            style={{ backgroundColor: accentColor || 'hsl(var(--primary))' }}
-          />
-          <span className="truncate">Ferramentas da Lei</span>
-        </h3>
-      </div>
-
-      <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
-        {LAW_TOOLS.map((item, idx) => {
-          const Icon = item.icon;
-          const glowLight = shade(item.cor, 0.5);
-          const glowBright = shade(item.cor, 0.7);
-          const glowSparkle = shade(item.cor, 0.75);
-
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => onSelect(item.key)}
-              className="flex flex-col items-center gap-1.5 group active:scale-95 transition-transform cursor-pointer"
-            >
-              <div
-                className="gpu-contain relative w-full max-w-[74px] aspect-[1/1.04] min-h-[60px] rounded-2xl flex items-center justify-center text-white shadow-[0_8px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] border border-white/20 overflow-hidden"
-                style={{
-                  background: `linear-gradient(155deg, ${shade(item.cor, -0.05)} 0%, ${shade(item.cor, -0.22)} 48%, ${shade(item.cor, -0.58)} 100%)`,
-                }}
-              >
-                <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
-                <span
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-7"
-                  style={{
-                    background: `linear-gradient(to top, ${glowLight}77, transparent)`,
-                  }}
-                />
-                <span
-                  style={{
-                    background: `linear-gradient(to right, transparent, ${glowBright}, transparent)`,
-                    animation: `vacatio-horizon-pulse 2.6s ease-in-out ${(idx * 0.15).toFixed(2)}s infinite`,
-                    willChange: 'transform, opacity',
-                  }}
-                  className="pointer-events-none absolute inset-x-1.5 bottom-0 h-[2px] rounded-full opacity-80"
-                />
-                {SPARKLES.map((p, pIdx) => (
-                  <span
-                    key={pIdx}
-                    style={{
-                      left: p.left,
-                      bottom: '2px',
-                      width: p.size,
-                      height: p.size,
-                      backgroundColor: glowSparkle,
-                      animation: `vacatio-sparkle-rise ${p.dur}s ease-out ${(idx * 0.2 + p.offset).toFixed(2)}s infinite`,
-                      willChange: 'transform, opacity',
-                    }}
-                    className="pointer-events-none absolute rounded-full opacity-0"
-                  />
-                ))}
-                <Icon className="relative z-10 w-6 h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]" strokeWidth={2} />
-              </div>
-
-              <span className="text-[11.5px] sm:text-xs font-medium text-white/80 truncate w-full text-center">
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </section>
+    <aside
+      aria-label="Ferramentas da Lei"
+      className="fixed right-0 top-[calc(var(--sai-top,0px)+5.5rem)] bottom-[calc(var(--sai-bottom,0px)+1.5rem)] z-40 flex flex-col justify-center gap-1.5 pointer-events-none"
+    >
+      {LAW_TOOLS.map((item) => {
+        const Icon = item.icon;
+        return (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => onSelect(item.key)}
+            title={item.label}
+            aria-label={item.label}
+            style={{
+              background: `linear-gradient(135deg, ${item.cor} 0%, ${shade(item.cor, -0.35)} 100%)`,
+            }}
+            className="pointer-events-auto group flex flex-col items-center justify-center gap-0.5 w-11 sm:w-12 py-2 pl-1.5 pr-1 rounded-l-xl border-y border-l border-white/25 text-white shadow-[-4px_4px_12px_rgba(0,0,0,0.45)] hover:w-14 active:scale-95 transition-all duration-200 cursor-pointer"
+          >
+            <Icon className="w-4 h-4 shrink-0 drop-shadow-sm" strokeWidth={2.1} />
+            <span className="text-[8.5px] font-bold uppercase tracking-tight leading-none drop-shadow-sm truncate max-w-full">
+              {item.shortLabel}
+            </span>
+          </button>
+        );
+      })}
+    </aside>
   );
 };
 
