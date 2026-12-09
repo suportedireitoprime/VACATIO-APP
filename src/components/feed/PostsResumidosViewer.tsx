@@ -47,8 +47,8 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
 
   if (post.html_url) {
     return (
-      <div className="fixed inset-0 z-[120] bg-black flex flex-col">
-        <header className="flex items-center justify-between gap-3 px-4 pt-[calc(0.65rem+var(--sai-top,0px))] pb-2.5 border-b border-white/10 bg-[#0B0B0D]">
+      <div className="fixed inset-0 z-[120] bg-black flex flex-col overflow-hidden">
+        <header className="shrink-0 flex items-center justify-between gap-3 px-4 pt-[calc(0.65rem+var(--sai-top,0px))] pb-2.5 border-b border-white/10 bg-[#0B0B0D]">
           <p className="font-display font-bold text-sm sm:text-base text-white truncate">
             {post.titulo}
           </p>
@@ -64,7 +64,8 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
         <iframe
           src={post.html_url}
           title={post.titulo}
-          className="flex-1 w-full h-full border-0 bg-transparent"
+          scrolling="no"
+          className="flex-1 min-h-0 w-full border-0 bg-transparent overflow-hidden"
         />
       </div>
     );
