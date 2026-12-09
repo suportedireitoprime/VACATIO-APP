@@ -44,7 +44,7 @@ const LAW_TOOLS: readonly ToolItem[] = [
  * Strip horizontal compacto e nativo com as 6 ferramentas da lei.
  * Ocupa apenas uma linha para que os artigos fiquem imediatamente visíveis na tela.
  */
-const LawToolsGrid = ({ onSelect }: LawToolsGridProps) => {
+const LawToolsGrid = ({ onSelect, accentColor }: LawToolsGridProps) => {
   return (
     <section aria-label="Ferramentas da Lei" className="-mx-2 sm:-mx-4 md:-mx-6">
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-4 sm:px-6 md:px-8 py-1 snap-x snap-mandatory">
@@ -60,7 +60,7 @@ const LawToolsGrid = ({ onSelect }: LawToolsGridProps) => {
               <Icon
                 className="w-4 h-4 shrink-0"
                 strokeWidth={1.9}
-                style={{ color: item.cor }}
+                style={{ color: accentColor || item.cor }}
               />
               <span className="whitespace-nowrap">{item.label}</span>
             </button>

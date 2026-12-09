@@ -3055,7 +3055,7 @@ const CategoriaLegislacao = () => {
                     onClick={() => setShowEmentaDialog(true)}
                     className="min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold text-white/75 hover:text-white hover:bg-white/[0.06] whitespace-nowrap active:scale-95 transition-all cursor-pointer"
                   >
-                    <ScrollText className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <ScrollText className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">Ementa</span>
                   </button>
                 </div>
