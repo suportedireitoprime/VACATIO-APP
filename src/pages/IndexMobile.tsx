@@ -95,17 +95,6 @@ const IndexMobile = () => {
 
   return (
     <div className="min-h-dvh bg-background pb-[calc(6.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <ShapeGrid 
-          speed={0.5} 
-          squareSize={40}
-          direction='diagonal'
-          borderColor='rgba(255, 255, 255, 0.05)'
-          hoverFillColor='rgba(255, 255, 255, 0.1)'
-          shape='square'
-          hoverTrailAmount={5}
-        />
-      </div>
       <div className="relative z-10">
         <HomeHeaderHero onSearchOpenChange={setHeroSearchOpen} />
         <main ref={contentRef} className="max-w-5xl lg:max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 py-2">

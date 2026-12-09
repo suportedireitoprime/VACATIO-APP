@@ -208,18 +208,6 @@ const IndexDesktop = () => {
 
   return (
     <div className="min-h-dvh bg-[#050505] flex flex-col relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <ShapeGrid 
-          speed={0.5} 
-          squareSize={40}
-          direction='diagonal'
-          borderColor='rgba(255, 255, 255, 0.05)'
-          hoverFillColor='rgba(255, 255, 255, 0.1)'
-          shape='square'
-          hoverTrailAmount={5}
-        />
-      </div>
-
       <div className="relative z-10 flex flex-col flex-1 min-h-0 w-full">
         {/* TOP HEADER PRESERVADO */}
         <DesktopTopHeader onAssistenteClick={() => setAssistenteOpen(true)} />
