@@ -49,9 +49,7 @@ const MobileHomeSections = (_props: MobileHomeSectionsProps = {}) => {
 
       <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
-      <div className="cv-auto">
-        <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
-      </div>
+      <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
 
       <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
