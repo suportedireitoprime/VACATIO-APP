@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, HardDrive } from 'lucide-react';
+import { ArrowLeft, BookOpen, Heart, FolderUp } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -56,13 +56,6 @@ const BibliotecaHero = ({ children }: Props) => {
           >
             <ArrowLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
           </button>
-          <button
-            onClick={() => { haptic.selection(); navigate('/biblioteca-offline'); }}
-            aria-label="Armazenamento Offline"
-            className="grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-black/40 border border-white/10 text-white backdrop-blur-md transition-colors hover:bg-black/60 active:opacity-70"
-          >
-            <HardDrive className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
-          </button>
         </div>
       </header>
 
@@ -94,6 +87,32 @@ const BibliotecaHero = ({ children }: Props) => {
               </motion.div>
             </AnimatePresence>
           </div>
+        </div>
+      </div>
+
+      {/* 3 funções na parte de baixo dentro do painel: Leitura, Favoritos e Personalizável */}
+      <div className="relative z-10 px-4 sm:px-6 w-full pb-4 pt-1">
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { id: 'leitura', label: 'Leitura', Icon: BookOpen },
+            { id: 'favoritos', label: 'Favoritos', Icon: Heart },
+            { id: 'personalizado', label: 'Personalizável', Icon: FolderUp },
+          ].map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                haptic.selection();
+                window.dispatchEvent(new CustomEvent('biblioteca-atalho', { detail: { tab: id } }));
+              }}
+              className="flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-2xl bg-black/35 hover:bg-black/50 border border-white/15 backdrop-blur-md active:scale-[0.96] transition-all cursor-pointer touch-manipulation"
+            >
+              <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white" strokeWidth={2} />
+              <span className="font-display font-bold text-[11px] sm:text-xs text-white leading-none truncate max-w-full">
+                {label}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 

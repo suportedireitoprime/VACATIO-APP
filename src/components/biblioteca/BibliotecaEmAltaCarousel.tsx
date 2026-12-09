@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Flame, BookOpen } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,11 +23,28 @@ const BibliotecaEmAltaCarousel = ({ onAbrirLivro }: BibliotecaEmAltaCarouselProp
       const { data, error } = await (supabase as any)
         .from(col.table)
         .select(col.select)
-        .limit(12);
+        .not('pdf_claro_url', 'is', null)
+        .not('imagem', 'is', null)
+        .order('id', { ascending: true })
+        .limit(16);
       if (error || !Array.isArray(data)) return [];
-      return data.map((r) => normalizeLivro(r, col));
+      return data
+        .map((r) => normalizeLivro(r, col))
+        .filter((l) => !!l.capa && !/supabase\.co\/storage/i.test(l.capa))
+        .slice(0, 12);
     },
   });
+
+  // Pré-carrega as capas imediatamente em background para abertura instantânea
+  useEffect(() => {
+    if (typeof window === 'undefined' || livros.length === 0) return;
+    livros.forEach((l) => {
+      if (!l.capa) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = directImg(l.capa, 320);
+    });
+  }, [livros]);
 
   if (livros.length === 0) return null;
 
@@ -59,10 +76,11 @@ const BibliotecaEmAltaCarousel = ({ onAbrirLivro }: BibliotecaEmAltaCarouselProp
             <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden bg-[#18181B] border border-white/10 shadow-lg">
               {livro.capa ? (
                 <img
-                  src={directImg(livro.capa)}
+                  src={directImg(livro.capa, 320)}
                   alt={livro.titulo}
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority={idx < 4 ? 'high' : 'auto'}
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
                   }}
