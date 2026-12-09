@@ -692,6 +692,8 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         </div>
       </div>
 
+      <div className="h-px bg-white/10 mx-1" />
+
       {/* Explorar Catálogo (Carrossel 2 páginas com indicadores + Ver todos) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
@@ -835,6 +837,8 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
           </div>
         )}
       </AnimatePresence>
+
+      <div className="h-px bg-white/10 mx-1" />
 
       {/* 1. NO LUGAR DE NOTÍCIAS: CARROSSEL DO EM ALTA (Cards vermelhos com degradê + Personalizar) */}
       <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
