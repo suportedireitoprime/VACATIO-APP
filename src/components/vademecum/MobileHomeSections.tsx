@@ -648,24 +648,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
             Digite lei, artigo ou tema...
           </span>
         </button>
-        <div className="flex flex-wrap gap-1.5 pt-0.5">
-          {[
-            { label: 'Art. 5º CF', to: '/legislacao/constituicao/constituicao-federal/5' },
-            { label: 'CPC 319', to: '/legislacao/codigo/codigo-de-processo-civil/319' },
-            { label: 'CP 121', to: '/legislacao/codigo/codigo-penal/121' },
-            { label: 'CLT 482', to: '/legislacao/codigo/clt/482' },
-            { label: 'Súmula 331', to: '/jurisprudencia' },
-          ].map((tag) => (
-            <button
-              key={tag.label}
-              type="button"
-              onClick={() => navigate(tag.to)}
-              className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-white/85 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
-            >
-              {tag.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Bloco #09 — Meus Fixados (4x2) */}
