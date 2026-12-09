@@ -119,27 +119,6 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: 'aprender-aulas',
-    title: 'Aprender',
-    desc: 'Aulas interativas e imersivas de Direito Penal com áudio, imagens e mecânicas pedagógicas',
-    icon: GraduationCap,
-    color: '#e23e57',
-    route: '/admin-aprender-aulas',
-    items: [
-      { id: 'admin-aprender-aulas-item', label: 'Aprender — Direito Penal', icon: GraduationCap, desc: 'Aulas interativas com áudio, imagens e mecânicas pedagógicas (40. Lei de Drogas)', route: '/admin-aprender-aulas' },
-    ],
-  },
-  {
-    id: 'popular-conteudo',
-    title: 'Popular Conteúdo',
-    desc: 'Povoamento em lote de resumos, aulas, lições, mapas mentais...',
-    icon: NotebookText,
-    color: '#f59e0b',
-    items: [
-      { id: 'admin-popular-conteudo', label: 'Painel do Robô Populador', icon: Layers, desc: 'Verifica o DB e roda robôs de população em lote', route: '/admin-popular-conteudo' },
-    ],
-  },
-  {
     id: 'omniroute',
     title: 'OmniRoute Gateway',
     desc: 'Configurar roteador LLM unificado local/remoto',
@@ -160,17 +139,6 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: 'fontes-legislacao',
-    title: 'Fontes da Legislação',
-    desc: 'Portais oficiais federais, estaduais, municipais e internacionais monitorados',
-    icon: Globe,
-    color: '#06b6d4',
-    route: '/admin-fontes-legislacao',
-    items: [
-      { id: 'admin-fontes-legislacao', label: 'Fontes da Legislação', icon: Globe, desc: 'Catálogo e rastreadores das 4 esferas normativas', route: '/admin-fontes-legislacao' },
-    ],
-  },
-  {
     id: 'lembretes',
     title: 'Lembretes',
     desc: 'Funções do app que oferecem lembretes ao usuário',
@@ -179,63 +147,6 @@ const CATEGORIES: Category[] = [
     route: '/admin-lembretes',
     items: [
       { id: 'admin-lembretes-biblioteca', label: 'Biblioteca', icon: BookOpen, desc: 'Lembretes de leitura: métricas, canais e disparos', route: '/admin-lembretes/biblioteca' },
-    ],
-  },
-  {
-    id: 'geracao-audio-aulas',
-    title: 'Geração de Áudio Aulas',
-    desc: 'Prompts guias institucionais, exportador CSV em 3 colunas e vinculação com Google Drive',
-    icon: Headphones,
-    color: '#38bdf8',
-    route: '/admin-audio-aulas',
-    items: [
-      { id: 'admin-audio-aulas', label: 'Geração de Áudio Aulas', icon: Headphones, desc: 'Gerar prompts guias, exportar planilha CSV e vincular áudios do Google Drive', route: '/admin-audio-aulas' },
-    ],
-  },
-  {
-    id: 'narracao-artigos',
-    title: 'Narração de Artigo',
-    desc: 'Sincronização contínua de áudios do Google Drive para o Supabase Storage com Cron Job a cada 10 min',
-    icon: Mic,
-    color: '#06b6d4',
-    route: '/admin-narracao-artigos',
-    items: [
-      { id: 'admin-narracao-artigos', label: 'Narração de Artigo', icon: Mic, desc: 'Sincronizar áudios gravados no Drive, monitorar por Cron Job a cada 10 min e ver artigos pendentes', route: '/admin-narracao-artigos' },
-    ],
-  },
-  {
-    id: 'narracao-conteudo',
-    title: 'Narração de Conteúdo',
-    desc: 'Narrar livros da biblioteca e artigos do blog com vozes do Gemini',
-    icon: Mic,
-    color: '#06b6d4',
-    route: '/admin-narracao',
-    items: [
-      { id: 'admin-narracao-biblioteca', label: 'Narração Biblioteca', icon: BookOpen, desc: 'Escolha o livro, a voz e narre página por página ou em fila', route: '/admin-narracao/biblioteca' },
-      { id: 'admin-narracao-blog', label: 'Narração Blog e Artigos', icon: Newspaper, desc: 'Prévia de voz e narração dos artigos do Blogger', route: '/admin-narracao/blog' },
-    ],
-  },
-  {
-    id: 'aprender',
-    title: 'Aprender',
-    desc: 'Aulas interativas por IA de livros e leis',
-    icon: GraduationCap,
-    color: '#14b8a6',
-    items: [
-      { 
-        id: 'admin-aprender-livros', 
-        label: 'Aprender Livros', 
-        icon: BookOpen, 
-        desc: 'Gerar aulas por IA a partir dos resumos e livros da biblioteca (Mistral)', 
-        route: '/admin-aprender' 
-      },
-      { 
-        id: 'admin-aprender-leis', 
-        label: 'Aprender Leis', 
-        icon: Scale, 
-        desc: 'Trilhas de leis para leigos: Laboratório de mecânicas e criação via OmniRoute', 
-        route: '/admin-aprender-leis' 
-      },
     ],
   },
   {
@@ -282,52 +193,6 @@ const CATEGORIES: Category[] = [
     color: '#f97316',
     items: [
       { id: 'admin-feedbacks', label: 'Ver Feedbacks e Suporte', icon: MessageCircle, desc: 'Acompanhe as opiniões e suporte solicitados', route: '/admin-feedbacks' },
-    ],
-  },
-  {
-    id: 'horus-exclusivo',
-    title: 'Horus (Exclusivo)',
-    desc: 'Assistente Horus no WhatsApp — instância, usuários e conversas',
-    icon: MessageCircle,
-    color: '#10b981',
-    items: [
-      { id: 'admin-horus', label: 'Painel do Horus', icon: MessageCircle, desc: 'Instância, QR Code, usuários vinculados e conversas', route: '/admin-horus' },
-    ],
-  },
-  {
-    id: 'geracao-conteudo',
-    title: 'Geração de Conteúdo',
-    desc: 'IA, biblioteca, radar e estudos',
-    icon: Newspaper,
-    color: '#3b82f6',
-    items: [
-      // Conteúdo & IA
-      { id: 'blog-edicao', label: 'Blog Editar', icon: Newspaper, desc: 'Geração automática de artigos + push', route: '/admin-blog-edicao' },
-      { id: 'overlay-frases', label: 'Frases Editar', icon: Quote, desc: 'Frases + vozes do overlay de geração', route: '/admin-overlay-frases' },
-      { id: 'design-imagens', label: 'Design de Imagens', icon: Palette, desc: 'Presets de estilo (prompt travado) por categoria', route: '/admin-design-imagens' },
-      { id: 'hero-home', label: 'Imagens Início do App', icon: ImageIcon, desc: 'Personagens do painel amarelo + animações de entrada', route: '/admin-hero-home' },
-      { id: 'home-curiosidades', label: 'Curiosidades da Home', icon: Lightbulb, desc: 'Cards leves misturados aos stats, com capa vazada IA', route: '/admin-home-curiosidades' },
-      { id: 'narracao', label: 'Narração Editar', icon: Mic, desc: 'TTS com Gemini', route: '/narracao' },
-      { id: 'explicacao-lei', label: 'Explicações Editar (IA)', icon: Lightbulb, desc: 'Batch de explicações', route: '/explicacao-lei' },
-      { id: 'boletins', label: 'Boletins Editar', icon: Rss, desc: 'Newsletters e boletins', route: '/newsletter' },
-      // Biblioteca
-      { id: 'biblioteca-editar', label: 'Biblioteca Editar', icon: BookOpen, desc: 'Sinopse, capa horizontal e análise técnica com IA', route: '/admin-biblioteca-editar' },
-      { id: 'leitura-nativa', label: 'Leitura Nativa (OCR + Gemini)', icon: FileText, desc: 'OCR de PDFs + refino Gemini com capítulos, individual ou em lote', route: '/admin-leitura-nativa' },
-      // Radar Legislativo
-      { id: 'camara-deputados', label: 'Câmara Editar', icon: Building2, desc: 'Radar legislativo', route: '/radar/deputados' },
-      // Estudo & Jogos
-      { id: 'praticar', label: 'Praticar', icon: Target, desc: 'Tiro ao alvo na lei seca (em testes, só admin)', route: '/praticar' },
-      { id: 'dicionario', label: 'Dicionário Editar', icon: BookA, desc: 'Termos e definições' },
-    ],
-  },
-  {
-    id: 'secrets',
-    title: 'Secrets & Credenciais',
-    desc: 'Keystore e credenciais Android',
-    icon: Lock,
-    color: '#f43f5e',
-    items: [
-      { id: 'admin-secrets', label: 'Secrets Android (download)', icon: KeyRound, desc: 'Baixar keystore e senhas como .txt', route: '/admin-secrets' },
     ],
   },
   {
