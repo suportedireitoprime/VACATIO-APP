@@ -65,7 +65,7 @@ const STORAGE_KEYS = {
   LAST_MODEL: 'omniroute_test_model',
 };
 
-const DEFAULT_BASE_URL = 'https://omniroute-production-fb57.up.railway.app/v1';
+const DEFAULT_BASE_URL = 'http://147.224.236.150:20128/v1';
 
 /** Proxy all OmniRoute calls through the Supabase Edge Function so the
  *  API key never leaves the server. Supports GET (for /models) and POST. */
@@ -99,7 +99,9 @@ export interface AntigravityModelInfo {
 
 const ANTIGRAVITY_TEXT_MODELS: AntigravityModelInfo[] = [
   // Google Gemini
-  { id: 'antigravity/gemini-3.8-flash-tiered', name: 'Gemini 3.8 Flash Tiered (Recomendado)', group: 'Google Gemini' },
+  { id: 'dva/gemini-3-7-flash-low', name: 'Gemini 3.7 Flash Low (Hydrogen Low — Padrão)', group: 'Google Gemini' },
+  { id: 'dva/gemini-3-1-pro-low', name: 'Gemini 3.1 Pro Low', group: 'Google Gemini' },
+  { id: 'antigravity/gemini-3.8-flash-tiered', name: 'Gemini 3.8 Flash Tiered', group: 'Google Gemini' },
   { id: 'antigravity/gemini-3.8-flash', name: 'Gemini 3.8 Flash', group: 'Google Gemini' },
   { id: 'antigravity/gemini-3.1-pro-high', name: 'Gemini 3.1 Pro High (Precisão Jurídica)', group: 'Google Gemini' },
   { id: 'antigravity/gemini-3.1-pro-low', name: 'Gemini 3.1 Pro Low', group: 'Google Gemini' },
@@ -235,7 +237,7 @@ export default function AdminOmniRoute() {
   const [mainTab, setMainTab] = useState<MainTabType>('texto');
 
   // Tab Texto
-  const [textModel, setTextModel] = useState(() => localStorage.getItem(STORAGE_KEYS.LAST_MODEL) || 'antigravity/gemini-3.8-flash-tiered');
+  const [textModel, setTextModel] = useState(() => localStorage.getItem(STORAGE_KEYS.LAST_MODEL) || 'dva/gemini-3-7-flash-low');
   const [textPrompt, setTextPrompt] = useState('Explique de forma concisa e didática o princípio da dignidade da pessoa humana para um estudante de direito, destacando base constitucional e jurisprudência.');
   const [textSystem, setTextSystem] = useState('Você é um jurista e tutor de alta precisão do Vade Mecum Prime. Utilize formatação rica em Markdown (negritos, listas e títulos claros).');
   const [textLoading, setTextLoading] = useState(false);
