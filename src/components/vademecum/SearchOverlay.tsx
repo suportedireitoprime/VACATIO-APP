@@ -274,12 +274,42 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
           transition={{ type: 'spring', damping: 30, stiffness: 300 }}
           className="fixed z-50 inset-0 bg-background flex flex-col lg:top-[10%] lg:bottom-auto lg:h-[80vh] lg:max-w-[800px] lg:mx-auto lg:rounded-2xl lg:shadow-2xl"
         >
-          {/* Header estilizado (layout APP.PRIME) */}
-          <div className="bg-gradient-to-br from-primary to-primary/80 px-4 pb-4 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] shrink-0 shadow-md">
-            <div className="flex items-center justify-center pt-1 pb-3">
+          {/* Header estilizado com mesma paleta carmesim e animação do painel principal */}
+          <div className="relative overflow-hidden bg-gradient-to-b from-[#1f0207] via-[#4a0512] to-[#7a071c] px-4 pb-4 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] shrink-0 shadow-xl">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#e61942]/45 via-[#870a20]/20 to-transparent" />
+              <motion.div
+                animate={{ opacity: [0.55, 0.95, 0.55], scaleX: [0.96, 1.04, 0.96] }}
+                transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute inset-x-6 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#ff4d6d] to-transparent shadow-[0_0_18px_4px_rgba(230,25,66,0.75)]"
+              />
+              {[
+                { left: '16%', size: 3, delay: 0, dur: 3.8, color: '#fda4af' },
+                { left: '38%', size: 2.5, delay: 0.8, dur: 4.2, color: '#fbbf24' },
+                { left: '62%', size: 3, delay: 0.4, dur: 4.0, color: '#fb7185' },
+                { left: '84%', size: 2.5, delay: 1.3, dur: 4.4, color: '#fde68a' },
+              ].map((p, idx) => (
+                <motion.span
+                  key={idx}
+                  initial={{ y: 12, opacity: 0 }}
+                  animate={{ y: [-2, -72], opacity: [0, 0.9, 0] }}
+                  transition={{ duration: p.dur, delay: p.delay, repeat: Infinity, ease: 'easeOut' }}
+                  style={{
+                    left: p.left,
+                    bottom: '4px',
+                    width: p.size,
+                    height: p.size,
+                    backgroundColor: p.color,
+                    boxShadow: `0 0 8px 2px ${p.color}`,
+                  }}
+                  className="absolute rounded-full"
+                />
+              ))}
+            </div>
+            <div className="relative z-10 flex items-center justify-center pt-1 pb-3">
               <div className="w-10 h-1.5 rounded-full bg-white/30" />
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="relative z-10 max-w-xl mx-auto w-full flex items-center gap-2.5">
               <button
                 onClick={onClose}
                 aria-label="Fechar busca"
@@ -361,25 +391,25 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                         key={lei.id + ':' + favVersion}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.025 }}
-                        className="w-full flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-all"
+                        transition={{ delay: i * 0.02 }}
+                        className="w-full flex items-center gap-3 p-3 rounded-xl bg-card/80 border border-border/70 hover:border-primary/40 transition-all"
                       >
                         <button
                           onClick={() => emitSelect(lei)}
-                          className="flex items-center gap-4 flex-1 min-w-0 text-left"
+                          className="flex items-center gap-3 flex-1 min-w-0 text-left"
                         >
                           <LeiIcon lei={lei} />
                           <div className="min-w-0 flex-1">
-                            <p className="text-base font-semibold text-foreground truncate">{lei.nome}</p>
-                            <p className="text-sm text-muted-foreground truncate">{lei.descricao}</p>
+                            <p className="text-sm font-semibold text-foreground truncate">{lei.nome}</p>
+                            <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
                           </div>
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); toggleFavorito({ tipo: lei.tipo, leiId: lei.id, nome: lei.nome, descricao: lei.descricao, tabela_nome: lei.tabela_nome }); }}
                           aria-label={fav ? 'Remover dos favoritos' : 'Favoritar lei'}
-                          className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${fav ? 'text-primary' : 'text-muted-foreground'}`}
+                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${fav ? 'text-primary' : 'text-muted-foreground'}`}
                         >
-                          <Heart className={`w-6 h-6 ${fav ? 'fill-current' : ''}`} />
+                          <Heart className={`w-5 h-5 ${fav ? 'fill-current' : ''}`} />
                         </button>
                       </motion.div>
                       );

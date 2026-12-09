@@ -742,25 +742,53 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
                 <span
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-5"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-7"
                   style={{
-                    background: `linear-gradient(to top, ${shade(item.cor, 0.45)}66, transparent)`,
+                    background: `linear-gradient(to top, ${shade(item.cor, 0.5)}77, transparent)`,
                   }}
                 />
                 <motion.span
-                  animate={{ y: [14, -26], opacity: [0, 0.65, 0] }}
-                  transition={{
-                    duration: 2.8 + (idx % 3) * 0.5,
-                    delay: idx * 0.25,
-                    repeat: Infinity,
-                    ease: 'easeOut',
-                  }}
+                  animate={{ opacity: [0.45, 0.95, 0.45], scaleX: [0.85, 1.08, 0.85] }}
+                  transition={{ duration: 2.6, delay: idx * 0.15, repeat: Infinity, ease: 'easeInOut' }}
                   style={{
-                    backgroundColor: shade(item.cor, 0.65),
-                    boxShadow: `0 0 8px 2px ${shade(item.cor, 0.55)}`,
+                    background: `linear-gradient(to right, transparent, ${shade(item.cor, 0.7)}, transparent)`,
+                    boxShadow: `0 0 10px 2px ${shade(item.cor, 0.55)}`,
                   }}
-                  className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
+                  className="pointer-events-none absolute inset-x-1.5 bottom-0 h-[2px] rounded-full"
                 />
+                <motion.span
+                  animate={{ opacity: [0.15, 0.45, 0.15], x: [-6, 6, -6] }}
+                  transition={{ duration: 3.4, delay: idx * 0.2, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{
+                    background: `linear-gradient(to top, ${shade(item.cor, 0.5)}55, transparent)`,
+                  }}
+                  className="pointer-events-none absolute -bottom-2 left-1/4 w-6 h-10 rotate-[20deg] blur-sm"
+                />
+                {[
+                  { left: '24%', size: 4, delay: idx * 0.2, dur: 2.4 },
+                  { left: '52%', size: 5, delay: idx * 0.2 + 0.7, dur: 2.8 },
+                  { left: '76%', size: 3.5, delay: idx * 0.2 + 1.3, dur: 2.6 },
+                ].map((p, pIdx) => (
+                  <motion.span
+                    key={pIdx}
+                    animate={{ y: [14, -44], opacity: [0, 0.9, 0] }}
+                    transition={{
+                      duration: p.dur,
+                      delay: p.delay,
+                      repeat: Infinity,
+                      ease: 'easeOut',
+                    }}
+                    style={{
+                      left: p.left,
+                      bottom: '2px',
+                      width: p.size,
+                      height: p.size,
+                      backgroundColor: shade(item.cor, 0.75),
+                      boxShadow: `0 0 8px 2px ${shade(item.cor, 0.6)}`,
+                    }}
+                    className="pointer-events-none absolute rounded-full"
+                  />
+                ))}
                 <span className="relative z-10 tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
                   {item.sigla}
                 </span>
