@@ -116,6 +116,17 @@ const identificarLeiPorTexto = (text: string) => {
   return null;
 };
 
+/** Converte "artigo quinto" → "artigo 5" para que a busca por artigo funcione com ordinais por extenso. */
+const ORDINAIS: Record<string, string> = {
+  primeiro: '1', segundo: '2', terceiro: '3', quarto: '4', quinto: '5', sexto: '6',
+  setimo: '7', sétimo: '7', oitavo: '8', nono: '9', decimo: '10', décimo: '10',
+};
+const expandOrdinalArtigo = (text: string) =>
+  text.replace(
+    /\b(art(?:igo)?\.?\s+)(primeiro|segundo|terceiro|quarto|quinto|sexto|s[eé]timo|oitavo|nono|d[eé]cimo)\b/gi,
+    (_m, pre: string, w: string) => `${pre}${ORDINAIS[w.toLowerCase()] ?? w}`,
+  );
+
 const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<SearchMode>('todos');
@@ -218,8 +229,9 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
 
   // Modo artigo: extrai apenas o número, e o restante do texto para detectar o nome da lei
-  const artigoQueryDigits = (query.match(/\d+[-a-zA-Z]*/)?.[0] || '').replace(/^[a-zA-Z]+/, '');
-  const leiSearchTerm = query
+  const artQuery = expandOrdinalArtigo(query);
+  const artigoQueryDigits = (artQuery.match(/\d+[-a-zA-Z]*/)?.[0] || '').replace(/^[a-zA-Z]+/, '');
+  const leiSearchTerm = artQuery
     .toLowerCase()
     .replace(/\d+[-a-zA-Z]*/g, '')
     .replace(/art(?:igo)?\.?/gi, '')
@@ -243,6 +255,13 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
         return matched.length > 0 ? matched : baseArtigoLeis;
       })()
     : [];
+
+  const hasQuery = query.trim().length > 0;
+
+  // Sem texto digitado não há abas: volta para "Todos"
+  useEffect(() => {
+    if (!query.trim() && mode !== 'todos') setMode('todos');
+  }, [query, mode]);
 
   const showTopOrbit = isLeisMode && query.trim() === '' && mode === 'todos';
   const favoritos: LeiFavorita[] = mode === 'favoritos' ? (favVersion >= 0 ? getFavoritos() : []) : [];
@@ -323,7 +342,8 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               </button>
 
               {/* Menu de alternância de abas */}
-              <div className="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-full bg-black/20 border border-white/15 overflow-x-auto hide-scrollbar scroll-smooth">
+              {hasQuery ? (
+              <div className="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-full bg-black/20 border border-white/15 overflow-x-auto hide-scrollbar scroll-smooth animate-in fade-in slide-in-from-right-2 duration-300">
               {[
                 { id: 'todos', label: 'Todos' },
                 { id: 'constituicao', label: 'Constituição' },
@@ -348,6 +368,11 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                 </button>
               ))}
             </div>
+              ) : (
+                <p className="font-body font-light text-[15px] tracking-wide text-white/80 truncate">
+                  Buscar leis, artigos e temas
+                </p>
+              )}
             </div>
           </div>
 
