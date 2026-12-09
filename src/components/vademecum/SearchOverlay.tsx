@@ -16,11 +16,12 @@ import { Input } from '@/components/ui/input';
 
 import { useFuzzySearch } from '@/hooks/useFuzzySearch';
 import SearchBrainVortex from './SearchBrainVortex';
+import SearchTopLeisOrbit from './SearchTopLeisOrbit';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { track } from '@/lib/analyticsEvents';
 
 import { LEIS_CATALOG } from '@/data/leisCatalog';
-import { getRecentes, getPopularLeiIds, bumpLeiSearch } from '@/lib/leisRecentes';
+import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTES_EVENT } from '@/lib/leisRecentes';
 import { getFavoritos, isFavorito, toggleFavorito, LEIS_FAVORITOS_EVENT, type LeiFavorita } from '@/lib/leisFavoritos';
 import { useBuscaConteudo, type ConteudoTipo } from '@/hooks/useBuscaConteudo';
 import CategoriaFiltroBar, { type CategoriaKey } from './CategoriaFiltroBar';
@@ -142,6 +143,28 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     return () => window.removeEventListener(LEIS_FAVORITOS_EVENT, h);
   }, []);
 
+  // Leis pesquisadas por último (persistidas em localStorage via pushRecente)
+  const [recentLeis, setRecentLeis] = useState<LeiCatalogItem[]>([]);
+  useEffect(() => {
+    if (!open) return;
+    const load = () => {
+      const seen = new Set<string>();
+      const list: LeiCatalogItem[] = [];
+      for (const r of getRecentes()) {
+        if (seen.has(r.leiId)) continue;
+        const lei = LEIS_CATALOG.find((l) => l.id === r.leiId);
+        if (!lei) continue;
+        seen.add(r.leiId);
+        list.push(lei);
+        if (list.length >= 8) break;
+      }
+      setRecentLeis(list);
+    };
+    load();
+    window.addEventListener(LEIS_RECENTES_EVENT, load);
+    return () => window.removeEventListener(LEIS_RECENTES_EVENT, load);
+  }, [open]);
+
   useEffect(() => {
     if (open) {
       setQuery('');
@@ -221,6 +244,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
       })()
     : [];
 
+  const showTopOrbit = isLeisMode && query.trim() === '' && mode === 'todos';
   const favoritos: LeiFavorita[] = mode === 'favoritos' ? (favVersion >= 0 ? getFavoritos() : []) : [];
 
   const placeholder =
@@ -235,6 +259,14 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
       : 'Buscar em favoritos…';
 
   const emitSelect = (lei: typeof LEIS_CATALOG[number], artigoNumero?: string) => {
+    pushRecente({
+      tipo: lei.tipo,
+      leiId: lei.id,
+      nome: lei.nome,
+      descricao: lei.descricao,
+      tabela_nome: lei.tabela_nome,
+      artigoNumero,
+    });
     bumpLeiSearch(lei.id);
     track('search_lei_selecionada', {
       lei_id: lei.id,
@@ -322,52 +354,15 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
           {/* Resultados com o cérebro-vórtice ao fundo */}
           <div className="relative flex-1 min-h-0 bg-[#09090B]">
             <SearchBrainVortex active={open} />
+            {showTopOrbit && <SearchTopLeisOrbit leis={getRankedTopLeis(8)} onSelect={emitSelect} />}
             <div className="absolute inset-0 overflow-y-auto px-2 pb-4 pt-2 z-10">
             {isLeisMode && (() => {
               const temTextoSemNumero = !artigoQueryDigits && query.trim().length >= 1;
               const leisParaMostrar = temTextoSemNumero ? leiResults : (query.trim() === '' && mode !== 'todos' ? leisParaFiltrar : []);
               const hasLeis = leisParaMostrar.length > 0;
               const hasArtigoLeis = artigoLeis.length > 0;
-              const showRecentes = query.trim() === '' && mode === 'todos';
               return (
               <div className="space-y-2">
-                {showRecentes && (
-                  <>
-                    <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-3 font-semibold mt-2">
-                      Leis mais procuradas
-                    </p>
-                    {getRankedTopLeis(12).map((lei, i) => {
-                      const fav = isFavorito(lei.id);
-                      return (
-                      <motion.div
-                        key={lei.id + ':' + favVersion}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.02 }}
-                        className="w-full flex items-center gap-3 p-3 rounded-xl bg-card/70 backdrop-blur-sm border border-border/70 hover:border-primary/40 transition-all"
-                      >
-                        <button
-                          onClick={() => emitSelect(lei)}
-                          className="flex items-center gap-3 flex-1 min-w-0 text-left"
-                        >
-                          <LeiIcon lei={lei} />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-foreground truncate">{lei.nome}</p>
-                            <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
-                          </div>
-                        </button>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); toggleFavorito({ tipo: lei.tipo, leiId: lei.id, nome: lei.nome, descricao: lei.descricao, tabela_nome: lei.tabela_nome }); }}
-                          aria-label={fav ? 'Remover dos favoritos' : 'Favoritar lei'}
-                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${fav ? 'text-primary' : 'text-muted-foreground'}`}
-                        >
-                          <Heart className={`w-5 h-5 ${fav ? 'fill-current' : ''}`} />
-                        </button>
-                      </motion.div>
-                      );
-                    })}
-                  </>
-                )}
                 {(temTextoSemNumero || (query.trim() === '' && mode !== 'todos')) && (
                   <>
                     <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-3 font-semibold mt-2">
@@ -492,6 +487,26 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
           {/* Barra de digitação fixa embaixo (como um chat) com microfone no lugar da câmera */}
           <div className="relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F]/95 backdrop-blur-md px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))]">
+            {recentLeis.length > 0 && (
+              <div className="max-w-xl mx-auto w-full mb-2.5">
+                <p className="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45">
+                  Pesquisadas por último
+                </p>
+                <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar scroll-smooth">
+                  {recentLeis.map((lei) => (
+                    <button
+                      key={lei.id}
+                      type="button"
+                      onClick={() => emitSelect(lei)}
+                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1C1C1E] border border-white/15 text-[12px] font-semibold text-white/90 hover:bg-[#252528] active:scale-95 transition cursor-pointer"
+                    >
+                      <Clock className="w-3.5 h-3.5 text-primary" />
+                      <span>{lei.sigla || lei.nome}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="max-w-xl mx-auto w-full flex items-center gap-2.5">
               <div className="relative flex-1 min-w-0">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60" />

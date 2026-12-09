@@ -22,6 +22,10 @@ const HomeSearchSpotlight = ({
     <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-5 space-y-2.5 bg-[#141416] rounded-b-[2rem]">
       <HomeAmbientGlow variant="silver" active={shouldAnimate} className="z-0" />
 
+      <h2 className="relative z-10 font-card text-[15px] sm:text-base font-semibold tracking-tight text-white/95 text-center leading-snug">
+        Tudo do Direito, em segundos
+      </h2>
+
       <button
         type="button"
         onClick={handleOpenSearch}
