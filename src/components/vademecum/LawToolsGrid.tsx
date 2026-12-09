@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Brain,
   FileText,
@@ -51,10 +52,12 @@ const LAW_TOOLS: readonly ToolItem[] = [
  * fixados na borda direita da tela, de cima para baixo.
  */
 const LawToolsGrid = ({ onSelect }: LawToolsGridProps) => {
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <aside
       aria-label="Ferramentas da Lei"
-      className="fixed right-0 top-[calc(var(--sai-top,0px)+5.5rem)] bottom-[calc(var(--sai-bottom,0px)+1.5rem)] z-40 flex flex-col justify-center gap-1.5 pointer-events-none"
+      className="fixed right-0 top-[calc(var(--sai-top,0px)+5.5rem)] bottom-[calc(var(--sai-bottom,0px)+1.5rem)] z-[90] flex flex-col justify-center gap-1.5 pointer-events-none"
     >
       {LAW_TOOLS.map((item) => {
         const Icon = item.icon;
@@ -77,7 +80,8 @@ const LawToolsGrid = ({ onSelect }: LawToolsGridProps) => {
           </button>
         );
       })}
-    </aside>
+    </aside>,
+    document.body,
   );
 };
 
