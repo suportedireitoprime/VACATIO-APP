@@ -1658,3 +1658,70 @@ a,
     transform: translate3d(0, -44px, 0);
   }
 }
+
+/* ============================================================================
+ * BURACO NEGRO (BUSCA INTERESTELAR) — 100% GPU COMPOSITOR-ONLY (60/120 FPS)
+ * ============================================================================ */
+@keyframes vacatio-bh-disk-spin {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+@keyframes vacatio-bh-halo-spin {
+  from {
+    transform: rotate(360deg) translateZ(0);
+  }
+  to {
+    transform: rotate(0deg) translateZ(0);
+  }
+}
+
+@keyframes vacatio-bh-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.97) translateZ(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04) translateZ(0);
+  }
+}
+
+@keyframes vacatio-bh-suck {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--sx, 140px), var(--sy, -80px), 0) scale(1.1) rotate(0deg);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0px, 0px, 0) scale(0.12) rotate(var(--sr, 160deg));
+  }
+}
+
+@keyframes vacatio-bh-star {
+  0%, 100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes vacatio-caret-blink {
+  0%, 48% {
+    opacity: 1;
+  }
+  52%, 100% {
+    opacity: 0;
+  }
+}

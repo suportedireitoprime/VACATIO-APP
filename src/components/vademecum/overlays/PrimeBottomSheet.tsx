@@ -71,13 +71,14 @@ export function PrimeBottomSheet({
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop Escuro */}
+          {/* Backdrop Escuro (sem backdrop-blur para manter 60/120 FPS no slide-up) */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' }}
             onClick={(e) => { e.stopPropagation(); onClose(); }}
-            style={{ zIndex: zIndex - 10 }}
+            style={{ zIndex: zIndex - 10, willChange: 'opacity' }}
             className="fixed inset-0 bg-black/80 touch-none"
           />
 
@@ -89,8 +90,8 @@ export function PrimeBottomSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{
-              type: 'spring', damping: 30, stiffness: 300,
-              duration: shouldReduceMotion ? 0 : undefined
+              duration: shouldReduceMotion ? 0 : 0.26,
+              ease: [0.32, 0.72, 0, 1],
             }}
             drag={dragControls ? 'y' : false}
             dragControls={dragControls}
@@ -98,7 +99,12 @@ export function PrimeBottomSheet({
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={0.2}
             onDragEnd={(_, info) => { if (info.offset.y > 100) onClose(); }}
-            style={{ willChange: 'transform', zIndex }}
+            style={{
+              willChange: 'transform',
+              backfaceVisibility: 'hidden',
+              contain: 'layout style',
+              zIndex,
+            }}
             className={`fixed inset-0 flex flex-col bg-background overscroll-none outline-none ${className}`}
           >
             {children}

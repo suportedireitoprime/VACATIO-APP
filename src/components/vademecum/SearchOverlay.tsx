@@ -1,35 +1,31 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo, useDeferredValue, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Search, Scale, BookOpen, Clock, Mic, MicOff, X, Loader2, Heart,
+  Search, Clock, Mic, MicOff, X, Heart,
   Landmark, Swords, Users, Gavel, Coins, ShieldCheck, Briefcase, Car, Vote,
   Shield, TreePine, Anchor, Pickaxe, Radio, Plane, Droplets,
   Baby, UserCheck, Accessibility, HandHeart, Building2, Target, GraduationCap,
   Star, Sprout, Globe2, Tent, Mountain, Palette, Store, Ribbon,
   Lock, HeartHandshake, Pill, AlertTriangle, Phone, UserCog, FileWarning,
-  FileText, ScrollText, Handshake, SquareStack, CircleDot, Wifi, BookMarked,
-  ChevronDown, type LucideIcon,
+  FileText, ScrollText, Handshake, SquareStack, Wifi, BookMarked,
+  ChevronDown, ChevronRight, Hash, Type, type LucideIcon,
 } from 'lucide-react';
 import type { LeiCatalogItem } from '@/data/leisCatalog';
-import { useNavigate } from 'react-router-dom';
-import { Input } from '@/components/ui/input';
 
 import { useFuzzySearch } from '@/hooks/useFuzzySearch';
-import SearchBrainVortex from './SearchBrainVortex';
+import SearchBlackHoleVortex from './SearchBlackHoleVortex';
+import SearchNumericKeypad from './SearchNumericKeypad';
 import SearchTopLeisOrbit from './SearchTopLeisOrbit';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { track } from '@/lib/analyticsEvents';
+import { haptic } from '@/lib/haptics';
 
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTES_EVENT } from '@/lib/leisRecentes';
 import { getFavoritos, isFavorito, toggleFavorito, LEIS_FAVORITOS_EVENT, type LeiFavorita } from '@/lib/leisFavoritos';
-import { useBuscaConteudo, type ConteudoTipo } from '@/hooks/useBuscaConteudo';
-import CategoriaFiltroBar, { type CategoriaKey } from './CategoriaFiltroBar';
-import ResultadoConteudoCard from './ResultadoConteudoCard';
 import ConteudoBusca from './ConteudoBusca';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
 
-// Mapa de ícones temáticos por lei.id
 const LEI_ICON_MAP: Record<string, LucideIcon> = {
   cf88: Landmark,
   cp: Swords, cc: Users, cpc: Gavel, cpp: Shield, ctn: Coins,
@@ -53,8 +49,8 @@ function LeiIcon({ lei }: { lei: LeiCatalogItem }) {
   const Icon = LEI_ICON_MAP[lei.id] || DEFAULT_LEI_ICON;
   const color = lei.iconColor || 'hsl(var(--primary))';
   return (
-    <div className="w-12 h-12 flex items-center justify-center shrink-0">
-      <Icon className="w-7 h-7" style={{ color, filter: 'saturate(1.75) brightness(1.1)' }} strokeWidth={1.2} />
+    <div className="w-11 h-11 flex items-center justify-center shrink-0">
+      <Icon className="w-6 h-6" style={{ color }} strokeWidth={1.4} />
     </div>
   );
 }
@@ -66,11 +62,11 @@ interface SearchOverlayProps {
 }
 
 type SearchMode = 'todos' | 'constituicao' | 'codigo' | 'estatuto' | 'lei-especial' | 'previdenciario' | 'conteudo' | 'jurisprudencia' | 'favoritos';
+type InputMode = 'numero' | 'palavra';
 
-// Prioridade padrão de relevância (fallback quando não há histórico de buscas)
 const DEFAULT_ORDER = ['cf88', 'cp', 'cc', 'cpc', 'cpp', 'ctn', 'cdc', 'clt', 'eca', 'ctb', 'ei', 'epd'];
 
-const getRankedTopLeis = (limit = 12) => {
+const getRankedTopLeis = (limit = 8) => {
   const popularIds = getPopularLeiIds();
   const order = [...popularIds, ...DEFAULT_ORDER.filter((id) => !popularIds.includes(id))];
   const byId = new Map(LEIS_CATALOG.map((l) => [l.id, l]));
@@ -96,27 +92,6 @@ const sortByRelevance = <T extends { id: string }>(list: T[]) => {
   });
 };
 
-
-const identificarLeiPorTexto = (text: string) => {
-  const artMatch = text.match(/art(?:igo)?\.?\s*(\d+[-a-zA-Z]*)/i);
-  const artigoNumero = artMatch ? artMatch[1] : undefined;
-  const upper = text.toUpperCase();
-
-  // Ordena por sigla mais longa primeiro para evitar match parcial (ex: CPC antes de CP)
-  const catalog = [...LEIS_CATALOG].sort((a, b) => b.sigla.length - a.sigla.length);
-  for (const lei of catalog) {
-    const sigla = lei.sigla.toUpperCase();
-    if (!sigla) continue;
-    const escaped = sigla.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`\\b${escaped}\\b`);
-    if (regex.test(upper)) {
-      return { lei, artigoNumero };
-    }
-  }
-  return null;
-};
-
-/** Converte "artigo quinto" → "artigo 5" para que a busca por artigo funcione com ordinais por extenso. */
 const ORDINAIS: Record<string, string> = {
   primeiro: '1', segundo: '2', terceiro: '3', quarto: '4', quinto: '5', sexto: '6',
   setimo: '7', sétimo: '7', oitavo: '8', nono: '9', decimo: '10', décimo: '10',
@@ -128,25 +103,33 @@ const expandOrdinalArtigo = (text: string) =>
   );
 
 const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
+  const [inputMode, setInputMode] = useState<InputMode>('numero');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [mode, setMode] = useState<SearchMode>('todos');
+  const [vortexReady, setVortexReady] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const baseQueryRef = useRef('');
+
   const voice = useVoiceInput((text) => {
     const base = baseQueryRef.current;
+    setInputMode('palavra');
     setQuery((base ? base + ' ' : '') + text);
   });
+
   useEffect(() => {
     if (voice.listening) {
       const base = baseQueryRef.current;
       setQuery((base ? base + ' ' : '') + (voice.partial || ''));
     }
   }, [voice.partial, voice.listening]);
+
   const toggleVoice = () => {
     if (!voice.listening) baseQueryRef.current = query;
     voice.toggle();
   };
+
   const [favVersion, setFavVersion] = useState(0);
   useEffect(() => {
     const h = () => setFavVersion((v) => v + 1);
@@ -154,7 +137,29 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     return () => window.removeEventListener(LEIS_FAVORITOS_EVENT, h);
   }, []);
 
-  // Leis pesquisadas por último (persistidas em localStorage via pushRecente)
+  // Ativa animações do buraco negro após o primeiro frame para abertura 60/120 FPS sem engasgo
+  useEffect(() => {
+    if (!open) {
+      setVortexReady(false);
+      return;
+    }
+    setQuery('');
+    setMode('todos');
+    setInputMode('numero');
+    const raf = requestAnimationFrame(() => setVortexReady(true));
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
+
+  // Esc fecha o sheet
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   const [recentLeis, setRecentLeis] = useState<LeiCatalogItem[]>([]);
   useEffect(() => {
     if (!open) return;
@@ -177,37 +182,51 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   }, [open]);
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      // Sem autofocus: evita abrir teclado do celular ao subir o sheet
-    }
-  }, [open]);
-
-  useEffect(() => {
     const handler = (e: Event) => {
       const s = (e as CustomEvent<string>).detail;
-      if (typeof s === 'string') setQuery(s);
+      if (typeof s === 'string') {
+        setInputMode('palavra');
+        setQuery(s);
+      }
     };
     window.addEventListener('search:sugestao', handler);
     return () => window.removeEventListener('search:sugestao', handler);
   }, []);
+
+  const switchInputMode = (next: InputMode) => {
+    if (next === inputMode) return;
+    haptic.selection();
+    setInputMode(next);
+    setQuery('');
+    setMode('todos');
+    if (next === 'palavra') {
+      // Foco seguro após renderização do campo de texto (evita resize jank)
+      setTimeout(() => inputRef.current?.focus(), 160);
+    }
+  };
+
   const isLeisMode = !['conteudo', 'jurisprudencia', 'favoritos'].includes(mode);
-  const leisParaFiltrar = isLeisMode
-    ? (mode === 'todos' ? LEIS_CATALOG : LEIS_CATALOG.filter(l => l.tipo === mode))
-    : [];
 
-  // Fuzzy search por nome/sigla/descrição/tags — usado tanto em "Nº da Lei"
-  // quanto em "Nº do Artigo" (quando o usuário digita texto ao invés de número).
-  const filteredByNumero = useFuzzySearch(leisParaFiltrar, isLeisMode ? query : '', {
-    keys: ['descricao', 'sigla', 'nome', 'tags'],
-    threshold: 0.35,
-    limit: 40,
-  });
+  const leisParaFiltrar = useMemo(
+    () => (isLeisMode ? (mode === 'todos' ? LEIS_CATALOG : LEIS_CATALOG.filter((l) => l.tipo === mode)) : []),
+    [isLeisMode, mode],
+  );
 
-  // Também casa por número puro/normalizado (ex.: "8078", "8.078", "8078/1990", "L8078")
-  const leiNumericResults = (() => {
+  const topOrbitLeis = useMemo(() => (open ? getRankedTopLeis(8) : []), [open]);
+
+  const filteredByNumero = useFuzzySearch(
+    leisParaFiltrar,
+    inputMode === 'palavra' && isLeisMode ? deferredQuery : '',
+    {
+      keys: ['descricao', 'sigla', 'nome', 'tags'],
+      threshold: 0.35,
+      limit: 40,
+    },
+  );
+
+  const leiNumericResults = useMemo(() => {
     if (!isLeisMode) return [] as typeof LEIS_CATALOG;
-    const raw = query.trim();
+    const raw = deferredQuery.trim();
     if (!raw) return [];
     const digits = raw.replace(/[^\d]/g, '');
     if (digits.length < 3) return [];
@@ -215,361 +234,532 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
       const desc = (l.descricao || '').replace(/[^\d]/g, '');
       return desc.includes(digits);
     });
-  })();
+  }, [isLeisMode, deferredQuery, leisParaFiltrar]);
 
-  const leiResults = (() => {
-    if (!isLeisMode || !query.trim()) return [] as typeof LEIS_CATALOG;
+  const leiResults = useMemo(() => {
+    if (inputMode !== 'palavra' || !isLeisMode || !deferredQuery.trim()) return [] as typeof LEIS_CATALOG;
     const seen = new Set<string>();
     const merged: typeof LEIS_CATALOG = [];
     for (const l of [...leiNumericResults, ...filteredByNumero]) {
-      if (!seen.has(l.id)) { seen.add(l.id); merged.push(l); }
+      if (!seen.has(l.id)) {
+        seen.add(l.id);
+        merged.push(l);
+      }
     }
     return merged.slice(0, 40);
-  })();
+  }, [inputMode, isLeisMode, deferredQuery, leiNumericResults, filteredByNumero]);
 
-
-  // Modo artigo: extrai apenas o número, e o restante do texto para detectar o nome da lei
-  const artQuery = expandOrdinalArtigo(query);
-  const artigoQueryDigits = (artQuery.match(/\d+[-a-zA-Z]*/)?.[0] || '').replace(/^[a-zA-Z]+/, '');
-  const leiSearchTerm = artQuery
-    .toLowerCase()
-    .replace(/\d+[-a-zA-Z]*/g, '')
-    .replace(/art(?:igo)?\.?/gi, '')
-    .replace(/\b(do|da|de|no|na|paragrafo|parágrafo)\b/gi, '')
-    .trim();
-  const baseArtigoLeis = sortByRelevance(
-    LEIS_CATALOG.filter((l) => {
-      if (mode !== 'todos') return l.tipo === mode;
-      return l.tipo === 'constituicao' || l.tipo === 'codigo' || l.tipo === 'estatuto';
-    })
+  const artQuery = useMemo(() => expandOrdinalArtigo(deferredQuery), [deferredQuery]);
+  const artigoQueryDigits = useMemo(
+    () => (artQuery.match(/\d+[-a-zA-Z]*/)?.[0] || '').replace(/^[a-zA-Z]+/, ''),
+    [artQuery],
   );
-  const artigoLeis = isLeisMode && artigoQueryDigits
-    ? (() => {
-        if (!leiSearchTerm) return baseArtigoLeis;
-        const matched = baseArtigoLeis.filter((l) =>
-          l.nome.toLowerCase().includes(leiSearchTerm) ||
-          l.descricao.toLowerCase().includes(leiSearchTerm) ||
-          leiSearchTerm.includes(l.sigla.toLowerCase()) ||
-          l.sigla.toLowerCase() === leiSearchTerm
-        );
-        return matched.length > 0 ? matched : baseArtigoLeis;
-      })()
-    : [];
+
+  const leiSearchTerm = useMemo(
+    () =>
+      artQuery
+        .toLowerCase()
+        .replace(/\d+[-a-zA-Z]*/g, '')
+        .replace(/art(?:igo)?\.?/gi, '')
+        .replace(/\b(do|da|de|no|na|paragrafo|parágrafo)\b/gi, '')
+        .trim(),
+    [artQuery],
+  );
+
+  const baseArtigoLeis = useMemo(
+    () =>
+      sortByRelevance(
+        LEIS_CATALOG.filter((l) => {
+          if (mode !== 'todos') return l.tipo === mode;
+          return l.tipo === 'constituicao' || l.tipo === 'codigo' || l.tipo === 'estatuto';
+        }),
+      ),
+    [mode],
+  );
+
+  const artigoLeis = useMemo(() => {
+    if (!isLeisMode || !artigoQueryDigits) return [];
+    if (!leiSearchTerm) return baseArtigoLeis;
+    const matched = baseArtigoLeis.filter(
+      (l) =>
+        l.nome.toLowerCase().includes(leiSearchTerm) ||
+        l.descricao.toLowerCase().includes(leiSearchTerm) ||
+        leiSearchTerm.includes(l.sigla.toLowerCase()) ||
+        l.sigla.toLowerCase() === leiSearchTerm,
+    );
+    return matched.length > 0 ? matched : baseArtigoLeis;
+  }, [isLeisMode, artigoQueryDigits, leiSearchTerm, baseArtigoLeis]);
 
   const hasQuery = query.trim().length > 0;
 
-  // Sem texto digitado não há abas: volta para "Todos"
   useEffect(() => {
     if (!query.trim() && mode !== 'todos') setMode('todos');
   }, [query, mode]);
 
-  const showTopOrbit = isLeisMode && query.trim() === '' && mode === 'todos';
-  const favoritos: LeiFavorita[] = mode === 'favoritos' ? (favVersion >= 0 ? getFavoritos() : []) : [];
+  const showTopOrbit = inputMode === 'palavra' && isLeisMode && query.trim() === '' && mode === 'todos';
+  const favoritos: LeiFavorita[] = useMemo(
+    () => (mode === 'favoritos' ? (favVersion >= 0 ? getFavoritos() : []) : []),
+    [mode, favVersion],
+  );
 
-  const placeholder =
-    voice.listening
-      ? 'Ouvindo…'
-      : isLeisMode
-      ? 'Digite o nome ou nº da lei…'
+  const placeholder = voice.listening
+    ? 'Ouvindo…'
+    : isLeisMode
+      ? 'Digite o nome, tema ou palavra-chave…'
       : mode === 'conteudo'
-      ? 'Pesquise qualquer termo (ex.: princípios, dolo, boa-fé)…'
-      : mode === 'jurisprudencia'
-      ? 'Pesquisar na jurisprudência...'
-      : 'Buscar em favoritos…';
+        ? 'Pesquise qualquer termo (ex.: princípios, dolo, boa-fé)…'
+        : mode === 'jurisprudencia'
+          ? 'Pesquisar na jurisprudência...'
+          : 'Buscar em favoritos…';
 
-  const emitSelect = (lei: typeof LEIS_CATALOG[number], artigoNumero?: string) => {
-    pushRecente({
-      tipo: lei.tipo,
-      leiId: lei.id,
-      nome: lei.nome,
-      descricao: lei.descricao,
-      tabela_nome: lei.tabela_nome,
-      artigoNumero,
-    });
-    bumpLeiSearch(lei.id);
-    track('search_lei_selecionada', {
-      lei_id: lei.id,
-      lei_nome: lei.nome,
-      modo: mode,
-      artigo_numero: artigoNumero,
-      query: query.trim().slice(0, 80),
-    });
-    onSelectLei({
-      tipo: lei.tipo,
-      leiId: lei.id,
-      nome: lei.nome,
-      descricao: lei.descricao,
-      tabela_nome: lei.tabela_nome,
-      artigoNumero,
-    });
-    onClose();
-  };
+  const emitSelect = useCallback(
+    (lei: typeof LEIS_CATALOG[number], artigoNumero?: string) => {
+      pushRecente({
+        tipo: lei.tipo,
+        leiId: lei.id,
+        nome: lei.nome,
+        descricao: lei.descricao,
+        tabela_nome: lei.tabela_nome,
+        artigoNumero,
+      });
+      bumpLeiSearch(lei.id);
+      track('search_lei_selecionada', {
+        lei_id: lei.id,
+        lei_nome: lei.nome,
+        modo: inputMode === 'numero' ? 'numero' : mode,
+        artigo_numero: artigoNumero,
+        query: query.trim().slice(0, 80),
+      });
+      onSelectLei({
+        tipo: lei.tipo,
+        leiId: lei.id,
+        nome: lei.nome,
+        descricao: lei.descricao,
+        tabela_nome: lei.tabela_nome,
+        artigoNumero,
+      });
+      onClose();
+    },
+    [inputMode, mode, query, onSelectLei, onClose],
+  );
 
-  const openArtigoInLei = (lei: typeof LEIS_CATALOG[number]) => emitSelect(lei, artigoQueryDigits);
+  const openArtigoInLei = useCallback(
+    (lei: typeof LEIS_CATALOG[number]) => emitSelect(lei, artigoQueryDigits || query.trim()),
+    [emitSelect, artigoQueryDigits, query],
+  );
 
+  const handleNumericSubmit = useCallback(() => {
+    if (artigoLeis.length > 0) {
+      openArtigoInLei(artigoLeis[0]);
+    }
+  }, [artigoLeis, openArtigoInLei]);
+
+  const formattedNumber = (() => {
+    const d = query.trim();
+    if (!d) return '';
+    const n = Number(d);
+    return !Number.isNaN(n) && n >= 1 && n <= 9 ? `${d}º` : d;
+  })();
 
   return (
     <AnimatePresence>
       {open && (
         <>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 z-[49] bg-black/50 backdrop-blur-sm"
-        />
-        <motion.div
-          initial={{ y: '100%' }}
-          animate={{ y: 0 }}
-          exit={{ y: '100%' }}
-          transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-          className="fixed z-50 inset-0 bg-background flex flex-col lg:top-[10%] lg:bottom-auto lg:h-[80vh] lg:max-w-[800px] lg:mx-auto lg:rounded-2xl lg:shadow-2xl"
-        >
-          {/* Header estilizado com mesma paleta carmesim e animação do painel principal */}
-          <div className="relative overflow-hidden bg-gradient-to-b from-[#1f0207] via-[#4a0512] to-[#7a071c] px-4 pb-4 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] shrink-0 shadow-xl">
-            <HomeAmbientGlow variant="crimson" compact className="z-0" />
-            <div className="relative z-10 flex items-center justify-center pt-1 pb-3">
-              <div className="w-10 h-1.5 rounded-full bg-white/30" />
-            </div>
-            <div className="relative z-10 max-w-xl mx-auto w-full flex items-center gap-2.5">
-              <button
-                onClick={onClose}
-                aria-label="Fechar busca"
-                className="w-11 h-11 rounded-full bg-black/20 border border-white/20 flex items-center justify-center active:scale-95 transition shrink-0"
-              >
-                <ChevronDown className="w-6 h-6 text-white" />
-              </button>
+          {/* Backdrop sólido leve (zero backdrop-blur para 60/120 FPS garantido) */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            onClick={onClose}
+            style={{ willChange: 'opacity' }}
+            className="fixed inset-0 z-[49] bg-black/75"
+          />
 
-              {/* Menu de alternância de abas */}
-              {hasQuery ? (
-              <div className="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-full bg-black/20 border border-white/15 overflow-x-auto hide-scrollbar scroll-smooth animate-in fade-in slide-in-from-right-2 duration-300">
-              {[
-                { id: 'todos', label: 'Todos' },
-                { id: 'constituicao', label: 'Constituição' },
-                { id: 'codigo', label: 'Códigos' },
-                { id: 'estatuto', label: 'Estatutos' },
-                { id: 'lei-especial', label: 'Leis Especiais' },
-                { id: 'previdenciario', label: 'Previdenciário' },
-                { id: 'conteudo', label: 'Conteúdo' },
-                { id: 'jurisprudencia', label: 'Jurisprudência' },
-                { id: 'favoritos', label: 'Favoritos' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => { track('search_modo_trocado', { modo: tab.id }); setMode(tab.id as SearchMode); }}
-                  className={`shrink-0 px-3.5 py-2 rounded-full text-[11px] uppercase tracking-wide font-bold transition-all ${
-                    mode === tab.id
-                      ? "bg-white text-black shadow-sm"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-              ) : (
-                <p className="font-body font-light text-[15px] tracking-wide text-white/80 truncate">
-                  Buscar leis, artigos e temas
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Resultados com o cérebro-vórtice ao fundo */}
-          <div className="relative flex-1 min-h-0 bg-[#09090B]">
-            <SearchBrainVortex active={open} />
-            {showTopOrbit && <SearchTopLeisOrbit leis={getRankedTopLeis(8)} onSelect={emitSelect} />}
-            <div className="absolute inset-0 overflow-y-auto px-2 pb-4 pt-2 z-10">
-            {isLeisMode && (() => {
-              const temTextoSemNumero = !artigoQueryDigits && query.trim().length >= 1;
-              const leisParaMostrar = temTextoSemNumero ? leiResults : (query.trim() === '' && mode !== 'todos' ? leisParaFiltrar : []);
-              const hasLeis = leisParaMostrar.length > 0;
-              const hasArtigoLeis = artigoLeis.length > 0;
-              return (
-              <div className="space-y-2">
-                {(temTextoSemNumero || (query.trim() === '' && mode !== 'todos')) && (
-                  <>
-                    <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-3 font-semibold mt-2">
-                      {temTextoSemNumero ? 'Leis encontradas' : 'Leis da categoria'}
-                    </p>
-                    {leisParaMostrar.length === 0 && (
-                      <p className="text-center text-muted-foreground text-base py-8">Nenhuma lei encontrada</p>
-                    )}
-                    {leisParaMostrar.map((lei) => {
-                      const fav = isFavorito(lei.id);
-                      return (
-                      <div
-                        key={lei.id + ':' + favVersion}
-                        className="w-full flex items-center gap-3 p-4 rounded-xl bg-card/75 backdrop-blur-sm border border-border hover:border-primary/40 transition-all"
-                      >
-                        <button
-                          onClick={() => emitSelect(lei)}
-                          className="flex items-center gap-4 flex-1 min-w-0 text-left"
-                        >
-                          <LeiIcon lei={lei} />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-base font-semibold text-foreground truncate">{lei.nome}</p>
-                            <p className="text-sm text-muted-foreground truncate">{lei.descricao}</p>
-                          </div>
-                        </button>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); toggleFavorito({ tipo: lei.tipo, leiId: lei.id, nome: lei.nome, descricao: lei.descricao, tabela_nome: lei.tabela_nome }); }}
-                          aria-label={fav ? 'Remover dos favoritos' : 'Favoritar lei'}
-                          className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform ${fav ? 'text-primary' : 'text-muted-foreground'}`}
-                        >
-                          <Heart className={`w-6 h-6 ${fav ? 'fill-current' : ''}`} />
-                        </button>
-                      </div>
-                      );
-                    })}
-                  </>
-                )}
-                {artigoQueryDigits && (
-                  <>
-                    <p className="text-sm uppercase tracking-wider text-muted-foreground py-2 px-3">
-                      Artigo {artigoQueryDigits} em… (por relevância)
-                    </p>
-                    <AnimatePresence initial={false}>
-                    {artigoLeis.map((lei, i) => (
-                      <motion.button
-                        key={lei.id}
-                        layout
-                        initial={{ opacity: 0, x: 40 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.02, type: 'spring', stiffness: 260, damping: 22 }}
-                        onClick={() => openArtigoInLei(lei)}
-                        className="w-full flex items-center gap-4 p-4 rounded-xl bg-card/75 backdrop-blur-sm border border-border hover:border-primary/40 transition-all text-left"
-                      >
-                        <LeiIcon lei={lei} />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-base font-semibold text-foreground truncate">{lei.nome}</p>
-                          <p className="text-sm text-muted-foreground truncate">{lei.descricao}</p>
-                        </div>
-                        <div className="shrink-0 px-3 py-1.5 rounded-md bg-primary/10 text-primary text-sm font-bold">
-                          Art. {artigoQueryDigits}
-                        </div>
-                      </motion.button>
-                    ))}
-                    </AnimatePresence>
-                  </>
-                )}
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}
+            style={{
+              willChange: 'transform',
+              backfaceVisibility: 'hidden',
+              contain: 'layout style',
+            }}
+            className="fixed z-50 inset-0 bg-[#050507] flex flex-col lg:top-[8%] lg:bottom-auto lg:h-[84vh] lg:max-w-[800px] lg:mx-auto lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl"
+          >
+            {/* Header com instrução + alternância Número | Palavra-chave à direita */}
+            <div className="relative overflow-hidden bg-gradient-to-b from-[#1f0207] via-[#4a0512] to-[#7a071c] px-4 pb-3.5 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.65rem)] shrink-0 shadow-xl">
+              <HomeAmbientGlow variant="crimson" compact active={vortexReady} className="z-0" />
+              <div className="relative z-10 flex items-center justify-center pt-0.5 pb-2.5">
+                <div className="w-10 h-1.5 rounded-full bg-white/30" />
               </div>
-              );
-            })()}
 
-
-            {mode === 'conteudo' && (
-              <ConteudoBusca query={query} onNavigate={onClose} />
-            )}
-
-            {mode === 'favoritos' && (
-              <div className="space-y-2">
-                {favoritos.length === 0 && (
-                  <div className="text-center text-muted-foreground text-base py-10 space-y-2">
-                    <Heart className="w-12 h-12 mx-auto opacity-40" />
-                    <p>Nenhuma lei favorita ainda.</p>
-                    <p className="text-xs">Toque no coração ao lado da lei para favoritar.</p>
+              <div className="relative z-10 max-w-xl mx-auto w-full flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Fechar busca"
+                    className="w-11 h-11 rounded-full bg-black/25 border border-white/20 flex items-center justify-center active:scale-95 transition-transform shrink-0 cursor-pointer touch-manipulation"
+                  >
+                    <ChevronDown className="w-6 h-6 text-white" />
+                  </button>
+                  <div className="min-w-0">
+                    <p className="font-body font-medium text-[14px] sm:text-[15px] text-white leading-tight truncate">
+                      {inputMode === 'numero' ? 'Digite um número' : 'Palavra-chave'}
+                    </p>
+                    <p className="font-body text-[11px] text-white/65 truncate">
+                      {inputMode === 'numero' ? 'Artigo em qualquer lei' : 'Leis, temas e conteúdo'}
+                    </p>
                   </div>
-                )}
-                {favoritos
-                  .filter((r) => !query || r.nome.toLowerCase().includes(query.toLowerCase()))
-                  .map((lei) => {
-                    const cat = LEIS_CATALOG.find((l) => l.id === lei.leiId) || {
-                      id: lei.leiId, tipo: lei.tipo, nome: lei.nome, descricao: lei.descricao,
-                      sigla: '', tabela_nome: lei.tabela_nome,
-                    } as typeof LEIS_CATALOG[number];
-                    return (
-                      <div
-                        key={lei.leiId + lei.favoritedAt}
-                        className="w-full flex items-center gap-3 p-4 rounded-xl bg-card/75 backdrop-blur-sm border border-border hover:border-primary/40 transition-all text-left"
-                      >
-                        <button
-                          onClick={() => emitSelect(cat)}
-                          className="flex items-center gap-4 flex-1 min-w-0 text-left"
-                        >
-                          <LeiIcon lei={cat} />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-base font-semibold text-foreground truncate">{lei.nome}</p>
-                            <p className="text-sm text-muted-foreground truncate">{lei.descricao}</p>
-                          </div>
-                        </button>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); toggleFavorito({ tipo: cat.tipo, leiId: cat.id, nome: cat.nome, descricao: cat.descricao, tabela_nome: cat.tabela_nome }); }}
-                          aria-label="Remover dos favoritos"
-                          className="w-11 h-11 rounded-full flex items-center justify-center text-primary shrink-0 active:scale-90 transition-transform"
-                        >
-                          <Heart className="w-6 h-6 fill-current" />
-                        </button>
-                      </div>
-                    );
-                  })}
+                </div>
+
+                {/* Menu de alternância: Número | Palavra-chave */}
+                <div
+                  role="tablist"
+                  aria-label="Modo de pesquisa"
+                  className="shrink-0 flex items-center p-1 rounded-full bg-black/35 border border-white/15"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inputMode === 'numero'}
+                    onClick={() => switchInputMode('numero')}
+                    className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide transition-colors cursor-pointer touch-manipulation ${
+                      inputMode === 'numero'
+                        ? 'bg-white text-black shadow-sm'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    <Hash className="w-3.5 h-3.5" />
+                    <span>Número</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inputMode === 'palavra'}
+                    onClick={() => switchInputMode('palavra')}
+                    className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide transition-colors cursor-pointer touch-manipulation ${
+                      inputMode === 'palavra'
+                        ? 'bg-white text-black shadow-sm'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    <Type className="w-3.5 h-3.5" />
+                    <span>Palavra-chave</span>
+                  </button>
+                </div>
               </div>
-            )}
 
-            </div>
-          </div>
-
-          {/* Barra de digitação fixa embaixo (como um chat) com microfone no lugar da câmera */}
-          <div className="relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F]/95 backdrop-blur-md px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))]">
-            {recentLeis.length > 0 && (
-              <div className="max-w-xl mx-auto w-full mb-2.5">
-                <p className="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45">
-                  Pesquisadas por último
-                </p>
-                <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar scroll-smooth">
-                  {recentLeis.map((lei) => (
+              {/* Abas de categoria no modo Palavra-chave quando houver texto digitado */}
+              {inputMode === 'palavra' && hasQuery && (
+                <div className="relative z-10 max-w-xl mx-auto w-full mt-2.5 flex items-center gap-1 p-1 rounded-full bg-black/25 border border-white/15 overflow-x-auto hide-scrollbar">
+                  {[
+                    { id: 'todos', label: 'Todos' },
+                    { id: 'constituicao', label: 'Constituição' },
+                    { id: 'codigo', label: 'Códigos' },
+                    { id: 'estatuto', label: 'Estatutos' },
+                    { id: 'lei-especial', label: 'Leis Especiais' },
+                    { id: 'previdenciario', label: 'Previdenciário' },
+                    { id: 'conteudo', label: 'Conteúdo' },
+                    { id: 'jurisprudencia', label: 'Jurisprudência' },
+                    { id: 'favoritos', label: 'Favoritos' },
+                  ].map((tab) => (
                     <button
-                      key={lei.id}
+                      key={tab.id}
                       type="button"
-                      onClick={() => emitSelect(lei)}
-                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1C1C1E] border border-white/15 text-[12px] font-semibold text-white/90 hover:bg-[#252528] active:scale-95 transition cursor-pointer"
+                      onClick={() => {
+                        track('search_modo_trocado', { modo: tab.id });
+                        setMode(tab.id as SearchMode);
+                      }}
+                      className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] uppercase tracking-wide font-bold transition-colors cursor-pointer ${
+                        mode === tab.id
+                          ? 'bg-white text-black shadow-sm'
+                          : 'text-white/80 hover:bg-white/10 hover:text-white'
+                      }`}
                     >
-                      <Clock className="w-3.5 h-3.5 text-primary" />
-                      <span>{lei.sigla || lei.nome}</span>
+                      {tab.label}
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
-            <div className="max-w-xl mx-auto w-full flex items-center gap-2.5">
-              <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60" />
-                <input
-                  ref={inputRef}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={placeholder}
-                  enterKeyHint="search"
-                  className="w-full h-12 pl-11 pr-10 rounded-full bg-[#1C1C1E] border border-white/15 text-white placeholder:text-white/45 outline-none focus:border-primary/60 transition-colors"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery('')}
-                    aria-label="Limpar texto"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-white/60 hover:text-white active:scale-90 transition"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={toggleVoice}
-                aria-label={voice.listening ? 'Parar gravação' : 'Pesquisar por voz'}
-                className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition ${
-                  voice.listening
-                    ? 'bg-red-500 text-white animate-pulse shadow-red-500/40'
-                    : 'bg-primary text-primary-foreground shadow-primary/30'
-                }`}
-              >
-                {voice.listening ? <MicOff className="w-5 h-5" strokeWidth={2.4} /> : <Mic className="w-5 h-5" strokeWidth={2.4} />}
-              </button>
+              )}
             </div>
-          </div>
 
-        </motion.div>
+            {/* Palco Central: Buraco Negro Interestelar + Resultados */}
+            <div className="relative flex-1 min-h-0 bg-[#050507] overflow-hidden">
+              <SearchBlackHoleVortex
+                active={vortexReady}
+                displayValue={inputMode === 'numero' ? formattedNumber : ''}
+                showDisplay={inputMode === 'numero'}
+                compact={
+                  (inputMode === 'numero' && hasQuery) ||
+                  (inputMode === 'palavra' && hasQuery)
+                }
+              />
+
+              {showTopOrbit && <SearchTopLeisOrbit leis={topOrbitLeis} onSelect={emitSelect} />}
+
+              {/* Resultados rápidos no modo Número (encaixados abaixo do buraco negro) */}
+              {inputMode === 'numero' && hasQuery && (
+                <div className="absolute inset-x-0 bottom-0 z-10 px-3 pb-2.5 pt-6 bg-gradient-to-t from-[#050507] via-[#050507]/90 to-transparent">
+                  <div className="max-w-xl mx-auto w-full">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55 mb-2 px-1">
+                      Abrir Art. {formattedNumber} em:
+                    </p>
+                    <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-0.5">
+                      {artigoLeis.slice(0, 12).map((lei) => (
+                        <button
+                          key={lei.id}
+                          type="button"
+                          onClick={() => openArtigoInLei(lei)}
+                          className="shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#141417]/95 border border-white/15 hover:border-primary/60 active:scale-95 transition-transform cursor-pointer touch-manipulation"
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: lei.iconColor || '#e61942' }}
+                          />
+                          <span className="font-display font-bold text-[13px] text-white whitespace-nowrap">
+                            {lei.sigla || lei.nome}
+                          </span>
+                          <ChevronRight className="w-3.5 h-3.5 text-white/45" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Resultados completos no modo Palavra-chave */}
+              {inputMode === 'palavra' && (
+                <div className="absolute inset-0 overflow-y-auto px-2.5 pb-4 pt-2 z-10">
+                  {isLeisMode &&
+                    (() => {
+                      const temTextoSemNumero = !artigoQueryDigits && deferredQuery.trim().length >= 1;
+                      const leisParaMostrar = temTextoSemNumero
+                        ? leiResults
+                        : deferredQuery.trim() === '' && mode !== 'todos'
+                          ? leisParaFiltrar
+                          : [];
+                      const hasArtigoLeis = artigoLeis.length > 0;
+                      return (
+                        <div className="space-y-2 max-w-xl mx-auto w-full">
+                          {(temTextoSemNumero || (deferredQuery.trim() === '' && mode !== 'todos')) && (
+                            <>
+                              <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-2 font-semibold mt-1">
+                                {temTextoSemNumero ? 'Leis encontradas' : 'Leis da categoria'}
+                              </p>
+                              {leisParaMostrar.length === 0 && (
+                                <p className="text-center text-muted-foreground text-sm py-8">
+                                  Nenhuma lei encontrada
+                                </p>
+                              )}
+                              {leisParaMostrar.map((lei) => {
+                                const fav = isFavorito(lei.id);
+                                return (
+                                  <div
+                                    key={lei.id + ':' + favVersion}
+                                    className="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-[#121215]/92 border border-white/10 hover:border-primary/40 transition-colors"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => emitSelect(lei)}
+                                      className="flex items-center gap-3.5 flex-1 min-w-0 text-left cursor-pointer"
+                                    >
+                                      <LeiIcon lei={lei} />
+                                      <div className="min-w-0 flex-1">
+                                        <p className="text-[15px] font-semibold text-foreground truncate">{lei.nome}</p>
+                                        <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
+                                      </div>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleFavorito({
+                                          tipo: lei.tipo,
+                                          leiId: lei.id,
+                                          nome: lei.nome,
+                                          descricao: lei.descricao,
+                                          tabela_nome: lei.tabela_nome,
+                                        });
+                                      }}
+                                      aria-label={fav ? 'Remover dos favoritos' : 'Favoritar lei'}
+                                      className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer ${
+                                        fav ? 'text-primary' : 'text-muted-foreground'
+                                      }`}
+                                    >
+                                      <Heart className={`w-5 h-5 ${fav ? 'fill-current' : ''}`} />
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </>
+                          )}
+
+                          {hasArtigoLeis && (
+                            <>
+                              <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-2 font-semibold mt-1">
+                                Art. {artigoQueryDigits} — Escolha a lei
+                              </p>
+                              {artigoLeis.slice(0, 30).map((lei) => (
+                                <button
+                                  key={lei.id}
+                                  type="button"
+                                  onClick={() => openArtigoInLei(lei)}
+                                  className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#121215]/92 border border-white/10 hover:border-primary/40 text-left active:scale-[0.99] transition-transform cursor-pointer"
+                                >
+                                  <LeiIcon lei={lei} />
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-[15px] font-semibold text-foreground truncate">
+                                      Art. {artigoQueryDigits} — {lei.nome}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
+                                  </div>
+                                  <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
+                                </button>
+                              ))}
+                            </>
+                          )}
+                        </div>
+                      );
+                    })()}
+
+                  {(mode === 'conteudo' || mode === 'jurisprudencia') && (
+                    <div className="max-w-xl mx-auto w-full">
+                      <ConteudoBusca
+                        query={deferredQuery}
+                        tipo={mode === 'jurisprudencia' ? 'jurisprudencia' : 'todos'}
+                        onSelectLei={onSelectLei}
+                        onClose={onClose}
+                      />
+                    </div>
+                  )}
+
+                  {mode === 'favoritos' && (
+                    <div className="space-y-2 max-w-xl mx-auto w-full">
+                      <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-2 font-semibold mt-1">
+                        Suas leis favoritas
+                      </p>
+                      {favoritos.length === 0 && (
+                        <p className="text-center text-muted-foreground text-sm py-8">
+                          Nenhuma lei favoritada ainda
+                        </p>
+                      )}
+                      {favoritos.map((lei) => {
+                        const cat = LEIS_CATALOG.find((l) => l.id === lei.leiId);
+                        if (!cat) return null;
+                        return (
+                          <div
+                            key={lei.leiId}
+                            className="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-[#121215]/92 border border-white/10"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => emitSelect(cat)}
+                              className="flex items-center gap-3.5 flex-1 min-w-0 text-left cursor-pointer"
+                            >
+                              <LeiIcon lei={cat} />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-[15px] font-semibold text-foreground truncate">{lei.nome}</p>
+                                <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFavorito({
+                                  tipo: cat.tipo,
+                                  leiId: cat.id,
+                                  nome: cat.nome,
+                                  descricao: cat.descricao,
+                                  tabela_nome: cat.tabela_nome,
+                                });
+                              }}
+                              aria-label="Remover dos favoritos"
+                              className="w-11 h-11 rounded-full flex items-center justify-center text-primary shrink-0 active:scale-90 transition-transform cursor-pointer"
+                            >
+                              <Heart className="w-5 h-5 fill-current" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Rodapé dinâmico: Teclado Numérico 1–9/0 OU Barra de digitação Palavra-chave */}
+            <div className="relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F] px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))]">
+              {inputMode === 'numero' ? (
+                <SearchNumericKeypad
+                  value={query}
+                  onChange={setQuery}
+                  onSubmit={handleNumericSubmit}
+                />
+              ) : (
+                <>
+                  {recentLeis.length > 0 && !hasQuery && (
+                    <div className="max-w-xl mx-auto w-full mb-2.5">
+                      <p className="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/45">
+                        Pesquisadas por último
+                      </p>
+                      <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
+                        {recentLeis.map((lei) => (
+                          <button
+                            key={lei.id}
+                            type="button"
+                            onClick={() => emitSelect(lei)}
+                            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1C1C1E] border border-white/15 text-[12px] font-semibold text-white/90 hover:bg-[#252528] active:scale-95 transition-transform cursor-pointer"
+                          >
+                            <Clock className="w-3.5 h-3.5 text-primary" />
+                            <span>{lei.sigla || lei.nome}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="max-w-xl mx-auto w-full flex items-center gap-2.5">
+                    <div className="relative flex-1 min-w-0">
+                      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60" />
+                      <input
+                        ref={inputRef}
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={placeholder}
+                        enterKeyHint="search"
+                        className="w-full h-12 pl-11 pr-10 rounded-full bg-[#1C1C1E] border border-white/15 text-white placeholder:text-white/45 outline-none focus:border-primary/60 transition-colors"
+                      />
+                      {query && (
+                        <button
+                          type="button"
+                          onClick={() => setQuery('')}
+                          aria-label="Limpar texto"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-white/60 hover:text-white active:scale-90 transition-transform cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={toggleVoice}
+                      aria-label={voice.listening ? 'Parar gravação' : 'Pesquisar por voz'}
+                      className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform cursor-pointer ${
+                        voice.listening
+                          ? 'bg-red-500 text-white shadow-red-500/40'
+                          : 'bg-primary text-primary-foreground shadow-primary/30'
+                      }`}
+                    >
+                      {voice.listening ? <MicOff className="w-5 h-5" strokeWidth={2.4} /> : <Mic className="w-5 h-5" strokeWidth={2.4} />}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </motion.div>
         </>
       )}
     </AnimatePresence>
