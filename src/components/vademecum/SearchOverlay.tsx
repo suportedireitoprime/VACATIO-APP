@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Search, Scale, BookOpen, Clock, Camera, Mic, MicOff, X, Loader2, Heart,
+  ArrowLeft, Search, Scale, BookOpen, Clock, Mic, MicOff, X, Loader2, Heart,
   Landmark, Swords, Users, Gavel, Coins, ShieldCheck, Briefcase, Car, Vote,
   Shield, TreePine, Anchor, Pickaxe, Radio, Plane, Droplets,
   Baby, UserCheck, Accessibility, HandHeart, Building2, Target, GraduationCap,
@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 
 import { useFuzzySearch } from '@/hooks/useFuzzySearch';
-import OcrScanner from './OcrScanner';
+import SearchBrainVortex from './SearchBrainVortex';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { track } from '@/lib/analyticsEvents';
 
@@ -118,7 +118,7 @@ const identificarLeiPorTexto = (text: string) => {
 const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<SearchMode>('todos');
-  const [ocrOpen, setOcrOpen] = useState(false);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const baseQueryRef = useRef('');
   const voice = useVoiceInput((text) => {
@@ -227,7 +227,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     voice.listening
       ? 'Ouvindo…'
       : isLeisMode
-      ? 'Digite o nome ou nº da lei (ex.: CF, 8.078, art 5 CP)…'
+      ? 'Digite o nome ou nº da lei…'
       : mode === 'conteudo'
       ? 'Pesquise qualquer termo (ex.: princípios, dolo, boa-fé)…'
       : mode === 'jurisprudencia'
@@ -289,32 +289,9 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               >
                 <ChevronDown className="w-6 h-6 text-white" />
               </button>
-              <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/70" />
-                <input
-                  ref={inputRef}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={placeholder}
-                  className="w-full h-12 pl-11 pr-10 rounded-2xl bg-black/20 border border-white/25 text-white placeholder:text-white/50 outline-none focus:border-white/40 transition-colors"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={toggleVoice}
-                aria-label={voice.listening ? "Parar gravação" : "Pesquisar por voz"}
-                className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition ${
-                  voice.listening
-                    ? "bg-red-500 text-white animate-pulse shadow-red-500/40"
-                    : "bg-black/20 border border-white/25 text-white hover:bg-black/30"
-                }`}
-              >
-                {voice.listening ? <MicOff className="w-5 h-5" strokeWidth={2.4} /> : <Mic className="w-5 h-5" strokeWidth={2.4} />}
-              </button>
-            </div>
 
-            {/* Menu de alternância de abas */}
-            <div className="mt-4 flex items-center gap-1 p-1 rounded-full bg-black/20 border border-white/15 overflow-x-auto hide-scrollbar scroll-smooth">
+              {/* Menu de alternância de abas */}
+              <div className="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-full bg-black/20 border border-white/15 overflow-x-auto hide-scrollbar scroll-smooth">
               {[
                 { id: 'todos', label: 'Todos' },
                 { id: 'constituicao', label: 'Constituição' },
@@ -339,10 +316,13 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                 </button>
               ))}
             </div>
+            </div>
           </div>
 
-          {/* Results */}
-          <div className="flex-1 overflow-y-auto px-2 pb-[calc(3.5rem+var(--sai-bottom,var(--sai-bottom)))] relative border-t border-border/50 pt-2">
+          {/* Resultados com o cérebro-vórtice ao fundo */}
+          <div className="relative flex-1 min-h-0 bg-[#09090B]">
+            <SearchBrainVortex active={open} />
+            <div className="absolute inset-0 overflow-y-auto px-2 pb-4 pt-2 z-10">
             {isLeisMode && (() => {
               const temTextoSemNumero = !artigoQueryDigits && query.trim().length >= 1;
               const leisParaMostrar = temTextoSemNumero ? leiResults : (query.trim() === '' && mode !== 'todos' ? leisParaFiltrar : []);
@@ -364,7 +344,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.02 }}
-                        className="w-full flex items-center gap-3 p-3 rounded-xl bg-card/80 border border-border/70 hover:border-primary/40 transition-all"
+                        className="w-full flex items-center gap-3 p-3 rounded-xl bg-card/70 backdrop-blur-sm border border-border/70 hover:border-primary/40 transition-all"
                       >
                         <button
                           onClick={() => emitSelect(lei)}
@@ -401,7 +381,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                       return (
                       <div
                         key={lei.id + ':' + favVersion}
-                        className="w-full flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-all"
+                        className="w-full flex items-center gap-3 p-4 rounded-xl bg-card/75 backdrop-blur-sm border border-border hover:border-primary/40 transition-all"
                       >
                         <button
                           onClick={() => emitSelect(lei)}
@@ -439,7 +419,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.02, type: 'spring', stiffness: 260, damping: 22 }}
                         onClick={() => openArtigoInLei(lei)}
-                        className="w-full flex items-center gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-all text-left"
+                        className="w-full flex items-center gap-4 p-4 rounded-xl bg-card/75 backdrop-blur-sm border border-border hover:border-primary/40 transition-all text-left"
                       >
                         <LeiIcon lei={lei} />
                         <div className="min-w-0 flex-1">
@@ -482,7 +462,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                     return (
                       <div
                         key={lei.leiId + lei.favoritedAt}
-                        className="w-full flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-all text-left"
+                        className="w-full flex items-center gap-3 p-4 rounded-xl bg-card/75 backdrop-blur-sm border border-border hover:border-primary/40 transition-all text-left"
                       >
                         <button
                           onClick={() => emitSelect(cat)}
@@ -507,28 +487,49 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               </div>
             )}
 
+            </div>
           </div>
 
-          {/* FAB flutuante: câmera OCR (Gemini) — fixado no canto inferior direito do sheet */}
-          <button
-            onClick={() => setOcrOpen(true)}
-            aria-label="Fotografar caderno ou lei (OCR)"
-            className="!absolute right-4 bottom-[calc(1rem+var(--sai-bottom,var(--sai-bottom)))] w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-2xl shadow-primary/40 active:scale-95 transition-transform z-[60]"
-          >
-            <Camera className="w-6 h-6 relative z-[2]" />
-          </button>
+          {/* Barra de digitação fixa embaixo (como um chat) com microfone no lugar da câmera */}
+          <div className="relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F]/95 backdrop-blur-md px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))]">
+            <div className="max-w-xl mx-auto w-full flex items-center gap-2.5">
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60" />
+                <input
+                  ref={inputRef}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={placeholder}
+                  enterKeyHint="search"
+                  className="w-full h-12 pl-11 pr-10 rounded-full bg-[#1C1C1E] border border-white/15 text-white placeholder:text-white/45 outline-none focus:border-primary/60 transition-colors"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label="Limpar texto"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-white/60 hover:text-white active:scale-90 transition"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={toggleVoice}
+                aria-label={voice.listening ? 'Parar gravação' : 'Pesquisar por voz'}
+                className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition ${
+                  voice.listening
+                    ? 'bg-red-500 text-white animate-pulse shadow-red-500/40'
+                    : 'bg-primary text-primary-foreground shadow-primary/30'
+                }`}
+              >
+                {voice.listening ? <MicOff className="w-5 h-5" strokeWidth={2.4} /> : <Mic className="w-5 h-5" strokeWidth={2.4} />}
+              </button>
+            </div>
+          </div>
 
         </motion.div>
-
-        <OcrScanner
-          open={ocrOpen}
-          onClose={() => setOcrOpen(false)}
-          onArtigoSelect={(numero) => {
-            setQuery(numero);
-            setMode('leis');
-            setOcrOpen(false);
-          }}
-        />
         </>
       )}
     </AnimatePresence>
