@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, Newspaper } from 'lucide-react';
@@ -47,29 +48,32 @@ const Feed = () => {
 
   return (
     <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pt-[calc(4.75rem+var(--sai-top,0px))] pb-[calc(6.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
-      {/* Cabeçalho fixo do Feed */}
-      <header className="fixed top-0 inset-x-0 z-40 bg-[#0B0B0D]/95 backdrop-blur-md border-b border-white/10 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              aria-label="Voltar"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white active:scale-95 transition-transform cursor-pointer"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div>
-              <h1 className="font-display font-black text-xl uppercase tracking-wide text-white leading-none">
-                Feed Jurídico
-              </h1>
-              <p className="font-body text-[11px] text-white/55 mt-0.5">
-                Notícias e posts resumidos em carrossel
-              </p>
+      {/* Cabeçalho fixo via Portal para ficar fora do transform de PageTransition */}
+      {createPortal(
+        <header className="fixed top-0 inset-x-0 z-40 bg-[#0B0B0D]/95 backdrop-blur-md border-b border-white/10 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3">
+          <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                aria-label="Voltar"
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white active:scale-95 transition-transform cursor-pointer"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div>
+                <h1 className="font-display font-black text-xl uppercase tracking-wide text-white leading-none">
+                  Feed Jurídico
+                </h1>
+                <p className="font-body text-[11px] text-white/55 mt-0.5">
+                  Notícias e posts resumidos em carrossel
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>,
+        document.body,
+      )}
 
       <div className="max-w-3xl mx-auto w-full space-y-6 pt-5">
         {/* 1. Notícias Jurídicas em Carrossel (mesmo estilo de Ferramentas) + botão Ver todos */}
