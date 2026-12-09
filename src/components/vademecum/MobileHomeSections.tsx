@@ -628,8 +628,8 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   return (
     <div className="space-y-6 pt-2">
 
-      {/* Bloco #01 — Busca First (Spotlight) com onda cinza animada nas laterais */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#141416] border border-white/10 p-4 space-y-3 shadow-lg">
+      {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida sem bordas laterais + Continuar onde você parou integrado */}
+      <div className="relative overflow-hidden -mx-4 sm:-mx-6 px-4 sm:px-6 py-4 space-y-2.5 bg-[#141416]">
         <div className="pointer-events-none opacity-45">
           <HeroAnimatedWave themeColor="#52525B" />
         </div>
@@ -649,46 +649,42 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
             Digite lei, artigo ou tema...
           </span>
         </button>
-      </div>
 
-      {/* Continuar Leitura compacto e responsivo */}
-      {ultimaLei && (() => {
-        const bgCor = getLeiColor(ultimaLei.leiId, ultimaLei.tipo);
-        const parouTexto = formatParouNoArtigo(ultimaLei.artigoNumero);
-        const leiCat = LEIS_CATALOG.find(
-          l => l.id.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
-               l.tabela_nome?.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
-               l.tabela_nome?.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase() ||
-               l.id.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase()
-        );
-        const displayNome = leiCat?.nome || formatFriendlyLeiName(ultimaLei.nome) || ultimaLei.nome;
-        const base = leiCat ? leiPath(leiCat) : `/legislacao/${tipoToSlug(ultimaLei.tipo)}/${leiToSlug({ id: ultimaLei.leiId, nome: ultimaLei.nome })}`;
-        const to = ultimaLei.artigoNumero ? `${base}/${encodeURIComponent(ultimaLei.artigoNumero)}` : base;
-        return (
-          <button
-            type="button"
-            onClick={() => navigate(to)}
-            style={{
-              background: `linear-gradient(to right, ${bgCor}28, ${bgCor}0A)`,
-              borderColor: `${bgCor}40`,
-            }}
-            className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border text-left active:scale-[0.98] transition-all cursor-pointer"
-          >
-            <div className="min-w-0 flex-1 flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full shrink-0 animate-pulse" style={{ backgroundColor: bgCor }} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold uppercase tracking-wider leading-none mb-0.5" style={{ color: shade(bgCor, 0.25) }}>
-                  Continuar Leitura {parouTexto ? `· ${parouTexto}` : ''}
-                </p>
-                <p className="font-serif italic text-[13.5px] font-semibold text-white truncate leading-snug">
-                  {displayNome}
-                </p>
+        {/* Continuar onde você parou — integrado abaixo da barra de pesquisa */}
+        {ultimaLei && (() => {
+          const bgCor = getLeiColor(ultimaLei.leiId, ultimaLei.tipo);
+          const parouTexto = formatParouNoArtigo(ultimaLei.artigoNumero);
+          const leiCat = LEIS_CATALOG.find(
+            l => l.id.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
+                 l.tabela_nome?.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
+                 l.tabela_nome?.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase() ||
+                 l.id.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase()
+          );
+          const displayNome = leiCat?.nome || formatFriendlyLeiName(ultimaLei.nome) || ultimaLei.nome;
+          const base = leiCat ? leiPath(leiCat) : `/legislacao/${tipoToSlug(ultimaLei.tipo)}/${leiToSlug({ id: ultimaLei.leiId, nome: ultimaLei.nome })}`;
+          const to = ultimaLei.artigoNumero ? `${base}/${encodeURIComponent(ultimaLei.artigoNumero)}` : base;
+          return (
+            <button
+              type="button"
+              onClick={() => navigate(to)}
+              className="relative z-10 w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-black/45 backdrop-blur-md text-left hover:bg-black/60 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <div className="min-w-0 flex-1 flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full shrink-0 animate-pulse" style={{ backgroundColor: bgCor }} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider leading-none mb-0.5 text-white/60">
+                    Continuar onde você parou {parouTexto ? `· ${parouTexto}` : ''}
+                  </p>
+                  <p className="font-serif italic text-[13.5px] font-semibold text-white truncate leading-snug">
+                    {displayNome}
+                  </p>
+                </div>
               </div>
-            </div>
-            <ArrowRight className="w-4 h-4 shrink-0" style={{ color: shade(bgCor, 0.25) }} />
-          </button>
-        );
-      })()}
+              <ArrowRight className="w-4 h-4 text-white/75 shrink-0" />
+            </button>
+          );
+        })()}
+      </div>
 
       {/* Bloco #09 — Meus Fixados (4x2) */}
       <div>
