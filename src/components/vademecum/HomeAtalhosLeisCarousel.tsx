@@ -346,6 +346,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
     const el = scrollerRef.current;
     if (!el) return;
     const id = window.setInterval(() => {
+      if (document.hidden || window.location.pathname !== '/') return;
       if (document.querySelector('[role="dialog"],[data-state="open"][data-radix-dialog-content]')) return;
       const next = (activeIdx + 1) % lista.length;
       const target = el.querySelectorAll<HTMLElement>('[data-cover-item]')[next];
@@ -559,15 +560,18 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                       className="absolute -right-2 -bottom-2 w-16 h-16 sm:w-20 sm:h-20 text-white/[0.15] drop-shadow-md group-hover:scale-105 group-hover:text-white/[0.2] transition-all duration-300"
                       strokeWidth={1.3}
                     />
-                    <div className="absolute -right-6 -top-6 w-20 h-20 rounded-full bg-white/10 blur-xl group-hover:bg-white/20 transition-all" />
+                    <div
+                      className="absolute -right-6 -top-6 w-20 h-20 rounded-full pointer-events-none"
+                      style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 70%)' }}
+                    />
                   </div>
 
                   {ilustracao && (
                     <img
                       src={ilustracao}
                       alt={`Ilustração da lei ${lei.sigla}`}
-                      className={`absolute -top-3.5 sm:-top-4 right-0 h-[88px] sm:h-[94px] w-auto max-w-none object-contain pointer-events-none z-10 drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)] transition-all duration-300 ${
-                        isCenter ? 'scale-105 drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]' : 'scale-100'
+                      className={`absolute -top-3.5 sm:-top-4 right-0 h-[88px] sm:h-[94px] w-auto max-w-none object-contain pointer-events-none z-10 transition-transform duration-300 ${
+                        isCenter ? 'scale-105' : 'scale-100'
                       }`}
                     />
                   )}

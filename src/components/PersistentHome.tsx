@@ -65,6 +65,7 @@ const PersistentHome = () => {
   return (
     <div
       style={{ display: visible ? "block" : "none" }}
+      data-home-hidden={!visible ? "true" : undefined}
       aria-hidden={!visible}
     >
       <Index />

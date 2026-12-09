@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, useCallback } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { CustomSplashScreen } from "@/components/CustomSplashScreen";
 import { initAnalytics, trackPageview, setAnalyticsUserWithProfile } from "@/lib/analytics";
 import { useScreenTracking } from "@/lib/screenTracking";
@@ -858,6 +858,7 @@ const App = () => (
         },
       }}
     >
+      <MotionConfig reducedMotion="user">
       <Router basename={routerBasename} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ScrollToTop />
         <AuthProvider>
@@ -892,6 +893,7 @@ const App = () => (
           </ThemeProvider>
         </AuthProvider>
       </Router>
+      </MotionConfig>
     </PersistQueryClientProvider>
   </ErrorBoundary>
 );

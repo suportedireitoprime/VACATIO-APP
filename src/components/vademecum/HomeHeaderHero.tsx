@@ -125,7 +125,7 @@ const HomeHeaderHero = ({
               type="button"
               onClick={handleOpenMenu}
               aria-label="Abrir menu"
-              className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95"
+              className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/30 text-white shadow-lg transition-transform hover:bg-[#690718] active:scale-95"
             >
               <MenuIcon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
             </button>
@@ -139,7 +139,7 @@ const HomeHeaderHero = ({
             onClick={() => setNotifOpen(true)}
             title="Notificações"
             aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
-            className="relative grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            className="relative grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/30 text-white shadow-lg transition-transform hover:bg-[#690718] active:scale-95 cursor-pointer"
           >
             <Bell className="w-5 h-5" strokeWidth={2.2} />
             {unreadCount > 0 && (
@@ -154,7 +154,7 @@ const HomeHeaderHero = ({
             onClick={() => navigate('/noticias')}
             title="Notícias Jurídicas"
             aria-label="Notícias Jurídicas"
-            className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/30 text-white shadow-lg transition-transform hover:bg-[#690718] active:scale-95 cursor-pointer"
           >
             <Newspaper className="w-5 h-5" strokeWidth={2.2} />
           </button>
@@ -164,7 +164,7 @@ const HomeHeaderHero = ({
             onClick={() => navigate('/desktop')}
             title="Versão para Computador"
             aria-label="Versão para Computador"
-            className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/30 text-white shadow-lg transition-transform hover:bg-[#690718] active:scale-95 cursor-pointer"
           >
             <Monitor className="w-5 h-5" strokeWidth={2.2} />
           </button>

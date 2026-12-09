@@ -38,13 +38,18 @@ const IndexMobile = () => {
       prefetchResenha();
       prefetchNoticias();
     };
-    const id = win.requestIdleCallback
-      ? win.requestIdleCallback(runIdlePrefetch, { timeout: 1500 })
-      : window.setTimeout(runIdlePrefetch, 300);
+    let idleId: number | null = null;
+    const delayId = window.setTimeout(() => {
+      if (win.requestIdleCallback) {
+        idleId = win.requestIdleCallback(runIdlePrefetch, { timeout: 2500 });
+      } else {
+        runIdlePrefetch();
+      }
+    }, 2200);
 
     return () => {
-      if (win.cancelIdleCallback) win.cancelIdleCallback(id);
-      else window.clearTimeout(id);
+      window.clearTimeout(delayId);
+      if (idleId !== null && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
     };
   }, []);
 

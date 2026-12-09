@@ -1555,3 +1555,106 @@ body::-webkit-scrollbar,
   transform: translateZ(0);
 }
 
+
+/* ============================================================
+ * Camada Global de Fluidez Nativa (60/120 FPS Mobile & Web)
+ * Interfere automaticamente em todas as páginas do aplicativo:
+ * - Elimina delay de toque (300ms) e flash de navegador
+ * - Evita overscroll elástico em WebViews Android/iOS
+ * - Congela animações CSS quando a Home está oculta no PersistentHome
+ * - Keyframes 100% GPU compositor-only (transform + opacity, 0 JS/frame)
+ * ============================================================ */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-home-hidden="true"] *,
+[data-home-hidden="true"] *::before,
+[data-home-hidden="true"] *::after {
+  animation-play-state: paused !important;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
+.gpu-contain {
+  contain: layout paint style;
+  transform: translateZ(0);
+}
+
+@keyframes vacatio-horizon-pulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scaleX(0.95) translateZ(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.05) translateZ(0);
+  }
+}
+
+@keyframes vacatio-beam-sway {
+  0%, 100% {
+    opacity: 0.24;
+    transform: translate3d(-12px, 0, 0) rotate(var(--beam-rot, 20deg));
+  }
+  50% {
+    opacity: 0.5;
+    transform: translate3d(12px, 0, 0) rotate(var(--beam-rot, 20deg));
+  }
+}
+
+@keyframes vacatio-rise-icon {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) rotate(-6deg) scale(0.86);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 8px), -90px, 0) rotate(6deg) scale(0.96);
+  }
+}
+
+@keyframes vacatio-rise-ember {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  18% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--rise-y, -105px), 0);
+  }
+}
+
+@keyframes vacatio-sparkle-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  25% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -44px, 0);
+  }
+}

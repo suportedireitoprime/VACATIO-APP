@@ -382,7 +382,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
         data-bottom-nav
         className={`fixed bottom-[calc(0.85rem+var(--sai-bottom,0px))] left-3 right-3 mx-auto max-w-[440px] z-50 ${
           forceVisible ? "" : "lg:hidden"
-        } rounded-full border border-white/15 bg-[#1C1C1E] shadow-[0_14px_40px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.06)] transition-all duration-300 ease-out ${
+        } rounded-full border border-white/15 bg-[#1C1C1E] shadow-[0_14px_40px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.06)] transition-transform duration-200 ease-out will-change-transform ${
           hideNav
             ? "translate-y-[150%] opacity-0 pointer-events-none"
             : "translate-y-0 opacity-100"
