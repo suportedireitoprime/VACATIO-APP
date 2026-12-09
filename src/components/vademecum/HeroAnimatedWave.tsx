@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { Gavel, Scale } from 'lucide-react';
 
 export interface HeroAnimatedWaveProps {
   colorScheme?: 'red' | 'green';
@@ -315,6 +316,27 @@ export const HeroAnimatedWave: React.FC<HeroAnimatedWaveProps> = ({
         </svg>
       </div>
 
+      {/* ── 3b. Elementos Jurídicos 2D caindo suavemente do céu ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden z-[7]">
+        {[
+          { Icon: Scale, left: '14%', delay: '0s', dur: '7s', size: 'w-5 h-5' },
+          { Icon: Gavel, left: '38%', delay: '2.2s', dur: '8s', size: 'w-4 h-4' },
+          { Icon: Scale, left: '64%', delay: '1.1s', dur: '7.5s', size: 'w-4 h-4' },
+          { Icon: Gavel, left: '84%', delay: '3.4s', dur: '8.5s', size: 'w-5 h-5' },
+        ].map(({ Icon, left, delay, dur, size }, idx) => (
+          <div
+            key={idx}
+            className="absolute top-0 text-white/25"
+            style={{
+              left,
+              animation: `heroLegalFall ${dur} ease-in-out infinite ${delay}`,
+            }}
+          >
+            <Icon className={size} strokeWidth={1.6} />
+          </div>
+        ))}
+      </div>
+
       {/* ── 4. Keyframes Orgânicos a 120fps (Sem solavanco, ciclo contínuo) ── */}
       <style>{`
         @keyframes heroSilkMainSlide {
@@ -378,6 +400,22 @@ export const HeroAnimatedWave: React.FC<HeroAnimatedWaveProps> = ({
         @media (prefers-reduced-motion: reduce) {
           .hero-animated-wave * {
             animation: none !important;
+          }
+        }
+        @keyframes heroLegalFall {
+          0% {
+            transform: translate3d(0, -24px, 0) rotate(-12deg) scale(0.85);
+            opacity: 0;
+          }
+          18% {
+            opacity: 0.45;
+          }
+          75% {
+            opacity: 0.3;
+          }
+          100% {
+            transform: translate3d(0, 125px, 0) rotate(10deg) scale(1);
+            opacity: 0;
           }
         }
       `}</style>

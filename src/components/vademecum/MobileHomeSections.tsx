@@ -667,20 +667,20 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
             <button
               type="button"
               onClick={() => navigate(to)}
-              className="relative z-10 w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-black/45 backdrop-blur-md text-left hover:bg-black/60 active:scale-[0.98] transition-all cursor-pointer"
+              className="relative z-10 w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-black/55 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.55)] text-left hover:bg-black/65 active:scale-[0.98] transition-all cursor-pointer"
             >
-              <div className="min-w-0 flex-1 flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full shrink-0 animate-pulse" style={{ backgroundColor: bgCor }} />
+              <div className="min-w-0 flex-1 flex items-center gap-3">
+                <span className="w-2.5 h-2.5 rounded-full shrink-0 animate-pulse shadow-sm" style={{ backgroundColor: bgCor }} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider leading-none mb-0.5 text-white/60">
+                  <p className="font-body text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] leading-none mb-1 text-white/65 drop-shadow-sm">
                     Continuar onde você parou {parouTexto ? `· ${parouTexto}` : ''}
                   </p>
-                  <p className="font-serif italic text-[13.5px] font-semibold text-white truncate leading-snug">
+                  <p className="font-serif italic text-[14px] sm:text-[16px] font-semibold text-white truncate leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]">
                     {displayNome}
                   </p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-white/75 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-white/80 shrink-0 drop-shadow-sm" />
             </button>
           );
         })()}
