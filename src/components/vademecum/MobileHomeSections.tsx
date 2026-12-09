@@ -691,8 +691,8 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
             />
           ))}
         </div>
-        <h2 className="relative z-10 font-display text-lg sm:text-xl font-bold text-white leading-tight uppercase">
-          O que você quer consultar agora?
+        <h2 className="relative z-10 font-card text-[15px] sm:text-base font-semibold tracking-tight text-white/95 text-center leading-snug">
+          Encontre sua lei em segundos
         </h2>
         <button
           type="button"
@@ -735,13 +735,21 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               className="flex flex-col items-center gap-1.5 group active:scale-95 transition-transform cursor-pointer"
             >
               <div
-                className="relative w-14 h-14 rounded-2xl flex items-center justify-center text-xs font-black text-white shadow-[0_8px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] border border-white/20 overflow-hidden group-hover:brightness-110 transition-all"
+                className="relative w-14 h-14 rounded-2xl flex items-center justify-center text-sm sm:text-base font-black text-white shadow-[0_8px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] border border-white/20 overflow-hidden group-hover:brightness-110 transition-all"
                 style={{
                   background: `linear-gradient(145deg, ${item.cor}, ${shade(item.cor, -0.32)})`,
                 }}
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
-                <span className="relative z-10 drop-shadow-sm tracking-tight">{item.sigla}</span>
+                <span
+                  className="relative z-10 tracking-tight"
+                  style={{
+                    textShadow:
+                      '-1px -1px 0 rgba(0,0,0,0.65), 1px -1px 0 rgba(0,0,0,0.65), -1px 1px 0 rgba(0,0,0,0.65), 1px 1px 0 rgba(0,0,0,0.65), 0 2px 4px rgba(0,0,0,0.75)',
+                  }}
+                >
+                  {item.sigla}
+                </span>
               </div>
               <span className="text-[11.5px] sm:text-xs font-medium text-white/80 truncate w-full text-center">
                 {item.area}
