@@ -54,7 +54,7 @@ export const getPublicBucketUrl = (bucketName: string, path: string): string => 
     return `https://dnjrgpldcwcpoywamorr.supabase.co/storage/v1/object/public/${cleanBucket}/${cleanPath}`;
   }
 
-  return `https://tlpxubeagmxapkysgobk.supabase.co/storage/v1/object/public/${cleanBucket}/${cleanPath}`;
+  return `https://vacatio.com.br/storage/v1/object/public/${cleanBucket}/${cleanPath}`;
 };
 
 /**

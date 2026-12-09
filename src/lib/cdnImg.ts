@@ -126,8 +126,8 @@ export const safeStorageUrl = (url: string | null | undefined): string | null =>
   // IMPORTANTE: NUNCA substituir 'dnjrgpldcwcpoywamorr.supabase.co', pois é o storage host ativo onde vivem as capas da biblioteca ('biblioteca-obras') e as audioaulas.
   if (sanitized.includes('vooaldsmaddplxhcaouw.supabase.co') || sanitized.includes('iftdrbxvekrhzstayjwp.supabase.co')) {
     sanitized = sanitized
-      .replace('vooaldsmaddplxhcaouw.supabase.co', 'tlpxubeagmxapkysgobk.supabase.co')
-      .replace('iftdrbxvekrhzstayjwp.supabase.co', 'tlpxubeagmxapkysgobk.supabase.co');
+      .replace('vooaldsmaddplxhcaouw.supabase.co', 'vacatio.com.br')
+      .replace('iftdrbxvekrhzstayjwp.supabase.co', 'vacatio.com.br');
   }
 
   // Converte caminhos relativos conhecidos do bucket (ex: 'biblioteca-obras/...' ou 'covers/minha-capa.webp')
@@ -135,7 +135,7 @@ export const safeStorageUrl = (url: string | null | undefined): string | null =>
     if (sanitized.startsWith('biblioteca-obras/')) {
       return `https://dnjrgpldcwcpoywamorr.supabase.co/storage/v1/object/public/${sanitized}`;
     }
-    return `https://tlpxubeagmxapkysgobk.supabase.co/storage/v1/object/public/${sanitized}`;
+    return `https://vacatio.com.br/storage/v1/object/public/${sanitized}`;
   }
 
   // Se for caminho absoluto sem domínio (ex: '/storage/v1/object/public/biblioteca-obras/...')
@@ -143,7 +143,7 @@ export const safeStorageUrl = (url: string | null | undefined): string | null =>
     return `https://dnjrgpldcwcpoywamorr.supabase.co${sanitized}`;
   }
   if (sanitized.startsWith('/storage/v1/')) {
-    return `https://tlpxubeagmxapkysgobk.supabase.co${sanitized}`;
+    return `https://vacatio.com.br${sanitized}`;
   }
 
   return sanitized;
@@ -155,7 +155,7 @@ export const safeStorageUrl = (url: string | null | undefined): string | null =>
 export const getStoragePublicUrl = (bucket: string, path: string): string => {
   const cleanBucket = (bucket || '').replace(/^\/+|\/+$/g, '');
   const cleanPath = (path || '').replace(/^\/+|\/+$/g, '').replace(/\\/g, '/');
-  return `https://tlpxubeagmxapkysgobk.supabase.co/storage/v1/object/public/${cleanBucket}/${cleanPath}`;
+  return `https://vacatio.com.br/storage/v1/object/public/${cleanBucket}/${cleanPath}`;
 };
 
 /**

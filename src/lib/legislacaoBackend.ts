@@ -6,10 +6,10 @@
 // (usuários, boards, dicionário...), que NÃO contém as tabelas
 // `vade_mecum_leis` / `vade_mecum_artigos`. Se usarmos o env, as chamadas
 // batem no projeto errado e voltam vazias (Constituição/Códigos sem artigos).
-export const LEIS_SUPABASE_URL = 'https://tlpxubeagmxapkysgobk.supabase.co';
+export const LEIS_SUPABASE_URL = 'https://vacatio.com.br';
 export const LEIS_SUPABASE_PROJECT_ID = 'tlpxubeagmxapkysgobk';
 export const LEIS_SUPABASE_ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRscHh1YmVhZ214YXBreXNnb2JrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0OTMzOTYsImV4cCI6MjEwNzA2OTM5Nn0.3qKySrhlG6Kw1ZQYEaK4cELtzG2JlIi_CNHH4FV2ELo';
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk2NjA4NDQ4LCJleHAiOjE5NTQyODg0NDh9.27MoaZPMCavCPBw4uzldb1SaaMlJTxlTLyrHh039O6w';
 
 import { createClient } from '@supabase/supabase-js';
 
