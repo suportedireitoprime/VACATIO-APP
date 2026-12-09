@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlarmClock, Bell, BookOpen, Menu as MenuIcon, Monitor, Newspaper } from 'lucide-react';
+import { Bell, Menu as MenuIcon, Monitor, Newspaper } from 'lucide-react';
 import { useProfileSummary } from '@/hooks/useProfileSummary';
 import HomeBrandBanner from './HomeBrandBanner';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
@@ -87,7 +87,7 @@ const HomeHeaderHero = ({
   return (
     <>
       <div
-        className="bg-hero-panel-yellow relative overflow-hidden rounded-b-[2rem] pt-[var(--sai-top,0px)] flex flex-col z-20 shadow-xl min-h-[calc(265px+var(--sai-top,0px))] sm:min-h-[calc(275px+var(--sai-top,0px))]"
+        className="bg-hero-panel-yellow relative overflow-hidden rounded-b-[2rem] pt-[var(--sai-top,0px)] flex flex-col z-20 shadow-xl min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))]"
         style={{
           transform: 'translateZ(0)',
           backgroundColor: '#1C1C1E',
@@ -132,36 +132,21 @@ const HomeHeaderHero = ({
           </div>
         </header>
 
-        {/* Barra de ações rápidas alinhada na parte de baixo do painel (ao lado de Notificação) */}
-        <div className="absolute bottom-4 right-4 z-20 flex items-center gap-2">
+        {/* Barra de ações rápidas alinhada na parte de baixo do painel: Notificação → Notícias → Desktop */}
+        <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2">
           <button
             type="button"
-            onClick={() => navigate('/desktop')}
-            title="Versão para Computador"
-            aria-label="Versão para Computador"
-            className="grid w-10 h-10 sm:w-11 sm:h-11 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            onClick={() => setNotifOpen(true)}
+            title="Notificações"
+            aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
+            className="relative grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
           >
-            <Monitor className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={2.1} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/meus-lembretes')}
-            title="Lembretes rápidos"
-            aria-label="Lembretes rápidos"
-            className="grid w-10 h-10 sm:w-11 sm:h-11 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
-          >
-            <AlarmClock className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={2.1} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/ferramentas/dicionario')}
-            title="Dicionário Jurídico"
-            aria-label="Dicionário Jurídico"
-            className="grid w-10 h-10 sm:w-11 sm:h-11 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
-          >
-            <BookOpen className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={2.1} />
+            <Bell className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center border border-neutral-900 shadow">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
           </button>
 
           <button
@@ -169,29 +154,24 @@ const HomeHeaderHero = ({
             onClick={() => navigate('/noticias')}
             title="Notícias Jurídicas"
             aria-label="Notícias Jurídicas"
-            className="grid w-10 h-10 sm:w-11 sm:h-11 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            className="grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
           >
-            <Newspaper className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={2.1} />
+            <Newspaper className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
           </button>
 
           <button
             type="button"
-            onClick={() => setNotifOpen(true)}
-            title="Notificações"
-            aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
-            className="relative grid w-10 h-10 sm:w-11 sm:h-11 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            onClick={() => navigate('/desktop')}
+            title="Versão para Computador"
+            aria-label="Versão para Computador"
+            className="grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
           >
-            <Bell className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={2.2} />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center border border-neutral-900 shadow">
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </span>
-            )}
+            <Monitor className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
           </button>
         </div>
 
         {/* Conteúdo: Logo e Marca à esquerda */}
-        <div className="relative z-10 pt-6 sm:pt-8 pb-16 flex-1 flex flex-col justify-start min-h-[100px]">
+        <div className="relative z-10 pt-8 sm:pt-10 pb-6 flex-1 flex flex-col justify-start min-h-[100px]">
           <HomeBrandBanner perfilLabel={perfilLabel} />
         </div>
       </div>
