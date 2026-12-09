@@ -2960,27 +2960,9 @@ const CategoriaLegislacao = () => {
               </button>
             </div>
 
-            {/* Grade de pastas com as funções da lei no lugar do card de Novidades */}
-            <LawToolsGrid
-              accentColor={leiAccent}
-              onSelect={(tool) => {
-                if (tool === 'audioleis') setIsAudioaulasOpen(true);
-                else if (tool === 'licoes') setIsLicoesOpen(true);
-                else if (tool === 'flashcards') setIsFlashcardsOpen(true);
-                else if (tool === 'questoes') setIsQuestoesOpen(true);
-                else if (tool === 'favoritos') setOverlayPanel('fav');
-                else if (tool === 'anotacoes') setOverlayPanel('anotacoes');
-                else if (tool === 'mapas') setIsMapasOpen(true);
-                else if (tool === 'resumos') setIsResumosOpen(true);
-              }}
-            />
-
-            <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
-
-
-            {/* CARROSSEL RECENTES */}
+            {/* CARROSSEL RECENTES (abaixo da barra de pesquisa, antes de Ferramentas da Lei) */}
             {recentIds.length > 0 && (
-              <div className="pt-0 bg-background relative z-10 mb-6 mt-2 -mx-2 sm:-mx-4 md:-mx-6">
+              <div className="pt-1 bg-background relative z-10 -mx-2 sm:-mx-4 md:-mx-6">
                 <div className="mb-3 px-4 sm:px-6 md:px-8 flex items-center justify-between">
                   <div className="min-w-0 flex-1">
                     <h3 className="font-display text-foreground text-[16px] sm:text-[18px] font-black uppercase mb-0 flex items-center gap-2">
@@ -3019,6 +3001,25 @@ const CategoriaLegislacao = () => {
                 </div>
               </div>
             )}
+
+            {recentIds.length > 0 && <div className="h-px bg-white/10 mx-1" aria-hidden="true" />}
+
+            {/* Botões de Ferramentas da Lei (mesmo estilo de Explorar Catálogo com ícones) */}
+            <LawToolsGrid
+              accentColor={leiAccent}
+              onSelect={(tool) => {
+                if (tool === 'audioleis') setIsAudioaulasOpen(true);
+                else if (tool === 'licoes') setIsLicoesOpen(true);
+                else if (tool === 'flashcards') setIsFlashcardsOpen(true);
+                else if (tool === 'questoes') setIsQuestoesOpen(true);
+                else if (tool === 'favoritos') setOverlayPanel('fav');
+                else if (tool === 'anotacoes') setOverlayPanel('anotacoes');
+                else if (tool === 'mapas') setIsMapasOpen(true);
+                else if (tool === 'resumos') setIsResumosOpen(true);
+              }}
+            />
+
+            <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
             {/* Cabecalho Compacto (Brasão, Nome, Numero) ABAIXO dos cards */}
             {!focusMode && (() => {
