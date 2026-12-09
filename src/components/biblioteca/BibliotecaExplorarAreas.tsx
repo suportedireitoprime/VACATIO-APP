@@ -4,6 +4,7 @@ import {
   Layers, BookMarked, Scale, Coffee, Mic, Crown, PenTool, Search, ChevronRight, type LucideIcon,
 } from 'lucide-react';
 import { useVisibleColecoes } from '@/hooks/useVisibleColecoes';
+import { COLECOES } from '@/lib/bibliotecaColecoes';
 import { haptic } from '@/lib/nativeHaptics';
 
 const AREA_META: Record<string, { Icon: LucideIcon; color: string }> = {
@@ -26,7 +27,8 @@ interface BibliotecaExplorarAreasProps {
  */
 const BibliotecaExplorarAreas = ({ counts }: BibliotecaExplorarAreasProps) => {
   const navigate = useNavigate();
-  const colecoes = useVisibleColecoes();
+  const visible = useVisibleColecoes();
+  const colecoes = visible.length > 0 ? visible : COLECOES;
 
   if (colecoes.length === 0) return null;
 
