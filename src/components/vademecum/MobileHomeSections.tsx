@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, memo } from 'react';
+﻿import { useState, useEffect, useCallback, useMemo, memo } from 'react';
 import HeroAnimatedWave from './HeroAnimatedWave';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -23,6 +23,7 @@ import { leiPath, tipoToSlug, leiToSlug } from '@/lib/legislacaoSlugs';
 import { getLeiColor, shade } from '@/lib/leiTheme';
 
 import { getFavoritos, toggleFavorito, LEIS_FAVORITOS_EVENT } from '@/lib/leisFavoritos';
+import { useBlogPostsCache } from '@/hooks/useBlogPostsCache';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import VoiceCaptureOverlay from './VoiceCaptureOverlay';
 
@@ -40,11 +41,11 @@ interface Cat {
 }
 
 const GRID_CATS: Cat[] = [
-  { id: 'constituicao',    label: 'CONSTITUIÇÃO',    sublabel: 'CF/88',                     icon: Landmark,   color: '#FACC15' },
-  { id: 'codigo',          label: 'CÓDIGOS',         sublabel: 'Civil, Penal, Processo…',   icon: Gavel,      color: '#F87171' },
-  { id: 'estatuto',        label: 'ESTATUTOS',       sublabel: 'ECA, Idoso, OAB…',          icon: BookMarked, color: '#3B82F6' },
-  { id: 'jurisprudencia',  label: 'JURISPRUDÊNCIA',  sublabel: 'STF, STJ, Vinculantes',     icon: ScrollText, color: '#EC4899' },
-  { id: 'lei-ordinaria',   label: 'LEIS ORDINÁRIAS', sublabel: 'Federais complementares',   icon: Columns3,   color: '#38BDF8' },
+  { id: 'constituicao',    label: 'CONSTITUIÃ‡ÃƒO',    sublabel: 'CF/88',                     icon: Landmark,   color: '#FACC15' },
+  { id: 'codigo',          label: 'CÃ“DIGOS',         sublabel: 'Civil, Penal, Processoâ€¦',   icon: Gavel,      color: '#F87171' },
+  { id: 'estatuto',        label: 'ESTATUTOS',       sublabel: 'ECA, Idoso, OABâ€¦',          icon: BookMarked, color: '#3B82F6' },
+  { id: 'jurisprudencia',  label: 'JURISPRUDÃŠNCIA',  sublabel: 'STF, STJ, Vinculantes',     icon: ScrollText, color: '#EC4899' },
+  { id: 'lei-ordinaria',   label: 'LEIS ORDINÃRIAS', sublabel: 'Federais complementares',   icon: Columns3,   color: '#38BDF8' },
   { id: 'lei-especial',    label: 'PENAL ESPECIAL',  sublabel: 'Leis penais extravagantes', icon: Scale,      color: '#FB923C' },
 ];
 
@@ -57,23 +58,23 @@ const ESTATUTOS_LIST: Array<{
   icon: LucideIcon;
   color: string;
 }> = [
-  { id: 'estatuto-eoab', leiId: 'eoab', label: 'OAB', sublabel: 'Estatuto da Advocacia · Lei 8.906/94', icon: Scale, color: '#F59E0B' },
-  { id: 'estatuto-eca', leiId: 'eca', label: 'ECA', sublabel: 'Criança e Adolescente · Lei 8.069/90', icon: Baby, color: '#10B981' },
-  { id: 'estatuto-ei', leiId: 'ei', label: 'IDOSO', sublabel: 'Estatuto da Pessoa Idosa · Lei 10.741/03', icon: HeartPulse, color: '#8B5CF6' },
-  { id: 'estatuto-epd', leiId: 'epd', label: 'PCD', sublabel: 'Pessoa com Deficiência · Lei 13.146/15', icon: Accessibility, color: '#06B6D4' },
+  { id: 'estatuto-eoab', leiId: 'eoab', label: 'OAB', sublabel: 'Estatuto da Advocacia Â· Lei 8.906/94', icon: Scale, color: '#F59E0B' },
+  { id: 'estatuto-eca', leiId: 'eca', label: 'ECA', sublabel: 'CrianÃ§a e Adolescente Â· Lei 8.069/90', icon: Baby, color: '#10B981' },
+  { id: 'estatuto-ei', leiId: 'ei', label: 'IDOSO', sublabel: 'Estatuto da Pessoa Idosa Â· Lei 10.741/03', icon: HeartPulse, color: '#8B5CF6' },
+  { id: 'estatuto-epd', leiId: 'epd', label: 'PCD', sublabel: 'Pessoa com DeficiÃªncia Â· Lei 13.146/15', icon: Accessibility, color: '#06B6D4' },
 ];
 
-// Cards de "Outras normas" que apontam para o Radar 360 com filtro pré-selecionado
+// Cards de "Outras normas" que apontam para o Radar 360 com filtro prÃ©-selecionado
 type RadarCat = Cat & { radarTipo: string; normaSlug: string };
 const RADAR_CATS: RadarCat[] = [
-  { id: 'radar-lei',       label: 'Ordinárias',          sublabel: 'Leis ordinárias publicadas no DOU',   icon: Scroll,     color: '#FACC15', radarTipo: 'Lei',                normaSlug: 'leis' },
-  { id: 'radar-lc',        label: 'Complementares',      sublabel: 'Complementares à Constituição',       icon: ScrollText, color: '#F59E0B', radarTipo: 'Lei Complementar',   normaSlug: 'leis-complementares' },
+  { id: 'radar-lei',       label: 'OrdinÃ¡rias',          sublabel: 'Leis ordinÃ¡rias publicadas no DOU',   icon: Scroll,     color: '#FACC15', radarTipo: 'Lei',                normaSlug: 'leis' },
+  { id: 'radar-lc',        label: 'Complementares',      sublabel: 'Complementares Ã  ConstituiÃ§Ã£o',       icon: ScrollText, color: '#F59E0B', radarTipo: 'Lei Complementar',   normaSlug: 'leis-complementares' },
   { id: 'radar-decreto',   label: 'Decretos',            sublabel: 'Regulamentos do Executivo',           icon: Stamp,      color: '#FBBF24', radarTipo: 'Decreto',            normaSlug: 'decretos' },
-  { id: 'radar-mp',        label: 'Medidas Provisórias', sublabel: 'Editadas pelo Presidente',            icon: FileWarning,color: '#FB923C', radarTipo: 'Medida Provisória',  normaSlug: 'medidas-provisorias' },
+  { id: 'radar-mp',        label: 'Medidas ProvisÃ³rias', sublabel: 'Editadas pelo Presidente',            icon: FileWarning,color: '#FB923C', radarTipo: 'Medida ProvisÃ³ria',  normaSlug: 'medidas-provisorias' },
 ];
 
 const LIST_CATS: Cat[] = [
-  { id: 'decreto',         label: 'Decretos (Coleção)', sublabel: 'Regulamentos do Executivo', icon: Stamp,      color: '#FBBF24' },
+  { id: 'decreto',         label: 'Decretos (ColeÃ§Ã£o)', sublabel: 'Regulamentos do Executivo', icon: Stamp,      color: '#FBBF24' },
 ];
 
 const ALL_CATS: Cat[] = [...GRID_CATS, ...LIST_CATS];
@@ -81,104 +82,104 @@ const ALL_CATS: Cat[] = [...GRID_CATS, ...LIST_CATS];
 interface AreaCat extends Cat { leiIds: string[]; }
 
 const AREA_CATS: AreaCat[] = [
-  { id: 'area-penal',          label: 'Penal',          sublabel: 'Crimes e execução penal',             icon: ShieldAlert, color: '#EF4444', leiIds: ['cp','cpp','lep','lmp','ld','loc','laa','lcp','lch','ltort','lcsf','lpt','laa'] },
-  { id: 'area-civil',          label: 'Civil',          sublabel: 'Pessoas, contratos e família',        icon: House,       color: '#3B82F6', leiIds: ['cc','li','lrp','lalim','lalp','lgpd','mci','ld','laa'] },
-  { id: 'area-tributario',     label: 'Tributário',     sublabel: 'Tributos e finanças públicas',        icon: CircleDollarSign, color: '#10B981', leiIds: ['ctn','lrf','lrt'] },
+  { id: 'area-penal',          label: 'Penal',          sublabel: 'Crimes e execuÃ§Ã£o penal',             icon: ShieldAlert, color: '#EF4444', leiIds: ['cp','cpp','lep','lmp','ld','loc','laa','lcp','lch','ltort','lcsf','lpt','laa'] },
+  { id: 'area-civil',          label: 'Civil',          sublabel: 'Pessoas, contratos e famÃ­lia',        icon: House,       color: '#3B82F6', leiIds: ['cc','li','lrp','lalim','lalp','lgpd','mci','ld','laa'] },
+  { id: 'area-tributario',     label: 'TributÃ¡rio',     sublabel: 'Tributos e finanÃ§as pÃºblicas',        icon: CircleDollarSign, color: '#10B981', leiIds: ['ctn','lrf','lrt'] },
   { id: 'area-constitucional', label: 'Constitucional', sublabel: 'Normas e direitos fundamentais',     icon: Landmark,    color: '#FACC15', leiIds: ['cf88','lindb','lpaf','lai','lap','lap','lmi','lms','lhd'] },
-  { id: 'area-processual-civil',  label: 'Processual Civil',  sublabel: 'Prazos, recursos e ritos cíveis', icon: FileText,    color: '#F59E0B', leiIds: ['cpc','lje','lms','lmi','lhd'] },
-  { id: 'area-processual-penal',  label: 'Processual Penal',  sublabel: 'Investigação, ritos e recursos',  icon: ShieldCheck, color: '#F97316', leiIds: ['cpp','lit','lpt','lms'] },
-  { id: 'area-trabalho',       label: 'Trabalho',       sublabel: 'Relações de emprego e direitos',      icon: Briefcase,   color: '#8B5CF6', leiIds: ['clt'] },
+  { id: 'area-processual-civil',  label: 'Processual Civil',  sublabel: 'Prazos, recursos e ritos cÃ­veis', icon: FileText,    color: '#F59E0B', leiIds: ['cpc','lje','lms','lmi','lhd'] },
+  { id: 'area-processual-penal',  label: 'Processual Penal',  sublabel: 'InvestigaÃ§Ã£o, ritos e recursos',  icon: ShieldCheck, color: '#F97316', leiIds: ['cpp','lit','lpt','lms'] },
+  { id: 'area-trabalho',       label: 'Trabalho',       sublabel: 'RelaÃ§Ãµes de emprego e direitos',      icon: Briefcase,   color: '#8B5CF6', leiIds: ['clt'] },
   { id: 'area-empresarial',    label: 'Empresarial',    sublabel: 'Sociedades e direito empresarial',    icon: Store,       color: '#A855F7', leiIds: ['ccom','lsa','lf','la','lpi','lace','lcon','lppp','lmls','lda','eme','lfl'] },
-  { id: 'area-administrativo', label: 'Administrativo', sublabel: 'Servidores e gestão pública',        icon: Building,    color: '#06B6D4', leiIds: ['lia','lpaf','nll','lai','lms','l8112','loman','lotcu','ces'] },
+  { id: 'area-administrativo', label: 'Administrativo', sublabel: 'Servidores e gestÃ£o pÃºblica',        icon: Building,    color: '#06B6D4', leiIds: ['lia','lpaf','nll','lai','lms','l8112','loman','lotcu','ces'] },
   { id: 'area-eleitoral',      label: 'Eleitoral',      sublabel: 'Partidos e processo eleitoral',       icon: Vote,        color: '#6366F1', leiIds: ['ce','lpp','lele','lfl','line'] },
-  { id: 'area-previdenciario', label: 'Previdenciário', sublabel: 'Benefícios e seguridade social',     icon: HeartPulse,  color: '#14B8A6', leiIds: ['lbps','lcss','lpc','loas'] },
+  { id: 'area-previdenciario', label: 'PrevidenciÃ¡rio', sublabel: 'BenefÃ­cios e seguridade social',     icon: HeartPulse,  color: '#14B8A6', leiIds: ['lbps','lcss','lpc','loas'] },
   { id: 'area-ambiental',      label: 'Ambiental',      sublabel: 'Meio ambiente e sustentabilidade',    icon: TreePine, color: '#16A34A', leiIds: ['cflor','lca','lbio'] },
-  { id: 'area-consumidor',     label: 'Consumidor',     sublabel: 'Direitos e relações de consumo',      icon: ShoppingCart, color: '#EC4899', leiIds: ['cdc'] },
-  { id: 'area-crianca-idoso',  label: 'Criança, Idoso e PCD', sublabel: 'Proteção integral e inclusão',  icon: Baby,        color: '#F43F5E', leiIds: ['eca','ei','epd'] },
+  { id: 'area-consumidor',     label: 'Consumidor',     sublabel: 'Direitos e relaÃ§Ãµes de consumo',      icon: ShoppingCart, color: '#EC4899', leiIds: ['cdc'] },
+  { id: 'area-crianca-idoso',  label: 'CrianÃ§a, Idoso e PCD', sublabel: 'ProteÃ§Ã£o integral e inclusÃ£o',  icon: Baby,        color: '#F43F5E', leiIds: ['eca','ei','epd'] },
   { id: 'area-militar',        label: 'Militar',        sublabel: 'Direito e processo penal militar',    icon: Shield,      color: '#64748B', leiIds: ['cpm','cppm','em'] },
-  { id: 'area-internacional',  label: 'Internacional',  sublabel: 'Tratados e migração',                 icon: Globe,       color: '#0891B2', leiIds: ['emig','eref'] },
+  { id: 'area-internacional',  label: 'Internacional',  sublabel: 'Tratados e migraÃ§Ã£o',                 icon: Globe,       color: '#0891B2', leiIds: ['emig','eref'] },
 ];
 
 interface CategoriaFormal extends Cat { route?: string; leiIds?: string[]; }
 
 const CATEGORIA_CATS: CategoriaFormal[] = [
-  { id: 'cat-federais',      label: 'Leis Federais',      sublabel: 'Constituição, códigos e estatutos', icon: ScrollText, color: '#FACC15', leiIds: LEIS_CATALOG.map(l => l.id) },
-  { id: 'cat-estadual',      label: 'Legislação Estadual', sublabel: '27 unidades federativas',           icon: Map,        color: '#38BDF8', route: '/legislacao-estadual' },
-  { id: 'cat-jurisprudencia',label: 'Jurisprudência',      sublabel: 'Súmulas e precedentes',             icon: Gavel,      color: '#EC4899' },
-  { id: 'cat-oab',           label: 'OAB',                 sublabel: 'Estatuto, ética e advocacia',       icon: Scale,      color: '#1D4ED8' },
+  { id: 'cat-federais',      label: 'Leis Federais',      sublabel: 'ConstituiÃ§Ã£o, cÃ³digos e estatutos', icon: ScrollText, color: '#FACC15', leiIds: LEIS_CATALOG.map(l => l.id) },
+  { id: 'cat-estadual',      label: 'LegislaÃ§Ã£o Estadual', sublabel: '27 unidades federativas',           icon: Map,        color: '#38BDF8', route: '/legislacao-estadual' },
+  { id: 'cat-jurisprudencia',label: 'JurisprudÃªncia',      sublabel: 'SÃºmulas e precedentes',             icon: Gavel,      color: '#EC4899' },
+  { id: 'cat-oab',           label: 'OAB',                 sublabel: 'Estatuto, Ã©tica e advocacia',       icon: Scale,      color: '#1D4ED8' },
   { id: 'cat-decretos',      label: 'Decretos',            sublabel: 'Regulamentos do Poder Executivo',   icon: Stamp,      color: '#FBBF24', route: '/normas/decretos' },
 ];
 
-/** Metadados enriquecidos para as Constituições do Brasil */
+/** Metadados enriquecidos para as ConstituiÃ§Ãµes do Brasil */
 const CONSTITUICAO_META: Record<string, { ano: string; titulo: string; subtitulo: string; isAtual?: boolean }> = {
   cf88: {
     ano: '1988',
-    titulo: 'Constituição de 1988',
-    subtitulo: 'Constituição Cidadã · Promulgada em 5 de outubro',
+    titulo: 'ConstituiÃ§Ã£o de 1988',
+    subtitulo: 'ConstituiÃ§Ã£o CidadÃ£ Â· Promulgada em 5 de outubro',
     isAtual: true,
   },
   cf1969: {
     ano: '1969',
-    titulo: 'Constituição de 1969',
-    subtitulo: 'Emenda Constitucional nº 1/1969 · Regime Militar',
+    titulo: 'ConstituiÃ§Ã£o de 1969',
+    subtitulo: 'Emenda Constitucional nÂº 1/1969 Â· Regime Militar',
   },
   cf1967: {
     ano: '1967',
-    titulo: 'Constituição de 1967',
-    subtitulo: 'Constituição do Brasil de 1967 · Regime Militar',
+    titulo: 'ConstituiÃ§Ã£o de 1967',
+    subtitulo: 'ConstituiÃ§Ã£o do Brasil de 1967 Â· Regime Militar',
   },
   cf1946: {
     ano: '1946',
-    titulo: 'Constituição de 1946',
-    subtitulo: 'Estados Unidos do Brasil · Redemocratização',
+    titulo: 'ConstituiÃ§Ã£o de 1946',
+    subtitulo: 'Estados Unidos do Brasil Â· RedemocratizaÃ§Ã£o',
   },
   cf1937: {
     ano: '1937',
-    titulo: 'Constituição de 1937',
-    subtitulo: 'A "Polaca" · Estado Novo de Getúlio Vargas',
+    titulo: 'ConstituiÃ§Ã£o de 1937',
+    subtitulo: 'A "Polaca" Â· Estado Novo de GetÃºlio Vargas',
   },
   cf1934: {
     ano: '1934',
-    titulo: 'Constituição de 1934',
-    subtitulo: 'Segunda República · Voto feminino e direitos sociais',
+    titulo: 'ConstituiÃ§Ã£o de 1934',
+    subtitulo: 'Segunda RepÃºblica Â· Voto feminino e direitos sociais',
   },
   cf1891: {
     ano: '1891',
-    titulo: 'Constituição de 1891',
-    subtitulo: 'Primeira República · Marechal Deodoro da Fonseca',
+    titulo: 'ConstituiÃ§Ã£o de 1891',
+    subtitulo: 'Primeira RepÃºblica Â· Marechal Deodoro da Fonseca',
   },
   cf1824: {
     ano: '1824',
-    titulo: 'Constituição de 1824',
-    subtitulo: 'Constituição Política do Império · Dom Pedro I',
+    titulo: 'ConstituiÃ§Ã£o de 1824',
+    subtitulo: 'ConstituiÃ§Ã£o PolÃ­tica do ImpÃ©rio Â· Dom Pedro I',
   },
 };
 
 const CATEGORIA_CARDS: AreaCat[] = [
   {
     id: 'cat-cf',
-    label: 'Constituição',
-    sublabel: 'Constituições do Brasil (1824 a 1988)',
+    label: 'ConstituiÃ§Ã£o',
+    sublabel: 'ConstituiÃ§Ãµes do Brasil (1824 a 1988)',
     icon: Landmark,
     color: '#FACC15',
     leiIds: LEIS_CATALOG.filter(l => l.tipo === 'constituicao').map(l => l.id),
   },
-  { id: 'cat-codigo', label: 'Códigos', sublabel: 'Principais códigos nacionais', icon: BookOpen, color: '#3B82F6', leiIds: LEIS_CATALOG.filter(l => l.tipo === 'codigo').map(l => l.id) },
+  { id: 'cat-codigo', label: 'CÃ³digos', sublabel: 'Principais cÃ³digos nacionais', icon: BookOpen, color: '#3B82F6', leiIds: LEIS_CATALOG.filter(l => l.tipo === 'codigo').map(l => l.id) },
   { id: 'cat-estatuto', label: 'Estatutos', sublabel: 'Principais estatutos nacionais', icon: Shield, color: '#10B981', leiIds: LEIS_CATALOG.filter(l => l.tipo === 'estatuto').map(l => l.id) },
-  { id: 'cat-oab', label: 'OAB & Advocacia', sublabel: 'Normas e ética da advocacia', icon: Scale, color: '#1D4ED8', leiIds: ['ced2015', 'ced1995', 'eoab', 'reg_oab', 'prov205', 'prov188', 'prov112', 'prov144', 'res02', 'res01'] },
-  { id: 'cat-lei', label: 'Ordinárias', sublabel: 'Legislação ordinária federal', icon: FileText, color: '#F59E0B', leiIds: LEIS_CATALOG.filter(l => l.tipo === 'lei-especial' && !l.descricao.includes('Decreto') && !l.descricao.includes('Complementar') && !l.descricao.includes('LC')).map(l => l.id) },
-  { id: 'cat-lei-complementar', label: 'Complementares', sublabel: 'Legislação complementar federal', icon: FilePlus, color: '#8B5CF6', leiIds: LEIS_CATALOG.filter(l => l.descricao.includes('Complementar') || l.descricao.includes('LC nº')).map(l => l.id) },
-  { id: 'cat-decreto', label: 'Decretos', sublabel: 'Regulamentos do Poder Executivo', icon: Stamp, color: '#06B6D4', leiIds: LEIS_CATALOG.filter(l => l.descricao.includes('Decreto nº') && !l.descricao.includes('Decreto-Lei')).map(l => l.id) },
-  { id: 'cat-decreto-lei', label: 'Decretos-Leis', sublabel: 'Atos com força de lei', icon: Stamp, color: '#F97316', leiIds: LEIS_CATALOG.filter(l => l.descricao.includes('Decreto-Lei')).map(l => l.id) },
-  { id: 'cat-mp', label: 'Medidas Provisórias', sublabel: 'Medidas do Poder Executivo', icon: FileWarning, color: '#EF4444', leiIds: LEIS_CATALOG.filter(l => l.descricao.includes('Medida Provisória') || l.descricao.includes('MPv')).map(l => l.id) },
-  { id: 'cat-leis-especiais', label: 'Leis Especiais', sublabel: 'Legislação extravagante e especial', icon: BookMarked, color: '#EC4899', leiIds: LEIS_CATALOG.filter(l => l.tipo === 'lei-especial' || l.tipo === 'previdenciario').map(l => l.id) },
+  { id: 'cat-oab', label: 'OAB & Advocacia', sublabel: 'Normas e Ã©tica da advocacia', icon: Scale, color: '#1D4ED8', leiIds: ['ced2015', 'ced1995', 'eoab', 'reg_oab', 'prov205', 'prov188', 'prov112', 'prov144', 'res02', 'res01'] },
+  { id: 'cat-lei', label: 'OrdinÃ¡rias', sublabel: 'LegislaÃ§Ã£o ordinÃ¡ria federal', icon: FileText, color: '#F59E0B', leiIds: LEIS_CATALOG.filter(l => l.tipo === 'lei-especial' && !l.descricao.includes('Decreto') && !l.descricao.includes('Complementar') && !l.descricao.includes('LC')).map(l => l.id) },
+  { id: 'cat-lei-complementar', label: 'Complementares', sublabel: 'LegislaÃ§Ã£o complementar federal', icon: FilePlus, color: '#8B5CF6', leiIds: LEIS_CATALOG.filter(l => l.descricao.includes('Complementar') || l.descricao.includes('LC nÂº')).map(l => l.id) },
+  { id: 'cat-decreto', label: 'Decretos', sublabel: 'Regulamentos do Poder Executivo', icon: Stamp, color: '#06B6D4', leiIds: LEIS_CATALOG.filter(l => l.descricao.includes('Decreto nÂº') && !l.descricao.includes('Decreto-Lei')).map(l => l.id) },
+  { id: 'cat-decreto-lei', label: 'Decretos-Leis', sublabel: 'Atos com forÃ§a de lei', icon: Stamp, color: '#F97316', leiIds: LEIS_CATALOG.filter(l => l.descricao.includes('Decreto-Lei')).map(l => l.id) },
+  { id: 'cat-mp', label: 'Medidas ProvisÃ³rias', sublabel: 'Medidas do Poder Executivo', icon: FileWarning, color: '#EF4444', leiIds: LEIS_CATALOG.filter(l => l.descricao.includes('Medida ProvisÃ³ria') || l.descricao.includes('MPv')).map(l => l.id) },
+  { id: 'cat-leis-especiais', label: 'Leis Especiais', sublabel: 'LegislaÃ§Ã£o extravagante e especial', icon: BookMarked, color: '#EC4899', leiIds: LEIS_CATALOG.filter(l => l.tipo === 'lei-especial' || l.tipo === 'previdenciario').map(l => l.id) },
 ];
 
 const OAB_CARDS: AreaCat[] = [
   {
     id: 'oab-codigos',
-    label: 'Códigos',
-    sublabel: 'Código de Ética e Disciplina',
+    label: 'CÃ³digos',
+    sublabel: 'CÃ³digo de Ã‰tica e Disciplina',
     icon: Scale,
     color: '#EF4444',
     leiIds: ['ced2015', 'ced1995'],
@@ -209,8 +210,8 @@ const OAB_CARDS: AreaCat[] = [
   },
   {
     id: 'oab-resolucoes',
-    label: 'Resoluções',
-    sublabel: 'Resoluções e regimento interno',
+    label: 'ResoluÃ§Ãµes',
+    sublabel: 'ResoluÃ§Ãµes e regimento interno',
     icon: Stamp,
     color: '#8B5CF6',
     leiIds: ['res02', 'res01'],
@@ -218,9 +219,9 @@ const OAB_CARDS: AreaCat[] = [
 ];
 
 const JURI_OPCOES = [
-  { id: 'STF_VINCULANTE', nome: 'Súmulas Vinculantes', desc: 'Efeito vinculante para o Judiciário' },
-  { id: 'STF',            nome: 'Súmulas do STF',      desc: 'Supremo Tribunal Federal' },
-  { id: 'STJ',            nome: 'Súmulas do STJ',      desc: 'Superior Tribunal de Justiça' },
+  { id: 'STF_VINCULANTE', nome: 'SÃºmulas Vinculantes', desc: 'Efeito vinculante para o JudiciÃ¡rio' },
+  { id: 'STF',            nome: 'SÃºmulas do STF',      desc: 'Supremo Tribunal Federal' },
+  { id: 'STJ',            nome: 'SÃºmulas do STJ',      desc: 'Superior Tribunal de JustiÃ§a' },
 ];
 
 const LAW_ICON_MAP: Record<string, LucideIcon> = {
@@ -331,7 +332,7 @@ const LAW_ICON_MAP: Record<string, LucideIcon> = {
   ces: IdCard,
   lmls: Store,
   lrt: ReceiptText,
-  // Leis Especiais — Extravagantes Federais
+  // Leis Especiais â€” Extravagantes Federais
   'lei-desapropriacao': House,
   'lei-identificacao-criminal': IdCard,
   'lei-adpf': Landmark,
@@ -355,7 +356,7 @@ const LAW_ICON_MAP: Record<string, LucideIcon> = {
   'lei-escuta-protegida': Shield,
   'lei-sinase': GraduationCap,
   'lei-oscip': Building,
-  // Previdenciário
+  // PrevidenciÃ¡rio
   lbps: HeartPulse,
   lcss: HandCoins,
   lpc: PiggyBank,
@@ -369,16 +370,16 @@ const normalizeSearch = (value: string) =>
     .replace(/[\u0300-\u036f]/g, '');
 
 const CHAT_HINTS = [
-  'Tire dúvidas sobre lei seca em segundos',
-  'Resolva casos complexos com IA avançada',
-  'Sua pesquisa jurídica muito mais rápida',
-  'Encontre jurisprudências em um clique',
-  'Descomplique termos jurídicos na hora',
+  'Tire dÃºvidas sobre lei seca em segundos',
+  'Resolva casos complexos com IA avanÃ§ada',
+  'Sua pesquisa jurÃ­dica muito mais rÃ¡pida',
+  'Encontre jurisprudÃªncias em um clique',
+  'Descomplique termos jurÃ­dicos na hora',
   'Seu assistente virtual 24 horas por dia',
   'Analise contratos de forma eficiente',
-  'Obtenha teses jurídicas fundamentadas',
+  'Obtenha teses jurÃ­dicas fundamentadas',
   'Ganhe tempo na rotina de estudos',
-  'Consulte a constituição sem complicação'
+  'Consulte a constituiÃ§Ã£o sem complicaÃ§Ã£o'
 ];
 
 function formatParouNoArtigo(artigoNumero?: string | null): string {
@@ -503,10 +504,11 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
     setCategoryOpen(null);
   }, []);
 
-  // #41 — Continuar Leitura: inicialização síncrona imediata (zero layout shift na abertura)
+  // #41 â€” Continuar Leitura: inicializaÃ§Ã£o sÃ­ncrona imediata (zero layout shift na abertura)
   const [ultimaLei, setUltimaLei] = useState<ReturnType<typeof getRecentes>[0] | null>(resolveUltimaLeiSnapshot);
   const [catalogoPage, setCatalogoPage] = useState<0 | 1>(0);
   const [catalogoSheetOpen, setCatalogoSheetOpen] = useState(false);
+  const { posts: blogPosts } = useBlogPostsCache();
   useEffect(() => {
     const carregarUltima = () => {
       setUltimaLei(resolveUltimaLeiSnapshot());
@@ -537,7 +539,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
     }
     const update = () => setFavoriteIds(new Set(getFavoritos().map(f => f.leiId)));
     window.addEventListener(LEIS_FAVORITOS_EVENT, update);
-    // Dispara reflexo nos ícones com segurança após a subida completa (duração da transição 320ms)
+    // Dispara reflexo nos Ã­cones com seguranÃ§a apÃ³s a subida completa (duraÃ§Ã£o da transiÃ§Ã£o 320ms)
     const timer = setTimeout(() => {
       setSheetAnimationComplete(true);
     }, 340);
@@ -572,7 +574,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   }, [navigate, openCategory]);
 
   useEffect(() => {
-    // Pré-carrega o chunk da legislação para navegação instantânea (0ms)
+    // PrÃ©-carrega o chunk da legislaÃ§Ã£o para navegaÃ§Ã£o instantÃ¢nea (0ms)
     const t = setTimeout(() => {
       import('@/pages/CategoriaLegislacao').catch(() => {});
     }, 400);
@@ -630,13 +632,13 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   return (
     <div className="space-y-6 pt-2">
 
-      {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida */}
+      {/* Bloco #01 â€” Busca First (Spotlight) com onda cinza fluida */}
       <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-5 space-y-2.5 bg-[#141416]">
         <div className="pointer-events-none opacity-90">
           <HeroAnimatedWave themeColor="#71717A" />
         </div>
         <h2 className="relative z-10 font-display text-lg sm:text-xl font-bold text-white leading-tight uppercase">
-          O que você quer consultar agora?
+          O que vocÃª quer consultar agora?
         </h2>
         <button
           type="button"
@@ -653,7 +655,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         </button>
       </div>
 
-      {/* Bloco #09 — Mais Acessados (4x2) */}
+      {/* Bloco #09 â€” Mais Acessados (4x2) */}
       <div>
         <div className="flex items-center justify-between mb-2.5 px-1">
           <h3 className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2">
@@ -669,7 +671,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
             { sigla: 'CP', area: 'Penal', cor: '#DC2626', to: '/legislacao/codigo/codigo-penal' },
             { sigla: 'CLT', area: 'Trabalho', cor: '#0D9488', to: '/legislacao/codigo/clt' },
             { sigla: 'CPP', area: 'Proc. Penal', cor: '#E11D48', to: '/legislacao/codigo/codigo-de-processo-penal' },
-            { sigla: 'CTN', area: 'Tributário', cor: '#D97706', to: '/legislacao/codigo/codigo-tributario-nacional' },
+            { sigla: 'CTN', area: 'TributÃ¡rio', cor: '#D97706', to: '/legislacao/codigo/codigo-tributario-nacional' },
             { sigla: 'CDC', area: 'Consumidor', cor: '#0284C7', to: '/legislacao/codigo/codigo-de-defesa-do-consumidor' },
           ].map((item) => (
             <button
@@ -694,12 +696,12 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
 
       <div className="h-px bg-white/10 mx-1" />
 
-      {/* Explorar Catálogo (Carrossel 2 páginas com indicadores + Ver todos) */}
+      {/* Explorar CatÃ¡logo (Carrossel 2 pÃ¡ginas com indicadores + Ver todos) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <h3 className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2">
             <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
-            <span className="truncate">Explorar Catálogo</span>
+            <span className="truncate">Explorar CatÃ¡logo</span>
           </h3>
           <button
             type="button"
@@ -719,19 +721,19 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         >
           {[
             [
-              { nome: 'Constituição', to: '/legislacao/constituicao' },
-              { nome: 'Códigos', to: '/legislacao/codigo' },
+              { nome: 'ConstituiÃ§Ã£o', to: '/legislacao/constituicao' },
+              { nome: 'CÃ³digos', to: '/legislacao/codigo' },
               { nome: 'Estatutos', to: '/legislacao/estatuto' },
               { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial' },
-              { nome: 'Súmulas', to: '/jurisprudencia' },
+              { nome: 'SÃºmulas', to: '/jurisprudencia' },
               { nome: 'OAB', to: '/legislacao/oab' },
             ],
             [
-              { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria' },
+              { nome: 'OrdinÃ¡rias', to: '/legislacao/lei-ordinaria' },
               { nome: 'Complementares', to: '/legislacao/lei-complementar' },
               { nome: 'Decretos', to: '/legislacao/decreto' },
               { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei' },
-              { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria' },
+              { nome: 'Medidas ProvisÃ³rias', to: '/legislacao/medida-provisoria' },
               { nome: 'Leis Especiais', to: '/legislacao/lei-especial' },
             ],
           ].map((pagina, pIdx) => (
@@ -762,7 +764,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         </div>
       </div>
 
-      {/* Bottom Sheet: Explorar Catálogo completo (de baixo para cima) */}
+      {/* Bottom Sheet: Explorar CatÃ¡logo completo (de baixo para cima) */}
       <AnimatePresence>
         {catalogoSheetOpen && (
           <div className="fixed inset-0 z-[100] flex items-end justify-center">
@@ -785,7 +787,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               <div className="flex items-center justify-between mb-4 shrink-0">
                 <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
                   <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
-                  <span>Explorar Catálogo</span>
+                  <span>Explorar CatÃ¡logo</span>
                 </h3>
                 <button
                   type="button"
@@ -798,17 +800,17 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
               </div>
               <div className="overflow-y-auto space-y-2 pr-1">
                 {[
-                  { nome: 'Constituição', to: '/legislacao/constituicao', icon: Landmark },
-                  { nome: 'Códigos', to: '/legislacao/codigo', icon: BookOpen },
+                  { nome: 'ConstituiÃ§Ã£o', to: '/legislacao/constituicao', icon: Landmark },
+                  { nome: 'CÃ³digos', to: '/legislacao/codigo', icon: BookOpen },
                   { nome: 'Estatutos', to: '/legislacao/estatuto', icon: ScrollText },
                   { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial', icon: Gavel },
-                  { nome: 'Súmulas', to: '/jurisprudencia', icon: Scale },
+                  { nome: 'SÃºmulas', to: '/jurisprudencia', icon: Scale },
                   { nome: 'OAB', to: '/legislacao/oab', icon: GraduationCap },
-                  { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria', icon: FileText },
+                  { nome: 'OrdinÃ¡rias', to: '/legislacao/lei-ordinaria', icon: FileText },
                   { nome: 'Complementares', to: '/legislacao/lei-complementar', icon: BookMarked },
                   { nome: 'Decretos', to: '/legislacao/decreto', icon: Stamp },
                   { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei', icon: FileCheck },
-                  { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria', icon: Clock },
+                  { nome: 'Medidas ProvisÃ³rias', to: '/legislacao/medida-provisoria', icon: Clock },
                   { nome: 'Leis Especiais', to: '/legislacao/lei-especial', icon: Sparkles },
                 ].map((c) => {
                   const Icone = c.icon;
@@ -840,176 +842,75 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
 
       <div className="h-px bg-white/10 mx-1" />
 
-      {/* 1. NO LUGAR DE NOTÍCIAS: CARROSSEL DO EM ALTA (Cards vermelhos com degradê + Personalizar) */}
+      {/* 1. NO LUGAR DE NOTÃCIAS: CARROSSEL DO EM ALTA (Cards vermelhos com degradÃª + Personalizar) */}
       <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
 
 
-      {/* 2. LEGISLAÇÃO BRASILEIRA — ÁREAS DO DIREITO (COM ABAS) */}
+      <div className="h-px bg-white/10 mx-1" />
+
+      {/* 2. BLOG â€” LISTA DE 10 ARTIGOS COM CAPA Ã€ ESQUERDA + VER TODOS */}
       <section className="space-y-3 px-1 pt-1 pb-12 sm:pb-16">
-        {/* Menu de Alternância (Tabs) */}
-        <div className="flex overflow-x-auto no-scrollbar gap-2 pb-1 -mr-4 pr-6">
-          {[
-            { id: 'categorias', label: 'Categorias' },
-            { id: 'areas', label: 'Áreas' },
-            { id: 'cat-codigo', label: 'Códigos' },
-            { id: 'cat-estatuto', label: 'Estatutos' },
-            { id: 'cat-leis-especiais', label: 'Leis Especiais' },
-            { id: 'cat-oab', label: 'OAB' },
-            { id: 'jurisprudencia', label: 'Jurisprudência' },
-            { id: 'cat-lei', label: 'Ordinárias' },
-            { id: 'cat-lei-complementar', label: 'Complementares' },
-            { id: 'cat-decreto', label: 'Decretos' },
-            { id: 'cat-decreto-lei', label: 'Decretos-Leis' },
-            { id: 'cat-mp', label: 'Medidas Provisórias' },
-          ].map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setActiveTab(tab.id);
-              }}
-              className={`min-h-[44px] px-5 py-2.5 rounded-full text-[13.5px] font-card font-medium flex items-center justify-center whitespace-nowrap transition-colors ${
-                activeTab === tab.id
-                  ? 'bg-primary text-white shadow-md'
-                  : 'bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="pt-1">
-          <h3 className="font-card text-foreground text-[17px] font-semibold flex items-center gap-2 tracking-[-0.01em]">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2">
             <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
-            <span className="truncate">
-              {activeTab === 'categorias' ? 'Legislação Brasileira' : 
-               activeTab === 'areas' ? 'Áreas do Direito' :
-               activeTab === 'jurisprudencia' ? 'Jurisprudência' : 
-               CATEGORIA_CARDS.find(c => c.id === activeTab)?.label || ''}
-            </span>
+            <span className="truncate">Blog</span>
           </h3>
-          <p className="font-body text-muted-foreground text-[12.5px] leading-snug ml-3 truncate mt-0.5">
-            {activeTab === 'categorias' && 'Constituição, Códigos, Estatutos e mais.'}
-            {activeTab === 'areas' && 'Penal, Civil, Constitucional e mais.'}
-            {activeTab === 'jurisprudencia' && 'Súmulas STF, STJ e Vinculantes.'}
-            {activeTab.startsWith('cat-') && CATEGORIA_CARDS.find(c => c.id === activeTab)?.sublabel}
-          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/blog')}
+            className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+          >
+            Ver todos
+          </button>
         </div>
 
-        <div className="h-[1.5px] bg-border/70 w-full mb-2" />
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 min-h-[200px] content-start">
-          {activeTab === 'cat-oab' && OAB_CARDS.map((c, i) => (
-            <HomeCard
-              key={c.id}
-              icon={c.icon}
-              label={c.label}
-              color={c.color}
-              delay={i * 0.04}
-              onClick={() => openCategory(c)}
-              data-track="home_card_click"
-              data-track-name={c.label}
-              data-track-section="oab"
-            />
-          ))}
-
-          {activeTab === 'areas' && AREA_CATS.map((c, i) => (
-            <HomeCard
-              key={c.id}
-              icon={c.icon}
-              label={c.label}
-              color={c.color}
-              delay={i * 0.04}
-              onClick={() => openCategory(c)}
-              data-track="home_card_click"
-              data-track-name={c.label}
-              data-track-section="areas"
-            />
-          ))}
-
-          {activeTab === 'categorias' && CATEGORIA_CARDS.map((c, i) => (
-            <HomeCard
-              key={c.id}
-              icon={c.icon}
-              label={c.label}
-              color={c.color}
-              delay={i * 0.04}
-              onClick={() => openCategory(c)}
-              data-track="home_card_click"
-              data-track-name={c.label}
-              data-track-section="categorias"
-            />
-          ))}
-
-          {activeTab.startsWith('cat-') && activeTab !== 'categorias' && activeTab !== 'cat-oab' && (() => {
-            const currentCat = CATEGORIA_CARDS.find(c => c.id === activeTab);
-            if (!currentCat) return null;
-
-            const leiIdsToDisplay = currentCat.leiIds;
-
-            return leiIdsToDisplay.map((leiId, i) => {
-              const lei = LEIS_CATALOG.find(l => l.id === leiId);
-              if (!lei) return null;
-              
-              const LawIcon = LAW_ICON_MAP[lei.id] || BookMarked;
-              
-              let displayLabel = lei.sigla || lei.nome;
-              let displaySublabel = lei.nome;
-              
-              if (lei.tipo === 'estatuto') {
-                if (lei.id === 'eca') {
-                  displayLabel = 'ECA';
-                } else if (lei.id === 'epd') {
-                  displayLabel = 'PCD';
-                } else {
-                  displayLabel = lei.nome.replace(/^Estatuto (da|do|de|dos|das|nacional da) /i, '').trim();
-                }
-                displaySublabel = lei.descricao;
-              } else if (lei.tipo === 'oab' || lei.id === 'eoab') {
-                displayLabel = lei.sigla || lei.nome;
-                displaySublabel = lei.descricao || lei.nome;
-              }
-
-              return (
-                <HomeCard
-                  key={lei.id}
-                  icon={LawIcon}
-                  label={displayLabel}
-                  sublabel={displaySublabel}
-                  color={lei.iconColor || currentCat.color || '#38BDF8'}
-                  inlineTitle={true}
-                  delay={i * 0.03}
-                  onClick={() => handleOpenLei(lei.id)}
-                  data-track="home_card_click"
-                  data-track-name={lei.sigla || lei.nome}
-                  data-track-section={activeTab}
-                />
-              );
-            });
-          })()}
-
-          {activeTab === 'jurisprudencia' && [
-            { id: 'juri-stf-vinc', label: 'Súmulas Vinculantes', sublabel: 'STF', icon: ScrollText, color: '#EC4899' },
-            { id: 'juri-stf', label: 'Súmulas STF', sublabel: 'Supremo Tribunal Federal', icon: ScrollText, color: '#EC4899' },
-            { id: 'juri-stj', label: 'Súmulas STJ', sublabel: 'Superior Tribunal de Justiça', icon: ScrollText, color: '#EC4899' },
-          ].map((c, i) => (
-            <HomeCard
-              key={c.id}
-              icon={c.icon}
-              label={c.label}
-              color={c.color}
-              delay={i * 0.04}
-              onClick={() => setJuriOpen(true)}
-              data-track="home_card_click"
-              data-track-name={c.label}
-              data-track-section="jurisprudencia"
-            />
+        <div className="space-y-2.5">
+          {blogPosts.slice(0, 10).map((post) => (
+            <button
+              key={post.id}
+              type="button"
+              onClick={() => navigate(`/blog/${post.id}`)}
+              className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-[#1C1C1E] border border-white/10 text-left hover:bg-[#242428] active:scale-[0.99] transition-all cursor-pointer"
+            >
+              <div className="w-24 h-20 rounded-xl overflow-hidden bg-white/5 shrink-0 border border-white/10">
+                {post.imagem_url ? (
+                  <img
+                    src={post.imagem_url}
+                    alt={post.titulo}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-white/30">
+                    <BookOpen className="w-6 h-6" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                {post.categoria && (
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-primary">
+                    {post.categoria}
+                  </span>
+                )}
+                <p className="font-card text-[13.5px] font-semibold text-white line-clamp-2 leading-snug">
+                  {post.titulo}
+                </p>
+                {post.tempo_leitura_min && (
+                  <p className="text-[11px] text-white/55 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    <span>{post.tempo_leitura_min} min de leitura</span>
+                  </p>
+                )}
+              </div>
+              <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
+            </button>
           ))}
         </div>
       </section>
 
       {/* ESTATUTOS E CARROSSEL ACABARAM AQUI */}
 
-      {/* Category bottom sheet — opens categories from bottom to top */}
+      {/* Category bottom sheet â€” opens categories from bottom to top */}
       {createPortal(
       <AnimatePresence>
         {categoryOpen && (
@@ -1041,7 +942,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                 <div className="w-10 h-1.5 rounded-full bg-muted-foreground/35" />
               </div>
               <div className="flex items-center justify-between px-4 pb-3.5 pt-1.5 sm:pt-2 gap-3 shrink-0">
-                {/* Lado esquerdo: Ícone da categoria (sem fundo cinza) + Título e Subtítulo */}
+                {/* Lado esquerdo: Ãcone da categoria (sem fundo cinza) + TÃ­tulo e SubtÃ­tulo */}
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <CategorySheetIcon
                     className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 drop-shadow-sm"
@@ -1058,7 +959,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                   </div>
                 </div>
 
-                {/* Lado direito: Botão de abaixar a tela (ChevronDown), tamanho padrão Apple/Google */}
+                {/* Lado direito: BotÃ£o de abaixar a tela (ChevronDown), tamanho padrÃ£o Apple/Google */}
                 <button
                   type="button"
                   onClick={closeCategory}
@@ -1077,7 +978,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                     onChange={(event) => setCategorySearch(event.target.value)}
                     placeholder={
                       categoryOpen && 'leiIds' in categoryOpen
-                        ? 'Pesquisar nesta área'
+                        ? 'Pesquisar nesta Ã¡rea'
                         : 'Pesquisar nesta categoria'
                     }
                     className="min-w-0 flex-1 bg-transparent font-body text-[14px] text-foreground placeholder:text-muted-foreground outline-none"
@@ -1092,11 +993,11 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                       <X className="w-4 h-4" />
                     </button>
                   )}
-                  {/* Botão de Gravar Áudio / Busca por Voz dentro da barra com animação de reflexo */}
+                  {/* BotÃ£o de Gravar Ãudio / Busca por Voz dentro da barra com animaÃ§Ã£o de reflexo */}
                   <button
                     type="button"
                     onClick={voiceSearch.toggle}
-                    aria-label={voiceSearch.listening ? 'Parar gravação' : 'Pesquisar por voz'}
+                    aria-label={voiceSearch.listening ? 'Parar gravaÃ§Ã£o' : 'Pesquisar por voz'}
                     className={`btn-mic-shine relative overflow-hidden shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-md active:scale-95 transition-all select-none cursor-pointer ${
                       voiceSearch.listening
                         ? 'bg-red-500 text-white animate-pulse shadow-red-500/40'
@@ -1178,7 +1079,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                                 {estado.nome}
                               </p>
                               <p className="font-body text-muted-foreground text-[12.5px] leading-snug mt-1 line-clamp-1">
-                                {estado.capital} · {estado.regiao}
+                                {estado.capital} Â· {estado.regiao}
                               </p>
                             </div>
                             <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" />
@@ -1228,7 +1129,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                       }
                       displaySublabel = lei.descricao;
                     } else if (lei.tipo === 'oab' || lei.id === 'eoab') {
-                      displayLabel = lei.sigla ? `${lei.sigla} · ${lei.nome}` : lei.nome;
+                      displayLabel = lei.sigla ? `${lei.sigla} Â· ${lei.nome}` : lei.nome;
                       displaySublabel = lei.descricao;
                     }
 
@@ -1242,7 +1143,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                             <div className="h-px flex-1 bg-border/60" />
                             <span className="text-[11.5px] font-bold tracking-wider uppercase text-muted-foreground/80 font-card flex items-center gap-1.5">
                               <History className="w-3.5 h-3.5 text-muted-foreground/70" />
-                              Demais Constituições
+                              Demais ConstituiÃ§Ãµes
                             </span>
                             <div className="h-px flex-1 bg-border/60" />
                           </div>
@@ -1299,7 +1200,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                           </p>
                         </div>
 
-                        {/* Ações à direita: Botão de Favoritar (exceto em Constituição) + Chevron */}
+                        {/* AÃ§Ãµes Ã  direita: BotÃ£o de Favoritar (exceto em ConstituiÃ§Ã£o) + Chevron */}
                         <div className="flex items-center gap-0.5 shrink-0">
                           {!isConstituicaoCat && (
                             <button
@@ -1352,7 +1253,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
 
 
 
-      {/* Jurisprudência bottom sheet */}
+      {/* JurisprudÃªncia bottom sheet */}
       <AnimatePresence>
         {juriOpen && (
           <JurisprudenciaSheet open={juriOpen} onClose={() => setJuriOpen(false)} />
@@ -1371,6 +1272,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   );
 };
 
-// Parent (IndexMobile) re-renders on scroll/tab state — memo prevents the
+// Parent (IndexMobile) re-renders on scroll/tab state â€” memo prevents the
 // whole 700-line section tree from re-rendering when its props are unchanged.
 export default memo(MobileHomeSections);
