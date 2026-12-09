@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, HardDrive } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
-import BibliotecaActionShortcuts from './BibliotecaActionShortcuts';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTotalLivrosCount } from '@/hooks/useTotalLivrosCount';
@@ -19,7 +18,7 @@ const BibliotecaHero = ({ children }: Props) => {
 
   return (
     <div
-      className="bg-hero-panel relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(300px+var(--sai-top,0px))] sm:min-h-[calc(315px+var(--sai-top,0px))]"
+      className="bg-hero-panel relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))]"
       style={{
         transform: 'translateZ(0)',
         backgroundColor: '#050505',
@@ -98,10 +97,6 @@ const BibliotecaHero = ({ children }: Props) => {
             </AnimatePresence>
           </div>
         </div>
-      </div>
-
-      <div className="relative z-10 px-3 sm:px-5 pt-3 pb-5">
-        <BibliotecaActionShortcuts />
       </div>
 
       {children && (
