@@ -686,11 +686,11 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         })()}
       </div>
 
-      {/* Bloco #09 — Meus Fixados (4x2) */}
+      {/* Bloco #09 — Mais Usados no Dia a Dia (4x2) */}
       <div>
         <div className="flex items-center justify-between mb-2.5 px-1">
           <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70">
-            Meus Fixados
+            Mais Usados no Dia a Dia
           </p>
         </div>
         <div className="grid grid-cols-4 gap-2.5">
