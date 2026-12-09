@@ -3,25 +3,23 @@ import { useQuery } from '@tanstack/react-query';
 import { Layers } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativeHaptics';
-import { ARISTOTELES_SLIDES } from '@/data/posts/aristotelesPost';
+import filosofosData from '@/data/posts/filosofosPosts.json';
 import type { PostResumido } from './PostsResumidosViewer';
 
 interface PostsResumidosCarouselProps {
   onSelectPost: (post: PostResumido) => void;
 }
 
-const BUILTIN_POSTS: PostResumido[] = [
-  {
-    id: 'aristoteles',
-    drive_folder_id: '1vaxQwLUqwtWlUZdK09yV7vF8fupWTNGN',
-    titulo: 'Aristóteles',
-    subtitulo: 'Filosofia do Direito',
-    capa_url: '/posts/aristoteles-capa.jpg',
-    slides: [],
-    total_slides: ARISTOTELES_SLIDES.length,
-    native_slides: ARISTOTELES_SLIDES,
-  },
-];
+const BUILTIN_POSTS: PostResumido[] = (filosofosData as any[]).map((f) => ({
+  id: f.id,
+  drive_folder_id: f.drive_folder_id,
+  titulo: f.titulo,
+  subtitulo: f.subtitulo,
+  capa_url: f.capa_url,
+  slides: [],
+  total_slides: f.total_slides,
+  html_url: f.html_url,
+}));
 
 /**
  * Carrossel destacado de "Posts Resumidos" exibindo a primeira imagem de cada post.

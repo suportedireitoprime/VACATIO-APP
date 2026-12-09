@@ -11,6 +11,7 @@ export interface PostResumido {
   capa_url: string;
   slides: string[];
   total_slides: number;
+  html_url?: string;
   native_slides?: NativePostSlide[];
 }
 
@@ -60,6 +61,59 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
   }, [post, onClose]);
 
   if (!post) return null;
+
+  if (post.html_url) {
+    return (
+      <div className="fixed inset-0 z-[120] h-dvh overflow-hidden bg-[#0B0B0D] flex flex-col select-none">
+        <header className="shrink-0 flex items-center justify-between gap-3 px-4 pt-[calc(0.65rem+var(--sai-top,0px))] pb-2.5 border-b border-white/10 bg-[#0B0B0D]">
+          <div className="min-w-0">
+            <p className="font-display font-bold text-sm sm:text-base text-white truncate">
+              {post.titulo}
+            </p>
+            {post.subtitulo && (
+              <p className="font-body text-[11px] text-white/55 truncate">
+                {post.subtitulo}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar post"
+            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white shrink-0 active:scale-95 transition-transform cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </header>
+
+        <div
+          className="relative flex-1 min-h-0 flex overflow-hidden"
+          onTouchStart={() => showSwipeHint && setShowSwipeHint(false)}
+          onMouseDown={() => showSwipeHint && setShowSwipeHint(false)}
+        >
+          <iframe
+            src={post.html_url}
+            title={post.titulo}
+            scrolling="no"
+            className="flex-1 min-h-0 w-full border-0 bg-[#0B0B0D] overflow-hidden"
+          />
+
+          {showSwipeHint && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-20">
+              <div className="flex flex-col items-center gap-2 px-5 py-3.5 rounded-3xl bg-black/75 border border-white/20 shadow-2xl animate-in fade-in duration-300">
+                <div className="animate-[bounce_1.2s_infinite]">
+                  <Hand className="w-8 h-8 text-amber-400 -rotate-12" strokeWidth={2} />
+                </div>
+                <span className="font-body text-xs font-bold uppercase tracking-wider text-white">
+                  Deslize para passar
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   const nativeSlides = post.native_slides;
   const total = nativeSlides ? nativeSlides.length : Math.max(1, post.slides?.length || 1);

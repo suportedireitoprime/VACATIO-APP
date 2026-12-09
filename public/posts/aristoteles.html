@@ -43,14 +43,14 @@
       html,body{ height:100%; }
       body{
         margin:0; font-family:"Inter",system-ui,sans-serif; color:var(--ink);
-        background:var(--page-bg); height:100dvh; display:flex; flex-direction:column;
-        -webkit-tap-highlight-color:transparent; overflow:hidden;
+        background:var(--page-bg); min-height:100dvh; display:flex; flex-direction:column;
+        -webkit-tap-highlight-color:transparent; overflow-x:hidden;
       }
       @media (prefers-color-scheme: dark){ body{ color:#f3ead3; } }
-      .app{ flex:1; height:100dvh; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-start; gap:6px; width:100%; max-width:520px; margin:0 auto; padding:6px 12px 10px; }
+      .app{ flex:1; display:flex; flex-direction:column; width:100%; max-width:1120px; margin:0 auto; padding:10px 14px 0; --wmin:calc((100dvh - 268px) * 0.8); }
 
-      /* ---------- top bar minimalista ---------- */
-      .topbar{ display:none; }
+      /* ---------- top bar ---------- */
+      .topbar{ display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
       .top-actions{ display:flex; gap:8px; }
       .pill-btn{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--panel-line); background:var(--panel); color:inherit; border-radius:999px; padding:8px 16px; font:700 .92rem "Inter",sans-serif; cursor:pointer; min-height:44px; box-shadow:var(--bar-shadow); }
       .pill-btn svg{ width:18px; height:18px; flex:none; }
@@ -58,25 +58,23 @@
       @media (prefers-color-scheme: dark){ .pill-btn.on{ background:var(--gold); color:#241a04; } }
 
       /* ---------- counter + progress ---------- */
-      .counter-row{ flex:0 0 auto; display:flex; align-items:center; gap:12px; margin:0 auto; width:min(84vw, 310px, calc((100dvh - 135px) * 0.8)); }
+      .counter-row{ display:flex; align-items:center; gap:14px; margin:12px auto 2px; width:min(100%, 470px, var(--wmin, 470px)); }
       .counter{ font:800 .95rem "Inter",sans-serif; letter-spacing:.04em; white-space:nowrap; font-variant-numeric:tabular-nums; }
       .counter small{ color:var(--muted); font-weight:600; }
       .progress{ flex:1; height:6px; border-radius:99px; background:var(--trackbg); overflow:hidden; }
       #progressFill{ height:100%; width:6%; border-radius:99px; background:linear-gradient(90deg,var(--gold),var(--terra)); transition:width .55s cubic-bezier(.22,.9,.26,1); }
 
       /* ---------- stage ---------- */
-      .stage{ position:relative; flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:10px; padding:0; overflow:hidden; }
+      .stage{ position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:10px; padding:10px 0 4px; min-height:0; }
       .viewport{
-        position:relative; overflow:hidden; border-radius:20px; flex:none;
-        width:min(84vw, 310px, calc((100dvh - 135px) * 0.8));
-        height:min(calc(84vw * 1.25), 388px, calc(100dvh - 135px));
-        aspect-ratio:4/5;
-        box-shadow:0 20px 42px rgba(50,35,8,.3), 0 4px 12px rgba(50,35,8,.2);
+        position:relative; overflow:hidden; border-radius:26px; flex:none;
+        width:min(94vw, 470px, var(--wmin, 94vw));
+        box-shadow:0 30px 60px rgba(50,35,8,.35), 0 6px 18px rgba(50,35,8,.25);
         touch-action:pan-y; user-select:none; -webkit-user-select:none;
       }
-      .track{ display:flex; height:100%; transition:transform .62s cubic-bezier(.22,.9,.26,1); will-change:transform; }
+      .track{ display:flex; transition:transform .62s cubic-bezier(.22,.9,.26,1); will-change:transform; }
       .track.dragging{ transition:none; }
-      .card{ height:100%; }
+      .card{ aspect-ratio:4/5; }
 
       /* one round button per side, outside the card, at every width */
       .nav-arrow{ display:grid; place-items:center; width:52px; height:52px; border-radius:50%; border:1px solid var(--panel-line); background:var(--panel); color:inherit; cursor:pointer; box-shadow:var(--bar-shadow); flex:none; }
@@ -89,7 +87,7 @@
       }
 
       /* ---------- action bar ---------- */
-      .actionbar{ flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:4px 2px 0; width:min(84vw, 310px, calc((100dvh - 135px) * 0.8)); margin:0 auto; }
+      .actionbar{ display:flex; align-items:center; gap:6px; padding:8px 2px 2px; width:min(100%, 470px, var(--wmin, 470px)); margin:0 auto; }
       .act-btn{ width:46px; height:46px; border-radius:50%; border:0; background:transparent; color:inherit; cursor:pointer; display:grid; place-items:center; padding:0; }
       .act-btn svg{ width:27px; height:27px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
       .act-btn.save-pill{ width:auto; height:44px; border-radius:99px; display:inline-flex; align-items:center; gap:8px; padding:0 18px 0 14px; font:inherit; font-weight:700; font-size:.95rem; background:var(--panel); border:1px solid var(--panel-line); box-shadow:var(--bar-shadow); }
@@ -100,7 +98,7 @@
       .dots{ flex:1; display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:nowrap; }
       .dot{ width:6px; height:6px; border-radius:99px; background:currentColor; opacity:.28; transition:all .35s; }
       .dot.on{ opacity:1; width:20px; background:var(--gold); }
-      .hint{ display:none; }
+      .hint{ text-align:center; color:var(--muted); font-size:.86rem; font-weight:600; margin:4px 0 12px; }
 
       /* ---------- cards ---------- */
       .card{ flex:0 0 100%; position:relative; overflow:hidden; container-type:inline-size; font-size:16px; }
@@ -273,17 +271,18 @@
          gerada recortada. A figura é desenhada em SVG no mesmo padrão
          visual dos outros filósofos, central, grande e inteira, com o
          cenário do Liceu ao redor, e o carimbo visível na base.
-         Proporção única da figura, ordem de Mason em 2026-12-09: a
-         figura da capa tem a mesma altura em todos os carrosséis,
-         alvo de 30 a 34cqw (Platão 32,7cqw, Kant 34,5cqw). Aqui o
-         Aristóteles renderiza com 33cqw de altura dentro da cena, e
-         os elementos ao redor (colunas, sol, nuvens, ramo e livro)
-         ficam menores que ele, como apoio, nunca como protagonistas. */
+         Proporção e hierarquia da capa, ordem de Mason em 2026-12-09:
+         a figura principal é a maior da cena, e todos os outros
+         elementos são menores, só de apoio. Aqui o Aristóteles
+         renderiza com cerca de 39cqw de altura (81% da altura da
+         cena), inteiro e sem corte, enquanto colunas, sol, nuvens,
+         ramo e livro ficam bem abaixo dele em tamanho, nunca como
+         protagonistas nem disputando atenção com a figura. */
       .card-cover .cover-title{ margin-top:2cqw; }
       .card-cover .gold-rule{ margin:1% auto; }
       .card-cover .cover-sub{ margin-bottom:.8%; font-size:17px; font-size:5cqw; }
       .card-cover .hook-q{ font-size:18px; font-size:5.1cqw; margin-bottom:2%; }
-      .cover-hero{ width:78cqw; max-width:420px; height:42cqw; margin-top:1.5%; border-radius:20px; overflow:hidden; border:3px solid rgba(201,154,46,.9); box-shadow:0 18px 34px rgba(60,40,5,.3), 0 4px 10px rgba(60,40,5,.2); line-height:0; background:linear-gradient(170deg,#fbf3dc 0%,#f3e5bd 70%,#ecd9a4 100%); }
+      .cover-hero{ width:78cqw; max-width:420px; height:48cqw; margin-top:1.5%; border-radius:20px; overflow:hidden; border:3px solid rgba(201,154,46,.9); box-shadow:0 18px 34px rgba(60,40,5,.3), 0 4px 10px rgba(60,40,5,.2); line-height:0; background:linear-gradient(170deg,#fbf3dc 0%,#f3e5bd 70%,#ecd9a4 100%); }
       .cover-hero svg{ display:block; width:100%; height:100%; }
       .cover-sub{ text-align:center; font-size:18px; font-size:5.3cqw; font-weight:600; line-height:1.42; }
       .gold-rule{ height:4px; border-radius:99px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:3.5% auto; width:70%; }
@@ -311,7 +310,24 @@
         .step{ opacity:1; }
       }
     </style>
-  </head>
+  
+<style id="vacatio-outer-wrap">
+  html, body { height: 100dvh !important; overflow: hidden !important; background: #0B0B0D !important; color: #f4f4f5 !important; }
+  .app { height: 100dvh !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 8px !important; padding: 6px 12px !important; }
+  .topbar, .nav-arrow, .actionbar, .hint { display: none !important; }
+  .counter-row { flex: 0 0 auto !important; margin: 0 auto !important; width: min(88vw, 350px, calc((100dvh - 80px) * 0.8)) !important; }
+  .stage { flex: 0 0 auto !important; padding: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+  .viewport {
+    width: min(88vw, 350px, calc((100dvh - 80px) * 0.8)) !important;
+    height: min(calc(88vw * 1.25), 438px, calc(100dvh - 80px)) !important;
+    aspect-ratio: 4/5 !important;
+    border-radius: 22px !important;
+  }
+  .track { height: 100% !important; }
+  .card { height: 100% !important; }
+</style>
+
+</head>
   <body>
     <!-- SVG library: Aristóteles, o Liceu, Atenas e adereços -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -484,21 +500,21 @@
                 <p class="cover-sub step" style="--d:400">O aluno de Platão que pôs os pés no chão.</p>
                 <p class="hook-q step" style="--d:470;margin-top:0">Onde fica a forma perfeita, no céu ou dentro das coisas?</p>
                 <div class="cover-hero step" style="--d:540" role="img" aria-label="Aristóteles de barba castanha e túnica verde-oliva diante das colunas do Liceu, com um livro aberto e um pergaminho ao lado">
-                  <svg viewBox="0 0 400 232" aria-hidden="true">
-                    <use href="#sun" x="328" y="6" width="50" height="50"/>
-                    <g class="cloud-a"><use href="#cloud" x="16" y="12" width="76" height="33" opacity=".85"/></g>
-                    <g class="cloud-b"><use href="#cloud" x="246" y="30" width="62" height="27" opacity=".7"/></g>
-                    <use href="#col" x="26" y="30" width="36" height="126" fill="#e2d0a2"/>
-                    <use href="#col" x="74" y="30" width="36" height="126" fill="#e9dab2"/>
-                    <use href="#col" x="290" y="30" width="36" height="126" fill="#e9dab2"/>
-                    <use href="#col" x="338" y="30" width="36" height="126" fill="#e2d0a2"/>
-                    <rect x="0" y="156" width="400" height="9" fill="#d9c184"/>
-                    <rect x="0" y="165" width="400" height="67" fill="#e7d29c"/>
-                    <path d="M0 165 h400" stroke="#c9a86a" stroke-width="3"/>
-                    <ellipse cx="200" cy="220" rx="72" ry="8" fill="rgba(96,70,20,.18)"/>
-                    <use href="#olive" x="34" y="140" width="58" height="44"/>
-                    <use href="#book" x="292" y="158" width="72" height="55"/>
-                    <g class="soc-bob"><use href="#aristoteles" x="124" y="45" width="153" height="182"/></g>
+                  <svg viewBox="0 0 400 246" aria-hidden="true">
+                    <use href="#sun" x="340" y="4" width="38" height="38"/>
+                    <g class="cloud-a"><use href="#cloud" x="14" y="10" width="58" height="25" opacity=".85"/></g>
+                    <g class="cloud-b"><use href="#cloud" x="262" y="22" width="46" height="20" opacity=".7"/></g>
+                    <use href="#col" x="20" y="42" width="28" height="98" fill="#e2d0a2"/>
+                    <use href="#col" x="56" y="42" width="28" height="98" fill="#e9dab2"/>
+                    <use href="#col" x="316" y="42" width="28" height="98" fill="#e9dab2"/>
+                    <use href="#col" x="352" y="42" width="28" height="98" fill="#e2d0a2"/>
+                    <rect x="0" y="140" width="400" height="8" fill="#d9c184"/>
+                    <rect x="0" y="148" width="400" height="98" fill="#e7d29c"/>
+                    <path d="M0 148 h400" stroke="#c9a86a" stroke-width="3"/>
+                    <ellipse cx="200" cy="234" rx="80" ry="8" fill="rgba(96,70,20,.18)"/>
+                    <use href="#olive" x="26" y="182" width="44" height="33"/>
+                    <use href="#book" x="308" y="184" width="58" height="44"/>
+                    <g class="soc-bob"><use href="#aristoteles" x="116" y="38" width="168" height="200"/></g>
                   </svg>
                 </div>
                 <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center">
@@ -511,7 +527,7 @@
                  esquerdo, espaço livre do cartão, longe do título e dos
                  textos (regra 2 de Mason, 2026-12-09). -->
             <article class="card theme-cream" data-title="Quem foi Aristóteles">
-              <svg class="deco floaty d2" style="bottom:6.5%;left:7%;width:14%;opacity:.95" viewBox="0 0 120 90"><use href="#olive"/></svg>
+              <svg class="deco floaty d2" style="bottom:6.5%;left:7%;width:11%;opacity:.95" viewBox="0 0 120 90"><use href="#olive"/></svg>
               <div class="inner">
                 <span class="tag terra step" style="--d:80">Quem foi</span>
                 <h2 class="step" style="--d:200">Aluno e mestre</h2>
@@ -519,7 +535,7 @@
                 <p class="step" style="--d:540">Foi <b>aluno de Platão</b> por vinte anos, na Academia.</p>
                 <p class="step" style="--d:720">E virou <b>mestre de Alexandre, o Grande</b>.</p>
                 <div class="step soc-bob" style="--d:880;margin-top:auto;align-self:flex-end">
-                  <svg class="soc" style="width:20cqw;max-width:145px" viewBox="0 0 220 262"><use href="#aristoteles"/></svg>
+                  <svg class="soc" style="width:16.5cqw;max-width:120px" viewBox="0 0 220 262"><use href="#aristoteles"/></svg>
                 </div>
               </div>
             </article>
@@ -556,7 +572,7 @@
 
             <!-- 5 · CONTRA O MESTRE -->
             <article class="card theme-cream" data-title="Contra o mestre">
-              <svg class="deco floaty" style="bottom:11%;right:6%;width:25%" viewBox="0 0 200 150"><use href="#statue"/></svg>
+              <svg class="deco floaty" style="bottom:11%;right:6%;width:18%" viewBox="0 0 200 150"><use href="#statue"/></svg>
               <div class="inner">
                 <span class="tag terra step" style="--d:80">A virada</span>
                 <h2 class="step" style="--d:200">Contra o mestre</h2>
