@@ -1,8 +1,8 @@
 import { memo } from 'react';
-import { BookOpen, Map, Heart, FolderUp, type LucideIcon } from 'lucide-react';
+import { BookOpen, Heart, FolderUp, type LucideIcon } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 
-type AtalhoTipo = 'leitura' | 'trilhas' | 'favoritos' | 'personalizado';
+type AtalhoTipo = 'leitura' | 'favoritos' | 'personalizado';
 
 interface DiaADiaItem {
   id: AtalhoTipo;
@@ -23,14 +23,6 @@ const ITEMS: readonly DiaADiaItem[] = [
     bgTo: '#1c0f06',
   },
   {
-    id: 'trilhas',
-    label: 'Trilhas',
-    Icon: Map,
-    accent: '#38BDF8',
-    bgFrom: '#082f49',
-    bgTo: '#0c1926',
-  },
-  {
     id: 'favoritos',
     label: 'Favoritos',
     Icon: Heart,
@@ -40,7 +32,7 @@ const ITEMS: readonly DiaADiaItem[] = [
   },
   {
     id: 'personalizado',
-    label: 'Meus PDFs',
+    label: 'Personalizável',
     Icon: FolderUp,
     accent: '#A855F7',
     bgFrom: '#3b0764',
@@ -49,8 +41,8 @@ const ITEMS: readonly DiaADiaItem[] = [
 ];
 
 /**
- * 4 funções principais da Biblioteca na mesma fileira (4 colunas),
- * igual ao "Dia a Dia" do início do aplicativo.
+ * Funções principais da Biblioteca na mesma fileira (3 colunas):
+ * Leitura, Favoritos e Personalizável.
  */
 const BibliotecaDiaADiaGrid = () => {
   const handleSelect = (id: AtalhoTipo) => {
@@ -67,7 +59,7 @@ const BibliotecaDiaADiaGrid = () => {
         </h2>
       </div>
 
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {ITEMS.map(({ id, label, Icon, accent, bgFrom, bgTo }) => (
           <button
             key={id}
