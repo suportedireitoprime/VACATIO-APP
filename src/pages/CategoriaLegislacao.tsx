@@ -3021,81 +3021,67 @@ const CategoriaLegislacao = () => {
 
             <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
-            {/* Ficha Oficial Compacta + Controle Segmentado (Artigos / Capítulos) */}
+            {/* Barra compacta unificada: Artigos/Capítulos + Ementa + Planalto */}
             {!focusMode && (() => {
               const selectedLei = leis.find(l => l.id === selectedLeiId);
               const planaltoUrl = (selectedLei as any)?.url_planalto;
               return (
-                <div className="space-y-3 px-2 sm:px-0">
-                  {/* Card compacto de identificação oficial + Ementa / Planalto */}
-                  <div className="rounded-2xl bg-[#1C1C1E] border border-white/10 p-3.5 space-y-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-black/40 border border-white/10 p-1.5">
-                        <img src={brasaoImg} alt="Brasão da República" className="w-full h-full object-contain" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-card text-[14px] font-semibold text-white truncate leading-snug">
-                          {selectedLeiNome}
-                        </p>
-                        <p className="font-body text-[11.5px] text-white/55 truncate mt-0.5">
-                          {(selectedLei as any)?.descricao || 'Legislação federal consolidada'}
-                          {artigos.length > 0 ? ` · ${artigos.length} artigos` : ''}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowEmentaDialog(true)}
-                        className="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[12px] font-semibold text-white/90 active:scale-[0.98] transition-all cursor-pointer"
-                      >
-                        <ScrollText className="w-4 h-4 text-primary" />
-                        <span>Ementa Oficial</span>
-                      </button>
-                      {planaltoUrl && (
-                        <a
-                          href={planaltoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[12px] font-semibold text-white/90 active:scale-[0.98] transition-all"
-                        >
-                          <ExternalLink className="w-4 h-4 text-white/70" />
-                          <span>Texto no Planalto</span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Controle Segmentado Nativo: Artigos | Capítulos */}
+                <div className="flex flex-wrap items-center justify-between gap-2 px-2 sm:px-0">
+                  {/* Alternância compacta Artigos | Capítulos */}
                   {!isDesktop && (
-                    <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#141416] border border-white/10 gap-1">
+                    <div className="inline-flex p-1 rounded-full bg-[#1C1C1E] border border-white/10">
                       <button
                         type="button"
                         onClick={() => setActiveTab('art')}
-                        className={`min-h-[44px] rounded-xl flex items-center justify-center gap-2 text-[13px] font-card font-semibold transition-all cursor-pointer ${
+                        className={`min-h-[38px] px-3.5 rounded-full flex items-center gap-1.5 text-[12px] font-card font-semibold transition-all cursor-pointer ${
                           activeTab !== 'cap'
                             ? 'bg-primary text-primary-foreground shadow-sm'
-                            : 'text-white/65 hover:text-white'
+                            : 'text-white/70 hover:text-white'
                         }`}
                       >
-                        <ScrollText className="w-4 h-4" />
+                        <ScrollText className="w-3.5 h-3.5" />
                         <span>Artigos</span>
+                        {artigos.length > 0 && (
+                          <span className="opacity-75 text-[10.5px]">({artigos.length})</span>
+                        )}
                       </button>
                       <button
                         type="button"
                         onClick={() => setActiveTab('cap')}
-                        className={`min-h-[44px] rounded-xl flex items-center justify-center gap-2 text-[13px] font-card font-semibold transition-all cursor-pointer ${
+                        className={`min-h-[38px] px-3.5 rounded-full flex items-center gap-1.5 text-[12px] font-card font-semibold transition-all cursor-pointer ${
                           activeTab === 'cap'
                             ? 'bg-primary text-primary-foreground shadow-sm'
-                            : 'text-white/65 hover:text-white'
+                            : 'text-white/70 hover:text-white'
                         }`}
                       >
-                        <BookOpen className="w-4 h-4" />
+                        <BookOpen className="w-3.5 h-3.5" />
                         <span>Capítulos</span>
                       </button>
                     </div>
                   )}
+
+                  {/* Ações rápidas compactas: Ementa e Planalto */}
+                  <div className="flex items-center gap-1.5 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => setShowEmentaDialog(true)}
+                      className="min-h-[40px] px-3 rounded-full bg-[#1C1C1E] hover:bg-[#252528] border border-white/10 flex items-center gap-1.5 text-[11.5px] font-medium text-white/85 active:scale-95 transition-all cursor-pointer"
+                    >
+                      <ScrollText className="w-3.5 h-3.5 text-primary" />
+                      <span>Ementa</span>
+                    </button>
+                    {planaltoUrl && (
+                      <a
+                        href={planaltoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[40px] px-3 rounded-full bg-[#1C1C1E] hover:bg-[#252528] border border-white/10 flex items-center gap-1.5 text-[11.5px] font-medium text-white/85 active:scale-95 transition-all"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 text-white/65" />
+                        <span>Planalto</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
               );
             })()}
