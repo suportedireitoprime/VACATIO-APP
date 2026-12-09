@@ -58,13 +58,13 @@ const HomeExplorarCatalogo = () => {
         className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3"
       >
         {CATALOGO_PAGES.map((pagina, pIdx) => (
-          <div key={pIdx} className="w-full shrink-0 snap-start grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div key={pIdx} className="w-full shrink-0 snap-start grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {pagina.map((c) => (
               <button
                 key={c.nome}
                 type="button"
                 onClick={() => navigate(c.to)}
-                className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[13.5px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+                className="min-h-[62px] sm:min-h-[66px] px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span className="truncate">{c.nome}</span>
                 <ChevronRight className="w-3.5 h-3.5 text-white/40 shrink-0" />
@@ -126,7 +126,7 @@ const HomeExplorarCatalogo = () => {
                     </button>
                   </div>
 
-                  <div className="overflow-y-auto space-y-2 pr-1">
+                  <div className="overflow-y-auto space-y-2.5 pr-1">
                     {CATALOGO_ITEMS.map((c) => {
                       const Icone = c.icon;
                       return (
@@ -137,7 +137,7 @@ const HomeExplorarCatalogo = () => {
                             setSheetOpen(false);
                             navigate(c.to);
                           }}
-                          className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
+                          className="w-full min-h-[58px] px-4 py-4 rounded-2xl bg-[#222226] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <Icone className="w-6 h-6 shrink-0" style={{ color: c.color }} />

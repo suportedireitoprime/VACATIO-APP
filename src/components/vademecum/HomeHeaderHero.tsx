@@ -125,7 +125,7 @@ const HomeHeaderHero = ({
               type="button"
               onClick={handleOpenMenu}
               aria-label="Abrir menu"
-              className="grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95"
+              className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95"
             >
               <MenuIcon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
             </button>
@@ -133,15 +133,15 @@ const HomeHeaderHero = ({
         </header>
 
         {/* Barra de ações rápidas alinhada na parte de baixo do painel: Notificação → Notícias → Desktop */}
-        <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2">
+        <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setNotifOpen(true)}
             title="Notificações"
             aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
-            className="relative grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            className="relative grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
           >
-            <Bell className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
+            <Bell className="w-5 h-5" strokeWidth={2.2} />
             {unreadCount > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center border border-neutral-900 shadow">
                 {unreadCount > 99 ? '99+' : unreadCount}
@@ -154,9 +154,9 @@ const HomeHeaderHero = ({
             onClick={() => navigate('/noticias')}
             title="Notícias Jurídicas"
             aria-label="Notícias Jurídicas"
-            className="grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
           >
-            <Newspaper className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
+            <Newspaper className="w-5 h-5" strokeWidth={2.2} />
           </button>
 
           <button
@@ -164,9 +164,9 @@ const HomeHeaderHero = ({
             onClick={() => navigate('/desktop')}
             title="Versão para Computador"
             aria-label="Versão para Computador"
-            className="grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
+            className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 cursor-pointer"
           >
-            <Monitor className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
+            <Monitor className="w-5 h-5" strokeWidth={2.2} />
           </button>
         </div>
 

@@ -29,7 +29,7 @@ const HomeMaisAcessadosGrid = ({ shouldAnimate }: HomeMaisAcessadosGridProps) =>
         </h3>
       </div>
 
-      <div className="grid grid-cols-4 md:grid-cols-8 gap-2.5">
+      <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
         {MAIS_ACESSADOS_ITEMS.map((item, idx) => {
           const glowLight = shade(item.cor, 0.5);
           const glowBright = shade(item.cor, 0.7);
@@ -44,7 +44,7 @@ const HomeMaisAcessadosGrid = ({ shouldAnimate }: HomeMaisAcessadosGridProps) =>
               className="flex flex-col items-center gap-1.5 group active:scale-95 transition-transform cursor-pointer"
             >
               <div
-                className="relative w-14 h-14 rounded-2xl flex items-center justify-center text-sm sm:text-base font-black text-white shadow-[0_8px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] border border-white/20 overflow-hidden group-hover:brightness-110 transition-all"
+                className="relative w-full max-w-[74px] aspect-[1/1.04] min-h-[60px] rounded-2xl flex items-center justify-center text-[15px] sm:text-base font-black text-white shadow-[0_8px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] border border-white/20 overflow-hidden group-hover:brightness-110 transition-all"
                 style={{
                   background: `linear-gradient(155deg, ${shade(item.cor, -0.05)} 0%, ${shade(item.cor, -0.22)} 48%, ${shade(item.cor, -0.58)} 100%)`,
                 }}
