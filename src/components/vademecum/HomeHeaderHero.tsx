@@ -145,8 +145,8 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
             className="group relative w-full h-[56px] mx-auto flex items-center justify-between gap-3 px-4 rounded-full bg-[#1C1C1E] border border-white/15 shadow-[0_10px_28px_rgba(0,0,0,0.55)] hover:bg-[#252528] active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
-                <Search className="w-4.5 h-4.5 text-primary" strokeWidth={2.4} />
+              <span className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
+                <Search className="w-4.5 h-4.5 text-primary-foreground" strokeWidth={2.4} />
               </span>
               <span className="font-body text-[14px] sm:text-[15px] font-medium text-white/90 truncate tracking-[-0.01em]">
                 Pesquisar leis, artigos, súmulas...

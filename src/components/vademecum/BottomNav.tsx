@@ -403,7 +403,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 data-track-destino="leis"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
                   active
-                    ? "bg-primary/20 text-primary"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-white/75 hover:text-white"
                 }`}
                 aria-label="Leis"
@@ -432,7 +432,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 data-track-destino="biblioteca"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
                   active
-                    ? "bg-primary/20 text-primary"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-white/75 hover:text-white"
                 }`}
                 aria-label="Biblioteca"
@@ -461,7 +461,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 data-track-destino="em-audio"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
                   active
-                    ? "bg-primary/20 text-primary"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-white/75 hover:text-white"
                 }`}
                 aria-label="Em áudio"
@@ -507,7 +507,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 data-track-destino="ferramentas"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 ${
                   active
-                    ? "bg-primary/20 text-primary"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-white/75 hover:text-white"
                 }`}
                 aria-label="Ferramentas"
