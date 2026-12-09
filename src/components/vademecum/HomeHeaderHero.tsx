@@ -138,52 +138,9 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
           </div>
         </header>
 
-        {/* Conteúdo: Logo e Marca à esquerda — posicionado na área amarela */}
-        <div className="relative z-10 pt-8 sm:pt-10 flex-1 flex flex-col justify-start min-h-[100px]">
+        {/* Conteúdo: Logo e Marca à esquerda */}
+        <div className="relative z-10 pt-8 sm:pt-10 pb-6 flex-1 flex flex-col justify-start min-h-[100px]">
           <HomeBrandBanner perfilLabel={perfilLabel} />
-        </div>
-
-        {/* Continuar Leitura dentro do painel */}
-        <div className="relative z-10 px-3 sm:px-5 pt-2 pb-3">
-          {(() => {
-            const ultima = getRecentes()[0];
-            if (!ultima) return null;
-            const leiCat = LEIS_CATALOG.find(
-              l => l.id.toLowerCase() === ultima.leiId?.toLowerCase() ||
-                   l.tabela_nome?.toLowerCase() === ultima.leiId?.toLowerCase() ||
-                   l.tabela_nome?.toLowerCase() === ultima.tabela_nome?.toLowerCase() ||
-                   l.id.toLowerCase() === ultima.tabela_nome?.toLowerCase()
-            );
-            const displayNome = leiCat?.nome || formatFriendlyLeiName(ultima.nome) || ultima.nome;
-            const base = leiCat ? leiPath(leiCat) : `/legislacao/${tipoToSlug(ultima.tipo)}/${leiToSlug({ id: ultima.leiId, nome: ultima.nome })}`;
-            const to = ultima.artigoNumero ? `${base}/${encodeURIComponent(ultima.artigoNumero)}` : base;
-            const bgCor = getLeiColor(ultima.leiId, ultima.tipo);
-            return (
-              <button
-                type="button"
-                onClick={() => navigate(to)}
-                style={{
-                  background: `linear-gradient(to right, ${bgCor}33, ${bgCor}0D)`,
-                  borderColor: `${bgCor}4D`,
-                }}
-                className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border backdrop-blur-md text-left active:scale-[0.98] transition-all shadow-lg cursor-pointer"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: shade(bgCor, 0.2) }}>
-                    Continuar Leitura
-                  </p>
-                  <p className="font-serif italic text-[14px] sm:text-[15px] font-semibold text-white truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
-                    {displayNome}
-                  </p>
-                  <p className="text-[11px] font-semibold truncate flex items-center gap-1.5" style={{ color: shade(bgCor, 0.25) }}>
-                    <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: bgCor }} />
-                    <span>{ultima.artigoNumero ? `Parou no Art. ${ultima.artigoNumero}` : 'Toque para retomar leitura'}</span>
-                  </p>
-                </div>
-                <ArrowRight className="w-4 h-4 shrink-0" style={{ color: shade(bgCor, 0.2) }} />
-              </button>
-            );
-          })()}
         </div>
       </div>
 

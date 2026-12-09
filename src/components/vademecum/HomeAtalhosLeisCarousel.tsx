@@ -413,6 +413,9 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
             <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
             <span className="truncate">Em Alta</span>
           </h3>
+          <p className="font-body text-muted-foreground text-[12.5px] leading-snug ml-3 truncate">
+            Leis mais consultadas pelos usuários
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -453,19 +456,6 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSearchTerm('');
-              setModalOpen(true);
-            }}
-            aria-label="Ver todas as leis em alta"
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary hover:bg-primary/90 px-3.5 py-1.5 text-[12px] font-semibold text-primary-foreground active:scale-[0.96] transition-all shadow-sm cursor-pointer"
-          >
-            <TrendingUp className="w-3.5 h-3.5 text-primary-foreground" />
-            <span>Ver todos</span>
-          </button>
         </div>
       </div>
 
