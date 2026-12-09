@@ -1,17 +1,77 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Layers } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle } from 'lucide-react';
 import filosofosData from '@/data/posts/filosofosPosts.json';
+import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativeHaptics';
+
+const LS_KEY = 'vacatio:posts_resumidos_vistos';
+
+function readLocalVistos(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
 
 const FeedPosts = () => {
   const navigate = useNavigate();
+  const [vistos, setVistos] = useState<Record<string, boolean>>(readLocalVistos);
+
   const posts = filosofosData as Array<{
     id: string;
     titulo: string;
     subtitulo?: string;
     capa_url: string;
-    total_slides: number;
   }>;
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.user?.id) return;
+        const { data, error } = await (supabase as any)
+          .from('posts_resumidos_vistos')
+          .select('post_id, visto')
+          .eq('user_id', session.user.id);
+        if (cancelled || error || !Array.isArray(data)) return;
+        const merged = { ...readLocalVistos() };
+        for (const r of data) {
+          merged[r.post_id] = Boolean(r.visto);
+        }
+        setVistos(merged);
+        localStorage.setItem(LS_KEY, JSON.stringify(merged));
+      } catch { /* silent */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const toggleVisto = async (e: React.MouseEvent, postId: string) => {
+    e.stopPropagation();
+    const next = !vistos[postId];
+    haptic.selection();
+    const updated = { ...vistos, [postId]: next };
+    setVistos(updated);
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(updated));
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user?.id) {
+        await (supabase as any)
+          .from('posts_resumidos_vistos')
+          .upsert(
+            {
+              user_id: session.user.id,
+              post_id: postId,
+              visto: next,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'user_id,post_id' },
+          );
+      }
+    } catch { /* silent */ }
+  };
 
   return (
     <main className="min-h-dvh bg-[#0B0B0D] pb-[calc(3rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
@@ -37,44 +97,71 @@ const FeedPosts = () => {
       </header>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-4 space-y-2.5">
-        {posts.map((post) => (
-          <button
-            key={post.id}
-            type="button"
-            onClick={() => {
-              haptic.selection();
-              navigate(`/feed/post/${post.id}`);
-            }}
-            className="w-full flex items-center gap-3.5 p-2.5 rounded-2xl bg-[#141416] border border-white/10 hover:border-white/25 text-left active:scale-[0.99] transition-transform cursor-pointer touch-manipulation"
-          >
-            <div className="relative w-16 h-20 rounded-xl overflow-hidden bg-[#18181B] shrink-0 border border-white/10">
-              <img
-                src={post.capa_url}
-                alt={post.titulo}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="font-card font-bold text-[15px] text-white leading-snug truncate">
-                {post.titulo}
-              </p>
-              {post.subtitulo && (
-                <p className="font-body text-xs text-white/55 truncate mt-0.5">
-                  {post.subtitulo}
-                </p>
-              )}
-              <div className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-amber-400">
-                <Layers className="w-3 h-3" />
-                <span>{post.total_slides} slides</span>
+        {posts.map((post) => {
+          const isVisto = Boolean(vistos[post.id]);
+          return (
+            <div
+              key={post.id}
+              onClick={() => {
+                haptic.selection();
+                navigate(`/feed/post/${post.id}`);
+              }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  navigate(`/feed/post/${post.id}`);
+                }
+              }}
+              className="w-full flex items-center gap-3.5 p-2.5 rounded-2xl bg-[#141416] border border-white/10 hover:border-white/25 text-left active:scale-[0.99] transition-transform cursor-pointer touch-manipulation"
+            >
+              <div className="relative w-16 h-20 rounded-xl overflow-hidden bg-[#18181B] shrink-0 border border-white/10">
+                <img
+                  src={post.capa_url}
+                  alt={post.titulo}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
               </div>
-            </div>
 
-            <ChevronRight className="w-4 h-4 text-white/40 shrink-0 mr-1" />
-          </button>
-        ))}
+              <div className="min-w-0 flex-1">
+                <p className="font-card font-bold text-[15px] text-white leading-snug truncate">
+                  {post.titulo}
+                </p>
+                {post.subtitulo && (
+                  <p className="font-body text-xs text-white/55 truncate mt-0.5">
+                    {post.subtitulo}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => toggleVisto(e, post.id)}
+                aria-label={isVisto ? 'Marcar como não visto' : 'Marcar como visto'}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer active:scale-95 ${
+                  isVisto
+                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                    : 'bg-white/5 border-white/15 text-white/55 hover:text-white/80'
+                }`}
+              >
+                {isVisto ? (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Visto</span>
+                  </>
+                ) : (
+                  <>
+                    <Circle className="w-3.5 h-3.5 text-white/45" />
+                    <span>Não visto</span>
+                  </>
+                )}
+              </button>
+            </div>
+          );
+        })}
       </div>
     </main>
   );
