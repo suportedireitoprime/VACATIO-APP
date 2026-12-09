@@ -87,6 +87,7 @@ const CategoriaLegislacao = lazy(routePrefetch.categoriaLegislacao);
 const PaginaLegislacaoHub = lazy(() => import("./pages/PaginaLegislacaoHub.tsx"));
 const Noticias = lazy(routePrefetch.noticias);
 const Feed = lazy(() => import("./pages/Feed.tsx"));
+const FeedPost = lazy(() => import("./pages/FeedPost.tsx"));
 const Novidades = lazy(() => import("./pages/Novidades.tsx"));
 const Anotacoes = lazy(() => import("./pages/Anotacoes.tsx"));
 const PessoalAvisos = lazy(() => import("./pages/pessoal/Avisos.tsx"));
@@ -682,6 +683,7 @@ function AnimatedRoutes() {
           <Route path="/legislacao/:tipo/:leiSlug" element={<ProtectedRoute><PageTransition><CategoriaLegislacao /></PageTransition></ProtectedRoute>} />
           <Route path="/legislacao/:tipo/:leiSlug/:artigoNumero" element={<ProtectedRoute><PageTransition><CategoriaLegislacao /></PageTransition></ProtectedRoute>} />
           <Route path="/feed" element={<ProtectedRoute><PageTransition><Feed /></PageTransition></ProtectedRoute>} />
+          <Route path="/feed/post/:id" element={<ProtectedRoute><PageTransition><FeedPost /></PageTransition></ProtectedRoute>} />
           <Route path="/noticias" element={<ProtectedRoute><PageTransition><Noticias /></PageTransition></ProtectedRoute>} />
           <Route path="/novidades" element={<ProtectedRoute><PageTransition><Novidades /></PageTransition></ProtectedRoute>} />
           <Route path="/anotacoes" element={<ProtectedRoute><PageTransition><Anotacoes /></PageTransition></ProtectedRoute>} />

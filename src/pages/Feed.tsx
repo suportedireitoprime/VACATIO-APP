@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, Newspaper } from 'lucide-
 import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativeHaptics';
 import PostsResumidosCarousel from '@/components/feed/PostsResumidosCarousel';
-import PostsResumidosViewer, { type PostResumido } from '@/components/feed/PostsResumidosViewer';
+import type { PostResumido } from '@/components/feed/PostsResumidosViewer';
 
 interface NoticiaItem {
   id: string;
@@ -18,7 +18,6 @@ interface NoticiaItem {
 
 const Feed = () => {
   const navigate = useNavigate();
-  const [selectedPost, setSelectedPost] = useState<PostResumido | null>(null);
   const [activeNewsDot, setActiveNewsDot] = useState(0);
   const newsTrackRef = useRef<HTMLDivElement>(null);
 
@@ -180,14 +179,8 @@ const Feed = () => {
         <div className="h-px bg-white/10 mx-4 sm:mx-6" aria-hidden="true" />
 
         {/* 2. Posts Resumidos em Carrossel Destacado */}
-        <PostsResumidosCarousel onSelectPost={setSelectedPost} />
+        <PostsResumidosCarousel onSelectPost={(post: PostResumido) => navigate(`/feed/post/${post.id}`)} />
       </div>
-
-      {/* Visualizador Nativo Estilo Carrossel do Instagram */}
-      <PostsResumidosViewer
-        post={selectedPost}
-        onClose={() => setSelectedPost(null)}
-      />
     </main>
   );
 };
