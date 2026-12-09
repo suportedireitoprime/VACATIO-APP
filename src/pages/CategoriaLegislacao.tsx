@@ -2855,43 +2855,6 @@ const CategoriaLegislacao = () => {
               {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
               <HeroAnimatedWave themeColor={baseColor} />
 
-              {/* Botão flutuante — Favoritar */}
-              {(() => {
-                const sl = leis.find((l) => l.id === selectedLeiId);
-                if (!sl) return null;
-                const fav = isLeiFavorita(sl.id);
-                void leiFavToggle;
-                return (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toggleLeiFavorito({
-                        tipo: sl.tipo,
-                        leiId: sl.id,
-                        nome: sl.nome,
-                        descricao: sl.descricao,
-                        tabela_nome: sl.tabela_nome,
-                      });
-                      setLeiFavToggle((n) => n + 1);
-                    }}
-                    aria-label={fav ? 'Remover dos favoritos' : 'Favoritar lei'}
-                    className={`absolute left-[calc(4.5rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center border shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition-transform touch-manipulation select-none ${fav ? 'bg-primary/25 border-primary/40' : 'bg-black/65 border-white/25'}`}
-                  >
-                    <Heart className={`w-6 h-6 drop-shadow ${fav ? 'text-primary fill-primary' : 'text-white'}`} />
-                  </button>
-                );
-              })()}
-
-              {/* Botão flutuante — Sobre */}
-              <button
-                type="button"
-                onClick={() => {}}
-                aria-label="Sobre a lei"
-                className="absolute right-[calc(1rem+var(--sai-right,0px))] top-[calc(var(--sai-top,0px)+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center bg-black/65 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition-transform touch-manipulation select-none"
-              >
-                <Info className="w-6 h-6 text-white drop-shadow" />
-              </button>
-
               {/* Conteúdo: Título da lei no lado esquerdo */}
               <div className="relative z-10 pt-16 sm:pt-20 flex-1 flex flex-col justify-end px-5 sm:px-6 pb-6 max-w-[60%]">
 
