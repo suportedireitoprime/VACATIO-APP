@@ -107,42 +107,43 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            className="w-full h-full object-cover object-center sm:object-right select-none"
+            className="w-full h-full object-cover object-[78%_20%] select-none"
           />
         </div>
 
         {/* Feixes de luz volumétricos, brasas luminosas e horizonte carmesim no lugar da onda */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-[5]">
-          {/* Brilho de horizonte carmesim na base */}
+          {/* Brilho de horizonte carmesim intenso na base */}
           <div
-            className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#e61942]/45 via-[#870a20]/20 to-transparent"
+            className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#e61942]/75 via-[#870a20]/35 to-transparent"
           />
           <motion.div
-            animate={{ opacity: [0.45, 0.9, 0.45], scaleX: [0.96, 1.04, 0.96] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute inset-x-6 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#ff4d6d] to-transparent shadow-[0_0_18px_4px_rgba(230,25,66,0.65)]"
+            animate={{ opacity: [0.65, 1, 0.65], scaleX: [0.95, 1.05, 0.95] }}
+            transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute inset-x-4 bottom-0 h-[3px] rounded-full bg-gradient-to-r from-transparent via-[#ff4d6d] to-transparent shadow-[0_0_24px_6px_rgba(230,25,66,0.85)]"
           />
 
-          {/* Feixes de luz diagonais sutis */}
+          {/* Feixes de luz diagonais impactantes */}
           <motion.div
-            animate={{ opacity: [0.12, 0.28, 0.12], x: [-12, 12, -12] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute -bottom-10 left-[12%] w-40 h-56 bg-gradient-to-t from-[#e61942]/30 via-[#fb7185]/10 to-transparent rotate-[22deg] blur-xl"
+            animate={{ opacity: [0.28, 0.55, 0.28], x: [-14, 14, -14] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-8 left-[10%] w-44 h-64 bg-gradient-to-t from-[#ff2e58]/45 via-[#fb7185]/20 to-transparent rotate-[20deg] blur-xl"
           />
           <motion.div
-            animate={{ opacity: [0.1, 0.24, 0.1], x: [10, -10, 10] }}
-            transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute -bottom-10 right-[18%] w-36 h-52 bg-gradient-to-t from-[#f59e0b]/20 via-[#e61942]/10 to-transparent -rotate-[18deg] blur-xl"
+            animate={{ opacity: [0.22, 0.48, 0.22], x: [12, -12, 12] }}
+            transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-8 right-[14%] w-40 h-60 bg-gradient-to-t from-[#f59e0b]/35 via-[#e61942]/20 to-transparent -rotate-[18deg] blur-xl"
           />
 
           {/* Partículas / brasas luminosas subindo */}
           {[
-            { left: '14%', size: 3, delay: 0, dur: 4.2, color: '#fda4af' },
-            { left: '28%', size: 2.5, delay: 1.1, dur: 5.0, color: '#fbbf24' },
-            { left: '44%', size: 3.5, delay: 0.6, dur: 4.6, color: '#fb7185' },
-            { left: '61%', size: 2.5, delay: 1.8, dur: 5.4, color: '#fde68a' },
-            { left: '76%', size: 3, delay: 0.9, dur: 4.4, color: '#fda4af' },
-            { left: '88%', size: 2, delay: 2.2, dur: 4.8, color: '#fbbf24' },
+            { left: '12%', size: 4, delay: 0, dur: 3.8, color: '#fda4af' },
+            { left: '24%', size: 3.5, delay: 0.9, dur: 4.4, color: '#fbbf24' },
+            { left: '38%', size: 4.5, delay: 0.4, dur: 4.0, color: '#fb7185' },
+            { left: '52%', size: 3.5, delay: 1.4, dur: 4.8, color: '#fde68a' },
+            { left: '66%', size: 4, delay: 0.7, dur: 4.1, color: '#fda4af' },
+            { left: '78%', size: 3.5, delay: 1.9, dur: 4.5, color: '#fbbf24' },
+            { left: '89%', size: 3, delay: 1.2, dur: 4.2, color: '#fb7185' },
           ].map((p, idx) => (
             <motion.span
               key={idx}
