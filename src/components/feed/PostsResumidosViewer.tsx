@@ -7,6 +7,7 @@ export interface PostResumido {
   id: string;
   drive_folder_id: string;
   titulo: string;
+  subtitulo?: string;
   capa_url: string;
   slides: string[];
   total_slides: number;
@@ -27,7 +28,6 @@ interface PostsResumidosViewerProps {
 const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
-  const [saved, setSaved] = useState(false);
   const [showSwipeHint, setShowSwipeHint] = useState(true);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
 
@@ -36,17 +36,19 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
     setCurrent(0);
     setQuizAnswers({});
     setShowSwipeHint(true);
-    try {
-      setSaved(localStorage.getItem(`post_salvo_${post.id}`) === '1');
-    } catch {
-      setSaved(false);
-    }
-    if (trackRef.current) {
-      trackRef.current.scrollTo({ left: 0, behavior: 'instant' as ScrollBehavior });
-    }
+    const resetScroll = () => {
+      if (trackRef.current) {
+        trackRef.current.scrollLeft = 0;
+      }
+    };
+    resetScroll();
+    const raf = requestAnimationFrame(resetScroll);
     const timer = setTimeout(() => setShowSwipeHint(false), 2600);
-    return () => clearTimeout(timer);
-  }, [post?.id]);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [post]);
 
   useEffect(() => {
     if (!post) return;
@@ -62,17 +64,6 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
   const nativeSlides = post.native_slides;
   const total = nativeSlides ? nativeSlides.length : Math.max(1, post.slides?.length || 1);
 
-  const goTo = (idx: number) => {
-    const clamped = Math.max(0, Math.min(total - 1, idx));
-    setCurrent(clamped);
-    setShowSwipeHint(false);
-    const el = trackRef.current;
-    if (el) {
-      el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' });
-    }
-    haptic.selection();
-  };
-
   const handleScroll = () => {
     if (showSwipeHint) setShowSwipeHint(false);
     const el = trackRef.current;
@@ -81,16 +72,6 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
     if (idx !== current && idx >= 0 && idx < total) {
       setCurrent(idx);
     }
-  };
-
-  const toggleSave = () => {
-    const next = !saved;
-    setSaved(next);
-    haptic.light();
-    try {
-      if (next) localStorage.setItem(`post_salvo_${post.id}`, '1');
-      else localStorage.removeItem(`post_salvo_${post.id}`);
-    } catch { /* ignore */ }
   };
 
   const progressPct = Math.round(((current + 1) / total) * 100);
@@ -348,38 +329,6 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
           </div>
         )}
       </div>
-
-      {/* Rodapé fixo com bolinhas indicadoras + botão Salvar (zero scroll) */}
-      <footer className="shrink-0 px-4 pt-2 pb-[calc(0.9rem+var(--sai-bottom,0px))] bg-[#0B0B0D] border-t border-white/10">
-        <div className="max-w-md mx-auto w-full flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-            {Array.from({ length: total }).map((_, i) => (
-              <button
-                key={`dot-${i}`}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={`Ir para slide ${i + 1}`}
-                className={`h-2 rounded-full transition-all cursor-pointer shrink-0 ${
-                  i === current ? 'w-5 bg-amber-400' : 'w-2 bg-white/25 hover:bg-white/45'
-                }`}
-              />
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={toggleSave}
-            className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-bold transition-colors cursor-pointer active:scale-95 ${
-              saved
-                ? 'bg-amber-400 text-black border-amber-400'
-                : 'bg-white/10 text-white border-white/15 hover:bg-white/15'
-            }`}
-          >
-            <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
-            <span>{saved ? 'Salvo' : 'Salvar'}</span>
-          </button>
-        </div>
-      </footer>
     </div>
   );
 };

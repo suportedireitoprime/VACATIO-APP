@@ -14,7 +14,8 @@ const BUILTIN_POSTS: PostResumido[] = [
   {
     id: 'aristoteles',
     drive_folder_id: '1vaxQwLUqwtWlUZdK09yV7vF8fupWTNGN',
-    titulo: 'Aristóteles — Filosofia do Direito',
+    titulo: 'Aristóteles',
+    subtitulo: 'Filosofia do Direito',
     capa_url: '/posts/aristoteles-capa.jpg',
     slides: [],
     total_slides: ARISTOTELES_SLIDES.length,
@@ -97,9 +98,14 @@ const PostsResumidosCarousel = ({ onSelectPost }: PostsResumidosCarouselProps) =
                   </div>
                 )}
               </div>
-              <p className="font-card font-bold text-[13.5px] text-white leading-snug line-clamp-2 mt-2 px-0.5">
+              <p className="font-card font-bold text-[14px] text-white leading-snug line-clamp-1 mt-2 px-0.5">
                 {post.titulo}
               </p>
+              {post.subtitulo && (
+                <p className="font-body text-[11.5px] text-white/55 leading-snug line-clamp-1 px-0.5 mt-0.5">
+                  {post.subtitulo}
+                </p>
+              )}
             </button>
           ))}
         </div>
