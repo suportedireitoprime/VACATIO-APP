@@ -2936,75 +2936,28 @@ const CategoriaLegislacao = () => {
 
         <div id="lei-conteudo" className={`mx-auto px-2 sm:px-4 md:px-6 pt-4 pb-[calc(2.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] space-y-5 scroll-mt-2 ${isDesktop ? 'max-w-[1200px]' : 'max-w-5xl'}`} style={{ fontSize: `${fontSizeScale || 1}rem` }}>
 
-          {/* Bloco de busca estilo Home + 8 Funções + Novidades */}
+          {/* Bloco de busca compacto + Recentes + Strip de Ferramentas + Barra de Leitura */}
           {!focusMode && (
-          <div className="space-y-5">
-            {/* Bloco Cinza de Busca encaixado atrás do painel (mesmo estilo da Home) */}
-            <div className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-5 space-y-2.5 bg-[#141416] rounded-b-[2rem]">
+          <div className="space-y-4">
+            {/* Bloco Cinza de Busca encaixado atrás do painel */}
+            <div className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-4 bg-[#141416] rounded-b-[2rem]">
               <HomeAmbientGlow variant="silver" className="z-0" />
-              <h2 className="relative z-10 font-body font-light text-[17px] sm:text-lg tracking-[0.03em] text-white/95 text-center leading-snug">
-                Pesquise artigos, incisos ou termos
-              </h2>
               <button
                 type="button"
                 onClick={() => setIsLocalSearchOpen(true)}
                 aria-label="Pesquisar nesta legislação"
-                className="relative z-10 overflow-hidden w-full flex items-center gap-3 px-4 py-3.5 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-left hover:bg-black active:scale-[0.98] transition-transform cursor-pointer"
+                className="relative z-10 overflow-hidden w-full flex items-center gap-3 px-4 py-3 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-left hover:bg-black active:scale-[0.98] transition-transform cursor-pointer"
               >
                 <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
                   <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
                 </span>
                 <span className="font-body text-sm text-white/65 truncate">
-                  Digite o número do artigo ou termo...
+                  Pesquisar artigo, inciso ou tema...
                 </span>
               </button>
             </div>
 
-            {/* CARROSSEL RECENTES (abaixo da barra de pesquisa, antes de Ferramentas da Lei) */}
-            {recentIds.length > 0 && (
-              <div className="pt-1 bg-background relative z-10 -mx-2 sm:-mx-4 md:-mx-6">
-                <div className="mb-3 px-4 sm:px-6 md:px-8 flex items-center justify-between">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-foreground text-[16px] sm:text-[18px] font-black uppercase mb-0 flex items-center gap-2">
-                      <span className="w-1 h-5 rounded-full shrink-0" style={{ backgroundColor: leiAccent }} />
-                      <span className="truncate">Recentes</span>
-                    </h3>
-                    <p className="text-xs text-muted-foreground mt-0.5 ml-3">
-                      Últimos artigos que você acessou
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-2.5 overflow-x-auto pb-2 px-4 sm:px-6 md:px-8 snap-x snap-mandatory no-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
-                  {recentIds.slice(0, 15).map(id => {
-                    const artigo = findArtigoInList(artigos, id);
-                    if (!artigo) return null;
-                    
-                    const numText = artigo.numero.toLowerCase().includes('art') ? artigo.numero : `Art. ${artigo.numero}`;
-                    const lightColor = shade(leiAccent || '#EF4444', 0.65);
-                    
-                    return (
-                      <button
-                        key={id}
-                        onClick={() => openArtigoWithRecent(artigo)}
-                        className="snap-start shrink-0 flex items-center justify-center active:scale-95 transition-all rounded-xl px-4 py-2.5 border group hover:brightness-125 shadow-sm"
-                        style={{
-                          backgroundColor: `${leiAccent}22`,
-                          borderColor: `${leiAccent}45`,
-                        }}
-                      >
-                        <span className="font-display font-bold text-[14px] whitespace-nowrap tracking-wide" style={{ color: lightColor }}>
-                          {numText}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {recentIds.length > 0 && <div className="h-px bg-white/10 mx-1" aria-hidden="true" />}
-
-            {/* Botões de Ferramentas da Lei (mesmo estilo de Explorar Catálogo com ícones) */}
+            {/* Strip horizontal das 6 Ferramentas da Lei */}
             <LawToolsGrid
               accentColor={leiAccent}
               onSelect={(tool) => {
@@ -3018,6 +2971,37 @@ const CategoriaLegislacao = () => {
                 else if (tool === 'resumos') setIsResumosOpen(true);
               }}
             />
+
+            {/* Recentes (pílulas compactas logo abaixo das ferramentas) */}
+            {recentIds.length > 0 && (
+              <div className="-mx-2 sm:-mx-4 md:-mx-6">
+                <div className="flex items-center gap-2 overflow-x-auto px-4 sm:px-6 md:px-8 no-scrollbar snap-x snap-mandatory">
+                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-white/45 mr-1">
+                    Recentes:
+                  </span>
+                  {recentIds.slice(0, 15).map(id => {
+                    const artigo = findArtigoInList(artigos, id);
+                    if (!artigo) return null;
+                    const numText = artigo.numero.toLowerCase().includes('art') ? artigo.numero : `Art. ${artigo.numero}`;
+                    const lightColor = shade(leiAccent || '#EF4444', 0.65);
+                    return (
+                      <button
+                        key={id}
+                        onClick={() => openArtigoWithRecent(artigo)}
+                        className="snap-start shrink-0 flex items-center justify-center active:scale-95 transition-transform rounded-full px-3 py-1.5 border text-[12px] font-display font-bold whitespace-nowrap"
+                        style={{
+                          backgroundColor: `${leiAccent}20`,
+                          borderColor: `${leiAccent}40`,
+                          color: lightColor,
+                        }}
+                      >
+                        {numText}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
