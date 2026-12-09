@@ -17,7 +17,7 @@ const BUILTIN_POSTS: PostResumido[] = [
     capa_url: '/posts/aristoteles-capa.jpg',
     slides: [],
     total_slides: 16,
-    html_url: '/posts/aristoteles.html?v=3',
+    html_url: '/posts/aristoteles.html?v=4',
   },
 ];
 
