@@ -1379,28 +1379,6 @@ const CategoriaLegislacao = () => {
                   <p className="text-white/70 text-sm">{leisOrdinarias.length} leis</p>
                 </div>
               </div>
-
-              {/* Ações rápidas na base direita do painel (igual aos botões da Home): Favoritos e Anotações */}
-              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('fav')}
-                  title="Artigos Favoritos"
-                  aria-label="Artigos Favoritos"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <Heart className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('anotacoes')}
-                  title="Anotações"
-                  aria-label="Anotações"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <StickyNote className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-              </div>
             </div>
           </div>
 
@@ -1487,28 +1465,6 @@ const CategoriaLegislacao = () => {
                 <h1 className="font-display text-2xl text-white font-bold">Leis Ordinárias</h1>
                 <p className="text-white/70 text-sm">Selecione o ano</p>
               </div>
-
-              {/* Ações rápidas na base direita do painel (igual aos botões da Home): Favoritos e Anotações */}
-              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('fav')}
-                  title="Artigos Favoritos"
-                  aria-label="Artigos Favoritos"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <Heart className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('anotacoes')}
-                  title="Anotações"
-                  aria-label="Anotações"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <StickyNote className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -1576,28 +1532,6 @@ const CategoriaLegislacao = () => {
                   <h1 className="font-display text-2xl text-white font-bold">Decretos — {selectedAnoDecreto}</h1>
                   <p className="text-white/70 text-sm">{decretos.length} decretos</p>
                 </div>
-              </div>
-
-              {/* Ações rápidas na base direita do painel (igual aos botões da Home): Favoritos e Anotações */}
-              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('fav')}
-                  title="Artigos Favoritos"
-                  aria-label="Artigos Favoritos"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <Heart className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('anotacoes')}
-                  title="Anotações"
-                  aria-label="Anotações"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <StickyNote className="w-6 h-6" strokeWidth={2.2} />
-                </button>
               </div>
             </div>
           </div>
@@ -1685,28 +1619,6 @@ const CategoriaLegislacao = () => {
                 <h1 className="font-display text-2xl text-white font-bold">Decretos</h1>
                 <p className="text-white/70 text-sm">Selecione o ano</p>
               </div>
-
-              {/* Ações rápidas na base direita do painel (igual aos botões da Home): Favoritos e Anotações */}
-              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('fav')}
-                  title="Artigos Favoritos"
-                  aria-label="Artigos Favoritos"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <Heart className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('anotacoes')}
-                  title="Anotações"
-                  aria-label="Anotações"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <StickyNote className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -1767,28 +1679,6 @@ const CategoriaLegislacao = () => {
                   <h1 className="font-display text-2xl text-white font-bold">{tribunalInfo?.nome || selectedTribunal}</h1>
                   <p className="text-white/70 text-sm">{sumulas.length} súmulas</p>
                 </div>
-              </div>
-
-              {/* Ações rápidas na base direita do painel (igual aos botões da Home): Favoritos e Anotações */}
-              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('fav')}
-                  title="Artigos Favoritos"
-                  aria-label="Artigos Favoritos"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <Heart className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('anotacoes')}
-                  title="Anotações"
-                  aria-label="Anotações"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <StickyNote className="w-6 h-6" strokeWidth={2.2} />
-                </button>
               </div>
             </div>
           </div>
@@ -1906,28 +1796,6 @@ const CategoriaLegislacao = () => {
               <div>
                 <h1 className="font-display text-2xl text-white font-bold">Jurisprudência</h1>
                 <p className="text-white/70 text-sm">Selecione o tribunal</p>
-              </div>
-
-              {/* Ações rápidas na base direita do painel (igual aos botões da Home): Favoritos e Anotações */}
-              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('fav')}
-                  title="Artigos Favoritos"
-                  aria-label="Artigos Favoritos"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <Heart className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('anotacoes')}
-                  title="Anotações"
-                  aria-label="Anotações"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <StickyNote className="w-6 h-6" strokeWidth={2.2} />
-                </button>
               </div>
             </div>
           </div>
@@ -2641,28 +2509,6 @@ const CategoriaLegislacao = () => {
                     </motion.button>
                   );
                 })}
-              </div>
-
-              {/* Ações rápidas na base direita do painel (igual aos botões da Home): Favoritos e Anotações */}
-              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('fav')}
-                  title="Artigos Favoritos"
-                  aria-label="Artigos Favoritos"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <Heart className="w-6 h-6" strokeWidth={2.2} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOverlayPanel('anotacoes')}
-                  title="Anotações"
-                  aria-label="Anotações"
-                  className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-black/65 border border-white/25 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <StickyNote className="w-6 h-6" strokeWidth={2.2} />
-                </button>
               </div>
             </div>
           ))}
