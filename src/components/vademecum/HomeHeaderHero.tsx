@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Menu as MenuIcon, Layers, Clock, Eye, Lightbulb, ScrollText, Quote, Search, ArrowRight } from 'lucide-react';
+import { Bell, Menu as MenuIcon, Layers, Clock, Eye, Lightbulb, ScrollText, Quote, Search, ArrowRight, Scale, Gavel, Landmark } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileSummary } from '@/hooks/useProfileSummary';
 import heroEstudanteImg from '@/assets/covers/hero-advogados-tribunal.webp';
@@ -134,6 +134,35 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
             transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
             className="absolute -bottom-8 right-[14%] w-40 h-60 bg-gradient-to-t from-[#f59e0b]/35 via-[#e61942]/20 to-transparent -rotate-[18deg] blur-xl"
           />
+
+          {/* Ícones jurídicos sutis subindo no brilho da base */}
+          {[
+            { Icon: Scale, left: '16%', delay: 0.2, dur: 6.0, size: 18, color: 'rgba(253, 164, 175, 0.35)' },
+            { Icon: Gavel, left: '42%', delay: 1.8, dur: 6.8, size: 16, color: 'rgba(251, 191, 36, 0.32)' },
+            { Icon: Landmark, left: '64%', delay: 0.9, dur: 6.4, size: 17, color: 'rgba(253, 164, 175, 0.30)' },
+            { Icon: ScrollText, left: '84%', delay: 2.5, dur: 7.0, size: 16, color: 'rgba(251, 191, 36, 0.28)' },
+          ].map(({ Icon, left, delay, dur, size, color }, idx) => (
+            <motion.div
+              key={`legal-icon-${idx}`}
+              initial={{ y: 16, opacity: 0, rotate: -6 }}
+              animate={{ y: [-2, -72], opacity: [0, 0.85, 0], rotate: [-6, 6] }}
+              transition={{
+                duration: dur,
+                delay,
+                repeat: Infinity,
+                ease: 'easeOut',
+              }}
+              style={{
+                left,
+                bottom: '8px',
+                color,
+                filter: 'drop-shadow(0 0 8px rgba(230,25,66,0.55))',
+              }}
+              className="absolute"
+            >
+              <Icon style={{ width: size, height: size }} strokeWidth={1.6} />
+            </motion.div>
+          ))}
 
           {/* Partículas / brasas luminosas subindo */}
           {[
