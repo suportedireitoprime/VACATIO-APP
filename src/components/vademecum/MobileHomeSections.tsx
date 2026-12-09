@@ -698,6 +698,14 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('vacatio:open-search'))}
           aria-label="Pesquisar leis, artigos ou temas"
+          className="relative z-10 overflow-hidden w-full flex items-center gap-3 px-4 py-3.5 rounded-full bg-[#1C1C1E] border border-white/15 shadow-lg text-left hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <motion.span
+            initial={{ x: '-120%' }}
+            animate={{ x: '240%' }}
+            transition={{ duration: 1.15, delay: 0.25, ease: 'easeInOut' }}
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+          />
           className="relative z-10 w-full flex items-center gap-3 rounded-full bg-[#0D0D0F]/95 border border-white/15 px-3.5 py-3 text-left hover:border-white/25 active:scale-[0.98] transition-all cursor-pointer"
         >
           <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
@@ -765,9 +773,9 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
                   className="pointer-events-none absolute -bottom-2 left-1/4 w-6 h-10 rotate-[20deg] blur-sm"
                 />
                 {[
-                  { left: '24%', size: 4, delay: idx * 0.2, dur: 2.4 },
-                  { left: '52%', size: 5, delay: idx * 0.2 + 0.7, dur: 2.8 },
-                  { left: '76%', size: 3.5, delay: idx * 0.2 + 1.3, dur: 2.6 },
+                  { left: '24%', size: 2, delay: idx * 0.2, dur: 2.4 },
+                  { left: '52%', size: 2.5, delay: idx * 0.2 + 0.7, dur: 2.8 },
+                  { left: '76%', size: 2, delay: idx * 0.2 + 1.3, dur: 2.6 },
                 ].map((p, pIdx) => (
                   <motion.span
                     key={pIdx}

@@ -206,25 +206,25 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
 
         {/* Botões de Notificação e Menu flutuantes no topo direito */}
         <header className="absolute top-0 right-0 left-0 z-20 pt-[calc(0.75rem+var(--sai-top,var(--sai-top)))] md:pt-[calc(1rem+var(--sai-top,var(--sai-top)))] lg:pt-[calc(1.5rem+var(--sai-top,var(--sai-top)))] pointer-events-none">
-          <div className="pointer-events-auto px-4 pb-2 pt-2 flex items-center justify-end gap-2 sm:gap-3">
+          <div className="pointer-events-auto px-4 pb-2 pt-2 flex flex-col items-end gap-2.5">
+            <button
+              onClick={handleOpenMenu}
+              aria-label="Abrir menu"
+              className="grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95"
+            >
+              <MenuIcon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
+            </button>
             <button
               onClick={() => setNotifOpen(true)}
               aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
-              className="grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-[#1C1C1E] border border-white/10 text-white backdrop-blur-md transition-colors hover:bg-[#2C2C2E] active:scale-95 relative"
+              className="grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 relative"
             >
-              <Bell className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
+              <Bell className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center border border-neutral-900 shadow">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
-            </button>
-            <button
-              onClick={handleOpenMenu}
-              aria-label="Abrir menu"
-              className="grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-[#1C1C1E] border border-white/10 text-white backdrop-blur-md transition-colors hover:bg-[#2C2C2E] active:scale-95"
-            >
-              <MenuIcon className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
             </button>
           </div>
         </header>
