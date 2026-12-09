@@ -1,6 +1,8 @@
 import { useMemo, useState, useEffect, useCallback, useRef, useLayoutEffect, startTransition } from 'react';
 import { createPortal } from 'react-dom';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
+import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
+import LawToolsGrid from '@/components/vademecum/LawToolsGrid';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { Search, BookOpen, ChevronRight, ChevronDown, Scale, ArrowLeft, Landmark, Shield, FileText, ScrollText, Loader2, Star, Heart, Gavel, Building2, Briefcase, ShieldCheck, DollarSign, Car, Vote, Droplets, Plane, Bus, ListMusic, Sparkles, StickyNote, Calendar, ExternalLink, ArrowUp, BadgeCheck, Ban, Play, Pause, CheckCircle2, Radar, GitBranch, Info, BookMarked, HeartPulse, History, Mic, MicOff, Volume2, Camera, LayoutGrid, Maximize2, Minimize2, GraduationCap, Layers, Target, Pencil, X as XIcon, Brain, Headphones } from 'lucide-react';
@@ -2547,70 +2549,8 @@ const CategoriaLegislacao = () => {
     };
 
     // Menu de alternância no rodapé
-    // Novo Menu de Rodapé estilo Home
-    const footerBottomNav = !focusMode && !isDesktop && !showSearchRecents ? (
-      <nav
-        aria-label="Navegação principal"
-        role="navigation"
-        data-bottom-nav
-        className={`fixed bottom-0 left-0 right-0 z-50 lg:hidden border-t border-white/10 bg-[#1C1C1E] backdrop-blur-md rounded-t-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.6),0_-2px_10px_rgba(0,0,0,0.4)] pb-[var(--sai-bottom,0px)] md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[480px] md:max-w-[90vw] md:rounded-full md:border md:border-white/15 md:pb-0 md:shadow-[0_16px_40px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-300 ease-out`}
-      >
-        <div
-          aria-hidden="true"
-          className="absolute bottom-full left-0 right-0 h-20 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none md:hidden"
-        />
-        <div className="relative z-10 grid grid-cols-5 items-end px-1 pt-3.5 pb-3.5 md:pt-2 md:pb-2 max-w-lg mx-auto">
-          {/* Favoritos */}
-          <button
-            onClick={() => setOverlayPanel('fav')}
-            className={`flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative ${overlayPanel === 'fav' ? 'text-primary' : 'text-white/80 hover:text-white'}`}
-          >
-            <Heart className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-sm" strokeWidth={1.5} />
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center drop-shadow-sm">Favoritos</span>
-          </button>
-          
-          {/* Anotações */}
-          <button
-            onClick={() => setOverlayPanel('anotacoes')}
-            className={`flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative ${overlayPanel === 'anotacoes' ? 'text-primary' : 'text-white/80 hover:text-white'}`}
-          >
-            <StickyNote className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-sm" strokeWidth={1.5} />
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center drop-shadow-sm">Anotações</span>
-          </button>
-
-          {/* Pesquisar */}
-          <button
-            onClick={() => {
-              setIsLocalSearchOpen(true);
-            }}
-            className="relative z-[80] flex flex-col items-center justify-end gap-1.5 -mt-11 md:-mt-8 min-h-[6.25rem] md:min-h-[5.5rem] min-w-[5.75rem] touch-manipulation select-none"
-          >
-            <span className="relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 md:w-16 md:h-16 rounded-full flex items-center justify-center overflow-hidden bg-primary shadow-[0_8px_30px_rgba(0,0,0,0.6)] ring-1 ring-black/5 transition-transform active:scale-95">
-              <Search className="relative z-10 w-8 h-8 sm:w-9 sm:h-9 text-primary-foreground drop-shadow-sm" strokeWidth={1.5} />
-            </span>
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center text-white drop-shadow-sm truncate px-0.5">Pesquisar</span>
-          </button>
-
-          {/* Mapas */}
-          <button
-            onClick={() => setIsMapasOpen(true)}
-            className={`flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative ${isMapasOpen ? 'text-primary' : 'text-white/80 hover:text-white'}`}
-          >
-            <Brain className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-sm" strokeWidth={1.5} />
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center drop-shadow-sm">Mapas</span>
-          </button>
-
-          {/* Resumos */}
-          <button
-            onClick={() => setIsResumosOpen(true)}
-            className={`flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative ${isResumosOpen ? 'text-primary' : 'text-white/80 hover:text-white'}`}
-          >
-            <FileText className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-sm" strokeWidth={1.5} />
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center drop-shadow-sm">Resumos</span>
-          </button>
-        </div>
-      </nav>
-    ) : null;
+    // Menu de rodapé removido: Pesquisar, Favoritos, Anotações, Mapas e Resumos agora ficam no topo
+    const footerBottomNav = null;
 
     const footerOverlayPanels = (
       <>
@@ -2887,7 +2827,7 @@ const CategoriaLegislacao = () => {
           const baseColor = getLeiColor(selectedLeiId, tipo);
           return (
             <div
-              className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 flex flex-col z-20 pt-[var(--sai-top,0px)] min-h-[calc(300px+var(--sai-top,0px))] sm:min-h-[calc(315px+var(--sai-top,0px))]"
+              className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 flex flex-col z-20 pt-[var(--sai-top,0px)] min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))]"
               style={{
                 transform: 'translateZ(0)',
                 backgroundColor: '#050505',
@@ -2910,19 +2850,6 @@ const CategoriaLegislacao = () => {
                     className="absolute inset-0 w-full h-full object-cover object-right select-none"
                   />
                 </AnimatePresence>
-              </div>
-
-              {/* Fundo animado sobre a área preta da imagem */}
-              <div className="absolute inset-0 pointer-events-none z-0 mix-blend-screen opacity-80">
-                <ShapeGrid 
-                  speed={0.5} 
-                  squareSize={40}
-                  direction='diagonal'
-                  borderColor='rgba(255, 255, 255, 0.05)'
-                  hoverFillColor='rgba(255, 255, 255, 0.1)'
-                  shape='square'
-                  hoverTrailAmount={5}
-                />
               </div>
 
               {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
@@ -2948,7 +2875,7 @@ const CategoriaLegislacao = () => {
                       setLeiFavToggle((n) => n + 1);
                     }}
                     aria-label={fav ? 'Remover dos favoritos' : 'Favoritar lei'}
-                    className={`absolute left-[calc(4.5rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-xl border shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none ${fav ? 'bg-primary/20 border-primary/40' : 'bg-black/40 border-white/25'}`}
+                    className={`absolute left-[calc(4.5rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center border shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition-transform touch-manipulation select-none ${fav ? 'bg-primary/25 border-primary/40' : 'bg-black/65 border-white/25'}`}
                   >
                     <Heart className={`w-6 h-6 drop-shadow ${fav ? 'text-primary fill-primary' : 'text-white'}`} />
                   </button>
@@ -2960,13 +2887,13 @@ const CategoriaLegislacao = () => {
                 type="button"
                 onClick={() => {}}
                 aria-label="Sobre a lei"
-                className="absolute right-[calc(1rem+var(--sai-right,0px))] top-[calc(var(--sai-top,0px)+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
+                className="absolute right-[calc(1rem+var(--sai-right,0px))] top-[calc(var(--sai-top,0px)+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center bg-black/65 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition-transform touch-manipulation select-none"
               >
                 <Info className="w-6 h-6 text-white drop-shadow" />
               </button>
 
-              {/* Conteúdo: Título da lei no lado esquerdo (sobre o amarelo) */}
-              <div className="relative z-10 pt-16 sm:pt-20 flex-1 flex flex-col justify-end px-5 sm:px-6 pb-2 max-w-[55%]">
+              {/* Conteúdo: Título da lei no lado esquerdo */}
+              <div className="relative z-10 pt-16 sm:pt-20 flex-1 flex flex-col justify-end px-5 sm:px-6 pb-6 max-w-[60%]">
 
                 {selectedLei && (selectedLei as any).sigla ? (
                   <>
@@ -2989,56 +2916,6 @@ const CategoriaLegislacao = () => {
                 )}
 
               </div>
-
-              {/* Barra de ações (quadradinhos tipo Home) */}
-              <div className="relative z-10 px-3 sm:px-5 pt-2 pb-2 flex justify-center w-full">
-                <div className="flex items-center gap-1.5 w-full max-w-2xl bg-black/40 backdrop-blur-md rounded-3xl p-2 border border-white/10 shadow-2xl overflow-x-auto hide-scrollbar snap-x snap-mandatory">
-                  {[
-                    { key: 'audioaulas' as const, icon: Headphones, label: 'Audioleis', color: '#EF4444' },
-                    { key: 'licoes' as const, icon: Pencil, label: 'Lições', color: '#38BDF8' },
-                    { key: 'flashcards' as const, icon: Layers, label: 'Flashcards', color: '#34D399' },
-                    { key: 'questoes' as const, icon: Target, label: 'Questões', color: '#FACC15' },
-                  ].map((tab, index) => {
-                    const active = (tab.key === 'audioaulas' && isAudioaulasOpen) ||
-                                   (tab.key === 'licoes' && isLicoesOpen) ||
-                                   (tab.key === 'flashcards' && isFlashcardsOpen) ||
-                                   (tab.key === 'questoes' && isQuestoesOpen);
-                    return (
-                      <button
-                        key={tab.key}
-                        onClick={() => {
-                          if (tab.key === 'audioaulas') setIsAudioaulasOpen(true);
-                          else if (tab.key === 'licoes') setIsLicoesOpen(true);
-                          else if (tab.key === 'flashcards') setIsFlashcardsOpen(true);
-                          else if (tab.key === 'questoes') setIsQuestoesOpen(true);
-                        }}
-                        type="button"
-                        style={{ '--shimmer-delay': `${index * 150}ms` } as React.CSSProperties}
-                        className={`group shrink-0 min-w-[72px] sm:min-w-[84px] flex-1 snap-center flex flex-col items-center justify-center py-2 px-1 rounded-[14px] transition-all duration-300 active:scale-95 gap-1.5 text-center select-none cursor-pointer overflow-hidden ${
-                          active
-                            ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                            : 'hover:bg-white/10'
-                        }`}
-                      >
-                        <tab.icon
-                          className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? 'text-black' : ''}`}
-                          style={active ? {} : { color: tab.color, filter: 'saturate(1.25) drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }}
-                          strokeWidth={2}
-                        />
-                        <span
-                          className={`text-[10px] font-extrabold tracking-[0.08em] uppercase drop-shadow-md whitespace-nowrap ${
-                            active ? 'text-black' : 'text-white/90 group-hover:text-white'
-                          }`}
-                        >
-                          {tab.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Barra de Pesquisa movida para baixo do histórico */}
             </div>
           );
         })()}
@@ -3063,14 +2940,48 @@ const CategoriaLegislacao = () => {
         {/* Status bar blur shield durante a rolagem dos artigos */}
         <div className="fixed top-0 left-0 right-0 h-[var(--sai-top,0px)] bg-background/95 backdrop-blur-md z-30 pointer-events-none" aria-hidden="true" />
 
-        <div id="lei-conteudo" className={`mx-auto px-2 sm:px-4 md:px-6 pt-4 pb-[calc(7rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] space-y-4 scroll-mt-2 ${isDesktop ? 'max-w-[1200px]' : 'max-w-5xl'}`} style={{ fontSize: `${fontSizeScale || 1}rem` }}>
+        <div id="lei-conteudo" className={`mx-auto px-2 sm:px-4 md:px-6 pt-4 pb-[calc(2.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] space-y-5 scroll-mt-2 ${isDesktop ? 'max-w-[1200px]' : 'max-w-5xl'}`} style={{ fontSize: `${fontSizeScale || 1}rem` }}>
 
-          {/* Mini-Sumário Flutuante removido */}
-
-          {/* Search bar + Tabs + Novidades — renderização instantânea sem delay */}
+          {/* Bloco de busca estilo Home + 8 Funções + Novidades */}
           {!focusMode && (
-          <div className="space-y-4">
-            {/* Search bar agora fica dentro do hero panel */}
+          <div className="space-y-5">
+            {/* Bloco Cinza de Busca encaixado atrás do painel (mesmo estilo da Home) */}
+            <div className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-5 space-y-2.5 bg-[#141416] rounded-b-[2rem]">
+              <HomeAmbientGlow variant="silver" className="z-0" />
+              <h2 className="relative z-10 font-body font-light text-[17px] sm:text-lg tracking-[0.03em] text-white/95 text-center leading-snug">
+                Pesquise artigos, incisos ou termos
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsLocalSearchOpen(true)}
+                aria-label="Pesquisar nesta legislação"
+                className="relative z-10 overflow-hidden w-full flex items-center gap-3 px-4 py-3.5 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-left hover:bg-black active:scale-[0.98] transition-transform cursor-pointer"
+              >
+                <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
+                  <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
+                </span>
+                <span className="font-body text-sm text-white/65 truncate">
+                  Digite o número do artigo ou termo...
+                </span>
+              </button>
+            </div>
+
+            {/* Grade 4x2 com as 8 funções da lei (mesmo estilo de Dia a Dia) */}
+            <LawToolsGrid
+              accentColor={leiAccent}
+              onSelect={(tool) => {
+                if (tool === 'audioleis') setIsAudioaulasOpen(true);
+                else if (tool === 'licoes') setIsLicoesOpen(true);
+                else if (tool === 'flashcards') setIsFlashcardsOpen(true);
+                else if (tool === 'questoes') setIsQuestoesOpen(true);
+                else if (tool === 'favoritos') setOverlayPanel('fav');
+                else if (tool === 'anotacoes') setOverlayPanel('anotacoes');
+                else if (tool === 'mapas') setIsMapasOpen(true);
+                else if (tool === 'resumos') setIsResumosOpen(true);
+              }}
+            />
+
+            <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
             {/* NOVO CARROSSEL DE HISTÓRICO DE ATUALIZAÇÃO */}
             <HistoricoAtualizacaoCarousel 
