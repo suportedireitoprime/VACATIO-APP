@@ -763,63 +763,73 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
       {/* Bottom Sheet: Explorar Catálogo completo (de baixo para cima) */}
       <AnimatePresence>
         {catalogoSheetOpen && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center">
+          <div className="fixed inset-0 z-[100] flex items-end justify-center">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setCatalogoSheetOpen(false)}
-              className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             />
             <motion.div
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#18181B] border-t border-white/10 p-5 pb-8 max-h-[82vh] flex flex-col shadow-2xl"
+              className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#18181B] border-t border-white/10 p-5 pb-8 max-h-[90vh] flex flex-col shadow-2xl"
             >
               <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
               <div className="flex items-center justify-between mb-4 shrink-0">
-                <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">
-                  Explorar Catálogo
+                <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                  <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
+                  <span>Explorar Catálogo</span>
                 </h3>
                 <button
                   type="button"
+                  aria-label="Fechar"
                   onClick={() => setCatalogoSheetOpen(false)}
-                  className="px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-white/80 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
                 >
-                  Fechar
+                  <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="overflow-y-auto space-y-2 pr-1">
                 {[
-                  { nome: 'Constituição', to: '/legislacao/constituicao' },
-                  { nome: 'Códigos', to: '/legislacao/codigo' },
-                  { nome: 'Estatutos', to: '/legislacao/estatuto' },
-                  { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial' },
-                  { nome: 'Súmulas', to: '/jurisprudencia' },
-                  { nome: 'OAB', to: '/legislacao/oab' },
-                  { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria' },
-                  { nome: 'Complementares', to: '/legislacao/lei-complementar' },
-                  { nome: 'Decretos', to: '/legislacao/decreto' },
-                  { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei' },
-                  { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria' },
-                  { nome: 'Leis Especiais', to: '/legislacao/lei-especial' },
-                ].map((c) => (
-                  <button
-                    key={c.nome}
-                    type="button"
-                    onClick={() => {
-                      setCatalogoSheetOpen(false);
-                      navigate(c.to);
-                    }}
-                    className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-body text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
-                  >
-                    <span>{c.nome}</span>
-                    <ChevronRight className="w-4 h-4 text-white/45 shrink-0" />
-                  </button>
-                ))}
+                  { nome: 'Constituição', to: '/legislacao/constituicao', icon: Landmark },
+                  { nome: 'Códigos', to: '/legislacao/codigo', icon: BookOpen },
+                  { nome: 'Estatutos', to: '/legislacao/estatuto', icon: ScrollText },
+                  { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial', icon: Gavel },
+                  { nome: 'Súmulas', to: '/jurisprudencia', icon: Scale },
+                  { nome: 'OAB', to: '/legislacao/oab', icon: GraduationCap },
+                  { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria', icon: FileText },
+                  { nome: 'Complementares', to: '/legislacao/lei-complementar', icon: BookMarked },
+                  { nome: 'Decretos', to: '/legislacao/decreto', icon: Stamp },
+                  { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei', icon: FileCheck },
+                  { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria', icon: Clock },
+                  { nome: 'Leis Especiais', to: '/legislacao/lei-especial', icon: Sparkles },
+                ].map((c) => {
+                  const Icone = c.icon;
+                  return (
+                    <button
+                      key={c.nome}
+                      type="button"
+                      onClick={() => {
+                        setCatalogoSheetOpen(false);
+                        navigate(c.to);
+                      }}
+                      className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-body text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                          <Icone className="w-4 h-4 text-primary" />
+                        </div>
+                        <span className="truncate">{c.nome}</span>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-white/45 shrink-0" />
+                    </button>
+                  );
+                })}
               </div>
             </motion.div>
           </div>
