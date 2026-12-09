@@ -40,37 +40,37 @@ export const HeroAnimatedWave: React.FC<HeroAnimatedWaveProps> = ({
   const schemeKey = isCustom ? `c_${themeColor!.replace('#', '')}` : colorScheme;
 
   // Cores dinâmicas para tema customizado
-  const deep0 = isCustom ? shadeHex(c, -0.88) : isGreen ? '#011b14' : '#1f0207';
-  const deep20 = isCustom ? shadeHex(c, -0.65) : isGreen ? '#023b2c' : '#4a0512';
-  const deep40 = isCustom ? shadeHex(c, -0.80) : isGreen ? '#01241a' : '#260309';
-  const deep60 = isCustom ? shadeHex(c, -0.55) : isGreen ? '#04523e' : '#5e0717';
-  const deep80 = isCustom ? shadeHex(c, -0.75) : isGreen ? '#023326' : '#2e040b';
+  const deep0 = isCustom ? shadeHex(c, -0.88) : isGreen ? '#011b14' : '#240208';
+  const deep20 = isCustom ? shadeHex(c, -0.65) : isGreen ? '#023b2c' : '#570515';
+  const deep40 = isCustom ? shadeHex(c, -0.80) : isGreen ? '#01241a' : '#2c020a';
+  const deep60 = isCustom ? shadeHex(c, -0.55) : isGreen ? '#04523e' : '#70071b';
+  const deep80 = isCustom ? shadeHex(c, -0.75) : isGreen ? '#023326' : '#33030c';
 
-  const crest25 = isCustom ? shadeHex(c, 0.45) : isGreen ? '#34d399' : '#f4728f';
-  const crest75 = isCustom ? shadeHex(c, 0.65) : isGreen ? '#6ee7b7' : '#f4728f';
+  const crest25 = isCustom ? shadeHex(c, 0.45) : isGreen ? '#34d399' : '#fb7185';
+  const crest75 = isCustom ? shadeHex(c, 0.65) : isGreen ? '#6ee7b7' : '#fda4af';
 
-  const satin0 = isCustom ? shadeHex(c, -0.85) : isGreen ? '#022c22' : '#2a0309';
-  const satin10 = isCustom ? shadeHex(c, -0.60) : isGreen ? '#064e3b' : '#690718';
-  const satin22 = isCustom ? shadeHex(c, -0.30) : isGreen ? '#047857' : '#b30f30';
-  const satin35 = isCustom ? shadeHex(c, 0.20) : isGreen ? '#10b981' : '#f22c55';
-  const satin45 = isCustom ? c : isGreen ? '#059669' : '#870a20';
-  const satin58 = isCustom ? shadeHex(c, 0.15) : isGreen ? '#10b981' : '#e61942';
-  const satin72 = isCustom ? shadeHex(c, 0.45) : isGreen ? '#34d399' : '#eb4768';
-  const satin85 = isCustom ? shadeHex(c, -0.35) : isGreen ? '#047857' : '#75081b';
+  const satin0 = isCustom ? shadeHex(c, -0.85) : isGreen ? '#022c22' : '#2e020a';
+  const satin10 = isCustom ? shadeHex(c, -0.60) : isGreen ? '#064e3b' : '#7a071c';
+  const satin22 = isCustom ? shadeHex(c, -0.30) : isGreen ? '#047857' : '#c81036';
+  const satin35 = isCustom ? shadeHex(c, 0.20) : isGreen ? '#10b981' : '#ff2e58';
+  const satin45 = isCustom ? c : isGreen ? '#059669' : '#960a24';
+  const satin58 = isCustom ? shadeHex(c, 0.15) : isGreen ? '#10b981' : '#f01844';
+  const satin72 = isCustom ? shadeHex(c, 0.45) : isGreen ? '#34d399' : '#fb5678';
+  const satin85 = isCustom ? shadeHex(c, -0.35) : isGreen ? '#047857' : '#80081e';
 
-  const glossColor = isCustom ? shadeHex(c, 0.7) : isGreen ? '#a7f3d0' : '#fecdd3';
+  const glossColor = isCustom ? shadeHex(c, 0.7) : isGreen ? '#a7f3d0' : '#ffe4e6';
   const glossColor2 = isCustom ? shadeHex(c, 0.6) : isGreen ? '#facc15' : '#fecdd3';
   const haloColor = c;
 
-  const streakSec = isCustom ? shadeHex(c, 0.5) : isGreen ? '#34d399' : '#f4728f';
+  const streakSec = isCustom ? shadeHex(c, 0.5) : isGreen ? '#34d399' : '#fb7185';
 
-  const front0 = isCustom ? shadeHex(c, -0.85) : isGreen ? '#01241a' : '#3d030c';
-  const front20 = isCustom ? shadeHex(c, -0.45) : isGreen ? '#045a44' : '#9e0c29';
-  const front44 = isCustom ? c : isGreen ? '#10b981' : '#e61942';
-  const front66 = isCustom ? shadeHex(c, 0.35) : isGreen ? '#34d399' : '#eb4768';
-  const front85 = isCustom ? shadeHex(c, -0.60) : isGreen ? '#064e3b' : '#70071c';
+  const front0 = isCustom ? shadeHex(c, -0.85) : isGreen ? '#01241a' : '#42030e';
+  const front20 = isCustom ? shadeHex(c, -0.45) : isGreen ? '#045a44' : '#b00d2e';
+  const front44 = isCustom ? c : isGreen ? '#10b981' : '#f41d48';
+  const front66 = isCustom ? shadeHex(c, 0.35) : isGreen ? '#34d399' : '#fb5678';
+  const front85 = isCustom ? shadeHex(c, -0.60) : isGreen ? '#064e3b' : '#7a071e';
 
-  const frontCrestColor = isCustom ? shadeHex(c, 0.65) : isGreen ? '#a7f3d0' : '#fecdd3';
+  const frontCrestColor = isCustom ? shadeHex(c, 0.65) : isGreen ? '#a7f3d0' : '#ffe4e6';
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-[5]">
