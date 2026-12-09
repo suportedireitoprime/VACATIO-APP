@@ -120,33 +120,39 @@ const HomeExplorarCatalogo = () => {
                       type="button"
                       aria-label="Fechar catálogo"
                       onClick={() => setSheetOpen(false)}
-                      className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+                      className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-5 h-5" strokeWidth={1.75} />
                     </button>
                   </div>
 
-                  <div className="overflow-y-auto space-y-2.5 pr-1">
-                    {CATALOGO_ITEMS.map((c) => {
-                      const Icone = c.icon;
-                      return (
-                        <button
-                          key={c.nome}
-                          type="button"
-                          onClick={() => {
-                            setSheetOpen(false);
-                            navigate(c.to);
-                          }}
-                          className="w-full min-h-[58px] px-4 py-4 rounded-2xl bg-[#222226] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
-                        >
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            <Icone className="w-6 h-6 shrink-0" style={{ color: c.color }} />
-                            <span className="truncate">{c.nome}</span>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-white/45 shrink-0" />
-                        </button>
-                      );
-                    })}
+                  <div className="overflow-y-auto pr-1">
+                    <div className="rounded-2xl bg-[#222226] border border-white/10 divide-y divide-white/10 overflow-hidden">
+                      {CATALOGO_ITEMS.map((c) => {
+                        const Icone = c.icon;
+                        return (
+                          <button
+                            key={c.nome}
+                            type="button"
+                            onClick={() => {
+                              setSheetOpen(false);
+                              navigate(c.to);
+                            }}
+                            className="w-full min-h-[64px] px-5 py-4 font-card text-[15px] font-medium text-white flex items-center justify-between hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
+                          >
+                            <div className="flex items-center gap-4 min-w-0">
+                              <Icone
+                                className="w-6 h-6 shrink-0"
+                                strokeWidth={1.25}
+                                style={{ color: c.color }}
+                              />
+                              <span className="truncate">{c.nome}</span>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-white/45 shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </motion.div>
               </div>
