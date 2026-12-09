@@ -50,7 +50,6 @@ body {
 #root {
   min-height: 100dvh;
   overflow-x: clip;
-}
   /* Reserva a área da barra de navegação (Android edge-to-edge / iOS home indicator)
    * como padding do container em fluxo. Não afeta elementos position:fixed,
    * que continuam usando env(safe-area-inset-*) diretamente. */
