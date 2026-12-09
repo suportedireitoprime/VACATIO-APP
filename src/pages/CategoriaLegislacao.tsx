@@ -3021,64 +3021,84 @@ const CategoriaLegislacao = () => {
 
             <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
-            {/* Cabecalho Compacto (Brasão, Nome, Numero) ABAIXO dos cards */}
+            {/* Ficha Oficial Compacta + Controle Segmentado (Artigos / Capítulos) */}
             {!focusMode && (() => {
               const selectedLei = leis.find(l => l.id === selectedLeiId);
               const planaltoUrl = (selectedLei as any)?.url_planalto;
               return (
-                <div className="relative z-10 px-0 sm:px-5 w-full pb-4 pt-6">
-                  <div className="flex flex-col items-center justify-center text-center gap-6 px-4 sm:px-0 mt-2 mb-2">
-                    <div className="flex flex-col items-center gap-4">
-                      {/* Brasão vazado sem bolha e maior */}
-                      <div className="w-24 h-24 shrink-0 flex items-center justify-center relative">
-                        <img src={brasaoImg} alt="Brasão da República" className="w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] relative z-10" />
+                <div className="space-y-3 px-2 sm:px-0">
+                  {/* Card compacto de identificação oficial + Ementa / Planalto */}
+                  <div className="rounded-2xl bg-[#1C1C1E] border border-white/10 p-3.5 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-black/40 border border-white/10 p-1.5">
+                        <img src={brasaoImg} alt="Brasão da República" className="w-full h-full object-contain" />
                       </div>
-                      <div className="flex-1 min-w-0 flex flex-col items-center justify-center">
-                        <h1 className="text-white font-display font-black text-[22px] sm:text-[24px] tracking-tight leading-tight drop-shadow-md text-center uppercase">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-card text-[14px] font-semibold text-white truncate leading-snug">
                           {selectedLeiNome}
-                        </h1>
-                        {selectedLei && (selectedLei as any).descricao && (
-                          <p className="text-white/70 text-[12px] font-bold tracking-[0.25em] uppercase mt-1.5 text-center drop-shadow-sm">
-                            {(selectedLei as any).descricao}
-                          </p>
-                        )}
+                        </p>
+                        <p className="font-body text-[11.5px] text-white/55 truncate mt-0.5">
+                          {(selectedLei as any)?.descricao || 'Legislação federal consolidada'}
+                          {artigos.length > 0 ? ` · ${artigos.length} artigos` : ''}
+                        </p>
                       </div>
                     </div>
-                    <div className="flex items-center justify-center w-full max-w-sm gap-2.5">
-                      <button onClick={() => setShowEmentaDialog(true)} className="flex-1 flex items-center justify-center gap-1.5 bg-[#1C1C1E]/80 border border-white/10 hover:bg-[#2C2C2E] hover:border-white/20 rounded-xl py-3 px-3 text-[11px] font-extrabold tracking-widest uppercase text-white/90 transition-all shadow-md hover:shadow-lg active:scale-95">
-                        <ScrollText className="w-4 h-4 opacity-70" />
-                        Ementa
-                      </button>
-                      <button 
-                        onClick={() => { 
-                          if (activeTab === 'cap') {
-                            setActiveTab('art');
-                          } else {
-                            setActiveTab('cap'); 
-                            setTimeout(() => { window.scrollTo({ top: 400, behavior: 'smooth' }); }, 100); 
-                          }
-                        }} 
-                        className={`flex-1 flex items-center justify-center gap-1.5 border rounded-xl py-3 px-3 text-[11px] font-extrabold tracking-widest uppercase transition-all shadow-md hover:shadow-lg active:scale-95 ${activeTab === 'cap' ? 'bg-primary text-primary-foreground border-primary/50' : 'bg-[#1C1C1E]/80 border-white/10 text-white/90 hover:bg-[#2C2C2E] hover:border-white/20'}`}
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowEmentaDialog(true)}
+                        className="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[12px] font-semibold text-white/90 active:scale-[0.98] transition-all cursor-pointer"
                       >
-                        <BookOpen className={`w-4 h-4 ${activeTab === 'cap' ? 'opacity-100' : 'opacity-70'}`} />
-                        {activeTab === 'cap' ? 'Artigos' : 'Capítulos'}
+                        <ScrollText className="w-4 h-4 text-primary" />
+                        <span>Ementa Oficial</span>
                       </button>
                       {planaltoUrl && (
-                        <a href={planaltoUrl} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 bg-[#1C1C1E]/80 border border-white/10 hover:bg-[#2C2C2E] hover:border-white/20 rounded-xl py-3 px-3 text-[11px] font-extrabold tracking-widest uppercase text-white/90 transition-all shadow-md hover:shadow-lg active:scale-95">
-                          <ExternalLink className="w-4 h-4 opacity-70" />
-                          Planalto
+                        <a
+                          href={planaltoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[12px] font-semibold text-white/90 active:scale-[0.98] transition-all"
+                        >
+                          <ExternalLink className="w-4 h-4 text-white/70" />
+                          <span>Texto no Planalto</span>
                         </a>
                       )}
                     </div>
                   </div>
+
+                  {/* Controle Segmentado Nativo: Artigos | Capítulos */}
+                  {!isDesktop && (
+                    <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#141416] border border-white/10 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('art')}
+                        className={`min-h-[44px] rounded-xl flex items-center justify-center gap-2 text-[13px] font-card font-semibold transition-all cursor-pointer ${
+                          activeTab !== 'cap'
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'text-white/65 hover:text-white'
+                        }`}
+                      >
+                        <ScrollText className="w-4 h-4" />
+                        <span>Artigos</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('cap')}
+                        className={`min-h-[44px] rounded-xl flex items-center justify-center gap-2 text-[13px] font-card font-semibold transition-all cursor-pointer ${
+                          activeTab === 'cap'
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'text-white/65 hover:text-white'
+                        }`}
+                      >
+                        <BookOpen className="w-4 h-4" />
+                        <span>Capítulos</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })()}
-
-            {/* Linha divisória fina */}
-            <div className="mx-4 sm:mx-0 py-1">
-              <div className="h-px bg-white/5 w-full rounded-full" />
-            </div>
 
             {/* Sticky floating audio search */}
           <AnimatePresence>
@@ -3162,7 +3182,7 @@ const CategoriaLegislacao = () => {
               transition={{ duration: 0.18 }}
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Voltar ao topo"
-              className="fixed bottom-[calc(6.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] right-[calc(1rem+var(--sai-right,0px))] z-40 w-12 h-12 rounded-full flex items-center justify-center bg-white/10 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] text-white active:scale-95 transition"
+              className="fixed bottom-[calc(1.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] right-[calc(1rem+var(--sai-right,0px))] z-40 w-12 h-12 rounded-full flex items-center justify-center bg-[#1C1C1E]/95 border border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-white active:scale-95 transition-transform"
             >
               <ArrowUp className="w-5 h-5" />
             </motion.button>
