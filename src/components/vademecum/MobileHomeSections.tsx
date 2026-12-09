@@ -630,7 +630,7 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   return (
     <div className="space-y-6 pt-2">
 
-      {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida + degradê vermelho→cinza→preto + Continuar onde você parou */}
+      {/* Bloco #01 — Busca First (Spotlight) com onda cinza fluida + degradê vermelho→cinza→preto */}
       <div className="relative overflow-hidden -mx-4 sm:-mx-6 -mt-10 px-4 sm:px-6 pt-12 pb-5 space-y-2.5 bg-gradient-to-b from-[#4A121C] via-[#18181B] via-65% to-transparent">
         <div className="pointer-events-none opacity-45">
           <HeroAnimatedWave themeColor="#52525B" />
@@ -651,55 +651,6 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
             Digite lei, artigo ou tema...
           </span>
         </button>
-
-        {/* Continuar onde você parou — integrado abaixo da barra de pesquisa */}
-        {ultimaLei && (() => {
-          const bgCor = getLeiColor(ultimaLei.leiId, ultimaLei.tipo);
-          const parouTexto = formatParouNoArtigo(ultimaLei.artigoNumero);
-          const leiCat = LEIS_CATALOG.find(
-            l => l.id.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
-                 l.tabela_nome?.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
-                 l.tabela_nome?.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase() ||
-                 l.id.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase()
-          );
-          const displayNome = leiCat?.nome || formatFriendlyLeiName(ultimaLei.nome) || ultimaLei.nome;
-          const base = leiCat ? leiPath(leiCat) : `/legislacao/${tipoToSlug(ultimaLei.tipo)}/${leiToSlug({ id: ultimaLei.leiId, nome: ultimaLei.nome })}`;
-          const to = ultimaLei.artigoNumero ? `${base}/${encodeURIComponent(ultimaLei.artigoNumero)}` : base;
-          const isCf = ultimaLei.leiId === 'cf' || ultimaLei.tipo?.toLowerCase().includes('constituic');
-          const IconeLei = isCf ? Landmark : (LAW_ICON_MAP[ultimaLei.leiId] || BookOpen);
-          return (
-            <button
-              type="button"
-              onClick={() => navigate(to)}
-              style={{
-                background: `linear-gradient(to right, ${bgCor}33, ${bgCor}0D)`,
-                borderColor: `${bgCor}4D`,
-              }}
-              className="relative z-10 w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.55)] text-left hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <div className="min-w-0 flex-1 flex items-center gap-3">
-                <div
-                  className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
-                  style={{
-                    backgroundColor: `${bgCor}26`,
-                    borderColor: `${bgCor}55`,
-                  }}
-                >
-                  <IconeLei className="w-4 h-4 text-white drop-shadow-sm" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-body text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] leading-none mb-1 text-white/75 drop-shadow-sm">
-                    Continuar onde você parou
-                  </p>
-                  <p className="font-serif italic text-[14px] sm:text-[16px] font-semibold text-white truncate leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]">
-                    {displayNome}
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-white/85 shrink-0 drop-shadow-sm" />
-            </button>
-          );
-        })()}
       </div>
 
       {/* Bloco #09 — Mais Acessados (4x2) */}
