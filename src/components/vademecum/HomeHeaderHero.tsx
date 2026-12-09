@@ -206,7 +206,7 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
 
         {/* Botões de Notificação e Menu flutuantes no topo direito */}
         <header className="absolute top-0 right-0 left-0 z-20 pt-[calc(0.75rem+var(--sai-top,var(--sai-top)))] md:pt-[calc(1rem+var(--sai-top,var(--sai-top)))] lg:pt-[calc(1.5rem+var(--sai-top,var(--sai-top)))] pointer-events-none">
-          <div className="pointer-events-auto px-4 pb-2 pt-2 flex flex-col items-end gap-2.5">
+          <div className="pointer-events-auto px-4 pb-2 pt-2 flex justify-end">
             <button
               onClick={handleOpenMenu}
               aria-label="Abrir menu"
@@ -214,20 +214,22 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
             >
               <MenuIcon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
             </button>
-            <button
-              onClick={() => setNotifOpen(true)}
-              aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
-              className="grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95 relative"
-            >
-              <Bell className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center border border-neutral-900 shadow">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </button>
           </div>
         </header>
+
+        {/* Botão de Notificação alinhado na parte de baixo do painel */}
+        <button
+          onClick={() => setNotifOpen(true)}
+          aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
+          className="absolute bottom-6 right-4 z-20 grid w-11 h-11 sm:w-12 sm:h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/80 border border-[#ff4d6d]/30 text-white backdrop-blur-md shadow-lg transition-colors hover:bg-[#690718]/90 active:scale-95"
+        >
+          <Bell className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.2} />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center border border-neutral-900 shadow">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
+        </button>
 
         {/* Conteúdo: Logo e Marca à esquerda */}
         <div className="relative z-10 pt-8 sm:pt-10 pb-6 flex-1 flex flex-col justify-start min-h-[100px]">
