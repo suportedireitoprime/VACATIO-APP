@@ -376,114 +376,108 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
 
   return (
     <>
-      {/* Bottom bar — visível em celular e tablet (< lg) ou sempre quando forceVisible. */}
+      {/* Bottom bar flutuante (Floating Pill Dock) — visível em celular e tablet (< lg) ou sempre quando forceVisible. */}
       <nav
         aria-label="Navegação principal"
         role="navigation"
         data-bottom-nav
-        className={`fixed bottom-0 left-0 right-0 z-50 ${
+        className={`fixed bottom-[calc(0.85rem+var(--sai-bottom,0px))] left-3 right-3 mx-auto max-w-[440px] z-50 ${
           forceVisible ? "" : "lg:hidden"
-        } border-t border-white/10 bg-[#1C1C1E] backdrop-blur-md rounded-t-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.6),0_-2px_10px_rgba(0,0,0,0.4)] pb-[var(--sai-bottom,0px)] md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[480px] md:max-w-[90vw] md:rounded-full md:border md:border-white/15 md:pb-0 md:shadow-[0_16px_40px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-300 ease-out ${
+        } rounded-full border border-white/15 bg-[#161618]/92 backdrop-blur-2xl shadow-[0_14px_40px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.06)] transition-all duration-300 ease-out ${
           hideNav
-            ? "translate-y-[140%] opacity-0 pointer-events-none"
+            ? "translate-y-[150%] opacity-0 pointer-events-none"
             : "translate-y-0 opacity-100"
         }`}
       >
-        {/* Degradê escuro subindo do rodapé para dar profundidade */}
-        <div
-          aria-hidden="true"
-          className="absolute bottom-full left-0 right-0 h-20 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none md:hidden"
-        />
-        <div className="relative z-10 grid grid-cols-5 items-end px-1 pt-3.5 pb-3.5 md:pt-2 md:pb-2 max-w-lg mx-auto">
-          {/* Favoritos */}
-          <button
-            onClick={() => {
-              haptic.selection();
-              navigate("/pessoal/leis");
-            }}
-            data-track="bottom_nav_click"
-            data-track-destino="favoritos"
-            className={`flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative ${
-              path.startsWith("/pessoal/leis")
-                ? "text-white"
-                : "text-white/80 hover:text-white"
-            }`}
-            aria-label="Favoritos"
-          >
-            <Heart
-              className={`w-7 h-7 sm:w-8 sm:h-8 transition-transform ${
-                path.startsWith("/pessoal/leis")
-                  ? "scale-110 drop-shadow-md"
-                  : "drop-shadow-sm"
-              }`}
-              strokeWidth={1.5}
-            />
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center drop-shadow-sm">
-              Favoritos
-            </span>
-          </button>
+        <div className="relative z-10 grid grid-cols-5 items-center px-1.5 py-1.5">
+          {/* 1. Leis */}
+          {(() => {
+            const active = path === "/" || path.startsWith("/legislacao");
+            return (
+              <button
+                onClick={() => {
+                  haptic.selection();
+                  navigate("/");
+                }}
+                data-track="bottom_nav_click"
+                data-track-destino="leis"
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                  active
+                    ? "bg-primary/20 text-primary"
+                    : "text-white/75 hover:text-white"
+                }`}
+                aria-label="Leis"
+              >
+                <Scale
+                  className={`w-5 h-5 transition-transform ${active ? "scale-105" : ""}`}
+                  strokeWidth={active ? 2.2 : 1.7}
+                />
+                <span className={`font-body text-[10.5px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                  Leis
+                </span>
+              </button>
+            );
+          })()}
 
-          {/* Grifos */}
-          <button
-            onClick={() => {
-              haptic.selection();
-              navigate("/pessoal/grifos");
-            }}
-            data-track="bottom_nav_click"
-            data-track-destino="grifos"
-            className={`flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative ${
-              path.startsWith("/pessoal/grifos")
-                ? "text-white"
-                : "text-white/80 hover:text-white"
-            }`}
-            aria-label="Grifos"
-          >
-            <Highlighter
-              className={`w-7 h-7 sm:w-8 sm:h-8 transition-transform ${
-                path.startsWith("/pessoal/grifos")
-                  ? "scale-110 drop-shadow-md"
-                  : "drop-shadow-sm"
-              }`}
-              strokeWidth={1.5}
-            />
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center drop-shadow-sm">
-              Grifos
-            </span>
-          </button>
+          {/* 2. Biblioteca */}
+          {(() => {
+            const active = path.startsWith("/biblioteca");
+            return (
+              <button
+                onClick={() => {
+                  haptic.selection();
+                  navigate("/biblioteca");
+                }}
+                data-track="bottom_nav_click"
+                data-track-destino="biblioteca"
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                  active
+                    ? "bg-primary/20 text-primary"
+                    : "text-white/75 hover:text-white"
+                }`}
+                aria-label="Biblioteca"
+              >
+                <Library
+                  className={`w-5 h-5 transition-transform ${active ? "scale-105" : ""}`}
+                  strokeWidth={active ? 2.2 : 1.7}
+                />
+                <span className={`font-body text-[10.5px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                  Biblioteca
+                </span>
+              </button>
+            );
+          })()}
 
-          {/* Pesquisar (FAB centralizado — botão projetado para fora como no ArtigoBottomSheet) */}
-          <button
-            onPointerDown={(e) => {
-              if (e.button === 0) {
-                haptic.light();
-                setSearchOpen(true);
-              }
-            }}
-            onClick={() => {
-              setSearchOpen(true);
-            }}
-            data-track="bottom_nav_click"
-            data-track-destino="pesquisar"
-            className="relative z-[80] flex flex-col items-center justify-end gap-1.5 -mt-11 md:-mt-8 min-h-[6.25rem] md:min-h-[5.5rem] min-w-[5.75rem] touch-manipulation select-none"
-            aria-label="Pesquisar"
-          >
-            <span
-              className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 md:w-16 md:h-16 rounded-full flex items-center justify-center overflow-hidden bg-primary shadow-[0_8px_30px_rgba(0,0,0,0.6)] ring-1 ring-black/5 transition-transform fab-search-shine active:scale-95 ${
-                searchOpen ? "scale-105" : ""
-              }`}
-            >
-              <Search
-                className="relative z-10 w-8 h-8 sm:w-9 sm:h-9 text-primary-foreground drop-shadow-sm"
-                aria-hidden="true"
-                strokeWidth={1.5}
-              />
-            </span>
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center text-white drop-shadow-sm truncate px-0.5">
-              Pesquisar
-            </span>
-          </button>
+          {/* 3. Em áudio */}
+          {(() => {
+            const active = path.startsWith("/audio");
+            return (
+              <button
+                onClick={() => {
+                  haptic.selection();
+                  navigate("/audio-leis");
+                }}
+                data-track="bottom_nav_click"
+                data-track-destino="em-audio"
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                  active
+                    ? "bg-primary/20 text-primary"
+                    : "text-white/75 hover:text-white"
+                }`}
+                aria-label="Em áudio"
+              >
+                <Headphones
+                  className={`w-5 h-5 transition-transform ${active ? "scale-105" : ""}`}
+                  strokeWidth={active ? 2.2 : 1.7}
+                />
+                <span className={`font-body text-[10.5px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                  Em áudio
+                </span>
+              </button>
+            );
+          })()}
 
-          {/* Chat */}
+          {/* 4. Chat */}
           <button
             onClick={() => {
               haptic.selection();
@@ -491,45 +485,43 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             }}
             data-track="bottom_nav_click"
             data-track-destino="chat"
-            className={`flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative text-white/80 hover:text-white`}
+            className="flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 text-white/75 hover:text-white"
             aria-label="Chat"
           >
-            <MessageCircle
-              className={`w-7 h-7 sm:w-8 sm:h-8 transition-transform drop-shadow-sm`}
-              strokeWidth={1.5}
-            />
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center drop-shadow-sm">
+            <MessageCircle className="w-5 h-5" strokeWidth={1.7} />
+            <span className="font-body text-[10.5px] font-medium leading-none truncate">
               Chat
             </span>
           </button>
 
-          {/* Ferramentas */}
-          <button
-            onClick={() => {
-              haptic.selection();
-              navigate("/ferramentas");
-            }}
-            data-track="bottom_nav_click"
-            data-track-destino="ferramentas"
-            className={`flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative ${
-              path.startsWith("/ferramentas")
-                ? "text-white"
-                : "text-white/80 hover:text-white"
-            }`}
-            aria-label="Ferramentas"
-          >
-            <Gavel
-              className={`w-7 h-7 sm:w-8 sm:h-8 transition-transform ${
-                path.startsWith("/ferramentas")
-                  ? "scale-110 drop-shadow-md"
-                  : "drop-shadow-sm"
-              }`}
-              strokeWidth={1.5}
-            />
-            <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center drop-shadow-sm">
-              Ferramentas
-            </span>
-          </button>
+          {/* 5. Ferramentas */}
+          {(() => {
+            const active = path.startsWith("/ferramentas");
+            return (
+              <button
+                onClick={() => {
+                  haptic.selection();
+                  navigate("/ferramentas");
+                }}
+                data-track="bottom_nav_click"
+                data-track-destino="ferramentas"
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-full transition-all duration-200 active:scale-95 ${
+                  active
+                    ? "bg-primary/20 text-primary"
+                    : "text-white/75 hover:text-white"
+                }`}
+                aria-label="Ferramentas"
+              >
+                <Wrench
+                  className={`w-5 h-5 transition-transform ${active ? "scale-105" : ""}`}
+                  strokeWidth={active ? 2.2 : 1.7}
+                />
+                <span className={`font-body text-[10.5px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                  Ferramentas
+                </span>
+              </button>
+            );
+          })()}
         </div>
       </nav>
 

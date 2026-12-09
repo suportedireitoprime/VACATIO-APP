@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Menu as MenuIcon, Layers, Clock, Eye, Lightbulb, ScrollText, Quote } from 'lucide-react';
+import { Bell, Menu as MenuIcon, Layers, Clock, Eye, Lightbulb, ScrollText, Quote, Search, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileSummary } from '@/hooks/useProfileSummary';
 import heroEstudanteImg from '@/assets/covers/hero-advogados-tribunal.webp';
 import HeroAnimatedWave from './HeroAnimatedWave';
 import HomeBrandBanner from './HomeBrandBanner';
-import HomeActionShortcuts from './HomeActionShortcuts';
 
 import NotificationsSheet, { useUnreadNotifCount } from './NotificationsSheet';
 import SearchOverlay from './SearchOverlay';
@@ -137,12 +136,27 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
           <HomeBrandBanner perfilLabel={perfilLabel} />
         </div>
 
-        {/* Atalhos Rápidos: Me Explique, Anotações, Grifos, Favoritos */}
-        <div className="relative z-10 px-3 sm:px-5 pt-2 pb-2">
-          <HomeActionShortcuts />
+        {/* Barra de Pesquisa Elegante em Vermelho Chamativo */}
+        <div className="relative z-10 px-3 sm:px-5 pt-2 pb-3">
+          <button
+            type="button"
+            onClick={() => (onOpenSearch ? onOpenSearch() : setSearchOpen(true))}
+            aria-label="Pesquisar leis, artigos e súmulas"
+            className="group relative w-full h-[56px] mx-auto flex items-center justify-between gap-3 px-4 rounded-full bg-gradient-to-r from-[#E61942] via-[#F22C55] to-[#C81136] border border-white/25 shadow-[0_10px_28px_rgba(230,25,66,0.48),inset_0_1px_0_rgba(255,255,255,0.3)] hover:brightness-105 active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0">
+                <Search className="w-4.5 h-4.5 text-white" strokeWidth={2.4} />
+              </span>
+              <span className="font-body text-[14px] sm:text-[15px] font-medium text-white/95 truncate tracking-[-0.01em]">
+                Pesquisar leis, artigos, súmulas...
+              </span>
+            </div>
+            <span className="w-8 h-8 rounded-full bg-black/20 border border-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight className="w-4 h-4 text-white" strokeWidth={2.2} />
+            </span>
+          </button>
         </div>
-
-        {/* Barra de Pesquisa removida daqui e movida para o BottomNav */}
       </div>
 
       <Suspense fallback={null}>
