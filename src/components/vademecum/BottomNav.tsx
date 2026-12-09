@@ -34,7 +34,6 @@ import {
   AlarmClock,
   Shield,
   Camera,
-  Wrench,
   Highlighter,
   Heart,
   Feather,
@@ -512,7 +511,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }`}
                 aria-label="Ferramentas"
               >
-                <Wrench
+                <Gavel
                   className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
                   strokeWidth={active ? 2.2 : 1.7}
                 />
