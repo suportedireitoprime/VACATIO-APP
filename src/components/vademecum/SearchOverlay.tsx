@@ -506,9 +506,9 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
               {/* Lista completa no modo Número após clicar em "Pesquisar" */}
               {inputMode === 'numero' && hasQuery && numericSubmitted && (
-                <div className="absolute inset-0 overflow-y-auto px-3 pb-4 pt-3 z-10 bg-[#050507]/90">
-                  <div className="max-w-xl mx-auto w-full space-y-2">
-                    <div className="flex items-center justify-between gap-2 px-1 pb-2">
+                <div className="absolute inset-0 overflow-y-auto px-3 pb-4 pt-3 z-10 bg-[#050507]/92">
+                  <div className="max-w-xl mx-auto w-full space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 px-1">
                       <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">
                         <span className="text-white font-black">Art. {formattedNumber}</span> — {artigoLeis.length} leis
                       </p>
@@ -525,28 +525,65 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                         <span>Outro número</span>
                       </button>
                     </div>
-                    {artigoLeis.map((lei) => (
-                      <button
-                        key={lei.id}
-                        type="button"
-                        onClick={() => openArtigoInLei(lei)}
-                        className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#121215]/95 border border-white/10 hover:border-primary/40 text-left active:scale-[0.99] transition-transform cursor-pointer"
-                      >
-                        <LeiIcon lei={lei} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline gap-2 min-w-0">
-                            <span className="font-display font-black text-[15px] text-primary shrink-0">
-                              Art. {formattedNumber}
-                            </span>
-                            <span className="font-card font-semibold text-[14.5px] text-white truncate">
-                              {lei.nome}
-                            </span>
-                          </div>
-                          <p className="text-xs text-white/55 truncate mt-0.5">{lei.descricao}</p>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
-                      </button>
-                    ))}
+
+                    {/* Menu de alternância por categoria */}
+                    <div className="flex items-center gap-1.5 p-1 rounded-full bg-[#121215] border border-white/10 overflow-x-auto hide-scrollbar">
+                      {[
+                        { id: 'todos', label: 'Todos' },
+                        { id: 'constituicao', label: 'Constituição' },
+                        { id: 'codigo', label: 'Códigos' },
+                        { id: 'estatuto', label: 'Estatutos' },
+                        { id: 'lei-especial', label: 'Leis Especiais' },
+                        { id: 'previdenciario', label: 'Previdenciário' },
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            haptic.selection();
+                            setMode(tab.id as SearchMode);
+                          }}
+                          className={`shrink-0 px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-wide font-bold transition-colors cursor-pointer ${
+                            mode === tab.id
+                              ? 'bg-primary text-primary-foreground shadow-sm'
+                              : 'text-white/70 hover:text-white hover:bg-white/5'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {artigoLeis.length === 0 ? (
+                      <p className="text-center text-sm text-white/55 py-10">
+                        Nenhuma lei nesta categoria
+                      </p>
+                    ) : (
+                      <div className="space-y-2 pt-0.5">
+                        {artigoLeis.map((lei) => (
+                          <button
+                            key={lei.id}
+                            type="button"
+                            onClick={() => openArtigoInLei(lei)}
+                            className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#141417] border border-white/10 hover:border-primary/45 text-left active:scale-[0.99] transition-transform cursor-pointer shadow-sm"
+                          >
+                            <LeiIcon lei={lei} />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="px-2 py-0.5 rounded-md bg-primary/15 border border-primary/30 font-display font-black text-[12px] text-primary shrink-0">
+                                  Art. {formattedNumber}
+                                </span>
+                                <span className="font-card font-bold text-[14.5px] text-white truncate">
+                                  {lei.nome}
+                                </span>
+                              </div>
+                              <p className="text-xs text-white/55 truncate mt-1">{lei.descricao}</p>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
