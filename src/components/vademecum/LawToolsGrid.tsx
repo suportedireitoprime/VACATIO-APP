@@ -40,8 +40,6 @@ const LAW_TOOLS: readonly ToolItem[] = [
   { key: 'licoes', label: 'Lições', icon: Pencil, cor: '#38BDF8' },
   { key: 'flashcards', label: 'Flashcards', icon: Layers, cor: '#10B981' },
   { key: 'questoes', label: 'Questões', icon: Target, cor: '#F59E0B' },
-  { key: 'favoritos', label: 'Favoritos', icon: Heart, cor: '#E11D48' },
-  { key: 'anotacoes', label: 'Anotações', icon: StickyNote, cor: '#8B5CF6' },
   { key: 'mapas', label: 'Mapas', icon: Brain, cor: '#06B6D4' },
   { key: 'resumos', label: 'Resumos', icon: FileText, cor: '#3B82F6' },
 ] as const;
