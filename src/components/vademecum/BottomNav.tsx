@@ -389,14 +389,14 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
         }`}
       >
         <div className="relative z-10 grid grid-cols-5 items-center px-2 py-2.5">
-          {/* 1. Feed (Notícias Jurídicas) */}
+          {/* 1. Feed (Notícias Jurídicas + Posts Resumidos) */}
           {(() => {
-            const active = path.startsWith("/noticias");
+            const active = path.startsWith("/feed") || path.startsWith("/noticias");
             return (
               <button
                 onClick={() => {
                   haptic.selection();
-                  navigate("/noticias");
+                  navigate("/feed");
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="feed"
