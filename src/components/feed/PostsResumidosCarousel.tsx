@@ -17,7 +17,7 @@ const BUILTIN_POSTS: PostResumido[] = [
     capa_url: '/images/biblioteca-hero-philosopher.jpg',
     slides: [],
     total_slides: 10,
-    html_url: '/posts/aristoteles.html',
+    html_url: '/posts/aristoteles.html?v=3',
   },
 ];
 
