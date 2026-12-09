@@ -26,6 +26,7 @@ import { useBuscaConteudo, type ConteudoTipo } from '@/hooks/useBuscaConteudo';
 import CategoriaFiltroBar, { type CategoriaKey } from './CategoriaFiltroBar';
 import ResultadoConteudoCard from './ResultadoConteudoCard';
 import ConteudoBusca from './ConteudoBusca';
+import HomeAmbientGlow from './home/HomeAmbientGlow';
 
 // Mapa de ícones temáticos por lei.id
 const LEI_ICON_MAP: Record<string, LucideIcon> = {
@@ -276,36 +277,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
         >
           {/* Header estilizado com mesma paleta carmesim e animação do painel principal */}
           <div className="relative overflow-hidden bg-gradient-to-b from-[#1f0207] via-[#4a0512] to-[#7a071c] px-4 pb-4 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] shrink-0 shadow-xl">
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#e61942]/45 via-[#870a20]/20 to-transparent" />
-              <motion.div
-                animate={{ opacity: [0.55, 0.95, 0.55], scaleX: [0.96, 1.04, 0.96] }}
-                transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-x-6 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#ff4d6d] to-transparent shadow-[0_0_18px_4px_rgba(230,25,66,0.75)]"
-              />
-              {[
-                { left: '16%', size: 3, delay: 0, dur: 3.8, color: '#fda4af' },
-                { left: '38%', size: 2.5, delay: 0.8, dur: 4.2, color: '#fbbf24' },
-                { left: '62%', size: 3, delay: 0.4, dur: 4.0, color: '#fb7185' },
-                { left: '84%', size: 2.5, delay: 1.3, dur: 4.4, color: '#fde68a' },
-              ].map((p, idx) => (
-                <motion.span
-                  key={idx}
-                  initial={{ y: 12, opacity: 0 }}
-                  animate={{ y: [-2, -72], opacity: [0, 0.9, 0] }}
-                  transition={{ duration: p.dur, delay: p.delay, repeat: Infinity, ease: 'easeOut' }}
-                  style={{
-                    left: p.left,
-                    bottom: '4px',
-                    width: p.size,
-                    height: p.size,
-                    backgroundColor: p.color,
-                    boxShadow: `0 0 8px 2px ${p.color}`,
-                  }}
-                  className="absolute rounded-full"
-                />
-              ))}
-            </div>
+            <HomeAmbientGlow variant="crimson" compact className="z-0" />
             <div className="relative z-10 flex items-center justify-center pt-1 pb-3">
               <div className="w-10 h-1.5 rounded-full bg-white/30" />
             </div>

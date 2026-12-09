@@ -1,0 +1,60 @@
+import {
+  BookMarked,
+  BookOpen,
+  Clock,
+  FileCheck,
+  FileText,
+  Gavel,
+  GraduationCap,
+  Landmark,
+  Scale,
+  ScrollText,
+  Sparkles,
+  Stamp,
+  type LucideIcon,
+} from 'lucide-react';
+
+export interface MaisAcessadoItem {
+  sigla: string;
+  area: string;
+  cor: string;
+  to: string;
+}
+
+export interface CatalogoItem {
+  nome: string;
+  to: string;
+  icon: LucideIcon;
+  color: string;
+}
+
+export const MAIS_ACESSADOS_ITEMS: readonly MaisAcessadoItem[] = [
+  { sigla: 'CF/88', area: 'Constitucional', cor: '#10B981', to: '/legislacao/constituicao/constituicao-federal' },
+  { sigla: 'CPC', area: 'Proc. Civil', cor: '#2563EB', to: '/legislacao/codigo/codigo-de-processo-civil' },
+  { sigla: 'CC', area: 'Civil', cor: '#3B82F6', to: '/legislacao/codigo/codigo-civil' },
+  { sigla: 'CP', area: 'Penal', cor: '#DC2626', to: '/legislacao/codigo/codigo-penal' },
+  { sigla: 'CLT', area: 'Trabalho', cor: '#0D9488', to: '/legislacao/codigo/clt' },
+  { sigla: 'CPP', area: 'Proc. Penal', cor: '#E11D48', to: '/legislacao/codigo/codigo-de-processo-penal' },
+  { sigla: 'CTN', area: 'Tributário', cor: '#D97706', to: '/legislacao/codigo/codigo-tributario-nacional' },
+  { sigla: 'CDC', area: 'Consumidor', cor: '#0284C7', to: '/legislacao/codigo/codigo-de-defesa-do-consumidor' },
+] as const;
+
+export const CATALOGO_ITEMS: readonly CatalogoItem[] = [
+  { nome: 'Constituição', to: '/legislacao/constituicao', icon: Landmark, color: '#10B981' },
+  { nome: 'Códigos', to: '/legislacao/codigo', icon: BookOpen, color: '#3B82F6' },
+  { nome: 'Estatutos', to: '/legislacao/estatuto', icon: ScrollText, color: '#F59E0B' },
+  { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial', icon: Gavel, color: '#EF4444' },
+  { nome: 'Súmulas', to: '/jurisprudencia', icon: Scale, color: '#8B5CF6' },
+  { nome: 'OAB', to: '/legislacao/oab', icon: GraduationCap, color: '#EC4899' },
+  { nome: 'Ordinárias', to: '/legislacao/lei-ordinaria', icon: FileText, color: '#06B6D4' },
+  { nome: 'Complementares', to: '/legislacao/lei-complementar', icon: BookMarked, color: '#6366F1' },
+  { nome: 'Decretos', to: '/legislacao/decreto', icon: Stamp, color: '#14B8A6' },
+  { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei', icon: FileCheck, color: '#F97316' },
+  { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria', icon: Clock, color: '#A855F7' },
+  { nome: 'Leis Especiais', to: '/legislacao/lei-especial', icon: Sparkles, color: '#E11D48' },
+] as const;
+
+export const CATALOGO_PAGES: readonly [readonly CatalogoItem[], readonly CatalogoItem[]] = [
+  CATALOGO_ITEMS.slice(0, 6),
+  CATALOGO_ITEMS.slice(6, 12),
+];

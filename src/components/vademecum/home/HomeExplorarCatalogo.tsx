@@ -1,0 +1,161 @@
+import { memo, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { ChevronRight, X } from 'lucide-react';
+import { CATALOGO_ITEMS, CATALOGO_PAGES } from './homeConstants';
+
+const HomeExplorarCatalogo = () => {
+  const navigate = useNavigate();
+  const [catalogoPage, setCatalogoPage] = useState<0 | 1>(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  // Bloqueia scroll do fundo e permite fechar com Escape enquanto o sheet estiver aberto
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    const prevTouch = document.body.style.touchAction;
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSheetOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.touchAction = prevTouch;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [sheetOpen]);
+
+  return (
+    <section aria-labelledby="home-explorar-catalogo-heading" className="space-y-4">
+      <div className="flex items-center justify-between px-1">
+        <h3
+          id="home-explorar-catalogo-heading"
+          className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2"
+        >
+          <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
+          <span className="truncate">Explorar Catálogo</span>
+        </h3>
+        <button
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+        >
+          Ver todos
+        </button>
+      </div>
+
+      <div
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const page = el.scrollLeft > el.clientWidth * 0.4 ? 1 : 0;
+          if (page !== catalogoPage) setCatalogoPage(page);
+        }}
+        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3"
+      >
+        {CATALOGO_PAGES.map((pagina, pIdx) => (
+          <div key={pIdx} className="w-full shrink-0 snap-start grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {pagina.map((c) => (
+              <button
+                key={c.nome}
+                type="button"
+                onClick={() => navigate(c.to)}
+                className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[13.5px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+              >
+                <span className="truncate">{c.nome}</span>
+                <ChevronRight className="w-3.5 h-3.5 text-white/40 shrink-0" />
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center justify-center gap-1.5 pt-0.5" aria-hidden="true">
+        {[0, 1].map((idx) => (
+          <span
+            key={idx}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              catalogoPage === idx ? 'w-5 bg-primary' : 'w-1.5 bg-white/30'
+            }`}
+          />
+        ))}
+      </div>
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {sheetOpen && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Explorar Catálogo"
+                className="fixed inset-0 z-[999] flex items-end justify-center"
+              >
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setSheetOpen(false)}
+                  className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+                />
+                <motion.div
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                  className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#18181B] border-t border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] max-h-[90vh] flex flex-col shadow-2xl"
+                >
+                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
+                  <div className="flex items-center justify-between mb-4 shrink-0">
+                    <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                      <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
+                      <span>Explorar Catálogo</span>
+                    </h3>
+                    <button
+                      type="button"
+                      aria-label="Fechar catálogo"
+                      onClick={() => setSheetOpen(false)}
+                      className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="overflow-y-auto space-y-2 pr-1">
+                    {CATALOGO_ITEMS.map((c) => {
+                      const Icone = c.icon;
+                      return (
+                        <button
+                          key={c.nome}
+                          type="button"
+                          onClick={() => {
+                            setSheetOpen(false);
+                            navigate(c.to);
+                          }}
+                          className="w-full px-4 py-3.5 rounded-2xl bg-[#222226] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#2A2A2F] active:scale-[0.98] transition-all cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <Icone className="w-6 h-6 shrink-0" style={{ color: c.color }} />
+                            <span className="truncate">{c.nome}</span>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-white/45 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+    </section>
+  );
+};
+
+export default memo(HomeExplorarCatalogo);
