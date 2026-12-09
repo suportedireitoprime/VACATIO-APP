@@ -74,8 +74,8 @@ const FeedPosts = () => {
   };
 
   return (
-    <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-[calc(3rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
-      <header className="sticky top-0 z-40 bg-[#0B0B0D]/90 backdrop-blur-md border-b border-white/10 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3">
+    <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pt-[calc(4.75rem+var(--sai-top,0px))] pb-[calc(3rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
+      <header className="fixed top-0 inset-x-0 z-40 bg-[#0B0B0D]/95 backdrop-blur-md border-b border-white/10 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3">
         <div className="max-w-3xl mx-auto flex items-center gap-3">
           <button
             type="button"
