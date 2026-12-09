@@ -58,3 +58,27 @@ export const CATALOGO_PAGES: readonly [readonly CatalogoItem[], readonly Catalog
   CATALOGO_ITEMS.slice(0, 6),
   CATALOGO_ITEMS.slice(6, 12),
 ];
+
+/** 20 títulos do bloco de busca da Home — um diferente a cada abertura do app */
+export const HOME_SEARCH_TITLES: readonly string[] = [
+  'Tudo do Direito, em segundos',
+  'Encontre suas leis em segundos',
+  'A lei certa, na hora certa',
+  'Sua biblioteca jurídica, sempre à mão',
+  'Do artigo ao precedente, sem rodeios',
+  'Pesquise leis, artigos e temas',
+  'O que você precisa saber hoje?',
+  'Direito ao alcance de um toque',
+  'Busque, leia, domine',
+  'Todo o ordenamento em um só lugar',
+  'Qual lei você procura agora?',
+  'Do código à súmula, rapidinho',
+  'Estude e consulte sem perder tempo',
+  'Seu atalho para qualquer norma',
+  'Conhecimento jurídico em segundos',
+  'Pergunte à lei, encontre a resposta',
+  'Leis atualizadas, busca instantânea',
+  'Aprofunde-se no que importa',
+  'Consulta rápida para quem vive o Direito',
+  'Digite e encontre: simples assim',
+];
