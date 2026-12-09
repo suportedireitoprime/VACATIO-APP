@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useMemo, memo } from 'react';
-import { Search } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
