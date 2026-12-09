@@ -1,6 +1,7 @@
 import { memo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Layers } from 'lucide-react';
+import { ChevronRight, Layers } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativeHaptics';
 import filosofosData from '@/data/posts/filosofosPosts.json';
@@ -25,6 +26,7 @@ const BUILTIN_POSTS: PostResumido[] = (filosofosData as any[]).map((f) => ({
  * Carrossel destacado de "Posts Resumidos" exibindo a primeira imagem de cada post.
  */
 const PostsResumidosCarousel = ({ onSelectPost }: PostsResumidosCarouselProps) => {
+  const navigate = useNavigate();
   const { data: remotePosts = [], isLoading } = useQuery({
     queryKey: ['posts-resumidos'],
     staleTime: 10 * 60 * 1000,
@@ -42,16 +44,29 @@ const PostsResumidosCarousel = ({ onSelectPost }: PostsResumidosCarouselProps) =
 
   return (
     <section className="pt-2 pb-4">
-      <div className="px-4 sm:px-6 mb-3">
-        <div className="flex items-center gap-2.5">
-          <span className="w-[3px] h-5 rounded-full bg-primary shrink-0" aria-hidden="true" />
-          <h2 className="font-display text-lg sm:text-xl font-black uppercase tracking-wide text-white leading-none">
-            Posts Resumidos
-          </h2>
+      <div className="px-4 sm:px-6 mb-3 flex items-center justify-between gap-2">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <span className="w-[3px] h-5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+            <h2 className="font-display text-lg sm:text-xl font-black uppercase tracking-wide text-white leading-none">
+              Posts Resumidos
+            </h2>
+          </div>
+          <p className="font-body text-xs text-white/55 mt-1 pl-3.5">
+            Toque para passar os slides estilo carrossel
+          </p>
         </div>
-        <p className="font-body text-xs text-white/55 mt-1 pl-3.5">
-          Toque para passar os slides estilo carrossel
-        </p>
+        <button
+          type="button"
+          onClick={() => {
+            haptic.selection();
+            navigate('/feed/posts');
+          }}
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-white active:scale-95 transition-transform cursor-pointer shrink-0"
+        >
+          <span>Ver todos</span>
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {isLoading ? (
