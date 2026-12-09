@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Menu as MenuIcon, Monitor, Newspaper } from 'lucide-react';
+import { Bell, Heart, Menu as MenuIcon, Monitor } from 'lucide-react';
 import { useProfileSummary } from '@/hooks/useProfileSummary';
 import HomeBrandBanner from './HomeBrandBanner';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
@@ -141,7 +141,7 @@ const HomeHeaderHero = ({
             aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
             className="relative grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/30 text-white shadow-lg transition-transform hover:bg-[#690718] active:scale-95 cursor-pointer"
           >
-            <Bell className="w-5 h-5" strokeWidth={2.2} />
+            <Bell className="w-6 h-6" strokeWidth={2.2} />
             {unreadCount > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center border border-neutral-900 shadow">
                 {unreadCount > 99 ? '99+' : unreadCount}
@@ -151,12 +151,12 @@ const HomeHeaderHero = ({
 
           <button
             type="button"
-            onClick={() => navigate('/noticias')}
-            title="Notícias Jurídicas"
-            aria-label="Notícias Jurídicas"
+            onClick={() => navigate('/favoritos')}
+            title="Favoritos"
+            aria-label="Favoritos"
             className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/30 text-white shadow-lg transition-transform hover:bg-[#690718] active:scale-95 cursor-pointer"
           >
-            <Newspaper className="w-5 h-5" strokeWidth={2.2} />
+            <Heart className="w-6 h-6" strokeWidth={2.2} />
           </button>
 
           <button
@@ -166,7 +166,7 @@ const HomeHeaderHero = ({
             aria-label="Versão para Computador"
             className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/30 text-white shadow-lg transition-transform hover:bg-[#690718] active:scale-95 cursor-pointer"
           >
-            <Monitor className="w-5 h-5" strokeWidth={2.2} />
+            <Monitor className="w-6 h-6" strokeWidth={2.2} />
           </button>
         </div>
 
