@@ -10,8 +10,8 @@ import HomeBrandBanner from './HomeBrandBanner';
 import NotificationsSheet, { useUnreadNotifCount } from './NotificationsSheet';
 import SearchOverlay from './SearchOverlay';
 import RecentesOverlay from './RecentesOverlay';
-import { pushRecente } from '@/lib/leisRecentes';
-import { leiToSlug, tipoToSlug } from '@/lib/legislacaoSlugs';
+import { pushRecente, getRecentes, LEIS_RECENTES_EVENT, formatFriendlyLeiName } from '@/lib/leisRecentes';
+import { leiToSlug, tipoToSlug, leiPath } from '@/lib/legislacaoSlugs';
 import { prefetchHeroRoutesIdle } from '@/lib/routePrefetch';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { useHomeCuriosidades } from '@/hooks/useHomeCuriosidades';
@@ -72,6 +72,12 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
       setSearchOpen(true);
     }
   };
+
+  useEffect(() => {
+    const onOpen = () => handleOpenSearch();
+    window.addEventListener('vacatio:open-search', onOpen);
+    return () => window.removeEventListener('vacatio:open-search', onOpen);
+  }, []);
 
   return (
     <>
@@ -136,26 +142,41 @@ const HomeHeaderHero = ({ onSearchOpenChange, onOpenMenu, onOpenSearch }: HomeHe
           <HomeBrandBanner perfilLabel={perfilLabel} />
         </div>
 
-        {/* Barra de Pesquisa Elegante na cor cinza do rodapé (#1C1C1E) */}
+        {/* Continuar Leitura dentro do painel */}
         <div className="relative z-10 px-3 sm:px-5 pt-2 pb-3">
-          <button
-            type="button"
-            onClick={() => (onOpenSearch ? onOpenSearch() : setSearchOpen(true))}
-            aria-label="Pesquisar leis, artigos e súmulas"
-            className="group relative w-full h-[56px] mx-auto flex items-center justify-between gap-3 px-4 rounded-full bg-[#1C1C1E] border border-white/15 shadow-[0_10px_28px_rgba(0,0,0,0.55)] hover:bg-[#252528] active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
-                <Search className="w-4.5 h-4.5 text-primary-foreground" strokeWidth={2.4} />
-              </span>
-              <span className="font-body text-[14px] sm:text-[15px] font-medium text-white/90 truncate tracking-[-0.01em]">
-                Pesquisar leis, artigos, súmulas...
-              </span>
-            </div>
-            <span className="w-8 h-8 rounded-full bg-white/10 border border-white/10 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-              <ArrowRight className="w-4 h-4 text-white/80" strokeWidth={2.2} />
-            </span>
-          </button>
+          {(() => {
+            const ultima = getRecentes()[0];
+            if (!ultima) return null;
+            const leiCat = LEIS_CATALOG.find(
+              l => l.id.toLowerCase() === ultima.leiId?.toLowerCase() ||
+                   l.tabela_nome?.toLowerCase() === ultima.leiId?.toLowerCase() ||
+                   l.tabela_nome?.toLowerCase() === ultima.tabela_nome?.toLowerCase() ||
+                   l.id.toLowerCase() === ultima.tabela_nome?.toLowerCase()
+            );
+            const displayNome = leiCat?.nome || formatFriendlyLeiName(ultima.nome) || ultima.nome;
+            const base = leiCat ? leiPath(leiCat) : `/legislacao/${tipoToSlug(ultima.tipo)}/${leiToSlug({ id: ultima.leiId, nome: ultima.nome })}`;
+            const to = ultima.artigoNumero ? `${base}/${encodeURIComponent(ultima.artigoNumero)}` : base;
+            return (
+              <button
+                type="button"
+                onClick={() => navigate(to)}
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-black/45 backdrop-blur-md border border-white/15 text-left active:scale-[0.98] transition-all shadow-lg cursor-pointer"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-primary mb-0.5">
+                    Continuar Leitura
+                  </p>
+                  <p className="font-serif italic text-[14px] sm:text-[15px] font-semibold text-white truncate">
+                    {displayNome}
+                  </p>
+                  <p className="text-[11px] text-white/75 truncate">
+                    {ultima.artigoNumero ? `Parou no Art. ${ultima.artigoNumero}` : 'Toque para retomar leitura'}
+                  </p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-white/85 shrink-0" />
+              </button>
+            );
+          })()}
         </div>
       </div>
 

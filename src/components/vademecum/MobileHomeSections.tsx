@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, memo } from 'react';
+import { Search } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -627,88 +628,25 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
   return (
     <div className="space-y-6 pt-2">
 
-      {/* #41 — Card "Continuar Leitura" */}
-      {ultimaLei && (
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          onClick={() => {
-            const leiCat = LEIS_CATALOG.find(
-              l => l.id.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
-                   l.tabela_nome?.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
-                   l.tabela_nome?.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase() ||
-                   l.id.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase()
-            );
-            const base = leiCat ? leiPath(leiCat) : `/legislacao/${tipoToSlug(ultimaLei.tipo)}/${leiToSlug({ id: ultimaLei.leiId, nome: ultimaLei.nome })}`;
-            navigate(ultimaLei.artigoNumero ? `${base}/${encodeURIComponent(ultimaLei.artigoNumero)}` : base);
-          }}
-          style={{
-            background: `linear-gradient(to right, ${getLeiColor(ultimaLei.leiId, ultimaLei.tipo)}33, ${getLeiColor(ultimaLei.leiId, ultimaLei.tipo)}0D)`,
-            borderColor: `${getLeiColor(ultimaLei.leiId, ultimaLei.tipo)}4D`
-          }}
-          className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl border text-left active:scale-[0.98] transition-transform overflow-hidden relative shadow-lg"
-        >
-          {(() => {
-            const bgCor = getLeiColor(ultimaLei.leiId, ultimaLei.tipo);
-            const isCf =
-              ultimaLei.tipo === 'constituicao' ||
-              ultimaLei.leiId === 'cf88' ||
-              ultimaLei.leiId === 'cf' ||
-              ultimaLei.leiId === 'constituicao' ||
-              ultimaLei.nome?.toLowerCase().includes('constitui');
-            const IconeLei = isCf ? Landmark : (LAW_ICON_MAP[ultimaLei.leiId] || BookOpen);
-            const parouTexto = formatParouNoArtigo(ultimaLei.artigoNumero);
-            const leiCat = LEIS_CATALOG.find(
-              l => l.id.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
-                   l.tabela_nome?.toLowerCase() === ultimaLei.leiId?.toLowerCase() ||
-                   l.tabela_nome?.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase() ||
-                   l.id.toLowerCase() === ultimaLei.tabela_nome?.toLowerCase()
-            );
-            const displayNome = leiCat?.nome || formatFriendlyLeiName(ultimaLei.nome) || ultimaLei.nome;
-            return (
-              <>
-                <div className="flex items-center justify-center shrink-0 z-10">
-                  <IconeLei className="w-8 h-8 drop-shadow-sm" style={{ color: shade(bgCor, 0.2) }} strokeWidth={1.5} />
-                </div>
-                <div className="flex-1 min-w-0 z-10">
-                  <p className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: shade(bgCor, 0.2) }}>Continuar Leitura</p>
-                  <p className="font-serif italic text-[15px] sm:text-[16px] font-semibold tracking-tight text-white truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] leading-snug">
-                    {displayNome}
-                  </p>
-                  {parouTexto ? (
-                    <p className="text-[11px] font-semibold truncate flex items-center gap-1.5" style={{ color: shade(bgCor, 0.25) }}>
-                      <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: bgCor }} />
-                      <span>{parouTexto}</span>
-                    </p>
-                  ) : (
-                    <p className="text-[11px] font-medium truncate flex items-center gap-1.5" style={{ color: shade(bgCor, 0.25) }}>
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: bgCor }} />
-                      <span>{ultimaLei.descricao || 'Parou no Art. 1º'}</span>
-                    </p>
-                  )}
-                </div>
-                <ArrowRight className="w-5 h-5 shrink-0 z-10" style={{ color: shade(bgCor, 0.2) }} />
-                
-                {/* Bg decoration — SVG translúcido no lado direito com sombra marcante */}
-                <div
-                  className="absolute -right-3 -bottom-3 pointer-events-none select-none z-0 overflow-visible flex items-center justify-center"
-                  style={{
-                    filter: `drop-shadow(0 4px 12px rgba(0,0,0,0.9)) drop-shadow(0 0 10px ${bgCor}40)`,
-                  }}
-                >
-                  <IconeLei 
-                    className="w-24 h-24 opacity-30" 
-                    style={{ color: bgCor }} 
-                    strokeWidth={1.2}
-                  />
-                </div>
-              </>
-            );
-          })()}
-        </motion.button>
-      )}
+      {/* Barra de Pesquisa (no lugar de Continuar Leitura) */}
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent('vacatio:open-search'))}
+        aria-label="Pesquisar leis, artigos e súmulas"
+        className="group relative w-full h-[56px] mx-auto flex items-center justify-between gap-3 px-4 rounded-full bg-[#1C1C1E] border border-white/15 shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:bg-[#252528] active:scale-[0.98] transition-all duration-200 cursor-pointer overflow-hidden"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
+            <Search className="w-4.5 h-4.5 text-primary-foreground" strokeWidth={2.4} />
+          </span>
+          <span className="font-body text-[14px] sm:text-[15px] font-medium text-white/90 truncate tracking-[-0.01em]">
+            Pesquisar leis, artigos, súmulas...
+          </span>
+        </div>
+        <span className="w-8 h-8 rounded-full bg-white/10 border border-white/10 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+          <ArrowRight className="w-4 h-4 text-white/80" strokeWidth={2.2} />
+        </span>
+      </button>
 
       {/* 1. NO LUGAR DE NOTÍCIAS: CARROSSEL DO EM ALTA (Cards vermelhos com degradê + Personalizar) */}
       <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
