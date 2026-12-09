@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, ChevronRight } from 'lucide-react';
+import { ChevronRight, ScrollText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { lazy, Suspense, useState } from 'react';
 import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
@@ -27,29 +27,25 @@ const Ferramentas = () => {
     />
   );
 
-  const itemBiblioteca = DESKTOP_TOOLS_FLAT.find(t => t.id === 'biblioteca');
   const itemDicionario = DESKTOP_TOOLS_FLAT.find(t => t.id === 'dicionario');
   const itemBoletins = DESKTOP_TOOLS_FLAT.find(t => t.id === 'boletins');
   const itemOffline = DESKTOP_TOOLS_FLAT.find(t => t.id === 'offline');
-  const itemAudioLeis = DESKTOP_TOOLS_FLAT.find(t => t.id === 'audio-leis');
   const itemAudioaulas = DESKTOP_TOOLS_FLAT.find(t => t.id === 'audioaulas');
-  const itemBlog = DESKTOP_TOOLS_FLAT.find(t => t.id === 'blog') ?? {
-    id: 'blog',
-    label: 'Blog Jurídico',
-    description: 'Artigos e análises completas sobre o Direito',
-    route: '/blog',
-    icon: BookOpen,
-    color: '#E11D48',
+  const itemBlog = {
+    ...(DESKTOP_TOOLS_FLAT.find(t => t.id === 'blog') ?? {
+      id: 'blog',
+      label: 'Blog Jurídico',
+      description: 'Artigos e análises completas sobre o Direito',
+      route: '/blog',
+      color: '#E11D48',
+    }),
+    icon: ScrollText,
   };
 
-  const primaryTools = [itemBiblioteca, itemDicionario, itemBoletins, itemOffline, itemAudioLeis, itemAudioaulas, itemBlog].filter(Boolean);
+  const primaryTools = [itemDicionario, itemBoletins, itemOffline, itemAudioaulas, itemBlog].filter(Boolean);
 
   const toolsList = (
     <div className="space-y-6">
-      {/* 1. Notícias Jurídicas acima dos cards de Destaques */}
-      <section className="-mx-4 md:mx-0 pb-2">
-        <HomeNoticiasCarousel />
-      </section>
 
       {/* 2. Cards de Destaques */}
       <section className="space-y-3">
