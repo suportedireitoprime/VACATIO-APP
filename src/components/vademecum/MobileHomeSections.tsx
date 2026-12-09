@@ -688,6 +688,33 @@ const MobileHomeSections = ({ onNewsOpenChange }: Props = {}) => {
         </div>
       </div>
 
+      {/* Explorar Catálogo */}
+      <div className="space-y-2.5">
+        <p className="font-display text-xs font-bold uppercase tracking-wider text-white/70 px-1">
+          Explorar Catálogo
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { nome: 'Constituição', to: '/legislacao/constituicao' },
+            { nome: 'Códigos', to: '/legislacao/codigo' },
+            { nome: 'Estatutos', to: '/legislacao/estatuto' },
+            { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial' },
+            { nome: 'Súmulas', to: '/jurisprudencia' },
+            { nome: 'OAB', to: '/legislacao/oab' },
+          ].map((c) => (
+            <button
+              key={c.nome}
+              type="button"
+              onClick={() => navigate(c.to)}
+              className="px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 text-[13px] font-semibold text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <span>{c.nome}</span>
+              <ChevronRight className="w-3.5 h-3.5 text-white/40" />
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* 1. NO LUGAR DE NOTÍCIAS: CARROSSEL DO EM ALTA (Cards vermelhos com degradê + Personalizar) */}
       <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
 
