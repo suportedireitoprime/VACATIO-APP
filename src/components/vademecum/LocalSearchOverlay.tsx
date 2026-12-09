@@ -478,3 +478,5 @@ export const LocalSearchOverlay: React.FC<LocalSearchOverlayProps> = ({
     </AnimatePresence>
   );
 };
+
+export default LocalSearchOverlay;
