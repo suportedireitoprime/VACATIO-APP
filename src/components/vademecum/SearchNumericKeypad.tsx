@@ -1,6 +1,6 @@
 import { memo, useEffect } from 'react';
 import { Delete, RotateCcw } from 'lucide-react';
-import { haptic } from '@/lib/haptics';
+import { haptic } from '@/lib/nativeHaptics';
 
 export interface SearchNumericKeypadProps {
   value: string;

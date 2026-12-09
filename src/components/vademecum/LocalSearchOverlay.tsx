@@ -6,7 +6,7 @@ import SearchBlackHoleVortex from './SearchBlackHoleVortex';
 import SearchNumericKeypad from './SearchNumericKeypad';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
-import { haptic } from '@/lib/haptics';
+import { haptic } from '@/lib/nativeHaptics';
 
 type ArtigoType = any;
 type CapGroup = { capitulo: string; artigos: ArtigoType[]; titulo?: string };

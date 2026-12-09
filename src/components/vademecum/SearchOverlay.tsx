@@ -18,7 +18,7 @@ import SearchNumericKeypad from './SearchNumericKeypad';
 import SearchTopLeisOrbit from './SearchTopLeisOrbit';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { track } from '@/lib/analyticsEvents';
-import { haptic } from '@/lib/haptics';
+import { haptic } from '@/lib/nativeHaptics';
 
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTES_EVENT } from '@/lib/leisRecentes';
