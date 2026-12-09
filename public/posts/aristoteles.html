@@ -47,7 +47,7 @@
         -webkit-tap-highlight-color:transparent; overflow:hidden;
       }
       @media (prefers-color-scheme: dark){ body{ color:#f3ead3; } }
-      .app{ flex:1; height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; width:100%; max-width:520px; margin:0 auto; padding:8px 12px 10px; --card-h:min(calc(100dvh - 116px), calc(94vw * 1.25)); --wmin:calc(var(--card-h) * 0.8); }
+      .app{ flex:1; height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:8px; width:100%; max-width:520px; margin:0 auto; padding:8px 12px; }
 
       /* ---------- top bar minimalista ---------- */
       .topbar{ display:none; }
@@ -67,9 +67,9 @@
       /* ---------- stage ---------- */
       .stage{ position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:10px; padding:4px 0; min-height:0; }
       .viewport{
-        position:relative; overflow:hidden; border-radius:26px; flex:none;
-        width:min(94vw, 470px, var(--wmin, 94vw));
-        box-shadow:0 30px 60px rgba(50,35,8,.35), 0 6px 18px rgba(50,35,8,.25);
+        position:relative; overflow:hidden; border-radius:22px; flex:none;
+        width:min(86vw, 340px, calc((100dvh - 140px) * 0.8));
+        box-shadow:0 24px 48px rgba(50,35,8,.32), 0 4px 14px rgba(50,35,8,.22);
         touch-action:pan-y; user-select:none; -webkit-user-select:none;
       }
       .track{ display:flex; transition:transform .62s cubic-bezier(.22,.9,.26,1); will-change:transform; }
