@@ -108,7 +108,7 @@ const HomeExplorarCatalogo = () => {
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                  className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#18181B] border-t border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] max-h-[90vh] flex flex-col shadow-2xl"
+                  className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] max-h-[90vh] flex flex-col shadow-2xl"
                 >
                   <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
                   <div className="flex items-center justify-between mb-4 shrink-0">
@@ -127,7 +127,7 @@ const HomeExplorarCatalogo = () => {
                   </div>
 
                   <div className="overflow-y-auto pr-1">
-                    <div className="rounded-2xl bg-[#222226] border border-white/10 divide-y divide-white/10 overflow-hidden">
+                    <div className="rounded-2xl bg-[#1C1C1E] border border-white/10 divide-y divide-white/10 overflow-hidden">
                       {CATALOGO_ITEMS.map((c) => {
                         const Icone = c.icon;
                         return (
