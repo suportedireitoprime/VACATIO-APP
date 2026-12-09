@@ -109,6 +109,17 @@ type Category = {
 const CATEGORIES: Category[] = [
 
   {
+    id: 'layout-app',
+    title: 'layoutApp',
+    desc: '20 layouts diferentes para testar a tela inicial do aplicativo',
+    icon: Layers,
+    color: '#e61942',
+    route: '/admin-layout-app',
+    items: [
+      { id: 'admin-layout-app', label: 'layoutApp (20 Layouts)', icon: Layers, desc: 'Galeria interativa com 20 modelos de Home', route: '/admin-layout-app' },
+    ],
+  },
+  {
     id: 'push',
     title: 'Notificações Push',
     desc: 'Campanhas, agendamento e métricas',
