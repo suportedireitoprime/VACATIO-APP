@@ -27,16 +27,38 @@ interface ArtigoCardProps {
   anotacaoTexto?: string;
 }
 
-const normalizeArtigoLabel = (value: string) => value
-  .replace(/°/g, 'º')
-  .replace(/^Art\.\s*(\d+)o\b/i, 'Art. $1º')
-  .replace(/^Art\.\s*(\d+)-([A-Z])\b/i, (_, numero, sufixo) => {
-    const artigoNumero = Number(numero);
-    return artigoNumero >= 1 && artigoNumero <= 9
-      ? `Art. ${artigoNumero}º-${String(sufixo).toUpperCase()}`
-      : `Art. ${artigoNumero}-${String(sufixo).toUpperCase()}`;
-  })
-  .replace(/^Art\.\s*([1-9])$/i, 'Art. $1º');
+const normalizeArtigoLabel = (value: string, caput?: string) => {
+  let normalized = value
+    .trim()
+    .replace(/°/g, 'º')
+    .replace(/^(Art\.\s*)?(\d+)o\b/i, '$1$2º')
+    .replace(/^(Art\.\s*)?(\d+)\s*º?\s*\.?\s*[-–—]([A-Za-z]{1,2})\b/i, (_, prefix = '', numero, sufixo) => {
+      const artigoNumero = Number(numero);
+      const ord = artigoNumero >= 1 && artigoNumero <= 9 ? 'º' : '';
+      return `${prefix}${artigoNumero}${ord}-${String(sufixo).toUpperCase()}`;
+    })
+    .replace(/^(Art\.\s*)?([1-9])$/i, '$1$2º');
+
+  // Regra global: mantém letra de artigo (ex.: Art. 3º-A, Art. 3º-B) junto ao número antes do traço
+  if (caput && !/-[A-Z]{1,2}$/i.test(normalized)) {
+    const caputSuffixMatch = caput
+      .trim()
+      .match(/^Art(?:igo)?\.?\s*(\d+(?:\.\d+)*)\s*[º°o]?\s*\.?\s*[-–—]([A-Za-z]{1,2})\b/i);
+    if (caputSuffixMatch) {
+      const baseNum = caputSuffixMatch[1];
+      const letter = caputSuffixMatch[2].toUpperCase();
+      const plainNum = normalized.replace(/^Art\.\s*/i, '').replace(/[º°]$/g, '').trim();
+      if (plainNum === baseNum) {
+        const hasPrefix = /^Art\.\s*/i.test(normalized);
+        const n = Number(baseNum.replace(/\./g, ''));
+        const ord = n >= 1 && n <= 9 ? 'º' : '';
+        return `${hasPrefix ? 'Art. ' : ''}${baseNum}${ord}-${letter}`;
+      }
+    }
+  }
+
+  return normalized;
+};
 
 const structuralRe = /^(PARTE|LIVRO|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\b/i;
 const structuralSuffixRe = /(^|[.;:)])\s+(?=(?:PARTE|LIVRO|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\s+(?:[IVXLCDM]+|[0-9]+|[ÚU]NICO|PRELIMINAR)\b)[\s\S]*$/i;
@@ -47,7 +69,7 @@ const cleanStructuralText = (value: string) => value.replace(planaltoAnnotationR
 const ArtigoCard = ({ artigo, index, onClick, highlightText, isHighlighted, withShine, tags, anotacaoTexto }: ArtigoCardProps) => {
   const { bionicReading } = useLeituraStore();
   const [noteExpanded, setNoteExpanded] = useState(false);
-  const displayNumero = normalizeArtigoLabel(artigo.numero);
+  const displayNumero = normalizeArtigoLabel(artigo.numero, artigo.caput);
 
   // Cabeçalhos estruturais (PARTE, TÍTULO, CAPÍTULO…) — cartõezinhos verticais
   // com borda âmbar à esquerda (padrão DIREITO PRIME).

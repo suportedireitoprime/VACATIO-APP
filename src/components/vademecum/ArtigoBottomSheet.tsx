@@ -126,7 +126,7 @@ export const EDITORIAL_NOTE_REGEX = /\s*[([]\s*(?:Reda[çc][ãa]o(?:\s+dada)?|In
 
 export const EDITORIAL_NOTE_TEST_REGEX = /[([]\s*(?:Reda[çc][ãa]o|Inclu[íi]d[oa]|Acrescid[oa]|Alterad[oa]|Revogad[oa]|Vide|Vig[êe]ncia|Vigente|Regulamento|Vetado|Veto\s+rejeitado|Promulga[çc][ãa]o|Nova\s+reda[çc][ãa]o|Renumerad[oa]|Transformad[oa]|Restabelecid[oa]|Ressalvad[oa]|Suprimid[oa]|Produ[çc][ãa]o\s+de\s+efeitos?|Execu[çc][ãa]o\s+suspensa)\b/i;
 
-export const ARTICLE_PREFIX_STRIP_REGEX = /^Art(?:igo)?\s*\.?\s*\d+(?:\.\d+)*[º°]?(?:-[A-Za-z0-9]+)?(?:\s*[.:–—-]+)*\s*/i;
+export const ARTICLE_PREFIX_STRIP_REGEX = /^Art(?:igo)?\s*\.?\s*\d+(?:\.\d+)*\s*[º°o]?(?:\s*\.?\s*[-–—][A-Za-z]{1,2}\b)?(?:\s*[.:–—-]+)*\s*/i;
 
 function stripRedacao(text: string): string {
   return text.replace(EDITORIAL_NOTE_REGEX, '');

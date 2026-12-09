@@ -58,6 +58,7 @@ function cleanArticleText(value?: string | null): string {
     (value || '')
       .replace(/(\d)o\b/g, '$1º')
       .replace(/°/g, 'º')
+      .replace(/^(Art(?:igo)?\.?\s*\d+(?:\.\d+)*[º]?)\s*\.?\s*[-–—]([A-Za-z]{1,2})\b/i, (_, head, letter) => `${head}-${String(letter).toUpperCase()}`)
       .replace(STRUCTURAL_SUFFIX_RE, '$1')
       .trim()
   );
@@ -140,15 +141,18 @@ async function fetchFromVadeMecum(leiId: string, offset: number, limit: number):
     }
     const rows = await res.json();
     return (rows || [])
-      .map((r: any) => ({
-        id: r.id,
-        numero: normalizeArtigoLabel(r.numero),
-        caput: cleanArticleText(r.texto),
-        titulo: r.epigrafe || undefined,
-        capitulo: undefined,
-        ordem: typeof r.ordem === 'number' ? r.ordem : undefined,
-        narracao_url: r.narracao_url || undefined,
-      }))
+      .map((r: any) => {
+        const caput = cleanArticleText(r.texto);
+        return {
+          id: r.id,
+          numero: normalizeArtigoLabel(r.numero, caput),
+          caput,
+          titulo: r.epigrafe || undefined,
+          capitulo: undefined,
+          ordem: typeof r.ordem === 'number' ? r.ordem : undefined,
+          narracao_url: r.narracao_url || undefined,
+        };
+      })
       .filter((a: ArtigoLei) => a.caput.trim() !== '');
   } catch (e) {
     console.error('fetchFromVadeMecum error', e);
@@ -194,26 +198,44 @@ export function getTodosOsTipos(): string[] {
 // In-memory cache
 const artigosCache = new Map<string, ArtigoLei[]>();
 
-function normalizeArtigoLabel(value?: string | null): string {
+function normalizeArtigoLabel(value?: string | null, caput?: string | null): string {
   const raw = (value || '').trim();
   if (!raw) return '';
 
-  const normalized = raw
+  let normalized = raw
     .replace(/°/g, 'º')
-    .replace(/^Art\.\s*(\d+)o\b/i, 'Art. $1º')
-    .replace(/^Art\.\s*(\d+)-([A-Z])\b/i, (_, numero, sufixo) => {
+    .replace(/^(Art\.\s*)?(\d+)o\b/i, '$1$2º')
+    .replace(/^(Art\.\s*)?(\d+)\s*º?\s*\.?\s*[-–—]([A-Za-z]{1,2})\b/i, (_, prefix = '', numero, sufixo) => {
       const artigoNumero = Number(numero);
-      return artigoNumero >= 1 && artigoNumero <= 9
-        ? `Art. ${artigoNumero}º-${String(sufixo).toUpperCase()}`
-        : `Art. ${artigoNumero}-${String(sufixo).toUpperCase()}`;
+      const ord = artigoNumero >= 1 && artigoNumero <= 9 ? 'º' : '';
+      return `${prefix}${artigoNumero}${ord}-${String(sufixo).toUpperCase()}`;
     });
 
-  const plainMatch = normalized.match(/^Art\.\s*(\d+)$/i);
+  // Se o numero não tiver sufixo de letra, verifica se o caput começa com "Art. 3º-A" / "Art. 3º. -A"
+  if (caput && !/-[A-Z]{1,2}$/i.test(normalized)) {
+    const caputSuffixMatch = caput.match(
+      /^Art(?:igo)?\.?\s*(\d+(?:\.\d+)*)\s*[º°o]?\s*\.?\s*[-–—]([A-Za-z]{1,2})\b/i
+    );
+    if (caputSuffixMatch) {
+      const baseNum = caputSuffixMatch[1];
+      const letter = caputSuffixMatch[2].toUpperCase();
+      const plainNum = normalized.replace(/^Art\.\s*/i, '').replace(/[º°]$/g, '').trim();
+      if (plainNum === baseNum) {
+        const hasPrefix = /^Art\.\s*/i.test(normalized);
+        const n = Number(baseNum.replace(/\./g, ''));
+        const ord = n >= 1 && n <= 9 ? 'º' : '';
+        return `${hasPrefix ? 'Art. ' : ''}${baseNum}${ord}-${letter}`;
+      }
+    }
+  }
+
+  const plainMatch = normalized.match(/^(Art\.\s*)?(\d+)$/i);
   if (plainMatch) {
-    const artigoNumero = Number(plainMatch[1]);
+    const prefix = plainMatch[1] || '';
+    const artigoNumero = Number(plainMatch[2]);
     return artigoNumero >= 1 && artigoNumero <= 9
-      ? `Art. ${artigoNumero}º`
-      : `Art. ${artigoNumero}`;
+      ? `${prefix}${artigoNumero}º`
+      : `${prefix}${artigoNumero}`;
   }
 
   return normalized;
@@ -285,19 +307,19 @@ export async function fetchDecretosPorAno(ano: number): Promise<LeiOrdinaria[]> 
 
 export function getCachedArtigos(tabelaNome: string): ArtigoLei[] | null {
   const cached = artigosCache.get(tabelaNome) || null;
-  return cached?.map((artigo) => ({ ...artigo, numero: normalizeArtigoLabel(artigo.numero) })) || null;
+  return cached?.map((artigo) => ({ ...artigo, numero: normalizeArtigoLabel(artigo.numero, artigo.caput) })) || null;
 }
 
 export async function fetchArtigosLei(_leiId: string, tabelaNome?: string | null): Promise<ArtigoLei[]> {
   if (!tabelaNome) return [];
   const cached = artigosCache.get(tabelaNome);
-  if (cached) return cached.map((artigo) => ({ ...artigo, numero: normalizeArtigoLabel(artigo.numero) }));
+  if (cached) return cached.map((artigo) => ({ ...artigo, numero: normalizeArtigoLabel(artigo.numero, artigo.caput) }));
   return fetchArtigosPaginado(tabelaNome, 0, 2000);
 }
 
 export async function fetchArtigosInstant(tabelaNome: string, count = 10): Promise<ArtigoLei[]> {
   const cached = artigosCache.get(tabelaNome);
-  if (cached) return cached.slice(0, count).map((a) => ({ ...a, numero: normalizeArtigoLabel(a.numero) }));
+  if (cached) return cached.slice(0, count).map((a) => ({ ...a, numero: normalizeArtigoLabel(a.numero, a.caput) }));
 
   // Bundle nativo — se existir JSON embutido no APK, usa direto (offline, instantâneo).
   try {

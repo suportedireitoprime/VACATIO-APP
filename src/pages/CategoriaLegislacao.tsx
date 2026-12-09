@@ -2953,7 +2953,7 @@ const CategoriaLegislacao = () => {
           {/* Bloco de busca compacto + Recentes + Strip de Ferramentas + Barra de Leitura */}
           {!focusMode && (
           <div className="space-y-4">
-            {/* Bloco Cinza de Busca encaixado atrás do painel */}
+            {/* Bloco Cinza de Busca encaixado atrás do painel (com Recentes integrados) */}
             <div className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-4 bg-[#141416] rounded-b-[2rem]">
               <HomeAmbientGlow variant="silver" className="z-0" />
               <button
@@ -2969,6 +2969,37 @@ const CategoriaLegislacao = () => {
                   Pesquisar artigo, inciso ou tema...
                 </span>
               </button>
+
+              {/* Recentes integrados dentro do bloco de busca */}
+              {recentIds.length > 0 && (
+                <div className="relative z-10 mt-3 -mx-4 sm:-mx-6">
+                  <div className="flex items-center gap-2 overflow-x-auto px-4 sm:px-6 no-scrollbar snap-x snap-mandatory">
+                    <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5">
+                      Recentes:
+                    </span>
+                    {recentIds.slice(0, 15).map(id => {
+                      const artigo = findArtigoInList(artigos, id);
+                      if (!artigo) return null;
+                      const numText = artigo.numero.toLowerCase().includes('art') ? artigo.numero : `Art. ${artigo.numero}`;
+                      const lightColor = shade(leiAccent || '#EF4444', 0.65);
+                      return (
+                        <button
+                          key={id}
+                          onClick={() => openArtigoWithRecent(artigo)}
+                          className="snap-start shrink-0 flex items-center justify-center active:scale-95 transition-transform rounded-full px-3 py-1 border text-[11.5px] font-display font-bold whitespace-nowrap"
+                          style={{
+                            backgroundColor: `${leiAccent}22`,
+                            borderColor: `${leiAccent}45`,
+                            color: lightColor,
+                          }}
+                        >
+                          {numText}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Strip horizontal das 6 Ferramentas da Lei */}
@@ -2985,37 +3016,6 @@ const CategoriaLegislacao = () => {
                 else if (tool === 'resumos') setIsResumosOpen(true);
               }}
             />
-
-            {/* Recentes (pílulas compactas logo abaixo das ferramentas) */}
-            {recentIds.length > 0 && (
-              <div className="-mx-2 sm:-mx-4 md:-mx-6">
-                <div className="flex items-center gap-2 overflow-x-auto px-4 sm:px-6 md:px-8 no-scrollbar snap-x snap-mandatory">
-                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-white/45 mr-1">
-                    Recentes:
-                  </span>
-                  {recentIds.slice(0, 15).map(id => {
-                    const artigo = findArtigoInList(artigos, id);
-                    if (!artigo) return null;
-                    const numText = artigo.numero.toLowerCase().includes('art') ? artigo.numero : `Art. ${artigo.numero}`;
-                    const lightColor = shade(leiAccent || '#EF4444', 0.65);
-                    return (
-                      <button
-                        key={id}
-                        onClick={() => openArtigoWithRecent(artigo)}
-                        className="snap-start shrink-0 flex items-center justify-center active:scale-95 transition-transform rounded-full px-3 py-1.5 border text-[12px] font-display font-bold whitespace-nowrap"
-                        style={{
-                          backgroundColor: `${leiAccent}20`,
-                          borderColor: `${leiAccent}40`,
-                          color: lightColor,
-                        }}
-                      >
-                        {numText}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
 
             <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
