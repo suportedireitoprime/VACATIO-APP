@@ -3005,19 +3005,19 @@ const CategoriaLegislacao = () => {
 
             <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
-            {/* Barra compacta unificada: Artigos/Capítulos + Ementa + Planalto */}
+            {/* Barra compacta em linha única: Artigos/Capítulos + Ementa + Planalto */}
             {!focusMode && (() => {
               const selectedLei = leis.find(l => l.id === selectedLeiId);
               const planaltoUrl = (selectedLei as any)?.url_planalto;
               return (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-2 sm:px-0">
+                <div className="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar px-2 sm:px-0">
                   {/* Alternância compacta Artigos | Capítulos */}
                   {!isDesktop && (
-                    <div className="inline-flex p-1 rounded-full bg-[#1C1C1E] border border-white/10">
+                    <div className="inline-flex shrink-0 p-1 rounded-full bg-[#1C1C1E] border border-white/10">
                       <button
                         type="button"
                         onClick={() => setActiveTab('art')}
-                        className={`min-h-[38px] px-3.5 rounded-full flex items-center gap-1.5 text-[12px] font-card font-semibold transition-all cursor-pointer ${
+                        className={`min-h-[36px] px-3 rounded-full flex items-center gap-1.5 text-[11.5px] font-card font-semibold whitespace-nowrap transition-all cursor-pointer ${
                           activeTab !== 'cap'
                             ? 'bg-primary text-primary-foreground shadow-sm'
                             : 'text-white/70 hover:text-white'
@@ -3026,13 +3026,13 @@ const CategoriaLegislacao = () => {
                         <ScrollText className="w-3.5 h-3.5" />
                         <span>Artigos</span>
                         {artigos.length > 0 && (
-                          <span className="opacity-75 text-[10.5px]">({artigos.length})</span>
+                          <span className="opacity-75 text-[10px]">({artigos.length})</span>
                         )}
                       </button>
                       <button
                         type="button"
                         onClick={() => setActiveTab('cap')}
-                        className={`min-h-[38px] px-3.5 rounded-full flex items-center gap-1.5 text-[12px] font-card font-semibold transition-all cursor-pointer ${
+                        className={`min-h-[36px] px-3 rounded-full flex items-center gap-1.5 text-[11.5px] font-card font-semibold whitespace-nowrap transition-all cursor-pointer ${
                           activeTab === 'cap'
                             ? 'bg-primary text-primary-foreground shadow-sm'
                             : 'text-white/70 hover:text-white'
@@ -3045,11 +3045,11 @@ const CategoriaLegislacao = () => {
                   )}
 
                   {/* Ações rápidas compactas: Ementa e Planalto */}
-                  <div className="flex items-center gap-1.5 ml-auto">
+                  <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                     <button
                       type="button"
                       onClick={() => setShowEmentaDialog(true)}
-                      className="min-h-[40px] px-3 rounded-full bg-[#1C1C1E] hover:bg-[#252528] border border-white/10 flex items-center gap-1.5 text-[11.5px] font-medium text-white/85 active:scale-95 transition-all cursor-pointer"
+                      className="min-h-[38px] px-2.5 rounded-full bg-[#1C1C1E] hover:bg-[#252528] border border-white/10 flex items-center gap-1 text-[11px] font-medium text-white/85 whitespace-nowrap active:scale-95 transition-all cursor-pointer"
                     >
                       <ScrollText className="w-3.5 h-3.5 text-primary" />
                       <span>Ementa</span>
@@ -3059,7 +3059,7 @@ const CategoriaLegislacao = () => {
                         href={planaltoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[40px] px-3 rounded-full bg-[#1C1C1E] hover:bg-[#252528] border border-white/10 flex items-center gap-1.5 text-[11.5px] font-medium text-white/85 active:scale-95 transition-all"
+                        className="min-h-[38px] px-2.5 rounded-full bg-[#1C1C1E] hover:bg-[#252528] border border-white/10 flex items-center gap-1 text-[11px] font-medium text-white/85 whitespace-nowrap active:scale-95 transition-all"
                       >
                         <ExternalLink className="w-3.5 h-3.5 text-white/65" />
                         <span>Planalto</span>
