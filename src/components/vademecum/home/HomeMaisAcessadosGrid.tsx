@@ -24,7 +24,7 @@ const HomeMaisAcessadosGrid = ({ shouldAnimate }: HomeMaisAcessadosGridProps) =>
           className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2"
         >
           <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
-          <span className="truncate">Mais Acessados</span>
+          <span className="truncate">Dia a Dia</span>
         </h3>
       </div>
 
