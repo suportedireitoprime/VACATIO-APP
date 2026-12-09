@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 import { UserDossieSheet } from './UserDossieSheet';
 import { rotaParaFuncao } from '@/lib/rotaFuncoes';
 import { ADMIN_EMAILS, isAdminEmail } from '@/lib/adminEmails';
-import { getLastPresenceError } from '@/hooks/usePresenceTracker';
 
 const ADMIN_EMAILS_FILTER = `(${ADMIN_EMAILS.map((e) => `"${e}"`).join(',')})`;
 
@@ -142,7 +141,6 @@ export function AdminHojeCards() {
   const [provOpen, setProvOpen] = useState<string | null>(null);
   const [provRows, setProvRows] = useState<Row[]>([]);
   const [provLoading, setProvLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const fetchRows = useCallback(async (id: CardId, date: Date) => {
     setLoading(true);
@@ -161,10 +159,15 @@ export function AdminHojeCards() {
 
         const nowMs = now.getTime();
         const fiveMinMs = 5 * 60 * 1000;
+        const seenDedup = new Set<string>();
         const validRows = ((data as any[]) || []).filter((r) => {
           if (!r.last_seen_at) return false;
           const t = new Date(r.last_seen_at).getTime();
-          return t >= (nowMs - fiveMinMs) && t <= (nowMs + 60 * 1000);
+          if (t < (nowMs - fiveMinMs) || t > (nowMs + 60 * 1000)) return false;
+          const dedupKey = (r.email || r.user_id || '').toLowerCase();
+          if (dedupKey && seenDedup.has(dedupKey)) return false;
+          if (dedupKey) seenDedup.add(dedupKey);
+          return true;
         });
 
         rawList = validRows.map((r: any) => ({
@@ -271,8 +274,7 @@ export function AdminHojeCards() {
     const fiveMinAgo = new Date(now.getTime() - 5 * 60 * 1000).toISOString();
     const oneMinFuture = new Date(now.getTime() + 60 * 1000).toISOString();
 
-    const [{ data: userRes }, { data, error: rpcError }, { data: actRows, error: actError }] = await Promise.all([
-      supabase.auth.getUser(),
+    const [{ data }, { data: actRows }] = await Promise.all([
       supabase.rpc('admin_metricas_dia' as any, { _dia: isoDate(hoje) }),
       supabase.from('user_activity_log')
         .select('*')
@@ -281,40 +283,17 @@ export function AdminHojeCards() {
         .order('last_seen_at', { ascending: false }),
     ]);
 
-    const currentUser = userRes?.user ?? null;
-    const presenceErr = getLastPresenceError();
-
-    if (!currentUser) {
-      setErrorMsg('Sessão não encontrada — faça login para visualizar as métricas.');
-    } else if (!isAdminEmail(currentUser.email)) {
-      setErrorMsg(`Conta atual (${currentUser.email || currentUser.id}) não possui permissão de admin no banco.`);
-    } else if (rpcError || actError) {
-      const err = rpcError || actError;
-      console.error('[AdminHojeCards] Erro ao carregar métricas:', err);
-      setErrorMsg(err?.message || 'Erro ao carregar métricas do Supabase');
-    } else if (presenceErr) {
-      setErrorMsg(`Falha ao registrar presença: ${presenceErr}`);
-    } else {
-      setErrorMsg(null);
-    }
-
-    if (rpcError || actError || !currentUser || !isAdminEmail(currentUser.email) || presenceErr || (((actRows as any[]) || []).length === 0)) {
-      console.info('[AdminHojeCards] diagnóstico:', {
-        email: currentUser?.email ?? null,
-        uid: currentUser?.id ?? null,
-        dia: isoDate(hoje),
-        rpcData: data ?? null,
-        actRowsCount: ((actRows as any[]) || []).length,
-        presenceErr,
-      });
-    }
-
     const nowMs = now.getTime();
     const fiveMinMs = 5 * 60 * 1000;
+    const seen5m = new Set<string>();
     const c5m = ((actRows as any[]) || []).filter((r) => {
       if (!r.last_seen_at) return false;
       const t = new Date(r.last_seen_at).getTime();
-      return t >= (nowMs - fiveMinMs) && t <= (nowMs + 60 * 1000);
+      if (t < (nowMs - fiveMinMs) || t > (nowMs + 60 * 1000)) return false;
+      const dedupKey = (r.email || r.user_id || '').toLowerCase();
+      if (dedupKey && seen5m.has(dedupKey)) return false;
+      if (dedupKey) seen5m.add(dedupKey);
+      return true;
     }).length;
 
     const m = (data as any) || {};
@@ -416,11 +395,6 @@ export function AdminHojeCards() {
 
   return (
     <>
-      {errorMsg && (
-        <div className="mb-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-          Erro ao carregar métricas: {errorMsg}
-        </div>
-      )}
       <div className="grid grid-cols-4 gap-2 mb-3">
         {CARDS.map(({ id, label, icon: Icon }) => (
           <button

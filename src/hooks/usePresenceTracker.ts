@@ -5,14 +5,9 @@ import { useAuth } from '@/hooks/useAuth';
 
 // Global presence state accessible by the admin monitor
 let presenceState: Record<string, any[]> = {};
-let lastPresenceError: string | null = null;
 
 export function getPresenceState() {
   return presenceState;
-}
-
-export function getLastPresenceError() {
-  return lastPresenceError;
 }
 
 export function usePresenceTracker() {
@@ -83,10 +78,7 @@ export function usePresenceTracker() {
         )
         .then(({ error }) => {
           if (error) {
-            lastPresenceError = error.message || String(error);
             console.error('[usePresenceTracker] Erro ao atualizar user_activity_log:', error);
-          } else {
-            lastPresenceError = null;
           }
         });
     };
