@@ -1,8 +1,8 @@
-import { memo, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
-import { ChevronRight, CheckCircle2, X } from 'lucide-react';
+import { ChevronRight, CheckCircle2, Heart, X, FileText } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { findColecao, normalizeLivro, type LivroNormalizado } from '@/lib/bibliotecaColecoes';
@@ -10,19 +10,34 @@ import { withBundleFallback, bundle } from '@/services/offlineBundle';
 import { styleForArea } from '@/lib/bibliotecaIcons';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
 import { useIsPdfCached } from '@/hooks/useIsPdfCached';
+import { useLivroPageCount } from '@/hooks/useLivroPageCount';
+import { isFavorito, subscribeTracking } from '@/lib/bibliotecaTracking';
 import { PrimeImage } from '@/components/ui/PrimeImage';
+
+type SortMode = 'ordem' | 'alfabetica' | 'favoritos';
+
+function splitNumeroTitulo(rawTitle: string): { numero: string | null; titulo: string } {
+  const m = rawTitle.trim().match(/^(\d{1,3})\s*[.\-–)]\s*(.+)$/);
+  if (!m) return { numero: null, titulo: rawTitle.trim() };
+  return { numero: m[1].padStart(2, '0'), titulo: m[2].trim() };
+}
 
 const VirtualLivroItem = memo(function VirtualLivroItem({
   virtualRow,
   livro: l,
+  isFav,
   onClick,
 }: {
   virtualRow: VirtualItem;
   livro: LivroNormalizado;
+  isFav: boolean;
   onClick: () => void;
 }) {
   const isDownloaded = useIsPdfCached(l.download);
   const capaUrl = useBibliotecaCapa(l.capa, 200);
+  const numPages = useLivroPageCount(l.download);
+  const { numero, titulo } = splitNumeroTitulo(l.titulo);
+
   return (
     <div
       style={{
@@ -38,7 +53,7 @@ const VirtualLivroItem = memo(function VirtualLivroItem({
       <button
         type="button"
         onClick={onClick}
-        className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/60 text-left active:scale-[0.99] transition-transform w-full h-full relative"
+        className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/60 hover:border-white/20 text-left active:scale-[0.99] transition-all w-full h-full relative cursor-pointer"
       >
         <div className="w-[56px] h-[76px] shrink-0 rounded-lg overflow-hidden bg-muted border border-border relative">
           {isDownloaded && (
@@ -48,20 +63,43 @@ const VirtualLivroItem = memo(function VirtualLivroItem({
           )}
           <PrimeImage
             src={capaUrl}
-            alt={l.titulo}
+            alt={titulo}
             targetWidth={160}
             aspectRatio="auto"
             containerClassName="w-full h-full"
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">{l.titulo}</p>
-          {l.autor && (
-            <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{l.autor}</p>
-          )}
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-start gap-2">
+            {numero && (
+              <span className="mt-0.5 px-1.5 py-0.5 rounded-md bg-white/[0.07] border border-white/10 font-mono text-[10px] font-bold text-white/70 shrink-0">
+                {numero}
+              </span>
+            )}
+            <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
+              {titulo}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground">
+            {numPages ? (
+              <span className="inline-flex items-center gap-1">
+                <FileText className="w-3 h-3 text-white/45" />
+                {numPages} {numPages === 1 ? 'página' : 'páginas'}
+              </span>
+            ) : l.autor ? (
+              <span className="truncate">{l.autor}</span>
+            ) : (
+              <span>Material de estudo</span>
+            )}
+          </div>
         </div>
-        <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+        <div className="flex items-center gap-2 shrink-0">
+          {isFav && (
+            <Heart className="w-4 h-4 fill-rose-500 text-rose-500 shrink-0" />
+          )}
+          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+        </div>
       </button>
     </div>
   );
@@ -70,50 +108,72 @@ const VirtualLivroItem = memo(function VirtualLivroItem({
 interface BibliotecaMateriaSheetProps {
   materiaAberta: string | null;
   onClose: () => void;
-  onAbrirLivro: (l: LivroNormalizado) => void;
+  onAbrirLivro: (livro: LivroNormalizado) => void;
 }
 
-export default function BibliotecaMateriaSheet({
-  materiaAberta,
-  onClose,
-  onAbrirLivro,
-}: BibliotecaMateriaSheetProps) {
+const BibliotecaMateriaSheet = ({ materiaAberta, onClose, onAbrirLivro }: BibliotecaMateriaSheetProps) => {
   const parentRef = useRef<HTMLDivElement>(null);
+  const [sortMode, setSortMode] = useState<SortMode>('ordem');
+  const [favNonce, setFavNonce] = useState(0);
 
-  const { data: livrosDaMateria = [], isFetching } = useQuery({
-    queryKey: ['biblioteca-materia', materiaAberta],
+  useEffect(() => {
+    return subscribeTracking(() => setFavNonce((n) => n + 1));
+  }, []);
+
+  const { data: livrosDaMateria = [] } = useQuery<LivroNormalizado[]>({
+    queryKey: ['biblioteca-materia-estudos', materiaAberta],
     enabled: !!materiaAberta,
-    staleTime: 60 * 60 * 1000,
+    staleTime: 30 * 60 * 1000,
     queryFn: async () => {
-      const colecao = findColecao('areas');
-      if (!colecao) return [];
       try {
-        const q = supabase.from(colecao.table).select(colecao.select);
-        if (materiaAberta === 'Outros') {
-          q.is('area', null);
-        } else {
-          q.eq('area', materiaAberta);
-        }
-        if (colecao.orderBy) q.order(colecao.orderBy, { ascending: true, nullsFirst: false });
-        
-        const data = await withBundleFallback(
-          q.then((res: any) => res.error ? Promise.reject(res.error) : res.data),
+        const colecao = findColecao('estudos')!;
+        const data = await withBundleFallback<any[]>(
+          async () => {
+            const q = supabase
+              .from('biblioteca_estudos')
+              .select('*')
+              .order('ordem', { ascending: true })
+              .order('id', { ascending: true });
+            const { data, error } = materiaAberta === 'Outros'
+              ? await q.is('area', null)
+              : await q.eq('area', materiaAberta);
+            if (error) throw error;
+            return data || [];
+          },
           async () => {
             const rows = await bundle.bibliotecaEstudos();
             return rows ? rows.filter(r => (r.area || 'Outros') === materiaAberta) : [];
           }
         );
         return data.map((r: any) => normalizeLivro(r, colecao));
-      } catch (e) {
+      } catch {
         return [];
       }
     }
   });
 
+  const livrosFiltrados = useMemo(() => {
+    void favNonce;
+    const base = [...livrosDaMateria];
+    if (sortMode === 'favoritos') {
+      return base.filter((l) => isFavorito(l));
+    }
+    if (sortMode === 'alfabetica') {
+      return base.sort((a, b) =>
+        splitNumeroTitulo(a.titulo).titulo.localeCompare(
+          splitNumeroTitulo(b.titulo).titulo,
+          'pt-BR',
+          { sensitivity: 'base' }
+        )
+      );
+    }
+    return base;
+  }, [livrosDaMateria, sortMode, favNonce]);
+
   const rowVirtualizer = useVirtualizer({
-    count: livrosDaMateria.length,
+    count: livrosFiltrados.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 92, // Fase 29: Altura calibrada estritamente (76px imagem + 8px padding + 8px gap) eliminando trepidação
+    estimateSize: () => 96,
     overscan: 5,
   });
 
@@ -152,7 +212,7 @@ export default function BibliotecaMateriaSheet({
                     {materiaAberta}
                   </h3>
                   <p className="text-muted-foreground text-[12px] mt-1">
-                    {livrosDaMateria.length} {livrosDaMateria.length === 1 ? 'livro' : 'livros'}
+                    {livrosFiltrados.length} {livrosFiltrados.length === 1 ? 'livro' : 'livros'}
                   </p>
                 </div>
               </div>
@@ -160,33 +220,60 @@ export default function BibliotecaMateriaSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar"
-                className="w-9 h-9 rounded-full bg-secondary/70 flex items-center justify-center text-muted-foreground"
+                className="w-11 h-11 rounded-full bg-secondary/60 flex items-center justify-center text-foreground hover:bg-secondary cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div ref={parentRef} className="flex-1 overflow-y-auto px-4 pb-6 relative">
-              <div
-                style={{
-                  height: `${rowVirtualizer.getTotalSize()}px`,
-                  width: '100%',
-                  position: 'relative',
-                }}
-              >
+
+            {/* Menu de alternância: Ordem | Alfabética | Favoritos */}
+            <div className="px-5 pb-3 shrink-0">
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#161618] border border-white/10">
+                {(
+                  [
+                    { id: 'ordem', label: 'Ordem' },
+                    { id: 'alfabetica', label: 'Alfabética' },
+                    { id: 'favoritos', label: 'Favoritos' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSortMode(tab.id)}
+                    className={`py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      sortMode === tab.id
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'text-white/60 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div ref={parentRef} className="flex-1 overflow-y-auto px-4 pb-6">
+              <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, width: '100%', position: 'relative' }}>
                 {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                  const l = livrosDaMateria[virtualRow.index];
+                  const l = livrosFiltrados[virtualRow.index];
+                  if (!l) return null;
                   return (
                     <VirtualLivroItem
-                      key={virtualRow.key}
+                      key={String(l.id)}
                       virtualRow={virtualRow}
                       livro={l}
+                      isFav={isFavorito(l)}
                       onClick={() => onAbrirLivro(l)}
                     />
                   );
                 })}
               </div>
-              {livrosDaMateria.length === 0 && (
-                <p className="py-10 text-center text-sm text-muted-foreground">Nenhum livro nesta matéria.</p>
+              {livrosFiltrados.length === 0 && (
+                <p className="py-10 text-center text-sm text-muted-foreground">
+                  {sortMode === 'favoritos'
+                    ? 'Nenhum livro favoritado nesta matéria.'
+                    : 'Nenhum livro nesta matéria.'}
+                </p>
               )}
             </div>
           </motion.div>
@@ -196,4 +283,6 @@ export default function BibliotecaMateriaSheet({
   );
 
   return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
-}
+};
+
+export default memo(BibliotecaMateriaSheet);

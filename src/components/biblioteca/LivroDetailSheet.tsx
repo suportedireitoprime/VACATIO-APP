@@ -247,7 +247,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
             onTouchMove={(e) => e.preventDefault()}
             onWheel={(e) => e.preventDefault()}
             style={{ touchAction: 'none' }}
-            className="fixed inset-0 z-[1000] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[1200] bg-black/60 backdrop-blur-sm"
           />
         )}
       </AnimatePresence>
@@ -259,7 +259,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-            className="fixed inset-x-0 bottom-0 z-[1001] h-[90dvh] bg-background flex flex-col overflow-hidden rounded-t-3xl shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.5)]"
+            className="fixed inset-x-0 bottom-0 z-[1201] h-[90dvh] bg-background flex flex-col overflow-hidden rounded-t-3xl shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.5)]"
           >
 
 
