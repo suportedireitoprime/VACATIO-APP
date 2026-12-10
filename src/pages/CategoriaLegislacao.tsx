@@ -3008,20 +3008,22 @@ const CategoriaLegislacao = () => {
               )}
             </div>
 
-            {/* Strip horizontal das 6 Ferramentas da Lei */}
-            <LawToolsGrid
-              accentColor={leiAccent}
-              onSelect={(tool) => {
-                if (tool === 'audioleis') setIsAudioaulasOpen(true);
-                else if (tool === 'licoes') setIsLicoesOpen(true);
-                else if (tool === 'flashcards') setIsFlashcardsOpen(true);
-                else if (tool === 'questoes') setIsQuestoesOpen(true);
-                else if (tool === 'favoritos') setOverlayPanel('fav');
-                else if (tool === 'anotacoes') setOverlayPanel('anotacoes');
-                else if (tool === 'mapas') setIsMapasOpen(true);
-                else if (tool === 'resumos') setIsResumosOpen(true);
-              }}
-            />
+            {/* Strip horizontal das 6 Ferramentas da Lei — oculto temporariamente */}
+            {false && (
+              <LawToolsGrid
+                accentColor={leiAccent}
+                onSelect={(tool) => {
+                  if (tool === 'audioleis') setIsAudioaulasOpen(true);
+                  else if (tool === 'licoes') setIsLicoesOpen(true);
+                  else if (tool === 'flashcards') setIsFlashcardsOpen(true);
+                  else if (tool === 'questoes') setIsQuestoesOpen(true);
+                  else if (tool === 'favoritos') setOverlayPanel('fav');
+                  else if (tool === 'anotacoes') setOverlayPanel('anotacoes');
+                  else if (tool === 'mapas') setIsMapasOpen(true);
+                  else if (tool === 'resumos') setIsResumosOpen(true);
+                }}
+              />
+            )}
 
             <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
