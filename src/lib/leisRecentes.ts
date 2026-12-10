@@ -15,9 +15,9 @@ const KEY = 'leis_recentes_v1';
 const MAX = 20;
 
 /** Normaliza códigos técnicos e nomes com underscores como 'EOAB_ESTATUTO_OAB' para nomes amigáveis */
-export function formatFriendlyLeiName(raw?: string | null): string {
-  if (!raw) return 'Legislação';
-  const trimmed = raw.trim();
+export function formatFriendlyLeiName(raw?: string | number | null): string {
+  if (raw === null || raw === undefined || raw === '') return 'Legislação';
+  const trimmed = String(raw).trim();
   const match = LEIS_CATALOG.find(
     (l) =>
       l.id.toLowerCase() === trimmed.toLowerCase() ||
@@ -292,7 +292,7 @@ export async function getArtigosRecentesDaLei(
 
     const remoteNumeros: string[] = [];
     for (const row of data) {
-      const num = cleanArtigoNumero(row.numero_artigo) || row.numero_artigo?.trim();
+      const num = cleanArtigoNumero(row.numero_artigo) || (row.numero_artigo != null ? String(row.numero_artigo).trim() : '');
       if (num && !remoteNumeros.includes(num)) {
         remoteNumeros.push(num);
       }
