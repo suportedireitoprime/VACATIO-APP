@@ -128,27 +128,41 @@ export default function AdminLegislacaoEditar() {
   useEffect(() => { carregar(); }, []);
 
   const CATEGORIA_LABELS: Record<string, string> = {
+    constituicao: 'Constituição',
     codigo: 'Códigos',
     estatuto: 'Estatutos',
     lei: 'Legislação Especial',
-    estadual_sp: 'Estadual (SP)',
-    constituicao: 'Constituição',
-    'tratados-convencoes': 'Tratados e Convenções'
+    oab: 'OAB',
+    tratados: 'Tratados e Convenções',
+    'tratados-convencoes': 'Tratados e Convenções',
+    sumulas: 'Súmulas',
+    regimentos: 'Regimentos Internos',
   };
 
   const getCatInfo = (catName: string) => {
+    if (catName.startsWith('Estadual (')) {
+      return { icon: Landmark, color: '#3b82f6', desc: `Legislação ${catName}` };
+    }
     switch (catName) {
       case 'Códigos': return { icon: BookOpen, color: '#f43f5e', desc: 'Leis fundamentais e estruturais' };
       case 'Estatutos': return { icon: ScrollText, color: '#8b5cf6', desc: 'Direitos e deveres específicos' };
       case 'Legislação Especial': return { icon: Scale, color: '#10b981', desc: 'Leis esparsas e normativas' };
-      case 'Estadual (SP)': return { icon: Landmark, color: '#3b82f6', desc: 'Leis do Estado de São Paulo' };
       case 'Constituição': return { icon: FileText, color: '#f59e0b', desc: 'Lei maior e normas fundamentais' };
       case 'Tratados e Convenções': return { icon: Globe, color: '#0ea5e9', desc: 'Pactos, tratados e convenções internacionais' };
+      case 'OAB': return { icon: Scale, color: '#eab308', desc: 'Normativos e estatuto da OAB' };
+      case 'Súmulas': return { icon: Sparkles, color: '#ec4899', desc: 'Súmulas e enunciados' };
+      case 'Regimentos Internos': return { icon: BookOpen, color: '#06b6d4', desc: 'Regimentos dos tribunais' };
       default: return { icon: BookOpen, color: '#64748b', desc: 'Outras legislações' };
     }
   };
 
-  const getCatName = (cat: string) => CATEGORIA_LABELS[cat] || cat;
+  const getCatName = (cat: string) => {
+    if (CATEGORIA_LABELS[cat]) return CATEGORIA_LABELS[cat];
+    if (cat.startsWith('estadual_')) {
+      return `Estadual (${cat.replace('estadual_', '').toUpperCase()})`;
+    }
+    return cat;
+  };
   const isLeiExtraida = (l: LeiRow) => Boolean(l.ultima_reextracao_em) || (l.total_artigos ?? 0) > 0;
 
   const globalStats = useMemo(() => {
