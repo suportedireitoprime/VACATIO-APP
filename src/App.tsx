@@ -116,9 +116,7 @@ const RadarPLDetalhe = lazy(() => import("./pages/RadarPLDetalhe.tsx"));
 const NarracaoLei = lazy(() => import("./pages/NarracaoLei.tsx"));
 const GrafoArtigos = lazy(() => import("./pages/GrafoArtigos.tsx"));
 const Ferramentas = lazy(() => import("./pages/Ferramentas.tsx"));
-const LocaisJuridicos = lazy(() => import("./pages/LocaisJuridicos.tsx"));
 const DicionarioJuridicoPage = lazy(() => import("./pages/DicionarioJuridicoPage.tsx"));
-const AdminLocais = lazy(() => import("./pages/AdminLocais.tsx"));
 const TematicaJuridica = lazy(() => import("./pages/TematicaJuridica.tsx"));
 const Compartilhado = lazy(() => import("./pages/Compartilhado.tsx"));
 const Radar360 = lazy(() => import("./pages/Radar360.tsx"));
@@ -708,10 +706,8 @@ function AnimatedRoutes() {
           <Route path="/narracao" element={<ProtectedRoute><PageTransition><NarracaoLei /></PageTransition></ProtectedRoute>} />
           <Route path="/grafo-artigos" element={<ProtectedRoute><PageTransition><GrafoArtigos /></PageTransition></ProtectedRoute>} />
           <Route path="/ferramentas" element={<ProtectedRoute><PageTransition><Ferramentas /></PageTransition></ProtectedRoute>} />
-          <Route path="/ferramentas/locais" element={<ProtectedRoute><PageTransition><LocaisJuridicos /></PageTransition></ProtectedRoute>} />
           <Route path="/ferramentas/dicionario" element={<ProtectedRoute><PageTransition><DicionarioJuridicoPage /></PageTransition></ProtectedRoute>} />
           <Route path="/me-explique" element={<ProtectedRoute><PageTransition><MeExplique /></PageTransition></ProtectedRoute>} />
-          <Route path="/admin/locais" element={<ProtectedRoute><PageTransition><AdminLocais /></PageTransition></ProtectedRoute>} />
           <Route path="/tematica-juridica" element={<ProtectedRoute><PageTransition><TematicaJuridica /></PageTransition></ProtectedRoute>} />
           <Route path="/radar" element={<ProtectedRoute><PageTransition><RadarLegislativo /></PageTransition></ProtectedRoute>} />
           <Route path="/radar-legislativo" element={<ProtectedRoute><PageTransition><RadarLegislativo /></PageTransition></ProtectedRoute>} />

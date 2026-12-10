@@ -10,7 +10,6 @@ export const routePrefetch = {
   novidades: () => import("@/pages/Novidades.tsx"),
   boletins: () => import("@/pages/BoletinsJuridicos.tsx"),
   noticias: () => import("@/pages/Noticias.tsx"),
-  locais:   () => import("@/pages/LocaisJuridicos.tsx"),
   desktop:  () => import("@/pages/DesktopPromo.tsx"),
   blog:     () => import("@/pages/Blog.tsx"),
   biblioteca: () => import("@/pages/Bibliotecas.tsx"),

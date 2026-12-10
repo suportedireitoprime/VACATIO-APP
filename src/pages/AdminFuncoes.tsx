@@ -193,16 +193,6 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: 'locais-juridicos',
-    title: 'Locais Jurídicos',
-    desc: 'Tribunais, cartórios, delegacias e museus via OpenStreetMap',
-    icon: MapPin,
-    color: '#06b6d4',
-    items: [
-      { id: 'admin-locais', label: 'Locais Jurídicos', icon: MapPin, desc: 'Sincronizar OSM por UF e categoria (custo zero)', route: '/admin/locais' },
-    ],
-  },
-  {
     id: 'boletins-juridicos',
     title: 'Boletins Jurídicos',
     desc: 'Geração diária de boletins em áudio e vídeo',
