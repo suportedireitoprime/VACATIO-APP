@@ -280,7 +280,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { 
-        redirectTo: window.location.origin,
+        redirectTo: `${window.location.origin}${import.meta.env.BASE_URL || '/'}`,
         queryParams: { prompt: 'select_account' }
       },
     });
@@ -347,7 +347,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Web fallback (OAuth redirect padrão) — requer Apple OAuth configurado no Supabase
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'apple',
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL || '/'}` },
     });
     return { error: error as Error | null };
   }, []);
