@@ -377,7 +377,12 @@ const AssistenteOverlay = ({ open, onClose }: Props) => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [analyzeStep, setAnalyzeStep] = useState(0);
-  const [webSearch, setWebSearch] = useState(false);
+  const [webSearch, setWebSearch] = useState(true);
+  const [attachmentPreview, setAttachmentPreview] = useState<{
+    loading: boolean;
+    descricao: string;
+    sugestoes: string[];
+  } | null>(null);
   const [powersOpen, setPowersOpen] = useState(false);
   const [attachOpen, setAttachOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -496,6 +501,7 @@ const AssistenteOverlay = ({ open, onClose }: Props) => {
     setSessionId(crypto.randomUUID());
     setInput('');
     setAttachment(null);
+    setAttachmentPreview(null);
     setArtifacts([]);
     setHistoryOpen(false);
   };
@@ -519,11 +525,60 @@ const AssistenteOverlay = ({ open, onClose }: Props) => {
 
   const handleFile = async (file: File) => {
     if (file.size > 8 * 1024 * 1024) { toast.error('Arquivo maior que 8MB'); return; }
-    const buf = await file.arrayBuffer();
-    const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
-    setAttachment({ mime: file.type || 'application/octet-stream', data: b64, name: file.name });
+    const b64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        resolve(res.includes(',') ? res.split(',')[1] : res);
+      };
+      reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
+      reader.readAsDataURL(file);
+    });
+    const mime = file.type || 'application/octet-stream';
+    setAttachment({ mime, data: b64, name: file.name });
     setAttachOpen(false);
-    toast.success('Documento anexado');
+    setAttachmentPreview({
+      loading: true,
+      descricao: mime.startsWith('image/') ? 'Analisando imagem com a IA...' : 'Lendo e analisando documento...',
+      sugestoes: [],
+    });
+
+    try {
+      const isImg = mime.startsWith('image/');
+      const promptAnalise = isImg
+        ? 'Identifique em 1 frase curta o que aparece nesta foto/documento e liste exatamente 4 ações jurídicas curtas que o usuário pode pedir (separadas por |), no formato: DESCRICAO: ... || SUGESTOES: ação 1 | ação 2 | ação 3 | ação 4'
+        : `Analise brevemente este documento (${file.name}) em 1 frase curta e liste exatamente 4 ações jurídicas curtas que o usuário pode pedir (separadas por |), no formato: DESCRICAO: ... || SUGESTOES: Fazer resumo | Análise jurídica | Pontos de atenção | Explicar em linguagem simples`;
+
+      const { data, error } = await supabase.functions.invoke('chat-juridico', {
+        body: {
+          messages: [{ role: 'user', content: promptAnalise }],
+          attachment: { mime, data: b64, name: file.name },
+          web_search: false,
+        },
+      });
+
+      const rawText = String(data?.reply || data?.answer || data?.text || '');
+      if (!error && rawText) {
+        const descMatch = rawText.match(/DESCRICAO:\s*([\s\S]*?)(?:\|\||SUGESTOES:|$)/i);
+        const sugMatch = rawText.match(/SUGESTOES:\s*([\s\S]*)$/i);
+        const descricao = (descMatch?.[1] || rawText.split('\n')[0] || 'Documento pronto para análise.').trim();
+        const sugestoes = sugMatch?.[1]
+          ? sugMatch[1].split('|').map((s) => s.trim()).filter(Boolean).slice(0, 4)
+          : ['Fazer resumo', 'Análise jurídica', 'Pontos de atenção', 'Explicar em linguagem simples'];
+        setAttachmentPreview({ loading: false, descricao, sugestoes });
+        return;
+      }
+    } catch {
+      // fallback abaixo
+    }
+
+    setAttachmentPreview({
+      loading: false,
+      descricao: mime.startsWith('image/')
+        ? 'Foto anexada e pronta para análise jurídica.'
+        : `Documento "${file.name}" anexado e pronto para análise.`,
+      sugestoes: ['Fazer resumo', 'Análise jurídica', 'Pontos de atenção', 'Explicar em linguagem simples'],
+    });
   };
 
   const abrirAnexos = () => {
@@ -808,7 +863,7 @@ REGRAS DE ESTILO E FORMATO:
                   }`}
                 >
                   <Globe className={`w-4 h-4 ${webSearch ? 'text-accent' : ''}`} />
-                  <span className="flex-1 text-left">Pesquisar na internet</span>
+                  <span className="flex-1 text-left">Análise em tempo real</span>
                   <span className={`w-8 h-4 rounded-full flex items-center px-0.5 transition-colors ${webSearch ? 'bg-accent justify-end' : 'bg-muted justify-start'}`}>
                     <span className="w-3 h-3 rounded-full bg-background" />
                   </span>
@@ -885,7 +940,7 @@ REGRAS DE ESTILO E FORMATO:
                 }`}
               >
                 <Globe className={`w-3.5 h-3.5 transition-colors ${webSearch ? 'text-accent' : 'text-muted-foreground'}`} />
-                <span className="text-[12px] font-sans font-medium">Pesquisar na internet</span>
+                <span className="text-[12px] font-sans font-medium">Análise em tempo real</span>
                 <span
                   className={`w-7 h-4 rounded-full flex items-center px-0.5 transition-colors ${
                     webSearch ? 'bg-accent justify-end' : 'bg-muted-foreground/30 justify-start'
@@ -1109,7 +1164,52 @@ REGRAS DE ESTILO E FORMATO:
           >
             <div className={isDesktop ? 'max-w-3xl mx-auto w-full' : 'w-full'}>
               {/* Attachment chip if present */}
-              {attachment && (
+                        {attachment && attachmentPreview && (
+            <div className="mb-2.5 rounded-2xl bg-[#161618] border border-white/10 p-3 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs text-white/85 leading-snug">
+                  <span className="font-semibold text-primary mr-1.5">
+                    {attachmentPreview.loading ? 'Analisando:' : 'Identificado:'}
+                  </span>
+                  {attachmentPreview.descricao}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { setAttachment(null); setAttachmentPreview(null); }}
+                  className="text-white/45 hover:text-white p-1"
+                  aria-label="Remover anexo"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              {!attachmentPreview.loading && attachmentPreview.sugestoes.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {attachmentPreview.sugestoes.map((sug) => (
+                    <button
+                      key={sug}
+                      type="button"
+                      onClick={() => setInput(sug)}
+                      className="px-2.5 py-1 rounded-full bg-primary/15 border border-primary/35 text-[11px] font-medium text-primary hover:bg-primary/25 transition-colors cursor-pointer"
+                    >
+                      {sug}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInput('');
+                      const inp = document.querySelector<HTMLInputElement | HTMLTextAreaElement>('input[placeholder*="Pergunte"], textarea[placeholder*="Pergunte"]');
+                      inp?.focus();
+                    }}
+                    className="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-medium text-white/75 hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    Personalizar...
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {attachment && (
                 <div className="mb-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-secondary/90 border border-border shadow-xs max-w-full">
                   <Paperclip className="w-3.5 h-3.5 text-accent shrink-0" />
                   <span className="text-xs font-body text-foreground truncate max-w-[240px]">{attachment.name}</span>
@@ -1329,7 +1429,7 @@ REGRAS DE ESTILO E FORMATO:
                   >
                     <Globe className={`w-6 h-6 ${webSearch ? 'text-accent' : 'text-foreground'}`} />
                     <div className="flex-1 text-left">
-                      <p className="font-body text-sm font-bold text-foreground">Pesquisar na internet</p>
+                      <p className="font-body text-sm font-bold text-foreground">Análise em tempo real</p>
                       <p className="text-xs text-muted-foreground">Busca em tempo real via Google.</p>
                     </div>
                     <div className={`w-10 h-6 rounded-full flex items-center px-0.5 transition-colors ${webSearch ? 'bg-accent justify-end' : 'bg-muted justify-start'}`}>
