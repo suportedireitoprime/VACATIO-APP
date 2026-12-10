@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight, X, Landmark, BookOpen, ScrollText, Gavel } from 'lucide-react';
 import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
-import { leiPath } from '@/lib/leiSlugs';
+import { leiPath } from '@/lib/legislacaoSlugs';
 
 const HomeExplorarCatalogo = () => {
   const navigate = useNavigate();
