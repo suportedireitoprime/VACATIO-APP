@@ -16,7 +16,7 @@ const BibliotecaHero = ({ children }: Props) => {
 
   return (
     <div
-      className="bg-hero-panel relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))]"
+      className="bg-hero-panel relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]"
       style={{
         transform: 'translateZ(0)',
         backgroundColor: '#050505',
@@ -33,7 +33,7 @@ const BibliotecaHero = ({ children }: Props) => {
       <AnimatePresence>
         <motion.img
           key="biblioteca-cover"
-          src="/images/biblioteca-hero-philosopher.jpg"
+          src={`${import.meta.env.BASE_URL}images/biblioteca-hero-philosopher.jpg`}
           alt="Biblioteca Jurídica"
           initial={{ opacity: 0, scale: 1.03 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -47,7 +47,7 @@ const BibliotecaHero = ({ children }: Props) => {
       <HeroAnimatedWave colorScheme="red" />
 
       {/* Botões do topo absolutos */}
-      <header className="absolute top-0 right-0 left-0 z-30 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
+      <header className="lg:hidden absolute top-0 right-0 left-0 z-30 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
         <div className="pointer-events-auto px-4 pb-2 pt-2 flex items-center justify-between">
           <button
             onClick={() => { haptic.selection(); navigate('/'); }}

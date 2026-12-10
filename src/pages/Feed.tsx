@@ -1,12 +1,10 @@
 import { useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, Newspaper } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativeHaptics';
-import PostsResumidosCarousel from '@/components/feed/PostsResumidosCarousel';
-import type { PostResumido } from '@/components/feed/PostsResumidosViewer';
+import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 
 interface NoticiaItem {
   id: string;
@@ -30,7 +28,7 @@ const Feed = () => {
         .from('noticias_juridicas')
         .select('id, titulo, imagem_url, categoria, data_publicacao')
         .order('data_publicacao', { ascending: false })
-        .limit(8);
+        .limit(12);
       if (error || !Array.isArray(data)) return [] as NoticiaItem[];
       return data as NoticiaItem[];
     },
@@ -47,66 +45,99 @@ const Feed = () => {
   };
 
   return (
-    <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pt-[calc(4.75rem+var(--sai-top,0px))] pb-[calc(6.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
-      {/* Cabeçalho fixo via Portal para ficar fora do transform de PageTransition */}
-      {createPortal(
-        <header className="fixed top-0 inset-x-0 z-40 bg-[#0B0B0D]/95 backdrop-blur-md border-b border-white/10 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3">
-          <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => navigate('/')}
-                aria-label="Voltar"
-                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white active:scale-95 transition-transform cursor-pointer"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div>
-                <h1 className="font-display font-black text-xl uppercase tracking-wide text-white leading-none">
-                  Feed Jurídico
-                </h1>
-                <p className="font-body text-[11px] text-white/55 mt-0.5">
-                  Notícias e posts resumidos em carrossel
-                </p>
-              </div>
-            </div>
-          </div>
-        </header>,
-        document.body,
-      )}
+    <main className="min-h-dvh overflow-x-clip bg-[#09090B] pb-[calc(6.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] lg:pb-12">
+      {/* Painel Hero Azul Cobalto — mesma altura e transição do início no desktop e mobile */}
+      <header className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(230px+var(--sai-top,0px))] sm:min-h-[calc(245px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px] bg-[#0B192C]">
+        <div className="absolute inset-0 pointer-events-none z-0">
+          <img
+            src={`${import.meta.env.BASE_URL}images/feed-hero-noticias.jpg`}
+            alt=""
+            aria-hidden="true"
+            width={1440}
+            height={240}
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover object-[right_center] select-none opacity-95"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(11,25,44,0.96) 0%, rgba(18,41,77,0.88) 40%, rgba(29,78,216,0.35) 75%, rgba(11,25,44,0.65) 100%)',
+            }}
+          />
+        </div>
 
-      <div className="max-w-3xl mx-auto w-full space-y-6 pt-5">
-        {/* 1. Notícias Jurídicas em Carrossel (mesmo estilo de Ferramentas) + botão Ver todos */}
-        <section>
-          <div className="px-4 sm:px-6 mb-3 flex items-center justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span className="w-[3px] h-5 rounded-full bg-primary shrink-0" aria-hidden="true" />
-                <h2 className="font-display text-lg sm:text-xl font-black uppercase tracking-wide text-white leading-none">
-                  Notícias Jurídicas
-                </h2>
-              </div>
-              <p className="font-body text-xs text-white/55 mt-1 pl-3.5">
-                Notícias do mundo jurídico em tempo real
+        {/* Mesma animação de ícones e luzes subindo debaixo do painel em azul cobalto */}
+        <HomeAmbientGlow accentColor="#3B82F6" active={true} className="z-[5]" />
+
+        {/* Botão voltar no mobile */}
+        <div className="lg:hidden relative z-20 px-4 pt-3 flex items-center">
+          <button
+            type="button"
+            onClick={() => {
+              haptic.selection();
+              navigate('/');
+            }}
+            aria-label="Voltar"
+            className="grid w-11 h-11 shrink-0 place-items-center rounded-full bg-black/40 border border-white/15 text-white backdrop-blur-md transition-colors hover:bg-black/60 active:scale-95 cursor-pointer"
+          >
+            <ArrowLeft className="w-5 h-5" strokeWidth={2.4} />
+          </button>
+        </div>
+
+        <div className="relative z-10 w-full max-w-[1360px] mx-auto px-6 lg:px-8 py-5 flex-1 flex items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/35 text-[10px] font-bold tracking-[0.22em] uppercase text-blue-300 mb-2">
+              <Newspaper className="w-3 h-3" />
+              Em Tempo Real
+            </span>
+            <h1 className="font-serif italic text-white text-[26px] sm:text-[28px] lg:text-[32px] leading-none font-semibold tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+              Feed Jurídico
+            </h1>
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <span className="w-[2px] h-5 bg-blue-400/60 rounded-full shrink-0" />
+              <p className="font-serif italic text-white/85 text-[13px] lg:text-[14px] leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)]">
+                Principais decisões, julgamentos e atualizações do Direito brasileiro.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                haptic.selection();
-                navigate('/noticias');
-              }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-white active:scale-95 transition-transform cursor-pointer shrink-0"
-            >
-              <span>Ver todos</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
           </div>
+        </div>
+      </header>
 
+      {/* Conteúdo: Apenas Notícias Jurídicas */}
+      <div className="max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-7 space-y-6">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="w-[3px] h-5 rounded-full bg-blue-500 shrink-0" aria-hidden="true" />
+              <h2 className="font-display text-lg sm:text-xl font-black uppercase tracking-wide text-white leading-none">
+                Notícias Jurídicas
+              </h2>
+            </div>
+            <p className="font-body text-xs text-white/55 mt-1 pl-3.5">
+              Notícias do mundo jurídico em tempo real
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              haptic.selection();
+              navigate('/noticias');
+            }}
+            className="inline-flex items-center gap-1 rounded-full bg-blue-600/20 border border-blue-500/35 px-3 py-1.5 text-[11.5px] font-semibold text-blue-300 hover:bg-blue-600/30 active:scale-95 transition-all cursor-pointer shrink-0"
+          >
+            <span>Ver todas</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Mobile: Carrossel horizontal */}
+        <div className="lg:hidden">
           <div
             ref={newsTrackRef}
             onScroll={handleNewsScroll}
-            className="flex items-stretch gap-3 overflow-x-auto no-scrollbar px-4 sm:px-6 snap-x snap-mandatory"
+            className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
           >
             {noticias.map((n) => (
               <button
@@ -114,76 +145,115 @@ const Feed = () => {
                 type="button"
                 onClick={() => {
                   haptic.selection();
-                  navigate('/noticias');
+                  navigate(`/noticias?id=${encodeURIComponent(n.id)}`);
                 }}
-                className="snap-start shrink-0 relative w-[280px] sm:w-[300px] h-[168px] rounded-2xl overflow-hidden bg-[#18181B] border border-white/10 text-left active:scale-[0.98] transition-transform cursor-pointer touch-manipulation"
+                className="w-[280px] shrink-0 snap-start rounded-2xl bg-[#161618] border border-white/10 overflow-hidden text-left hover:border-blue-500/40 active:scale-[0.98] transition-all cursor-pointer flex flex-col"
               >
-                {n.imagem_url ? (
-                  <img
-                    src={n.imagem_url}
-                    alt={n.titulo}
-                    loading="lazy"
-                    decoding="async"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2a0710] to-[#121214]">
-                    <Newspaper className="w-8 h-8 text-white/25" />
-                  </div>
-                )}
-
-                {/* Gradiente escuro sobre a foto */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/15" />
-
-                {/* Seta diagonal no canto superior direito */}
-                <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 border border-white/15 flex items-center justify-center text-white">
-                  <ArrowUpRight className="w-4 h-4" />
-                </span>
-
-                {/* Data + Título sobreposto embaixo */}
-                <div className="absolute inset-x-0 bottom-0 p-3.5">
-                  {n.data_publicacao && (
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/80 mb-1">
-                      <Clock className="w-3 h-3 text-primary" />
-                      <span>
-                        {new Date(n.data_publicacao).toLocaleDateString('pt-BR', {
-                          day: '2-digit',
-                          month: 'short',
-                        })}
-                        {' · Migalhas'}
-                      </span>
+                <div className="relative h-36 w-full bg-[#1C1C1E] overflow-hidden">
+                  {n.imagem_url ? (
+                    <img
+                      src={n.imagem_url}
+                      alt={n.titulo}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600/20 to-[#161618]">
+                      <Newspaper className="w-8 h-8 text-blue-400/60" />
                     </div>
                   )}
-                  <p className="font-display font-black text-[13.5px] uppercase tracking-wide text-white leading-snug line-clamp-2 drop-shadow">
+                  {n.categoria && (
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm border border-white/15 text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                      {n.categoria}
+                    </span>
+                  )}
+                </div>
+                <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                  <p className="font-card text-[14px] font-bold text-white leading-snug line-clamp-3">
                     {n.titulo}
                   </p>
+                  <div className="flex items-center justify-between text-[11px] text-white/45 pt-1">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {n.data_publicacao
+                        ? new Date(n.data_publicacao).toLocaleDateString('pt-BR', {
+                            day: '2-digit',
+                            month: 'short',
+                          })
+                        : 'Hoje'}
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-blue-400" />
+                  </div>
                 </div>
               </button>
             ))}
           </div>
 
-          {/* Bolinhas indicadoras igual ao de Ferramentas */}
           {noticias.length > 1 && (
-            <div className="flex items-center justify-center gap-1.5 mt-3">
-              {noticias.map((n, i) => (
+            <div className="flex items-center justify-center gap-1.5 pt-2" aria-hidden="true">
+              {noticias.map((n, idx) => (
                 <span
-                  key={`ndot-${n.id}`}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === activeNewsDot ? 'w-5 bg-primary' : 'w-1.5 bg-white/25'
+                  key={n.id}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    activeNewsDot === idx ? 'w-5 bg-blue-500' : 'w-1.5 bg-white/25'
                   }`}
                 />
               ))}
             </div>
           )}
-        </section>
+        </div>
 
-        <div className="h-px bg-white/10 mx-4 sm:mx-6" aria-hidden="true" />
-
-        {/* 2. Posts Resumidos em Carrossel Destacado */}
-        <PostsResumidosCarousel onSelectPost={(post: PostResumido) => navigate(`/feed/post/${post.id}`)} />
+        {/* Desktop: Grid responsivo de notícias */}
+        <div className="hidden lg:grid lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {noticias.map((n) => (
+            <button
+              key={n.id}
+              type="button"
+              onClick={() => {
+                haptic.selection();
+                navigate(`/noticias?id=${encodeURIComponent(n.id)}`);
+              }}
+              className="rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-blue-500/40 overflow-hidden text-left active:scale-[0.99] transition-all cursor-pointer flex flex-col group"
+            >
+              <div className="relative h-40 w-full bg-[#1C1C1E] overflow-hidden">
+                {n.imagem_url ? (
+                  <img
+                    src={n.imagem_url}
+                    alt={n.titulo}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600/20 to-[#161618]">
+                    <Newspaper className="w-8 h-8 text-blue-400/60" />
+                  </div>
+                )}
+                {n.categoria && (
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur-sm border border-white/15 text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                    {n.categoria}
+                  </span>
+                )}
+              </div>
+              <div className="p-4 flex-1 flex flex-col justify-between gap-2.5">
+                <p className="font-card text-[14.5px] font-semibold text-white leading-snug line-clamp-3">
+                  {n.titulo}
+                </p>
+                <div className="flex items-center justify-between text-[11.5px] text-white/45 pt-1">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" />
+                    {n.data_publicacao
+                      ? new Date(n.data_publicacao).toLocaleDateString('pt-BR', {
+                          day: '2-digit',
+                          month: 'short',
+                        })
+                      : 'Hoje'}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
     </main>
   );

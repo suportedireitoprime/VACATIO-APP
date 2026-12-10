@@ -8,6 +8,9 @@ import DesktopBreadcrumb from '@/components/vademecum/DesktopBreadcrumb';
 // - Rotas públicas/onboarding/auth: o cabeçalho não faz sentido
 const EXCLUDED_EXACT = new Set<string>([
   '/',
+  '/biblioteca',
+  '/bibliotecas',
+  '/feed',
   '/auth',
   '/landing',
   '/privacidade',
