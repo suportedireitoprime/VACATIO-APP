@@ -1,14 +1,43 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, X } from 'lucide-react';
-import { CATALOGO_ITEMS, CATALOGO_PAGES } from './homeConstants';
+import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
+import { LEIS_CATALOG, leiPath } from '@/lib/leisCatalog';
+import { getLeiIcone } from '@/lib/leiIcones';
 
 const HomeExplorarCatalogo = () => {
   const navigate = useNavigate();
   const [catalogoPage, setCatalogoPage] = useState<0 | 1>(0);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [catSheet, setCatSheet] = useState<{ nome: string; tipo: string } | null>(null);
+
+  const CAT_TIPO_MAP: Record<string, string> = {
+    'Constituições': 'constituicao',
+    'Códigos': 'codigo',
+    'Estatutos': 'estatuto',
+    'Leis Penais': 'lei-penal-especial',
+  };
+
+  const handleCatalogoClick = (c: CatalogoItem) => {
+    const tipo = CAT_TIPO_MAP[c.nome];
+    if (tipo) {
+      setSheetOpen(false);
+      setCatSheet({ nome: c.nome, tipo });
+      return;
+    }
+    navigate(c.to);
+  };
+
+  const leisDaCategoria = useMemo(() => {
+    if (!catSheet) return [];
+    const list = LEIS_CATALOG.filter((l) => l.tipo === catSheet.tipo);
+    if (catSheet.tipo === 'constituicao') {
+      return [...list].sort((a, b) => (a.id === 'cf88' ? -1 : b.id === 'cf88' ? 1 : 0));
+    }
+    return list;
+  }, [catSheet]);
 
   // Bloqueia scroll do fundo e permite fechar com Escape enquanto o sheet estiver aberto
   useEffect(() => {
@@ -63,7 +92,7 @@ const HomeExplorarCatalogo = () => {
               <button
                 key={c.nome}
                 type="button"
-                onClick={() => navigate(c.to)}
+                onClick={() => handleCatalogoClick(c)}
                 className="min-h-[62px] sm:min-h-[66px] px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
               >
                 <span className="truncate">{c.nome}</span>
@@ -84,6 +113,97 @@ const HomeExplorarCatalogo = () => {
           />
         ))}
       </div>
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {catSheet && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={catSheet.nome}
+                className="fixed inset-0 z-[1200] flex items-end justify-center"
+              >
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  onClick={() => setCatSheet(null)}
+                  className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+                />
+                <motion.div
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                  className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(1.5rem+var(--sai-bottom,0px))] max-h-[88dvh] flex flex-col shadow-2xl"
+                >
+                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
+                  <div className="flex items-center justify-between mb-4 shrink-0">
+                    <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                      <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
+                      <span>{catSheet.nome}</span>
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setCatSheet(null)}
+                      aria-label="Fechar"
+                      className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="overflow-y-auto overscroll-contain rounded-2xl bg-[#161618] border border-white/10 divide-y divide-white/10">
+                    {leisDaCategoria.map((lei) => {
+                      const icone = getLeiIcone(lei.id);
+                      const IconComp = icone.Icon;
+                      const isVigente = catSheet.tipo === 'constituicao' && lei.id === 'cf88';
+                      return (
+                        <button
+                          key={lei.id}
+                          type="button"
+                          onClick={() => {
+                            setCatSheet(null);
+                            navigate(leiPath(lei));
+                          }}
+                          className={`w-full px-4 py-3.5 flex items-center gap-3.5 text-left hover:bg-white/[0.04] active:bg-white/[0.07] transition-colors cursor-pointer ${
+                            isVigente ? 'bg-emerald-500/[0.06]' : ''
+                          }`}
+                        >
+                          <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-white/10"
+                            style={{ backgroundColor: icone.bg }}
+                          >
+                            <IconComp className="w-4 h-4" style={{ color: icone.color }} strokeWidth={1.6} />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="font-card font-bold text-[14px] text-white truncate">
+                                {lei.nome}
+                              </span>
+                              {isVigente && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold uppercase tracking-wider text-emerald-400 shrink-0">
+                                  Vigente
+                                </span>
+                              )}
+                            </div>
+                            <p className="font-body text-xs text-white/50 truncate mt-0.5">
+                              {lei.descricao}
+                            </p>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
 
       {typeof document !== 'undefined' &&
         createPortal(

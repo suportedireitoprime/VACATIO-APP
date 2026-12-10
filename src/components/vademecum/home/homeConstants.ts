@@ -40,7 +40,7 @@ export const MAIS_ACESSADOS_ITEMS: readonly MaisAcessadoItem[] = [
 ] as const;
 
 export const CATALOGO_ITEMS: readonly CatalogoItem[] = [
-  { nome: 'Constituição', to: '/legislacao/constituicao', icon: Landmark, color: '#10B981' },
+  { nome: 'Constituições', to: '/legislacao/constituicao', icon: Landmark, color: '#10B981' },
   { nome: 'Códigos', to: '/legislacao/codigo', icon: BookOpen, color: '#3B82F6' },
   { nome: 'Estatutos', to: '/legislacao/estatuto', icon: ScrollText, color: '#F59E0B' },
   { nome: 'Leis Penais', to: '/legislacao/lei-penal-especial', icon: Gavel, color: '#EF4444' },
