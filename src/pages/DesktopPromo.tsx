@@ -4,20 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import {
   Monitor,
-  QrCode,
   Globe,
-  ScanLine,
-  Camera,
-  ShieldCheck,
-  Sparkles,
-  ChevronRight,
+  LogIn,
   Copy,
   Check,
+  ExternalLink,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { Capacitor } from '@capacitor/core';
 import { toast } from 'sonner';
-import { scanOnce } from '@/lib/qrScanner';
 import desktopImgAsset from '@/assets/desktop-promo-laptop.webp';
 const desktopImg = desktopImgAsset;
 import vacatioLogoAsset from '@/assets/logo-vacatio-v2.png.asset.json';
@@ -26,79 +19,18 @@ const vacatioLogo = pickAsset(vacatioLogoBundled, vacatioLogoAsset.url);
 
 const SITE_URL = 'www.vacatio.com.br';
 
-const steps = [
-  {
-    icon: Globe,
-    title: 'Acesse pelo computador',
-    text: (
-      <>
-        No navegador do computador, abra{' '}
-        <span className="text-primary font-semibold">{SITE_URL}</span>.
-      </>
-    ),
-  },
-  {
-    icon: QrCode,
-    title: 'Um QR-code vai aparecer na tela',
-    text: 'A tela de login do desktop jÃ¡ mostra um QR-code grande, pronto pra ser lido.',
-  },
-  {
-    icon: ScanLine,
-    title: 'Escaneie com o botÃ£o abaixo',
-    text: 'Aponte a cÃ¢mera do celular pro QR na tela do computador. VocÃª entra na hora, sem digitar senha.',
-  },
-];
-
-const benefits = [
-  'Estude de forma mais confortÃ¡vel na tela grande',
-  'Visualize artigos e anotaÃ§Ãµes lado a lado',
-  'Mapas mentais e resumos em tela expandida',
-  'NavegaÃ§Ã£o rÃ¡pida com atalhos de teclado',
-  'Radar legislativo com dashboard completo',
-  'Biblioteca de livros com leitura imersiva',
-];
-
 const DesktopPromo = () => {
   const navigate = useNavigate();
-  const [scanning, setScanning] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const copySite = async () => {
     try {
       await navigator.clipboard.writeText(`https://${SITE_URL}`);
       setCopied(true);
-      toast.success('EndereÃ§o copiado');
+      toast.success('Endereço copiado');
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      toast.error('NÃ£o consegui copiar');
-    }
-  };
-
-  const handleScan = async () => {
-    if (!Capacitor.isNativePlatform()) {
-      toast.info('A leitura do QR sÃ³ funciona no app do celular.');
-      return;
-    }
-    setScanning(true);
-    try {
-      const raw = await scanOnce();
-      if (!raw) {
-        toast.error('Nenhum QR-code detectado');
-        return;
-      }
-      // Aceita URL absoluta contendo /desktop-link/<uuid> ou o prÃ³prio uuid.
-      const match =
-        raw.match(/\/desktop-link\/([0-9a-f-]{36})/i) ||
-        raw.match(/^([0-9a-f-]{36})$/i);
-      if (!match) {
-        toast.error('QR-code invÃ¡lido. Escaneie o cÃ³digo exibido no computador.');
-        return;
-      }
-      navigate(`/desktop-link/${match[1]}`);
-    } catch (e) {
-      toast.error((e as Error)?.message || 'NÃ£o foi possÃ­vel escanear');
-    } finally {
-      setScanning(false);
+      toast.error('Não consegui copiar');
     }
   };
 
@@ -106,7 +38,7 @@ const DesktopPromo = () => {
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
       <div className="sticky top-0 z-30">
         <PageHeader
-          title="VersÃ£o Desktop"
+          title="Versão Desktop"
           onBack={() => navigate(-1)}
           leading={
             <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center">
@@ -117,7 +49,7 @@ const DesktopPromo = () => {
       </div>
 
       <div className="p-4 space-y-4 max-w-lg mx-auto pb-24">
-        {/* Hero compacto e direto */}
+        {/* Hero compacto */}
         <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#141416] shadow-xl">
           <img
             src={desktopImg}
@@ -126,67 +58,85 @@ const DesktopPromo = () => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/50 to-transparent" />
           <div className="absolute bottom-3.5 left-4 right-4 flex items-center gap-3">
-            <img src={vacatioLogo} alt="Vacatio" className="w-10 h-10 rounded-xl shadow-md border border-white/20" />
+            <img
+              src={vacatioLogo}
+              alt="Vacatio"
+              className="w-10 h-10 rounded-xl shadow-md border border-white/20"
+            />
             <div>
               <h2 className="font-display font-bold text-base text-white leading-tight">
                 Vacatio no Computador
               </h2>
-              <p className="text-xs text-white/65">Entre em 3 passos sem digitar senha</p>
+              <p className="text-xs text-white/65">
+                Seus estudos sincronizados na tela grande
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Passo a passo enxuto para bater o olho */}
-        <div className="rounded-2xl bg-[#141416] border border-white/10 divide-y divide-white/[0.07] overflow-hidden">
-          {steps.map((s, idx) => {
-            const Icon = s.icon;
-            return (
-              <div key={s.title} className="p-3.5 flex items-center gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 text-primary font-display font-bold text-sm">
-                  {idx + 1}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-card font-semibold text-[13.5px] text-white leading-tight">
-                    {s.title}
-                  </p>
-                  <p className="font-body text-[12px] text-white/60 mt-0.5 leading-snug">
-                    {s.text}
-                  </p>
-                </div>
-                <Icon className="w-4 h-4 text-white/30 shrink-0" />
-              </div>
-            );
-          })}
+        {/* Destaque principal do site para acessar */}
+        <div className="rounded-3xl p-5 bg-gradient-to-br from-primary/20 via-primary/10 to-[#141416] border border-primary/40 shadow-[0_12px_32px_rgba(230,25,66,0.16)] space-y-3 text-center">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/20 border border-primary/35 text-primary text-[11px] font-bold uppercase tracking-wider">
+            <Globe className="w-3.5 h-3.5" />
+            Acesse pelo navegador do computador
+          </div>
+
+          <div className="py-2 px-4 rounded-2xl bg-[#09090B]/90 border border-white/15 flex items-center justify-between gap-3">
+            <span className="font-mono text-base sm:text-lg font-bold text-white tracking-tight truncate">
+              {SITE_URL}
+            </span>
+            <button
+              type="button"
+              onClick={copySite}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shrink-0 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+            >
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? 'Copiado' : 'Copiar'}
+            </button>
+          </div>
+
+          <a
+            href={`https://${SITE_URL}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-white/75 hover:text-white transition-colors"
+          >
+            <span>Abrir {SITE_URL}</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
 
-        {/* AÃ§Ãµes rÃ¡pidas: Copiar endereÃ§o + Escanear QR */}
-        <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={copySite}
-            className="w-full px-4 py-3 rounded-2xl bg-[#161618] border border-white/10 hover:border-white/25 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <Globe className="w-4 h-4 text-primary shrink-0" />
-              <span className="font-mono text-sm font-semibold text-white truncate">
-                {SITE_URL}
-              </span>
+        {/* Passo a passo enxuto (sem QR code) */}
+        <div className="rounded-2xl bg-[#141416] border border-white/10 divide-y divide-white/[0.07] overflow-hidden">
+          <div className="p-3.5 flex items-center gap-3.5">
+            <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 text-primary font-display font-bold text-sm">
+              1
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary shrink-0">
-              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              {copied ? 'Copiado' : 'Copiar'}
-            </span>
-          </button>
+            <div className="min-w-0 flex-1">
+              <p className="font-card font-semibold text-[13.5px] text-white leading-tight">
+                Abra o site no computador
+              </p>
+              <p className="font-body text-[12px] text-white/60 mt-0.5 leading-snug">
+                Digite <span className="text-white font-semibold">{SITE_URL}</span> no navegador do seu PC ou notebook.
+              </p>
+            </div>
+            <Globe className="w-4 h-4 text-white/30 shrink-0" />
+          </div>
 
-          <button
-            type="button"
-            onClick={handleScan}
-            disabled={scanning}
-            className="w-full py-3.5 px-5 rounded-2xl bg-primary hover:brightness-110 text-primary-foreground font-display font-bold text-sm tracking-wide shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-70"
-          >
-            <Camera className="w-4 h-4" />
-            <span>{scanning ? 'Abrindo cÃ¢mera...' : 'Escanear QR-Code do Desktop'}</span>
-          </button>
+          <div className="p-3.5 flex items-center gap-3.5">
+            <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 text-primary font-display font-bold text-sm">
+              2
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-card font-semibold text-[13.5px] text-white leading-tight">
+                Entre com a mesma conta
+              </p>
+              <p className="font-body text-[12px] text-white/60 mt-0.5 leading-snug">
+                Faça login com sua conta Google ou e-mail — tudo fica sincronizado automaticamente.
+              </p>
+            </div>
+            <LogIn className="w-4 h-4 text-white/30 shrink-0" />
+          </div>
         </div>
       </div>
     </div>
