@@ -40,7 +40,6 @@ const PREFETCH: Record<string, () => Promise<unknown>> = {
   '/admin-boletins': () => import('./AdminBoletins'),
   '/admin-jurisprudencia': () => import('./AdminJurisprudencia'),
   '/admin-radares-leis': () => import('./AdminRadaresLeis'),
-  '/admin/locais': () => import('./AdminLocais'),
   '/admin-biblioteca-leis': () => import('./AdminBibliotecaLeis'),
   '/admin-buscador-leis': () => import('./AdminBuscadorLeis'),
 
