@@ -641,6 +641,12 @@ const CategoriaLegislacao = () => {
   
 
   const toggleFavorito = (id: string) => {
+    if (!isPremium) {
+      setPremiumGateFeature('favorito');
+      setPremiumGateDesc('Favoritar artigos e montar sua pasta pessoal é exclusivo para assinantes.');
+      setShowPremiumGate(true);
+      return;
+    }
     setFavoritos(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);

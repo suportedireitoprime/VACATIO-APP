@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, BookOpen, Heart, Info, FileText, Bell, Clock, Layers, Calendar, Presentation } from 'lucide-react';
+import { ChevronDown, BookOpen, Crown, Heart, Info, FileText, Bell, Clock, Layers, Calendar, Presentation } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { formatarSobreLivro, estimarMinutosLeitura, formatarDuracao } from '@/lib/livroSobreFormat';
@@ -24,6 +24,9 @@ import { Capacitor } from '@capacitor/core';
 import { getLocalPdfUrl, isPdfCached, downloadPdf } from '@/services/bibliotecaPdfCache';
 import { isFavorito, toggleFavorito, pushRecente, subscribeTracking } from '@/lib/bibliotecaTracking';
 import { useFeatureLimit } from '@/hooks/useFeatureLimit';
+import { useSubscription } from '@/hooks/useSubscription';
+import { useAuth } from '@/hooks/useAuth';
+import { isAdminEmail } from '@/lib/adminEmails';
 import PremiumGate from '@/components/PremiumGate';
 import LembreteSheet from '@/components/lembretes/LembreteSheet';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
@@ -54,6 +57,9 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
   const [gateOpen, setGateOpen] = useState(false);
   const [lembreteOpen, setLembreteOpen] = useState(false);
   const [apresentacaoId, setApresentacaoId] = useState<string | null>(null);
+  const { user } = useAuth();
+  const { isPremium } = useSubscription();
+  const hasBookAccess = isPremium || isAdminEmail(user?.email);
   const { canUse, register, used, config } = useFeatureLimit('biblioteca_ler', {
     scope: livro ? String(livro.id) : null,
   });
@@ -349,8 +355,16 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                 {/* Único botão de ação */}
                 <div className="pt-1">
                   <Button
-                    className="w-full h-14 text-lg font-semibold gap-2.5 rounded-2xl shadow-lg"
+                    className={`w-full h-14 text-lg font-semibold gap-2.5 rounded-2xl shadow-lg ${
+                      !hasBookAccess
+                        ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/20 to-yellow-500/20 border border-amber-400/45 text-amber-200 hover:bg-amber-500/30'
+                        : ''
+                    }`}
                     onClick={() => {
+                      if (!hasBookAccess) {
+                        setGateOpen(true);
+                        return;
+                      }
                       // No desktop, pula o dialog mobile e vai direto para a
                       // leitura nativa (layout desktop já implementado dentro
                       // do LeitorNativo).
@@ -365,8 +379,17 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                     }}
                     disabled={!hasPdf && !hasOnline}
                   >
-                    <BookOpen className="w-5 h-5" />
-                    Ler agora
+                    {hasBookAccess ? (
+                      <>
+                        <BookOpen className="w-5 h-5" />
+                        Ler agora
+                      </>
+                    ) : (
+                      <>
+                        <Crown className="w-5 h-5 text-amber-300" />
+                        Exclusivo Assinantes
+                      </>
+                    )}
                   </Button>
                   {apresentacaoId && (
                     <Button

@@ -348,56 +348,94 @@ export default function PremiumGate({
     }
   };
 
+  // Fecha com Escape quando aberto
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const content = (
-    <div className="fixed inset-0 z-[10050] bg-black text-white overflow-hidden flex flex-col font-sans select-none">
-      {/* ─── FUNDO CINEMATOGRÁFICO DE DIREITO COM VINHETA LUXUOSA ─── */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <motion.img
-          key={`capa-gate-${capaIdx}`}
-          initial={{ scale: 1.05, opacity: 0 }}
-          animate={{ scale: 1.12, opacity: 0.72 }}
-          transition={{ duration: 1.2, ease: 'easeOut' }}
-          src={CAPAS_FUNDO[capaIdx]}
-          alt="Direito"
-          className="w-full h-full object-cover object-center filter saturate-105 brightness-100"
-        />
-        {/* Gradientes translúcidos elegantes mantendo o fundo bem nítido e visível */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/35" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.75)_100%)]" />
-      </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={displayTitle}
+      className="fixed inset-0 z-[10050] flex items-end lg:items-center justify-center lg:p-6 font-sans select-none"
+    >
+      {/* Backdrop escuro com blur */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        onClick={onClose}
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+      />
 
-      {/* ─── TOPO SEGURO COM BOTÃO FECHAR (X) ─── */}
-      <div className="relative z-20 shrink-0 pt-[max(0.75rem,var(--sai-top,0px))] px-4 pb-2 flex items-center justify-between">
-        {step === 'detail' ? (
+      {/* Bottom Sheet elegante deslizando de baixo para cima */}
+      <motion.div
+        initial={{ y: '100%', opacity: 0.92 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: '100%', opacity: 0.92 }}
+        transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+        className="relative z-10 w-full max-w-lg rounded-t-3xl lg:rounded-3xl bg-[#0D0D10] text-white border-t lg:border border-amber-400/20 shadow-[0_-16px_50px_rgba(0,0,0,0.75)] max-h-[88dvh] flex flex-col overflow-hidden"
+      >
+        {/* ─── FUNDO CINEMATOGRÁFICO SUTIL NO SHEET ─── */}
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+          <motion.img
+            key={`capa-gate-${capaIdx}`}
+            initial={{ scale: 1.04, opacity: 0 }}
+            animate={{ scale: 1.08, opacity: 0.32 }}
+            transition={{ duration: 0.9, ease: 'easeOut' }}
+            src={CAPAS_FUNDO[capaIdx]}
+            alt="Direito"
+            className="w-full h-full object-cover object-center filter saturate-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/85 to-[#0D0D10]/55" />
+        </div>
+
+        {/* Alça superior (mobile) */}
+        <div className="relative z-20 pt-3 flex justify-center lg:hidden shrink-0">
+          <div className="w-10 h-1 rounded-full bg-white/20" />
+        </div>
+
+        {/* ─── TOPO SEGURO COM BOTÃO FECHAR (X) ─── */}
+        <div className="relative z-20 shrink-0 pt-3 px-5 pb-2 flex items-center justify-between">
+          {step === 'detail' ? (
+            <button
+              type="button"
+              onClick={() => setStep('paywall')}
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center backdrop-blur-md border border-white/10 text-white/90 cursor-pointer"
+              aria-label="Voltar"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[10.5px] font-bold tracking-widest uppercase">
+                <Crown className="w-3.5 h-3.5" />
+                Recurso Exclusivo
+              </span>
+            </div>
+          )}
+
           <button
-            onClick={() => setStep('paywall')}
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center backdrop-blur-md border border-white/10 text-white/90"
-            aria-label="Voltar"
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center backdrop-blur-md border border-white/10 text-white/90 shadow-lg cursor-pointer"
+            aria-label="Fechar"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <X className="w-4 h-4 text-white" />
           </button>
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold tracking-widest uppercase">
-              <Crown className="w-3.5 h-3.5" />
-              Recurso Exclusivo
-            </span>
-          </div>
-        )}
+        </div>
 
-        <button
-          onClick={onClose}
-          className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center backdrop-blur-md border border-white/10 text-white/90 shadow-lg"
-          aria-label="Fechar"
-        >
-          <X className="w-5 h-5 text-white" />
-        </button>
-      </div>
-
-      {/* ─── CORPO CENTRAL DINÂMICO CONFORME O PASSO ─── */}
-      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,var(--sai-bottom,0px))] flex flex-col justify-between max-w-lg mx-auto w-full">
+        {/* ─── CORPO CENTRAL DINÂMICO CONFORME O PASSO ─── */}
+        <div className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,var(--sai-bottom,0px))] flex flex-col justify-between w-full">
         <AnimatePresence mode="wait">
           {/* ══════════════════════════════════════════════════════════════
               PASSO 1: BANNER PAYWALL DE TELA INTEIRA (MINIMALISTA)
@@ -663,7 +701,8 @@ export default function PremiumGate({
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+        </div>
+      </motion.div>
     </div>
   );
 

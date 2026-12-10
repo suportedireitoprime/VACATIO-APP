@@ -51,10 +51,10 @@ const PERFIL_TIPO_LABELS: Record<string, string> = {
 const DESKTOP_SEARCH_TITLE =
   HOME_SEARCH_TITLES[0] || 'Tudo do Direito, em segundos';
 
-function formatParouNoArtigo(artigoNumero?: string | null): string {
-  if (!artigoNumero || isUuidLike(artigoNumero)) return '';
-  const clean = artigoNumero.trim();
-  if (!clean) return '';
+function formatParouNoArtigo(artigoNumero?: string | number | null): string {
+  if (artigoNumero === null || artigoNumero === undefined) return '';
+  const clean = String(artigoNumero).trim();
+  if (!clean || isUuidLike(clean)) return '';
   if (/^(?:art|adct)/i.test(clean)) {
     return `Parou no ${clean}`;
   }
