@@ -335,11 +335,7 @@ const IndexDesktop = () => {
                 const catalogItem = LEIS_CATALOG.find((l) => l.id === rec.leiId);
                 const accent = getLeiColor(rec.leiId, rec.tipo);
                 const parouLabel = formatParouNoArtigo(rec.artigoNumero);
-                const displayName = formatFriendlyLeiName({
-                  leiId: rec.leiId,
-                  nome: rec.nome,
-                  sigla: catalogItem?.sigla,
-                });
+                const displayName = formatFriendlyLeiName(rec.nome || catalogItem?.nome || rec.leiId);
 
                 return (
                   <button

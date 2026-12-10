@@ -461,11 +461,11 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
       </div>
 
       {/* Carrossel de Atalhos fluido (mesmo motor nativo de Selecionados Para Você) */}
-      <div className="relative -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-12 -mt-6">
+      <div className="relative -mx-4 sm:-mx-6 md:mx-0 -mt-6">
         <div
           ref={scrollerRef}
           className="overflow-x-auto no-scrollbar snap-x snap-mandatory md:cursor-grab select-none pb-4 pt-6"
-          style={{ scrollPaddingInline: sidePad }}
+          style={{ scrollPaddingInline: typeof window !== 'undefined' && window.innerWidth >= 768 ? '4px' : sidePad }}
           onPointerDown={onScrollerPointerDown}
           onPointerMove={onScrollerPointerMove}
           onPointerUp={endDrag}
@@ -475,7 +475,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
           aria-label="Carrossel de atalhos de leis em alta"
         >
           <div
-            className="flex items-center"
+            className="flex items-center md:!px-1"
             style={{ gap: `${GAP}px`, paddingInline: sidePad }}
           >
             {lista.map((lei, index) => {

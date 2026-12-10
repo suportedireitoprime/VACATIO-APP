@@ -1,16 +1,11 @@
-import { Suspense, useEffect } from 'react';
-import { lazyWithRetry } from "@/utils/lazyWithRetry";
-import { useIsDesktop } from '@/hooks/use-desktop';
+import { useEffect } from 'react';
 import { useTrackArea } from "@/hooks/useTrackArea";
 import { useBibliotecasData } from '@/components/biblioteca/useBibliotecasData';
 import { BibliotecaMobileContent } from '@/components/biblioteca/BibliotecaMobileContent';
 import { BibliotecaModals } from '@/components/biblioteca/BibliotecaModals';
 
-const BibliotecasDesktop = lazyWithRetry(() => import('./BibliotecasDesktop'));
-
 const Bibliotecas = () => {
   useTrackArea("biblioteca_aberta");
-  const isDesktop = useIsDesktop();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -29,17 +24,9 @@ const Bibliotecas = () => {
     setCustomPdfTitle,
   } = useBibliotecasData();
 
-  if (isDesktop) {
-    return (
-      <Suspense fallback={<div className="min-h-dvh bg-background" />}>
-        <BibliotecasDesktop />
-      </Suspense>
-    );
-  }
-
   return (
-    <main className="min-h-dvh bg-[#0B0B0D] pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] relative overflow-x-hidden">
-      <div className="relative z-10">
+    <main className="min-h-dvh bg-[#0B0B0D] pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] relative overflow-x-clip">
+      <div className="relative z-10 lg:max-w-[1360px] lg:mx-auto">
         <BibliotecaMobileContent
           counts={counts}
           materias={materias}
