@@ -716,7 +716,7 @@ function DetalheLeiOverlay({
       if (error) throw new Error(error.message);
       const agora = new Date().toISOString();
       setLeiData(prev => ({ ...prev, ultima_reextracao_em: agora }));
-      toast.success('Lei raspada com sucesso!', { id: tid });
+      toast.success('Lei raspada com sucesso!', { id: tid, duration: 2200 });
       await Promise.all([carregarBasico(), onReloadLista()]);
     } catch (e: any) {
       toast.error('Erro na raspagem: ' + e.message, { id: tid });
