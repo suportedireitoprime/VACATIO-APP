@@ -97,7 +97,6 @@ export default function AdminLegislacaoEditar() {
   const [loading, setLoading] = useState(true);
   const [leis, setLeis] = useState<LeiRow[]>([]);
   const [busca, setBusca] = useState('');
-  const [viewMode, setViewMode] = useState<'categorias' | 'areas'>('categorias');
   
   const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const [selecionada, setSelecionada] = useState<LeiRow | null>(null);
@@ -150,74 +149,19 @@ export default function AdminLegislacaoEditar() {
   };
 
   const getCatName = (cat: string) => CATEGORIA_LABELS[cat] || cat;
+  const isLeiExtraida = (l: LeiRow) => Boolean(l.ultima_reextracao_em) || (l.total_artigos ?? 0) > 0;
 
-  const getAreaName = (lei: LeiRow): string => {
-    const text = `${lei.nome} ${lei.nome_curto || ''} ${lei.slug}`.toLowerCase();
-    
-    // Penal
-    if (text.includes('penal') || text.includes('crime') || text.includes('tráfico') || text.includes('drogas') || text.includes('abuso') || text.includes('hediondo') || text.includes('execução penal') || text.includes('prisão') || text.includes('penha') || text.includes('tortura') || text.includes('anticrime') || text.includes('racismo') || text.includes('interceptação') || text.includes('informáticos') || text.includes('henry borel')) {
-      return 'Direito Penal e Processual Penal';
+  const globalStats = useMemo(() => {
+    const total = leis.length;
+    const extraidas = leis.filter(isLeiExtraida).length;
+    const pct = total > 0 ? Math.round((extraidas / total) * 100) : 0;
+    let latestIso: string | null = null;
+    for (const l of leis) {
+      const dt = l.ultima_reextracao_em || l.updated_at;
+      if (dt && (!latestIso || dt > latestIso)) latestIso = dt;
     }
-    // Trabalho
-    if (text.includes('trabalh') || text.includes('clt') || text.includes('sindicato') || text.includes('fgts') || text.includes('greve') || text.includes('doméstico')) {
-      return 'Direito do Trabalho';
-    }
-    // Tributário
-    if (text.includes('tribut') || text.includes('imposto') || text.includes('taxa') || text.includes('aduaneir') || text.includes('receita') || text.includes('kandir') || text.includes('iss') || text.includes('simples')) {
-      return 'Direito Tributário';
-    }
-    // Ambiental
-    if (text.includes('ambiental') || text.includes('florest') || text.includes('água') || text.includes('fauna') || text.includes('resíduos') || text.includes('mata atlântica') || text.includes('meio ambiente') || text.includes('snuc') || text.includes('hídricos') || text.includes('caça') || text.includes('pesca')) {
-      return 'Direito Ambiental';
-    }
-    // Empresarial
-    if (text.includes('empresar') || text.includes('s.a') || text.includes('sociedade') || text.includes('falência') || text.includes('recuperação') || text.includes('cheque') || text.includes('título') || text.includes('comercial') || text.includes('propriedade industrial') || text.includes('microempresa') || text.includes('cade') || text.includes('mpe')) {
-      return 'Direito Empresarial';
-    }
-    // Internacional / Humanos
-    if (text.includes('san josé') || text.includes('migração') || text.includes('refugiado') || text.includes('racial') || text.includes('índio') || text.includes('direitos humanos')) {
-      return 'Direito Internacional e Direitos Humanos';
-    }
-    // Digital
-    if (text.includes('digital') || text.includes('internet') || text.includes('marco civil') || text.includes('lgpd') || text.includes('e-commerce') || text.includes('startups')) {
-      return 'Direito Digital';
-    }
-    // Previdenciário
-    if (text.includes('previdenc') || text.includes('inss') || text.includes('loas') || text.includes('assistência social')) {
-      return 'Direito Previdenciário';
-    }
-    // Constitucional / Eleitoral
-    if (text.includes('constituiç') || text.includes('eleitoral') || text.includes('partido') || text.includes('eleiç') || text.includes('inelegib') || text.includes('ação popular') || text.includes('injunção') || text.includes('adi') || text.includes('adc')) {
-      return 'Direito Constitucional e Eleitoral';
-    }
-    // Administrativo
-    if (text.includes('administ') || text.includes('licitaç') || text.includes('servidor') || text.includes('improbidade') || text.includes('desapropriaç') || text.includes('pregão') || text.includes('estatais') || text.includes('anticorrupção') || text.includes('acesso à informação') || text.includes('lai') || text.includes('trânsito') || text.includes('ctb') || text.includes('telecomunicações') || text.includes('minas') || text.includes('aeronáutica') || text.includes('oab') || text.includes('mpu') || text.includes('magistratura') || text.includes('tcu') || text.includes('ppp') || text.includes('oscip') || text.includes('segurança privada') || text.includes('cidade') || text.includes('metrópole') || text.includes('solo urbano')) {
-      return 'Direito Administrativo';
-    }
-    // Civil / Processo Civil (Fallthrough for the rest of major statutes)
-    if (text.includes('civil') || text.includes('consumidor') || text.includes('cdc') || text.includes('locaç') || text.includes('inquilinato') || text.includes('família') || text.includes('registros') || text.includes('criança') || text.includes('eca') || text.includes('idoso') || text.includes('deficiência') || text.includes('lindb') || text.includes('alimentos') || text.includes('juizados') || text.includes('lje') || text.includes('mediação') || text.includes('ação civil pública') || text.includes('acp') || text.includes('terra') || text.includes('torcedor') || text.includes('desporto') || text.includes('câncer') || text.includes('direitos autorais') || text.includes('alienação parental') || text.includes('superendividamento') || text.includes('processos originários') || text.includes('escuta protegida') || text.includes('sinase')) {
-      return 'Direito Civil e Processual Civil';
-    }
-    
-    return 'Outras Áreas';
-  };
-
-  const getAreaInfo = (area: string) => {
-    switch (area) {
-      case 'Direito Penal e Processual Penal': return { icon: Scale, color: '#f43f5e', desc: 'Crimes, penas e processo' };
-      case 'Direito Civil e Processual Civil': return { icon: BookOpen, color: '#3b82f6', desc: 'Relações privadas, consumidor e processo' };
-      case 'Direito Administrativo': return { icon: Landmark, color: '#10b981', desc: 'Estado, servidores e licitações' };
-      case 'Direito Constitucional e Eleitoral': return { icon: FileText, color: '#f59e0b', desc: 'CF, direitos fundamentais e eleições' };
-      case 'Direito do Trabalho': return { icon: ScrollText, color: '#8b5cf6', desc: 'Relações de trabalho e CLT' };
-      case 'Direito Tributário': return { icon: Landmark, color: '#ec4899', desc: 'Impostos, taxas e contribuições' };
-      case 'Direito Ambiental': return { icon: BookOpen, color: '#84cc16', desc: 'Meio ambiente e recursos' };
-      case 'Direito Empresarial': return { icon: Scale, color: '#6366f1', desc: 'Empresas, sociedades e falências' };
-      case 'Direito Digital': return { icon: Radar, color: '#06b6d4', desc: 'Internet, LGPD e tecnologia' };
-      case 'Direito Internacional e Direitos Humanos': return { icon: History, color: '#d946ef', desc: 'Tratados e garantias' };
-      case 'Direito Previdenciário': return { icon: Clock, color: '#f97316', desc: 'INSS, benefícios e seguridade' };
-      default: return { icon: FileText, color: '#64748b', desc: 'Legislações diversas' };
-    }
-  };
+    return { total, extraidas, pct, latestIso };
+  }, [leis]);
 
   const agrupamentoMap = useMemo(() => {
     const map: Record<string, LeiRow[]> = {};
@@ -227,34 +171,30 @@ export default function AdminLegislacaoEditar() {
       if (q && !`${l.nome} ${l.nome_curto ?? ''} ${l.categoria}`.toLowerCase().includes(q)) {
         continue;
       }
-      const key = viewMode === 'categorias' ? getCatName(l.categoria || 'sem_categoria') : getAreaName(l);
+      const key = getCatName(l.categoria || 'sem_categoria');
       
       if (!map[key]) map[key] = [];
       map[key].push(l);
     }
     
-    // Forçar a exibição de categorias vazias que o admin quer ver
-    if (viewMode === 'categorias' && !map['Tratados e Convenções'] && !q) {
+    if (!map['Tratados e Convenções'] && !q) {
       map['Tratados e Convenções'] = [];
     }
     
     return map;
-  }, [leis, busca, viewMode]);
+  }, [leis, busca]);
 
   const agrupamentoKeys = Object.keys(agrupamentoMap).sort();
 
   const leisDaCategoriaAtiva = useMemo(() => {
     if (!categoriaAtiva) return [];
-    return leis.filter(l => {
-      const key = viewMode === 'categorias' ? getCatName(l.categoria || 'sem_categoria') : getAreaName(l);
-      return key === categoriaAtiva;
-    });
-  }, [leis, categoriaAtiva, viewMode]);
+    return leis.filter((l) => getCatName(l.categoria || 'sem_categoria') === categoriaAtiva);
+  }, [leis, categoriaAtiva]);
 
   const catOuAreaInfo = useMemo(() => {
     if (!categoriaAtiva) return null;
-    return viewMode === 'categorias' ? getCatInfo(categoriaAtiva) : getAreaInfo(categoriaAtiva);
-  }, [categoriaAtiva, viewMode]);
+    return getCatInfo(categoriaAtiva);
+  }, [categoriaAtiva]);
 
   return (
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
@@ -271,20 +211,31 @@ export default function AdminLegislacaoEditar() {
           />
         </div>
 
-        <div className="flex bg-secondary/30 p-1 rounded-xl w-full border border-border/50">
-          <button
-            onClick={() => setViewMode('categorias')}
-            className={`flex-1 text-sm font-semibold py-2 rounded-lg transition-all ${viewMode === 'categorias' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'}`}
-          >
-            Categorias
-          </button>
-          <button
-            onClick={() => setViewMode('areas')}
-            className={`flex-1 text-sm font-semibold py-2 rounded-lg transition-all ${viewMode === 'areas' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'}`}
-          >
-            Áreas
-          </button>
-        </div>
+        {/* Resumo global minimalista com barra de progresso e data */}
+        {!loading && (
+          <div className="rounded-2xl border border-border/60 bg-secondary/20 px-4 py-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-foreground tabular-nums">
+                {globalStats.extraidas} / {globalStats.total} leis extraídas
+              </span>
+              <span className="font-semibold text-primary tabular-nums">{globalStats.pct}%</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  globalStats.pct === 100 ? 'bg-emerald-500' : 'bg-primary'
+                }`}
+                style={{ width: `${globalStats.pct}%` }}
+              />
+            </div>
+            {globalStats.latestIso && (
+              <p className="text-[11px] text-muted-foreground tabular-nums flex items-center gap-1.5">
+                <Clock className="w-3 h-3 shrink-0" />
+                Última extração: {formatDateTimeFull(globalStats.latestIso)}
+              </p>
+            )}
+          </div>
+        )}
 
         {loading ? (
           <div className="py-10 flex items-center justify-center text-muted-foreground">
@@ -297,30 +248,48 @@ export default function AdminLegislacaoEditar() {
             )}
             
             {agrupamentoKeys.length > 0 && (
-              <div className="rounded-2xl border border-border/60 bg-secondary/30 divide-y divide-border/50 overflow-hidden">
+              <div className="rounded-2xl border border-border/60 bg-secondary/25 divide-y divide-border/40 overflow-hidden">
                 {agrupamentoKeys.map(key => {
                   const itens = agrupamentoMap[key];
-                  const { icon: Icon, color, desc } = viewMode === 'categorias' ? getCatInfo(key) : getAreaInfo(key);
+                  const { icon: Icon, color } = getCatInfo(key);
+                  const totalCat = itens.length;
+                  const extCat = itens.filter(isLeiExtraida).length;
+                  const pctCat = totalCat > 0 ? Math.round((extCat / totalCat) * 100) : 0;
+                  let lastCatIso: string | null = null;
+                  for (const item of itens) {
+                    const dt = item.ultima_reextracao_em || item.updated_at;
+                    if (dt && (!lastCatIso || dt > lastCatIso)) lastCatIso = dt;
+                  }
                   
                   return (
                     <button
                       key={key}
                       onClick={() => setCategoriaAtiva(key)}
-                      className="w-full flex items-center gap-4 px-4 py-5 min-h-[84px] text-left hover:bg-secondary/60 active:bg-secondary transition-colors"
+                      className="w-full flex items-center gap-3.5 px-4 py-3.5 text-left hover:bg-secondary/50 active:bg-secondary transition-colors"
                     >
-                      <div className="w-12 h-12 flex items-center justify-center shrink-0">
-                        <Icon className="w-6 h-6" style={{ color }} />
+                      <div className="w-10 h-10 rounded-xl bg-secondary/60 flex items-center justify-center shrink-0">
+                        <Icon className="w-5 h-5" style={{ color }} strokeWidth={1.6} />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-body text-base font-semibold text-foreground truncate">{key}</span>
-                          <Badge variant="secondary" className="text-[10px] h-5 px-1.5">{itens.length}</Badge>
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-medium text-foreground truncate">{key}</span>
+                          <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
+                            {extCat}/{totalCat}
+                          </span>
                         </div>
-                        <div className="font-body text-[12px] text-muted-foreground truncate mt-0.5">
-                          {desc}
+                        <div className="h-1 w-full rounded-full bg-secondary overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              pctCat === 100 && totalCat > 0 ? 'bg-emerald-500' : 'bg-primary'
+                            }`}
+                            style={{ width: `${pctCat}%` }}
+                          />
+                        </div>
+                        <div className="text-[11px] text-muted-foreground/80 tabular-nums truncate">
+                          {lastCatIso ? `Atualizado em ${formatDateTimeFull(lastCatIso)}` : 'Nenhuma extração'}
                         </div>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-muted-foreground/70 shrink-0" />
                     </button>
                   );
                 })}
