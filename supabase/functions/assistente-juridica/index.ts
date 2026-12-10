@@ -352,10 +352,10 @@ Deno.serve(async (req) => {
           });
         }
         
-        let omniUrl = body.url || 'https://omniroute-production-fb57.up.railway.app/v1/chat/completions';
+        let omniUrl = body.url || 'http://147.224.236.150:20128/v1/chat/completions';
         if (omniUrl.includes('localhost') || omniUrl.includes('127.0.0.1')) {
            const path = new URL(omniUrl).pathname;
-           omniUrl = `https://omniroute-production-fb57.up.railway.app${path}`;
+           omniUrl = `http://147.224.236.150:20128${path}`;
         }
         const proxyMethod = (body.method || 'POST').toUpperCase();
         const fetchOpts: RequestInit = {
@@ -653,7 +653,7 @@ Regras:
           }
         }
 
-        const r = await fetch('https://omniroute-production-fb57.up.railway.app/v1/chat/completions', {
+        const r = await fetch('http://147.224.236.150:20128/v1/chat/completions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

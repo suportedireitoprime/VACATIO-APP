@@ -129,7 +129,7 @@ async function gerarExplicacao(numero: string, tipo: string, texto: string): Pro
   const OMNIROUTE_KEY = Deno.env.get("OMNIROUTE_API_KEY_NOVA") || Deno.env.get("OMNIROUTE_API_KEY");
   if (OMNIROUTE_KEY) {
     try {
-      const res = await fetch("https://omniroute-production-fb57.up.railway.app/v1/chat/completions", {
+      const res = await fetch("http://147.224.236.150:20128/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

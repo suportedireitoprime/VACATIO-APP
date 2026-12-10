@@ -292,7 +292,7 @@ export const AI_FEATURES_REGISTRY: AiFeatureDefinition[] = [
 ];
 
 const STORAGE_KEY_ROUTING = 'omniroute_ai_feature_routing_v2';
-const OMNIROUTE_DEFAULT_BASE_URL = 'https://omniroute-production-fb57.up.railway.app/v1';
+const OMNIROUTE_DEFAULT_BASE_URL = 'http://147.224.236.150:20128/v1';
 
 let cachedOmniRouteKey: string | null = null;
 

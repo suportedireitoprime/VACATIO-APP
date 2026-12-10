@@ -16,7 +16,7 @@ export const OMNI_MODELS: Record<OmniModelComplexity, string> = {
   tiered: 'antigravity/gemini-3-flash',
 };
 
-export const DEFAULT_OMNIROUTE_URL = 'https://omniroute-production-fb57.up.railway.app/v1';
+export const DEFAULT_OMNIROUTE_URL = 'http://147.224.236.150:20128/v1';
 export const DEFAULT_OMNIROUTE_MODEL = 'antigravity/gemini-3-flash';
 
 export function getOmniRouteConfig(): OmniRouteConfig {
