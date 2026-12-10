@@ -2,10 +2,9 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight, X, Landmark, BookOpen, ScrollText, Gavel } from 'lucide-react';
 import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
 import { LEIS_CATALOG, leiPath } from '@/lib/leisCatalog';
-import { getLeiIcone } from '@/lib/leiIcones';
 
 const HomeExplorarCatalogo = () => {
   const navigate = useNavigate();
@@ -157,8 +156,22 @@ const HomeExplorarCatalogo = () => {
 
                   <div className="overflow-y-auto overscroll-contain rounded-2xl bg-[#161618] border border-white/10 divide-y divide-white/10">
                     {leisDaCategoria.map((lei) => {
-                      const icone = getLeiIcone(lei.id);
-                      const IconComp = icone.Icon;
+                      const IconComp =
+                        catSheet.tipo === 'constituicao'
+                          ? Landmark
+                          : catSheet.tipo === 'codigo'
+                          ? BookOpen
+                          : catSheet.tipo === 'estatuto'
+                          ? ScrollText
+                          : Gavel;
+                      const iconColor =
+                        catSheet.tipo === 'constituicao'
+                          ? '#10B981'
+                          : catSheet.tipo === 'codigo'
+                          ? '#3B82F6'
+                          : catSheet.tipo === 'estatuto'
+                          ? '#F59E0B'
+                          : '#EF4444';
                       const isVigente = catSheet.tipo === 'constituicao' && lei.id === 'cf88';
                       return (
                         <button
@@ -172,11 +185,8 @@ const HomeExplorarCatalogo = () => {
                             isVigente ? 'bg-emerald-500/[0.06]' : ''
                           }`}
                         >
-                          <div
-                            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-white/10"
-                            style={{ backgroundColor: icone.bg }}
-                          >
-                            <IconComp className="w-4 h-4" style={{ color: icone.color }} strokeWidth={1.6} />
+                          <div className="w-9 h-9 rounded-xl bg-white/[0.04] flex items-center justify-center shrink-0 border border-white/10">
+                            <IconComp className="w-4 h-4" style={{ color: iconColor }} strokeWidth={1.6} />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 min-w-0">
