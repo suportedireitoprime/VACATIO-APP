@@ -390,8 +390,9 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               backfaceVisibility: 'hidden',
               contain: 'layout style',
             }}
-            className="fixed z-50 inset-0 bg-[#050507] flex flex-col lg:top-[8%] lg:bottom-auto lg:h-[84vh] lg:max-w-[800px] lg:mx-auto lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl"
+            className="fixed z-50 inset-0 bg-[#050507] flex flex-col lg:flex-row lg:top-[8%] lg:bottom-auto lg:h-[84vh] lg:max-w-[1040px] lg:mx-auto lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl"
           >
+            <div className="flex-1 flex flex-col min-w-0 min-h-0">
             {/* Header com instrução + alternância Número | Palavra-chave à direita */}
             <div className="relative overflow-hidden bg-gradient-to-b from-[#1f0207] via-[#4a0512] to-[#7a071c] px-4 pb-3.5 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.65rem)] shrink-0 shadow-xl">
               <HomeAmbientGlow variant="crimson" compact active={vortexReady} className="z-0" />
@@ -822,6 +823,51 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               )}
             </div>
             )}
+            </div>
+
+            {/* Painel lateral direito no Desktop: Últimas Pesquisas */}
+            <aside className="hidden lg:flex lg:w-[275px] shrink-0 flex-col border-l border-white/10 bg-[#0A0A0D] p-4 overflow-y-auto">
+              <div className="flex items-center gap-2 mb-3 pb-2.5 border-b border-white/10">
+                <Clock className="w-4 h-4 text-primary shrink-0" />
+                <h3 className="font-display font-bold text-xs uppercase tracking-wider text-white">
+                  Últimas Pesquisas
+                </h3>
+              </div>
+              {recentes.length === 0 ? (
+                <p className="text-xs text-white/45 py-6 text-center leading-relaxed">
+                  Suas leis e artigos pesquisados recentemente aparecerão aqui.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {recentes.slice(0, 10).map((rec) => (
+                    <button
+                      key={`${rec.leiId}-${rec.artigoNumero || ''}`}
+                      type="button"
+                      onClick={() => {
+                        haptic.selection();
+                        onSelectLei({
+                          tipo: rec.tipo,
+                          leiId: rec.leiId,
+                          nome: rec.nome,
+                          descricao: rec.descricao,
+                          tabela_nome: rec.tabela_nome,
+                          artigoNumero: rec.artigoNumero || undefined,
+                        });
+                        onClose();
+                      }}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#141417] hover:bg-[#1C1C21] border border-white/[0.06] hover:border-white/15 text-left transition-all cursor-pointer group"
+                    >
+                      <p className="font-card font-semibold text-[12.5px] text-white truncate group-hover:text-primary transition-colors">
+                        {rec.nome}
+                      </p>
+                      <p className="text-[11px] text-white/50 truncate mt-0.5">
+                        {rec.artigoNumero ? `Art. ${rec.artigoNumero}` : rec.descricao || 'Abrir legislação'}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </aside>
           </motion.div>
         </>
       )}

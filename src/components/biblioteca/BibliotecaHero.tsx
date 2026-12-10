@@ -29,19 +29,25 @@ const BibliotecaHero = ({ children }: Props) => {
         aria-hidden="true"
       />
 
-      {/* Imagem de Fundo */}
+      {/* Imagem de Fundo (Mobile/Tablet) */}
       <AnimatePresence>
         <motion.img
-          key="biblioteca-cover"
+          key="biblioteca-cover-mobile"
           src={`${import.meta.env.BASE_URL}images/biblioteca-hero-philosopher.jpg`}
           alt="Biblioteca Jurídica"
           initial={{ opacity: 0, scale: 1.03 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.2 }}
-          className="absolute inset-0 w-full h-full object-cover object-right-top z-0 pointer-events-none select-none"
+          className="lg:hidden absolute inset-0 w-full h-full object-cover object-top z-0 pointer-events-none select-none"
         />
       </AnimatePresence>
+      {/* Imagem Panorâmica Desktop (Grécia + Livros) */}
+      <img
+        src={`${import.meta.env.BASE_URL}images/biblioteca-greece-desktop.jpg`}
+        alt="Biblioteca Jurídica"
+        className="hidden lg:block absolute inset-0 w-full h-full object-cover object-top z-0 pointer-events-none select-none"
+      />
 
       {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
       <HeroAnimatedWave colorScheme="red" />

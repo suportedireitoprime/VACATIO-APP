@@ -2853,7 +2853,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 1.2, ease: 'easeOut' }}
-                    className="absolute inset-0 w-full h-full object-cover object-right select-none"
+                    className="absolute inset-0 w-full h-full object-cover object-top select-none"
                   />
                 </AnimatePresence>
               </div>
@@ -3159,11 +3159,11 @@ const CategoriaLegislacao = () => {
 
 
         {isDesktop && (
-          <div className={`fixed z-50 flex flex-col gap-2 transition-all ${focusMode ? 'top-4 right-4' : 'top-[120px] right-4'}`}>
-            <div className="flex bg-white/10 backdrop-blur-xl border border-white/25 shadow-lg rounded-xl overflow-hidden">
+          <div className="fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-all">
+            <div className="flex bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl rounded-full overflow-hidden">
               <button
                 onClick={() => setFontSizeScale(Math.max(0.8, (fontSizeScale || 1) - 0.1))}
-                className="w-11 h-11 flex items-center justify-center text-white hover:bg-white/20 transition-all font-display font-bold text-sm"
+                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-xs cursor-pointer"
                 title="Diminuir Fonte"
               >
                 A-
@@ -3171,7 +3171,7 @@ const CategoriaLegislacao = () => {
               <div className="w-px bg-white/10" />
               <button
                 onClick={() => setFontSizeScale(Math.min(1.5, (fontSizeScale || 1) + 0.1))}
-                className="w-11 h-11 flex items-center justify-center text-white hover:bg-white/20 transition-all font-display font-bold text-lg"
+                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-sm cursor-pointer"
                 title="Aumentar Fonte"
               >
                 A+
@@ -3179,10 +3179,10 @@ const CategoriaLegislacao = () => {
             </div>
             <button
               onClick={() => setFocusMode(!focusMode)}
-              title={focusMode ? "Sair do Modo Foco" : "Modo Foco"}
-              className={`w-11 h-11 rounded-xl flex items-center justify-center bg-white/10 backdrop-blur-xl border border-white/25 shadow-lg text-white hover:bg-white/20 transition-all ml-auto`}
+              title={focusMode ? "Sair do Modo Compacto" : "Modo Compacto"}
+              className="w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl text-white hover:bg-white/15 transition-all cursor-pointer"
             >
-              {focusMode ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+              {focusMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
           </div>
         )}

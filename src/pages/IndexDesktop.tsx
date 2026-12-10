@@ -193,7 +193,7 @@ const IndexDesktop = () => {
         {/* Arte Themis à direita com máscara suave à esquerda para leitura cristalina */}
         <div className="absolute inset-0 pointer-events-none z-0">
           <img
-            src="/images/hero-themis-desktop.jpg"
+            src={`${import.meta.env.BASE_URL}images/hero-pillars-desktop.jpg`}
             alt=""
             aria-hidden="true"
             width={1440}
@@ -201,7 +201,7 @@ const IndexDesktop = () => {
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            className="w-full h-full object-cover object-[right_center] select-none opacity-95"
+            className="w-full h-full object-cover object-top select-none opacity-95"
           />
           <div
             className="absolute inset-0"

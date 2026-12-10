@@ -20,7 +20,7 @@ const EXCLUDED_EXACT = new Set<string>([
   '/onboarding',
 ]);
 
-const EXCLUDED_PREFIXES = ['/desktop-link/'];
+const EXCLUDED_PREFIXES = ['/desktop-link/', '/legislacao'];
 
 const GlobalDesktopHeader = () => {
   const isDesktop = useIsDesktop();
