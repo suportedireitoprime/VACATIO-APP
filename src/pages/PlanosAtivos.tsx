@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { Shield } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
 import MinhaAssinaturaView from '@/components/planos/MinhaAssinaturaView';
-import { AppHeader } from '@/components/layout/AppHeader';
+import { PageHeader } from '@/components/vademecum/PageHeader';
 
 const PlanosAtivos = () => {
   const navigate = useNavigate();
@@ -15,7 +15,7 @@ const PlanosAtivos = () => {
 
   return (
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
-      <AppHeader title="Assinatura" onBack={() => navigate(-1)} />
+      <PageHeader title="Assinatura" onBack={() => navigate(-1)} />
 
 
       <div className="max-w-3xl mx-auto px-4 pt-8 space-y-8">
