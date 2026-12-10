@@ -140,13 +140,11 @@ export default function AdminLegislacaoEditar() {
   };
 
   const getCatInfo = (catName: string) => {
-    if (catName.startsWith('Estadual (')) {
-      return { icon: Landmark, color: '#3b82f6', desc: `Legislação ${catName}` };
-    }
     switch (catName) {
       case 'Códigos': return { icon: BookOpen, color: '#f43f5e', desc: 'Leis fundamentais e estruturais' };
       case 'Estatutos': return { icon: ScrollText, color: '#8b5cf6', desc: 'Direitos e deveres específicos' };
       case 'Legislação Especial': return { icon: Scale, color: '#10b981', desc: 'Leis esparsas e normativas' };
+      case 'Estaduais': return { icon: Landmark, color: '#3b82f6', desc: 'Constituições e leis dos 27 estados' };
       case 'Constituição': return { icon: FileText, color: '#f59e0b', desc: 'Lei maior e normas fundamentais' };
       case 'Tratados e Convenções': return { icon: Globe, color: '#0ea5e9', desc: 'Pactos, tratados e convenções internacionais' };
       case 'OAB': return { icon: Scale, color: '#eab308', desc: 'Normativos e estatuto da OAB' };
@@ -158,8 +156,8 @@ export default function AdminLegislacaoEditar() {
 
   const getCatName = (cat: string) => {
     if (CATEGORIA_LABELS[cat]) return CATEGORIA_LABELS[cat];
-    if (cat.startsWith('estadual_')) {
-      return `Estadual (${cat.replace('estadual_', '').toUpperCase()})`;
+    if (cat.startsWith('estadual_') || cat === 'estadual') {
+      return 'Estaduais';
     }
     return cat;
   };
