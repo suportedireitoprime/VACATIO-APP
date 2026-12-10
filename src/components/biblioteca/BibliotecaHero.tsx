@@ -90,30 +90,27 @@ const BibliotecaHero = ({ children }: Props) => {
         </div>
       </div>
 
-      {/* 3 funções na parte de baixo dentro do painel: Leitura, Favoritos e Personalizável */}
-      <div className="relative z-10 px-4 sm:px-6 w-full pb-4 pt-1">
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            { id: 'leitura', label: 'Leitura', Icon: BookOpen },
-            { id: 'favoritos', label: 'Favoritos', Icon: Heart },
-            { id: 'personalizado', label: 'Personalizável', Icon: FolderUp },
-          ].map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                haptic.selection();
-                window.dispatchEvent(new CustomEvent('biblioteca-atalho', { detail: { tab: id } }));
-              }}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-2xl bg-black/35 hover:bg-black/50 border border-white/15 backdrop-blur-md active:scale-[0.96] transition-all cursor-pointer touch-manipulation"
-            >
-              <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white" strokeWidth={2} />
-              <span className="font-display font-bold text-[11px] sm:text-xs text-white leading-none truncate max-w-full">
-                {label}
-              </span>
-            </button>
-          ))}
-        </div>
+      {/* 3 funções circulares no canto inferior direito do painel, igual ao início do app */}
+      <div className="absolute bottom-3.5 right-3.5 z-20 flex items-center gap-2">
+        {[
+          { id: 'leitura', label: 'Leitura', Icon: BookOpen },
+          { id: 'favoritos', label: 'Favoritos', Icon: Heart },
+          { id: 'personalizado', label: 'Personalizável', Icon: FolderUp },
+        ].map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            title={label}
+            aria-label={label}
+            onClick={() => {
+              haptic.selection();
+              window.dispatchEvent(new CustomEvent('biblioteca-atalho', { detail: { tab: id } }));
+            }}
+            className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/30 text-white shadow-lg transition-transform hover:bg-[#690718] active:scale-95 cursor-pointer touch-manipulation"
+          >
+            <Icon className="w-6 h-6" strokeWidth={2.2} />
+          </button>
+        ))}
       </div>
 
       {children && (
