@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, Newspaper } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativeHaptics';
 import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
+import { useIsDesktop } from '@/hooks/use-desktop';
+
+const NoticiasPage = lazy(() => import('./Noticias'));
 
 interface NoticiaItem {
   id: string;
@@ -16,9 +19,18 @@ interface NoticiaItem {
 }
 
 const Feed = () => {
+  const isDesktop = useIsDesktop();
   const navigate = useNavigate();
   const [activeNewsDot, setActiveNewsDot] = useState(0);
   const newsTrackRef = useRef<HTMLDivElement>(null);
+
+  if (!isDesktop) {
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-[#09090B]" />}>
+        <NoticiasPage />
+      </Suspense>
+    );
+  }
 
   const { data: noticias = [] } = useQuery({
     queryKey: ['feed-noticias-carrossel'],
