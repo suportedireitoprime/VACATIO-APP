@@ -118,7 +118,7 @@ export default function MinhaAssinaturaView({ plano, expiresAt, startedAt, sourc
   const openSupport = () => {
     const subject = encodeURIComponent('Suporte Vacatio Premium');
     const body = encodeURIComponent(`Olá, sou assinante ${planoLabel(plano)} e preciso de ajuda.`);
-    window.location.href = `mailto:wn7corporation@gmail.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:suporte.vacatio@gmail.com?subject=${subject}&body=${body}`;
   };
 
   const label = planoLabel(plano);
