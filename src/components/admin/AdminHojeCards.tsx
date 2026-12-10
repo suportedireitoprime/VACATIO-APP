@@ -374,14 +374,14 @@ export function AdminHojeCards() {
     { id: 'online5m', label: 'Online 5 min', icon: Sparkles },
     { id: 'online', label: 'Online hoje', icon: Radio },
     { id: 'cadastros', label: 'Cadastrados hoje', icon: UserPlus },
-    { id: 'trial', label: 'Iniciou teste', icon: Sparkles },
+    { id: 'trial', label: 'Iniciou plano', icon: Sparkles },
   ];
 
   const titles: Record<CardId, string> = {
     online5m: 'Online (últimos 5m)',
     online: 'Online',
     cadastros: 'Cadastrados',
-    trial: 'Iniciaram assinatura teste',
+    trial: 'Iniciaram assinatura',
   };
 
   const hoje = new Date();
