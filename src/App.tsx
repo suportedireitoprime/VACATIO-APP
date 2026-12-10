@@ -242,7 +242,6 @@ const Lembretes = lazy(() => import("./pages/Lembretes.tsx"));
 const MeusLembretes = lazy(() => import("./pages/MeusLembretes.tsx"));
 const Suporte = lazy(() => import("./pages/Suporte.tsx"));
 const SuportePublico = lazy(() => import("./pages/SuportePublico.tsx"));
-const Opiniao = lazy(() => import("./pages/Opiniao.tsx"));
 const LembretesLocal = lazy(() => import("./pages/LembretesLocal.tsx"));
 const PreferenciasLembretes = lazy(() => import("./pages/PreferenciasLembretes.tsx"));
 const AssistenteApp = lazy(() => import("./pages/AssistenteApp.tsx"));
@@ -786,7 +785,6 @@ function AnimatedRoutes() {
           <Route path="/planos/ativos" element={<ProtectedRoute><PageTransition><PlanosAtivos /></PageTransition></ProtectedRoute>} />
           <Route path="/planos" element={<Navigate to="/assinatura" replace />} />
           <Route path="/suporte" element={<ProtectedRoute><PageTransition><Suporte /></PageTransition></ProtectedRoute>} />
-          <Route path="/opiniao" element={<ProtectedRoute><PageTransition><Opiniao /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-aprender" element={<ProtectedRoute><PageTransition><AdminAprender /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-aprender-aulas" element={<ProtectedRoute><PageTransition><AdminAprenderAulas /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-aprender-livros" element={<Navigate to="/admin-aprender" replace />} />

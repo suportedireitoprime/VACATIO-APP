@@ -13,7 +13,6 @@ import { useNavigate } from 'react-router-dom';
 import { isAdminEmail } from '@/lib/adminEmails';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
-import OpiniaoSheet from '@/components/menu/OpiniaoSheet';
 import AvaliarAppSheet from '@/components/vademecum/AvaliarAppSheet';
 
 
@@ -55,7 +54,6 @@ const GROUPS: Group[] = [
 ];
 
 const SideMenu = ({ open, onClose, onNavigate }: SideMenuProps) => {
-  const [opiniaoOpen, setOpiniaoOpen] = useState(false);
   const [avaliarOpen, setAvaliarOpen] = useState(false);
 
   useEscapeKey(open, onClose);
@@ -107,11 +105,6 @@ const SideMenu = ({ open, onClose, onNavigate }: SideMenuProps) => {
       return;
     }
 
-    // Opinião abre um bottom sheet (90% da altura) em vez de navegar.
-    if (id === 'opiniao') {
-      setOpiniaoOpen(true);
-      return;
-    }
 
     // Avaliar o app abre o bottom-sheet (prompt nativo da loja quando disponível).
     if (id === 'avaliar') {
@@ -169,7 +162,6 @@ const SideMenu = ({ open, onClose, onNavigate }: SideMenuProps) => {
       label: isPremium ? 'Minha assinatura' : 'Planos',
       icon: Gem,
     },
-    { id: 'opiniao', label: 'Opinião', icon: MessageSquareHeart },
     { id: 'avaliar', label: 'Avaliar o app', icon: Star },
   ];
 
@@ -302,7 +294,6 @@ const SideMenu = ({ open, onClose, onNavigate }: SideMenuProps) => {
   return createPortal(
     <>
       {sheet}
-      <OpiniaoSheet open={opiniaoOpen} onClose={() => setOpiniaoOpen(false)} />
       <AvaliarAppSheet
         open={avaliarOpen}
         onClose={() => setAvaliarOpen(false)}
