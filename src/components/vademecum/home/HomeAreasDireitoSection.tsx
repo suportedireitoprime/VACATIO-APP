@@ -94,7 +94,7 @@ const HomeAreasDireitoSection = () => {
   }, [selectedArea, search]);
 
   return (
-    <section aria-labelledby="home-areas-heading" className="space-y-3 px-1 pt-1 pb-12 sm:pb-16">
+    <section aria-labelledby="home-areas-heading" className="space-y-3.5 px-1 pt-1 pb-12 sm:pb-16 lg:pb-10">
       <div className="flex items-center justify-between">
         <h3
           id="home-areas-heading"
@@ -105,7 +105,8 @@ const HomeAreasDireitoSection = () => {
         </h3>
       </div>
 
-      <div className="rounded-2xl bg-[#1C1C1E] border border-white/10 divide-y divide-white/10 overflow-hidden">
+      {/* Mobile / Tablet: Lista única agrupada */}
+      <div className="lg:hidden rounded-2xl bg-[#1C1C1E] border border-white/10 divide-y divide-white/10 overflow-hidden">
         {AREAS_DO_DIREITO.map((area) => {
           const Icone = area.icon;
           return (
@@ -139,6 +140,41 @@ const HomeAreasDireitoSection = () => {
         })}
       </div>
 
+      {/* Desktop: Grid expandido em 2 / 3 colunas com cartões grafite e ícones finos coloridos */}
+      <div className="hidden lg:grid lg:grid-cols-2 xl:grid-cols-3 gap-3">
+        {AREAS_DO_DIREITO.map((area) => {
+          const Icone = area.icon;
+          return (
+            <button
+              key={area.id}
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setSelectedArea(area);
+              }}
+              className="min-h-[70px] px-4 py-3.5 rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-white/20 hover:bg-[#1C1C20] flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <Icone
+                  className="w-6 h-6 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  strokeWidth={1.4}
+                  style={{ color: area.color }}
+                />
+                <div className="min-w-0">
+                  <p className="font-card text-[14.5px] font-semibold text-white truncate">
+                    {area.label}
+                  </p>
+                  <p className="font-body text-[12px] text-white/50 truncate mt-0.5">
+                    {area.sublabel}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-white/35 group-hover:text-white/65 shrink-0 transition-colors" />
+            </button>
+          );
+        })}
+      </div>
+
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
@@ -147,7 +183,7 @@ const HomeAreasDireitoSection = () => {
                 role="dialog"
                 aria-modal="true"
                 aria-label={selectedArea.label}
-                className="fixed inset-0 z-[999] flex items-end justify-center"
+                className="fixed inset-0 z-[1200] flex items-end lg:items-center justify-center lg:p-6"
               >
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -162,14 +198,14 @@ const HomeAreasDireitoSection = () => {
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                  className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] max-h-[90vh] flex flex-col shadow-2xl"
+                  className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl lg:rounded-3xl bg-[#121214] border-t lg:border border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] lg:pb-5 max-h-[90vh] lg:max-h-[82vh] flex flex-col shadow-2xl"
                 >
-                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
+                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0 lg:hidden" />
                   <div className="flex items-center justify-between mb-3 shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
                       <selectedArea.icon
                         className="w-6 h-6 shrink-0"
-                        strokeWidth={1.3}
+                        strokeWidth={1.4}
                         style={{ color: selectedArea.color }}
                       />
                       <div className="min-w-0">
@@ -185,7 +221,7 @@ const HomeAreasDireitoSection = () => {
                       type="button"
                       aria-label="Fechar área"
                       onClick={() => setSelectedArea(null)}
-                      className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-all cursor-pointer shrink-0"
+                      className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-all cursor-pointer shrink-0"
                     >
                       <X className="w-5 h-5" strokeWidth={1.75} />
                     </button>
@@ -202,7 +238,7 @@ const HomeAreasDireitoSection = () => {
                   </div>
 
                   <div className="overflow-y-auto pr-1">
-                    <div className="rounded-2xl bg-[#1C1C1E] border border-white/10 divide-y divide-white/10 overflow-hidden">
+                    <div className="rounded-2xl bg-[#161618] border border-white/10 divide-y divide-white/10 overflow-hidden">
                       {areaLeis.map((lei) => (
                         <button
                           key={lei.id}
@@ -211,12 +247,12 @@ const HomeAreasDireitoSection = () => {
                             setSelectedArea(null);
                             navigate(leiPath(lei));
                           }}
-                          className="w-full min-h-[62px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
+                          className="w-full min-h-[60px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <BookMarked
                               className="w-5 h-5 shrink-0"
-                              strokeWidth={1.3}
+                              strokeWidth={1.4}
                               style={{ color: lei.iconColor || selectedArea.color }}
                             />
                             <div className="min-w-0">

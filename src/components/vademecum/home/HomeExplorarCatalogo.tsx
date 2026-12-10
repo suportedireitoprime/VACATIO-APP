@@ -2,7 +2,21 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, X, Landmark, BookOpen, ScrollText, Gavel, Scale, Shield, Users, FileText, GraduationCap, Coins, Briefcase } from 'lucide-react';
+import {
+  ChevronRight,
+  X,
+  Landmark,
+  BookOpen,
+  ScrollText,
+  Gavel,
+  Scale,
+  Shield,
+  Users,
+  FileText,
+  GraduationCap,
+  Coins,
+  Briefcase,
+} from 'lucide-react';
 import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { leiPath } from '@/lib/legislacaoSlugs';
@@ -19,14 +33,32 @@ const HomeExplorarCatalogo = () => {
     'Estatutos': 'estatuto',
     'Leis Penais': 'lei-penal-especial',
     'OAB': 'oab',
+    'Ordinárias': 'lei-ordinaria',
+    'Complementares': 'lei-complementar',
+    'Decretos': 'decreto',
+    'Decretos-Leis': 'decreto-lei',
+    'Medidas Provisórias': 'medida-provisoria',
+    'Leis Especiais': 'lei-especial',
   };
 
   const handleCatalogoClick = (c: CatalogoItem) => {
     const tipo = CAT_TIPO_MAP[c.nome];
     if (tipo) {
-      setSheetOpen(false);
-      setCatSheet({ nome: c.nome, tipo });
-      return;
+      const hasMatches = LEIS_CATALOG.some((l) => {
+        if (tipo === 'lei-penal-especial') {
+          return (
+            l.tipo === 'lei-penal-especial' ||
+            l.tipo === 'lei_penal' ||
+            (l.tipo === 'lei' && /penal|crime|droga|tortura|hediond|maria da penha|execução penal/i.test(l.nome))
+          );
+        }
+        return l.tipo === tipo;
+      });
+      if (hasMatches) {
+        setSheetOpen(false);
+        setCatSheet({ nome: c.nome, tipo });
+        return;
+      }
     }
     navigate(c.to);
   };
@@ -35,7 +67,11 @@ const HomeExplorarCatalogo = () => {
     if (!catSheet) return [];
     const list = LEIS_CATALOG.filter((l) => {
       if (catSheet.tipo === 'lei-penal-especial') {
-        return l.tipo === 'lei-penal-especial' || l.tipo === 'lei_penal' || (l.tipo === 'lei' && /penal|crime|droga|tortura|hediond|maria da penha|execução penal/i.test(l.nome));
+        return (
+          l.tipo === 'lei-penal-especial' ||
+          l.tipo === 'lei_penal' ||
+          (l.tipo === 'lei' && /penal|crime|droga|tortura|hediond|maria da penha|execução penal/i.test(l.nome))
+        );
       }
       return l.tipo === catSheet.tipo;
     });
@@ -47,14 +83,17 @@ const HomeExplorarCatalogo = () => {
 
   // Bloqueia scroll do fundo e permite fechar com Escape enquanto o sheet estiver aberto
   useEffect(() => {
-    if (!sheetOpen) return;
+    if (!sheetOpen && !catSheet) return;
     const prevOverflow = document.body.style.overflow;
     const prevTouch = document.body.style.touchAction;
     document.body.style.overflow = 'hidden';
     document.body.style.touchAction = 'none';
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSheetOpen(false);
+      if (e.key === 'Escape') {
+        setCatSheet(null);
+        setSheetOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
 
@@ -63,7 +102,7 @@ const HomeExplorarCatalogo = () => {
       document.body.style.touchAction = prevTouch;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [sheetOpen]);
+  }, [sheetOpen, catSheet]);
 
   return (
     <section aria-labelledby="home-explorar-catalogo-heading" className="space-y-4">
@@ -78,46 +117,74 @@ const HomeExplorarCatalogo = () => {
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+          className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer lg:hidden"
         >
           Ver todos
         </button>
       </div>
 
-      <div
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          const page = el.scrollLeft > el.clientWidth * 0.4 ? 1 : 0;
-          if (page !== catalogoPage) setCatalogoPage(page);
-        }}
-        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3"
-      >
-        {CATALOGO_PAGES.map((pagina, pIdx) => (
-          <div key={pIdx} className="w-full shrink-0 snap-start grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {pagina.map((c) => (
-              <button
-                key={c.nome}
-                type="button"
-                onClick={() => handleCatalogoClick(c)}
-                className="min-h-[62px] sm:min-h-[66px] px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <span className="truncate">{c.nome}</span>
-                <ChevronRight className="w-3.5 h-3.5 text-white/40 shrink-0" />
-              </button>
-            ))}
-          </div>
-        ))}
+      {/* Mobile / Tablet: Carrossel em 2 páginas com indicadores */}
+      <div className="lg:hidden space-y-3">
+        <div
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const page = el.scrollLeft > el.clientWidth * 0.4 ? 1 : 0;
+            if (page !== catalogoPage) setCatalogoPage(page);
+          }}
+          className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3"
+        >
+          {CATALOGO_PAGES.map((pagina, pIdx) => (
+            <div key={pIdx} className="w-full shrink-0 snap-start grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {pagina.map((c) => (
+                <button
+                  key={c.nome}
+                  type="button"
+                  onClick={() => handleCatalogoClick(c)}
+                  className="min-h-[62px] sm:min-h-[66px] px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <span className="truncate">{c.nome}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-white/40 shrink-0" />
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-center gap-1.5 pt-0.5" aria-hidden="true">
+          {[0, 1].map((idx) => (
+            <span
+              key={idx}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                catalogoPage === idx ? 'w-5 bg-primary' : 'w-1.5 bg-white/30'
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="flex items-center justify-center gap-1.5 pt-0.5" aria-hidden="true">
-        {[0, 1].map((idx) => (
-          <span
-            key={idx}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              catalogoPage === idx ? 'w-5 bg-primary' : 'w-1.5 bg-white/30'
-            }`}
-          />
-        ))}
+      {/* Desktop: Grid completo visível sem precisar arrastar carrossel */}
+      <div className="hidden lg:grid lg:grid-cols-3 xl:grid-cols-6 gap-3">
+        {CATALOGO_ITEMS.map((c) => {
+          const Icone = c.icon;
+          return (
+            <button
+              key={c.nome}
+              type="button"
+              onClick={() => handleCatalogoClick(c)}
+              className="min-h-[64px] px-4 py-3.5 rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-white/20 hover:bg-[#1D1D21] font-card text-[13.5px] font-medium text-white flex items-center justify-between gap-2.5 active:scale-[0.98] transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Icone
+                  className="w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  strokeWidth={1.6}
+                  style={{ color: c.color }}
+                />
+                <span className="truncate">{c.nome}</span>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-white/35 group-hover:text-white/65 shrink-0 transition-colors" />
+            </button>
+          );
+        })}
       </div>
 
       {typeof document !== 'undefined' &&
@@ -128,7 +195,7 @@ const HomeExplorarCatalogo = () => {
                 role="dialog"
                 aria-modal="true"
                 aria-label={catSheet.nome}
-                className="fixed inset-0 z-[1200] flex items-end justify-center"
+                className="fixed inset-0 z-[1200] flex items-end lg:items-center justify-center lg:p-6"
               >
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -139,13 +206,13 @@ const HomeExplorarCatalogo = () => {
                   className="fixed inset-0 bg-black/75 backdrop-blur-sm"
                 />
                 <motion.div
-                  initial={{ y: '100%' }}
-                  animate={{ y: 0 }}
-                  exit={{ y: '100%' }}
+                  initial={{ y: '100%', opacity: 0.9 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: '100%', opacity: 0.9 }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                  className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(1.5rem+var(--sai-bottom,0px))] max-h-[88dvh] flex flex-col shadow-2xl"
+                  className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl lg:rounded-3xl bg-[#121214] border-t lg:border border-white/10 p-5 pb-[calc(1.5rem+var(--sai-bottom,0px))] lg:pb-5 max-h-[88dvh] lg:max-h-[82dvh] flex flex-col shadow-2xl"
                 >
-                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
+                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0 lg:hidden" />
                   <div className="flex items-center justify-between mb-4 shrink-0">
                     <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
                       <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
@@ -179,7 +246,7 @@ const HomeExplorarCatalogo = () => {
                           : lei.id === 'cdc'
                           ? Scale
                           : iconPool[idx % iconPool.length];
-                      const iconColor = (lei as any).cor || colorPool[idx % colorPool.length];
+                      const iconColor = (lei as { cor?: string; iconColor?: string }).cor || lei.iconColor || colorPool[idx % colorPool.length];
                       const isVigente = catSheet.tipo === 'constituicao' && lei.id === 'cf88';
                       return (
                         <button
@@ -229,7 +296,7 @@ const HomeExplorarCatalogo = () => {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Explorar Catálogo"
-                className="fixed inset-0 z-[999] flex items-end justify-center"
+                className="fixed inset-0 z-[999] flex items-end lg:items-center justify-center lg:p-6"
               >
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -244,9 +311,9 @@ const HomeExplorarCatalogo = () => {
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                  className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] max-h-[90vh] flex flex-col shadow-2xl"
+                  className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl lg:rounded-3xl bg-[#121214] border-t lg:border border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] lg:pb-5 max-h-[90vh] lg:max-h-[82vh] flex flex-col shadow-2xl"
                 >
-                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
+                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0 lg:hidden" />
                   <div className="flex items-center justify-between mb-4 shrink-0">
                     <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
                       <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
@@ -256,7 +323,7 @@ const HomeExplorarCatalogo = () => {
                       type="button"
                       aria-label="Fechar catálogo"
                       onClick={() => setSheetOpen(false)}
-                      className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+                      className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
                     >
                       <X className="w-5 h-5" strokeWidth={1.75} />
                     </button>
@@ -270,16 +337,13 @@ const HomeExplorarCatalogo = () => {
                           <button
                             key={c.nome}
                             type="button"
-                            onClick={() => {
-                              setSheetOpen(false);
-                              navigate(c.to);
-                            }}
-                            className="w-full min-h-[64px] px-5 py-4 font-card text-[15px] font-medium text-white flex items-center justify-between hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
+                            onClick={() => handleCatalogoClick(c)}
+                            className="w-full min-h-[60px] px-5 py-3.5 font-card text-[15px] font-medium text-white flex items-center justify-between hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
                           >
                             <div className="flex items-center gap-4 min-w-0">
                               <Icone
-                                className="w-6 h-6 shrink-0"
-                                strokeWidth={1.25}
+                                className="w-5 h-5 shrink-0"
+                                strokeWidth={1.4}
                                 style={{ color: c.color }}
                               />
                               <span className="truncate">{c.nome}</span>

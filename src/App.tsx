@@ -647,7 +647,7 @@ function AnimatedRoutes() {
   const { isOpen: isPaneOpen } = useDesktopPaneStore();
 
   return (
-    <div className={`overflow-x-hidden transition-all duration-300 min-h-dvh flex flex-col ${focusMode ? '' : 'lg:pl-[80px]'} ${isPaneOpen ? 'lg:pr-[320px]' : ''}`}>
+    <div className={`overflow-x-clip transition-[padding] duration-300 min-h-dvh flex flex-col ${focusMode ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen ? 'lg:pr-[320px]' : ''}`}>
       <NativeBootstrap />
       <PushNavListener />
       <DeepLinkBootstrap />
