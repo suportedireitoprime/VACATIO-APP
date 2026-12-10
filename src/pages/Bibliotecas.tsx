@@ -18,6 +18,7 @@ const Bibliotecas = () => {
 
   const {
     counts,
+    materias,
     materiaAberta,
     setMateriaAberta,
     livroAberto,
@@ -41,6 +42,8 @@ const Bibliotecas = () => {
       <div className="relative z-10">
         <BibliotecaMobileContent
           counts={counts}
+          materias={materias}
+          onAbrirMateria={(area) => setMateriaAberta(area)}
           onAbrirLivro={(l) => setLivroAberto(l)}
           onAbrirCustomPdf={(titulo, url) => {
             setCustomPdfTitle(titulo);

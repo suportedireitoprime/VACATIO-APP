@@ -6,16 +6,21 @@ import BibliotecaAtalhosBar from '@/components/biblioteca/BibliotecaAtalhosBar';
 import BibliotecaExplorarAreas from '@/components/biblioteca/BibliotecaExplorarAreas';
 import BibliotecaEmAltaCarousel from '@/components/biblioteca/BibliotecaEmAltaCarousel';
 import RecomendacoesCarousel from '@/components/biblioteca/RecomendacoesCarousel';
+import BibliotecaAreasList, { type BibliotecaAreaResumo } from '@/components/biblioteca/BibliotecaAreasList';
 import type { LivroNormalizado } from '@/lib/bibliotecaColecoes';
 
 interface BibliotecaMobileContentProps {
   counts: Record<string, number>;
+  materias: BibliotecaAreaResumo[];
+  onAbrirMateria: (areaName: string) => void;
   onAbrirLivro: (livro: LivroNormalizado) => void;
   onAbrirCustomPdf: (titulo: string, url: string) => void;
 }
 
 export const BibliotecaMobileContent: React.FC<BibliotecaMobileContentProps> = ({
   counts,
+  materias,
+  onAbrirMateria,
   onAbrirLivro,
   onAbrirCustomPdf,
 }) => {
@@ -48,6 +53,11 @@ export const BibliotecaMobileContent: React.FC<BibliotecaMobileContentProps> = (
 
         {/* Selecionados para você */}
         <RecomendacoesCarousel onAbrirLivro={onAbrirLivro} />
+
+        <div className="h-px bg-white/10 mx-4 sm:mx-6" aria-hidden="true" />
+
+        {/* Lista de Áreas do Direito (abre sheet de baixo para cima) */}
+        <BibliotecaAreasList materias={materias} onSelectArea={onAbrirMateria} />
       </div>
 
       <BibliotecaBuscaOverlay
