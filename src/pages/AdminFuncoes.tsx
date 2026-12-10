@@ -160,19 +160,6 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: 'monitoramento',
-    title: 'Monitoramento',
-    desc: 'Saúde do sistema, usuários e APIs de IA',
-    icon: Monitor,
-    color: '#ef4444',
-    route: '/admin-monitoramento',
-    items: [
-      { id: 'admin-monitor', label: 'Monitoramento', icon: Activity, desc: 'Status e saúde do sistema', route: '/admin-monitor' },
-      { id: 'monitor-usuarios', label: 'Usuários Online', icon: Users, desc: 'Monitoramento em tempo real', route: '/admin-monitor-usuarios' },
-      { id: 'monitor-apis', label: 'APIs e Custos', icon: Activity, desc: 'Funções que usam IA (custo, manual/auto)', route: '/admin-monitor-apis' },
-    ],
-  },
-  {
     id: 'triagem',
     title: 'Triagem',
     desc: 'Intro do app e triagem de cadastro',
