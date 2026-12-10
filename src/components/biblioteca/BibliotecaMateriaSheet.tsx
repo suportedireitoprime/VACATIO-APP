@@ -194,4 +194,6 @@ export default function BibliotecaMateriaSheet({
       )}
     </AnimatePresence>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 }
