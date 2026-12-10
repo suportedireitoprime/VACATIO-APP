@@ -180,6 +180,7 @@ for (let i = 0; i < allBooks.length; i++) {
     }
 
     rowsToInsert.push({
+      id: i + 1,
       area: b.areaLabel,
       tema: b.title,
       download: r2Url,

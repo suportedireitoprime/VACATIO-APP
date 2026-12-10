@@ -117,6 +117,16 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
+    id: 'cadastros',
+    title: 'Cadastro',
+    desc: 'Usuários cadastrados, gráficos e respostas da triagem',
+    icon: Users,
+    color: '#E61942',
+    items: [
+      { id: 'admin-cadastros', label: 'Cadastros & Triagem', icon: Users, desc: 'Ver respostas da triagem e gráficos', route: '/admin-cadastros' },
+    ],
+  },
+  {
     id: 'omniroute',
     title: 'OmniRoute Gateway',
     desc: 'Configurar roteador LLM unificado local/remoto',

@@ -77,6 +77,7 @@ import ResetPassword from "./pages/ResetPassword.tsx";
 import Onboarding from "./pages/Onboarding.tsx";
 const AdminFuncoes = lazy(() => import("./pages/AdminFuncoes.tsx"));
 const AdminPush = lazy(() => import("./pages/AdminPush.tsx"));
+const AdminCadastros = lazy(() => import("./pages/AdminCadastros.tsx"));
 const AdminPushSection = lazy(() => import("./pages/AdminPushSection.tsx"));
 import { supabase } from "@/integrations/supabase/client";
 import { markAppReady } from "@/lib/appReadyState";
@@ -796,6 +797,7 @@ function AnimatedRoutes() {
           <Route path="/admin-aprender/:area" element={<ProtectedRoute><PageTransition><AdminAprenderArea /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-jurisprudencia" element={<ProtectedRoute><PageTransition><AdminJurisprudencia /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-push" element={<ProtectedRoute><PageTransition><AdminPush /></PageTransition></ProtectedRoute>} />
+          <Route path="/admin-cadastros" element={<ProtectedRoute><PageTransition><AdminCadastros /></PageTransition></ProtectedRoute>} />
 
           <Route path="/admin-push/:section" element={<ProtectedRoute><PageTransition><AdminPushSection /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-horus" element={<ProtectedRoute><PageTransition><AdminHorus /></PageTransition></ProtectedRoute>} />
