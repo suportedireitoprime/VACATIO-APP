@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, X, Landmark, BookOpen, ScrollText, Gavel } from 'lucide-react';
 import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
-import { LEIS_CATALOG, leiPath } from '@/lib/leisCatalog';
+import { LEIS_CATALOG, leiPath } from '@/data/leisCatalog';
 
 const HomeExplorarCatalogo = () => {
   const navigate = useNavigate();
