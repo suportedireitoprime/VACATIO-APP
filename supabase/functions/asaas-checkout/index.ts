@@ -141,17 +141,19 @@ Deno.serve(async (req) => {
       };
 
       if (plan === 'mensal') {
-        subPayload.value = 19.90; // Novo valor R$ 19,90
+        subPayload.value = 22.90; // Plano Mensal R$ 22,90
+        subPayload.billingType = 'CREDIT_CARD'; // Mensal apenas Cartão de Crédito
         subPayload.cycle = 'MONTHLY';
         subPayload.description = 'Plano Mensal Vacatio';
       } else if (plan === 'anual') {
-        subPayload.value = 149.90; // Novo valor R$ 149,90
+        subPayload.value = 89.90; // Plano Anual R$ 89,90
         subPayload.cycle = 'YEARLY';
         subPayload.description = 'Plano Anual Vacatio';
       } else if (plan === 'anual_pix') {
-        subPayload.value = 99.90; // Valor promocional de 24h
+        subPayload.value = 89.90; // Plano Anual PIX R$ 89,90
+        subPayload.billingType = 'PIX';
         subPayload.cycle = 'YEARLY';
-        subPayload.description = 'Plano Anual Promocional Vacatio';
+        subPayload.description = 'Plano Anual Vacatio (PIX)';
       }
 
       if (isCreditCard) {

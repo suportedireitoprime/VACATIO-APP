@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     }
 
     // Create subscription
-    const value = plano === 'mensal' ? 21.90 : 119.90
+    const value = plano === 'mensal' ? 22.90 : 89.90
     const cycle = plano === 'mensal' ? 'MONTHLY' : 'YEARLY'
 
     const nextDueDate = new Date()

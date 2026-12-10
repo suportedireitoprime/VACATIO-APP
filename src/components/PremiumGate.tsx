@@ -509,49 +509,44 @@ export default function PremiumGate({
                   </button>
                 )}
 
-                {/* BOTÃO 1: TESTAR 3 DIAS GRATUITOS (OU JÁ UTILIZADO) */}
-                {trialUsed && !isTrialActive ? (
-                  <div className="w-full py-3.5 px-4 rounded-2xl bg-white/5 border border-white/10 text-neutral-400 text-xs font-medium flex items-center justify-center gap-2 select-none">
-                    <CheckCircle2 className="w-4 h-4 text-neutral-500" />
-                    <span>Teste gratuito de 3 dias já utilizado</span>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    <button
-                      onClick={handleStartTrial}
-                      disabled={activating}
-                      className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-extrabold text-sm sm:text-base tracking-wide shadow-[0_0_30px_rgba(251,191,36,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 group relative overflow-hidden disabled:opacity-75"
-                    >
-                      <Flame className="w-5 h-5 text-black shrink-0 animate-bounce" />
-                      <span>{activating ? 'Ativando seu teste...' : 'Testar 3 dias gratuitos'}</span>
-                      <ArrowRight className="w-4 h-4 text-black group-hover:translate-x-1 transition-transform" />
-                    </button>
-                    <div className="text-center">
-                      <button
-                        type="button"
-                        onClick={() => setStep('detail')}
-                        className="text-[11px] text-amber-300/80 hover:text-amber-300 underline underline-offset-2 transition"
-                      >
-                        Ver acervo e recursos do teste →
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* BOTÃO 2: VER PLANOS */}
+                {/* BOTÃO PRINCIPAL: ASSINAR POR R$ 22,90/MÊS */}
                 <button
                   onClick={() => {
                     onClose();
                     navigate('/assinatura');
                   }}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm tracking-wide active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-extrabold text-sm sm:text-base tracking-wide shadow-[0_0_30px_rgba(251,191,36,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 group relative overflow-hidden cursor-pointer"
                 >
-                  <Crown className="w-4 h-4 text-amber-300" />
-                  <span>Ver planos e assinaturas</span>
+                  <Crown className="w-5 h-5 text-black shrink-0" />
+                  <span>Assinar agora · R$ 22,90/mês</span>
+                  <ArrowRight className="w-4 h-4 text-black group-hover:translate-x-1 transition-transform" />
+                </button>
+
+                {/* Resumo transparente dos dois planos */}
+                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3 grid grid-cols-2 gap-2 text-center">
+                  <div className="rounded-xl bg-black/30 p-2 border border-white/5">
+                    <p className="text-[10px] uppercase tracking-wider text-white/55 font-bold">Mensal</p>
+                    <p className="text-sm font-extrabold text-white mt-0.5">R$ 22,90</p>
+                    <p className="text-[10px] text-white/50">Cartão de crédito</p>
+                  </div>
+                  <div className="rounded-xl bg-amber-400/10 p-2 border border-amber-400/25">
+                    <p className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Anual</p>
+                    <p className="text-sm font-extrabold text-white mt-0.5">R$ 89,90</p>
+                    <p className="text-[10px] text-amber-200/80">PIX ou Cartão</p>
+                  </div>
+                </div>
+
+                {/* BOTÃO 2: VER DETALHES DO ACERVO */}
+                <button
+                  type="button"
+                  onClick={() => setStep('detail')}
+                  className="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs sm:text-sm tracking-wide active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Ver tudo que está incluído</span>
                 </button>
 
                 <p className="text-center text-[10.5px] text-neutral-400/70 pt-1">
-                  Cancele a qualquer momento nas configurações da loja.
+                  Acesso imediato a todos os recursos · Cancele quando quiser.
                 </p>
               </div>
             </motion.div>
@@ -573,7 +568,7 @@ export default function PremiumGate({
                 <div className="text-center pt-1 pb-3">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold tracking-widest uppercase">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    3 Dias Grátis · Sem Cobrança Hoje
+                    Acesso Completo · Vacatio Premium
                   </span>
                   <h2 className="font-display text-xl sm:text-2xl font-extrabold text-white mt-2 leading-tight">
                     Tudo que você desbloqueia agora
@@ -615,12 +610,14 @@ export default function PremiumGate({
               {/* Botão de Ativação do Trial */}
               <div className="pt-3 shrink-0">
                 <button
-                  onClick={handleStartTrial}
-                  disabled={activating}
-                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-extrabold text-base tracking-wide shadow-[0_0_35px_rgba(251,191,36,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 select-none"
+                  onClick={() => {
+                    onClose();
+                    navigate('/assinatura');
+                  }}
+                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-extrabold text-base tracking-wide shadow-[0_0_35px_rgba(251,191,36,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 select-none cursor-pointer"
                 >
-                  <Unlock className="w-5 h-5 text-black" />
-                  <span>{activating ? 'Ativando seu acesso...' : 'Ativar 3 dias grátis agora'}</span>
+                  <Crown className="w-5 h-5 text-black" />
+                  <span>Assinar agora · R$ 22,90/mês</span>
                 </button>
                 <p className="text-center text-[10.5px] text-neutral-400/80 mt-2">
                   Você não paga nada hoje. O teste expira automaticamente em 72h.

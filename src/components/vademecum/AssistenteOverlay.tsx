@@ -600,8 +600,7 @@ const AssistenteOverlay = ({ open, onClose }: Props) => {
       return;
     }
 
-    if (!chatLimit.canUse) { setGateFeature('chat_juridico'); return; }
-    chatLimit.register();
+    if (!podeUsarPremium) { setGateFeature('chat_juridico'); return; }
 
     track('chat_juridico_mensagem_enviada', {
       has_attachment: !!attachment,

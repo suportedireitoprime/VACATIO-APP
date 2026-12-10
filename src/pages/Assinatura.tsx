@@ -248,7 +248,7 @@ export default function Assinatura() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      track('subscription_completed', { plano: selectedPlano, metodo: 'cartao', valor: selectedPlano === 'mensal' ? 19.90 : 149.90 });
+      track('subscription_completed', { plano: selectedPlano, metodo: 'cartao', valor: selectedPlano === 'mensal' ? 22.90 : 89.90 });
       toast.success("Pagamento processado com sucesso! 🎉");
       refreshSubscription();
       navigate("/assinatura?welcome=1", { replace: true });
@@ -317,8 +317,8 @@ export default function Assinatura() {
     }
   };
 
-  const valor = selectedPlano === 'mensal' ? 19.90 : (isPromo && view === 'checkout' ? 99.90 : 149.90);
-  const valorParcela = selectedPlano === 'anual' ? (149.90 / parseInt(installments)).toFixed(2) : null;
+  const valor = selectedPlano === 'mensal' ? 22.90 : 89.90;
+  const valorParcela = selectedPlano === 'anual' ? (89.90 / parseInt(installments)).toFixed(2) : null;
 
   // ── PLANS VIEW (tabbed: Mensal / Anual) ──
   type PlanoTab = 'mensal' | 'anual' | 'anual_parcelado';
@@ -440,7 +440,7 @@ export default function Assinatura() {
               {
                 id: 'mensal' as const,
                 label: 'Mensal',
-                price: 'R$ 19,90',
+                price: 'R$ 22,90',
                 priceSuffix: '/mês',
                 subtitle: 'Cobrado mensalmente',
                 trial: 'Cancele quando quiser',
@@ -450,7 +450,7 @@ export default function Assinatura() {
               {
                 id: 'anual' as const,
                 label: isPromo ? 'Anual Promo 24h' : 'Anual',
-                price: isPromo ? 'R$ 99,90' : 'R$ 149,90',
+                price: 'R$ 89,90',
                 priceSuffix: '/ano',
                 subtitle: isPromo ? 'PIX promocional p/ novos usuários' : '12x de R$ 12,49 ou à vista',
                 trial: 'Cancele quando quiser',
@@ -765,7 +765,7 @@ export default function Assinatura() {
                     <SelectContent>
                       {Array.from({ length: 12 }, (_, i) => i + 1).map(n => (
                         <SelectItem key={n} value={String(n)}>
-                          {n}x de R$ {(119.90 / n).toFixed(2)} {n === 1 ? '(à vista)' : 'sem juros'}
+                          {n}x de R$ {(89.90 / n).toFixed(2)} {n === 1 ? '(à vista)' : 'sem juros'}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -809,7 +809,7 @@ export default function Assinatura() {
                       {processing ? (
                         <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Gerando PIX...</span>
                       ) : (
-                        `Gerar PIX — R$ 119,90`
+                        `Gerar PIX — R$ 89,90`
                       )}
                     </Button>
                   </>
