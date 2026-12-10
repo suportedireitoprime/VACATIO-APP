@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
 import { ChevronRight, CheckCircle2, X } from 'lucide-react';
@@ -116,7 +117,7 @@ export default function BibliotecaMateriaSheet({
     overscan: 5,
   });
 
-  return (
+  const content = (
     <AnimatePresence>
       {materiaAberta && (
         <>
@@ -125,14 +126,14 @@ export default function BibliotecaMateriaSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[70] bg-black/80"
+            className="fixed inset-0 z-[1100] bg-black/80 backdrop-blur-sm"
           />
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] }}
-            className="fixed bottom-0 left-0 right-0 z-[71] flex h-[90dvh] flex-col rounded-t-3xl border-t border-border bg-background pb-[calc(1rem+var(--sai-bottom))]"
+            className="fixed bottom-0 left-0 right-0 z-[1101] flex h-[90dvh] lg:max-w-2xl lg:mx-auto lg:bottom-6 lg:h-[82dvh] lg:rounded-3xl lg:border flex-col rounded-t-3xl border-t border-border bg-background pb-[calc(1rem+var(--sai-bottom))] shadow-2xl"
           >
             <div className="flex items-center justify-center pt-2 pb-1">
               <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
