@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, X, Landmark, BookOpen, ScrollText, Gavel } from 'lucide-react';
+import { ChevronRight, X, Landmark, BookOpen, ScrollText, Gavel, Scale, Shield, Users, FileText, GraduationCap, Coins, Briefcase } from 'lucide-react';
 import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { leiPath } from '@/lib/legislacaoSlugs';
@@ -18,6 +18,7 @@ const HomeExplorarCatalogo = () => {
     'Códigos': 'codigo',
     'Estatutos': 'estatuto',
     'Leis Penais': 'lei-penal-especial',
+    'OAB': 'oab',
   };
 
   const handleCatalogoClick = (c: CatalogoItem) => {
@@ -32,7 +33,12 @@ const HomeExplorarCatalogo = () => {
 
   const leisDaCategoria = useMemo(() => {
     if (!catSheet) return [];
-    const list = LEIS_CATALOG.filter((l) => l.tipo === catSheet.tipo);
+    const list = LEIS_CATALOG.filter((l) => {
+      if (catSheet.tipo === 'lei-penal-especial') {
+        return l.tipo === 'lei-penal-especial' || l.tipo === 'lei_penal' || (l.tipo === 'lei' && /penal|crime|droga|tortura|hediond|maria da penha|execução penal/i.test(l.nome));
+      }
+      return l.tipo === catSheet.tipo;
+    });
     if (catSheet.tipo === 'constituicao') {
       return [...list].sort((a, b) => (a.id === 'cf88' ? -1 : b.id === 'cf88' ? 1 : 0));
     }
@@ -156,23 +162,24 @@ const HomeExplorarCatalogo = () => {
                   </div>
 
                   <div className="overflow-y-auto overscroll-contain rounded-2xl bg-[#161618] border border-white/10 divide-y divide-white/10">
-                    {leisDaCategoria.map((lei) => {
+                    {leisDaCategoria.map((lei, idx) => {
+                      const iconPool = [Landmark, Scale, Shield, BookOpen, Gavel, ScrollText, Users, FileText, GraduationCap, Coins, Briefcase];
+                      const colorPool = ['#10B981', '#F43F5E', '#3B82F6', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16'];
                       const IconComp =
-                        catSheet.tipo === 'constituicao'
+                        lei.id === 'cf88'
                           ? Landmark
-                          : catSheet.tipo === 'codigo'
-                          ? BookOpen
-                          : catSheet.tipo === 'estatuto'
-                          ? ScrollText
-                          : Gavel;
-                      const iconColor =
-                        catSheet.tipo === 'constituicao'
-                          ? '#10B981'
-                          : catSheet.tipo === 'codigo'
-                          ? '#3B82F6'
-                          : catSheet.tipo === 'estatuto'
-                          ? '#F59E0B'
-                          : '#EF4444';
+                          : lei.id === 'cp' || lei.id === 'cpp'
+                          ? Shield
+                          : lei.id === 'cc' || lei.id === 'cpc'
+                          ? Users
+                          : lei.id === 'ctn'
+                          ? Coins
+                          : lei.id === 'clt'
+                          ? Briefcase
+                          : lei.id === 'cdc'
+                          ? Scale
+                          : iconPool[idx % iconPool.length];
+                      const iconColor = (lei as any).cor || colorPool[idx % colorPool.length];
                       const isVigente = catSheet.tipo === 'constituicao' && lei.id === 'cf88';
                       return (
                         <button
@@ -186,9 +193,7 @@ const HomeExplorarCatalogo = () => {
                             isVigente ? 'bg-emerald-500/[0.06]' : ''
                           }`}
                         >
-                          <div className="w-9 h-9 rounded-xl bg-white/[0.04] flex items-center justify-center shrink-0 border border-white/10">
-                            <IconComp className="w-4 h-4" style={{ color: iconColor }} strokeWidth={1.6} />
-                          </div>
+                          <IconComp className="w-5 h-5 shrink-0" style={{ color: iconColor }} strokeWidth={1.6} />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 min-w-0">
                               <span className="font-card font-bold text-[14px] text-white truncate">
