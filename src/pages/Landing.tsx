@@ -148,12 +148,6 @@ function TopBar() {
         <div className="flex items-center gap-3">
           <Link
             to="/auth"
-            className="font-body text-sm text-foreground/80 hover:text-primary transition px-3.5 py-1.5 rounded-lg border border-white/10 hover:border-white/25 active:scale-95"
-          >
-            Entrar
-          </Link>
-          <Link
-            to="/auth"
             className="hidden lg:inline-flex bg-primary text-primary-foreground font-display tracking-wide text-base px-5 py-2 rounded-md hover:bg-primary-light active:scale-95 transition"
           >
             COMEÇAR AGORA
@@ -697,8 +691,8 @@ function FeatureVisual({ src, alt, invert = false }: { src: string; alt: string;
 /* ─────────────────────────── FEATURES ─────────────────────────── */
 function FeatureVadeMecum() {
   return (
-    <section id="recursos" className="py-24 lg:py-32 px-5 lg:px-8 bg-background">
-      <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+    <section id="recursos" className="py-14 sm:py-20 lg:py-28 px-4 sm:px-6 lg:px-8 bg-background">
+      <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         <div>
           <SectionTag n="01" label="Vade Mecum comentado" />
           <SectionHeadline>
@@ -710,7 +704,7 @@ function FeatureVadeMecum() {
             <strong className="text-foreground">comentários, exemplos práticos, jurisprudência e explicação artigo por artigo</strong>{' '}
             gerada por IA jurídica treinada em milhares de decisões.
           </SectionCopy>
-          <ul className="space-y-3 font-body text-sm text-muted-foreground">
+          <ul className="space-y-2.5 sm:space-y-3 font-body text-sm text-muted-foreground">
             {[
               'Grifos coloridos com anotações salvas por artigo',
               'Explicação simples + explicação técnica',
@@ -724,7 +718,68 @@ function FeatureVadeMecum() {
             ))}
           </ul>
         </div>
-        <FeatureVisual src={imgVadeMecum} alt="Vade Mecum comentado" />
+
+        {/* Animação 2D caprichada substituindo a imagem estática */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.6 }}
+          className="relative rounded-3xl bg-[#121215] border border-white/10 p-5 sm:p-6 shadow-2xl overflow-hidden"
+        >
+          <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-primary/15 blur-3xl pointer-events-none" />
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  CF/88 · Art. 5º
+                </span>
+                <span className="text-xs text-white/50 font-body">Comentado por IA</span>
+              </div>
+              <div className="flex items-center gap-1">
+                {[0, 1, 2, 3].map((bar) => (
+                  <motion.span
+                    key={bar}
+                    animate={{ scaleY: [0.4, 1, 0.5, 0.9, 0.4] }}
+                    transition={{ duration: 1.2, repeat: Infinity, delay: bar * 0.15 }}
+                    className="w-1 h-3.5 rounded-full bg-primary origin-bottom"
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2 font-body text-xs sm:text-sm leading-relaxed text-white/85">
+              <p>
+                Todos são iguais perante a lei, sem distinção de qualquer natureza, garantindo-se aos brasileiros e aos estrangeiros residentes no País a inviolabilidade do{' '}
+                <motion.span
+                  animate={{ backgroundColor: ['rgba(250,204,21,0.12)', 'rgba(250,204,21,0.32)', 'rgba(250,204,21,0.12)'] }}
+                  transition={{ duration: 2.6, repeat: Infinity }}
+                  className="px-1 rounded text-amber-200 font-semibold"
+                >
+                  direito à vida, à liberdade, à igualdade, à segurança e à propriedade
+                </motion.span>.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              {[
+                { label: 'Ideia Central', color: 'text-amber-300 border-amber-400/30 bg-amber-500/10' },
+                { label: 'Explicação', color: 'text-sky-300 border-sky-400/30 bg-sky-500/10' },
+                { label: 'Raio-X', color: 'text-purple-300 border-purple-400/30 bg-purple-500/10' },
+                { label: 'Audiolei', color: 'text-rose-300 border-rose-400/30 bg-rose-500/10' },
+              ].map((chip, idx) => (
+                <motion.span
+                  key={chip.label}
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ duration: 2.2, repeat: Infinity, delay: idx * 0.25 }}
+                  className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold ${chip.color}`}
+                >
+                  {chip.label}
+                </motion.span>
+              ))}
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
