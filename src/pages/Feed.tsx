@@ -1,7 +1,9 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, Newspaper } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, ExternalLink, Newspaper, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { haptic } from '@/lib/nativeHaptics';
 import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
@@ -16,13 +18,26 @@ interface NoticiaItem {
   categoria: string | null;
   fonte?: string | null;
   data_publicacao: string | null;
+  resumo?: string | null;
+  conteudo?: string | null;
+  link?: string | null;
 }
 
 const Feed = () => {
   const isDesktop = useIsDesktop();
   const navigate = useNavigate();
   const [activeNewsDot, setActiveNewsDot] = useState(0);
+  const [selectedNoticia, setSelectedNoticia] = useState<NoticiaItem | null>(null);
   const newsTrackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!selectedNoticia) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedNoticia(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedNoticia]);
 
   if (!isDesktop) {
     return (
@@ -38,7 +53,7 @@ const Feed = () => {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from('noticias_juridicas')
-        .select('id, titulo, imagem_url, categoria, data_publicacao')
+        .select('id, titulo, imagem_url, categoria, data_publicacao, resumo, conteudo, link')
         .order('data_publicacao', { ascending: false })
         .limit(12);
       if (error || !Array.isArray(data)) return [] as NoticiaItem[];
@@ -223,7 +238,7 @@ const Feed = () => {
               type="button"
               onClick={() => {
                 haptic.selection();
-                navigate(`/noticias?id=${encodeURIComponent(n.id)}`);
+                setSelectedNoticia(n);
               }}
               className="rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-blue-500/40 overflow-hidden text-left active:scale-[0.99] transition-all cursor-pointer flex flex-col group"
             >
@@ -267,6 +282,103 @@ const Feed = () => {
           ))}
         </div>
       </div>
+
+      {/* Modal de leitura da notícia deslizando de baixo para cima no Desktop */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedNoticia && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={selectedNoticia.titulo}
+                className="fixed inset-0 z-[1200] flex items-end lg:items-center justify-center lg:p-6"
+              >
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setSelectedNoticia(null)}
+                  className="fixed inset-0 bg-black/80 backdrop-blur-md"
+                />
+
+                <motion.div
+                  initial={{ y: '100%', opacity: 0.9 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: '100%', opacity: 0.9 }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                  className="relative z-10 w-full max-w-2xl rounded-t-3xl lg:rounded-3xl bg-[#121215] border border-white/15 shadow-2xl max-h-[86dvh] flex flex-col overflow-hidden"
+                >
+                  {selectedNoticia.imagem_url && (
+                    <div className="relative h-56 w-full bg-[#1C1C1E] shrink-0 overflow-hidden">
+                      <img
+                        src={selectedNoticia.imagem_url}
+                        alt={selectedNoticia.titulo}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#121215] via-transparent to-black/40" />
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNoticia(null)}
+                    aria-label="Fechar notícia"
+                    className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 flex items-center justify-center text-white backdrop-blur-md transition-colors cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+
+                  <div className="p-6 overflow-y-auto space-y-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {selectedNoticia.categoria && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/35 text-[11px] font-bold uppercase tracking-wider text-blue-300">
+                          {selectedNoticia.categoria}
+                        </span>
+                      )}
+                      {selectedNoticia.data_publicacao && (
+                        <span className="inline-flex items-center gap-1 text-xs text-white/55">
+                          <Clock className="w-3.5 h-3.5" />
+                          {new Date(selectedNoticia.data_publicacao).toLocaleDateString('pt-BR', {
+                            day: '2-digit',
+                            month: 'long',
+                            year: 'numeric',
+                          })}
+                        </span>
+                      )}
+                    </div>
+
+                    <h2 className="font-display font-bold text-xl lg:text-2xl text-white leading-snug">
+                      {selectedNoticia.titulo}
+                    </h2>
+
+                    <div className="text-sm lg:text-[15px] text-white/80 leading-relaxed whitespace-pre-line">
+                      {selectedNoticia.conteudo ||
+                        selectedNoticia.resumo ||
+                        'Confira a íntegra desta notícia jurídica clicando no link abaixo.'}
+                    </div>
+
+                    {selectedNoticia.link && (
+                      <div className="pt-2">
+                        <a
+                          href={selectedNoticia.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"
+                        >
+                          <span>Ler matéria original</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </main>
   );
 };
