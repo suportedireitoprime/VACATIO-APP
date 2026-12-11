@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/auth/v1/:path*", "destination": "https://api.vacatio.com.br/auth/v1/:path*" },
+    { "source": "/rest/v1/:path*", "destination": "https://api.vacatio.com.br/rest/v1/:path*" },
+    { "source": "/storage/v1/:path*", "destination": "https://api.vacatio.com.br/storage/v1/:path*" },
+    { "source": "/functions/v1/:path*", "destination": "https://api.vacatio.com.br/functions/v1/:path*" },
     { "source": "/((?!.*\\.).*)", "destination": "/index.html" }
   ],
   "headers": [
