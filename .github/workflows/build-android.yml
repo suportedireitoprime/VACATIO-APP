@@ -68,7 +68,7 @@ jobs:
       - name: Build web app
         env:
           SKIP_PRECOMPRESS: "1"
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://vacatio.com.br' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://api.vacatio.com.br' }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk2NjA4NDQ4LCJleHAiOjE5NTQyODg0NDh9.27MoaZPMCavCPBw4uzldb1SaaMlJTxlTLyrHh039O6w' }}
           VITE_SUPABASE_PROJECT_ID: "tlpxubeagmxapkysgobk"
           VITE_BASE_URL: "/"
@@ -96,7 +96,7 @@ jobs:
 
       - name: Export laws bundle (native offline data)
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://vacatio.com.br' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://api.vacatio.com.br' }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           LAWS_BUNDLE_OUT: dist/laws-bundle
         run: |
