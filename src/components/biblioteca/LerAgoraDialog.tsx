@@ -144,7 +144,7 @@ const LerAgoraDialog = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[1200] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            className="fixed inset-0 z-[1200] bg-black/70 backdrop-blur-xs flex items-end justify-center"
             onClick={onClose}
           >
             <motion.div
@@ -156,17 +156,17 @@ const LerAgoraDialog = ({
               role="dialog"
               aria-modal="true"
               aria-labelledby="ler-agora-title"
-              className="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#121215] border border-white/10 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
+              className="relative w-full max-w-md rounded-t-3xl bg-[#121215] border-x border-t border-white/10 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
               style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
             >
               {/* Cabeçalho */}
               <div className="flex items-center justify-between px-5 pt-5 pb-2 shrink-0">
                 <div>
                   <h3 id="ler-agora-title" className="font-display text-base font-bold text-white">
-                    Configurar Leitura
+                    Como você quer ler?
                   </h3>
                   <p className="text-[11.5px] text-white/55 mt-0.5">
-                    Escolha a edição e o modo ideal para ler
+                    Leitura nativa ou PDF, você escolhe
                   </p>
                 </div>
                 <button
@@ -185,7 +185,7 @@ const LerAgoraDialog = ({
                     {hasDualEdition && (
                       <div>
                         <div className="text-[10px] uppercase tracking-[0.18em] text-white/55 font-bold mb-2">
-                          1. Versão da Edição
+                          1. Edição do PDF, clara ou escura
                         </div>
                         <div className="grid grid-cols-2 gap-2.5">
                           <button
@@ -264,7 +264,7 @@ const LerAgoraDialog = ({
                     {/* 2. Escolha entre Folhear ou Scrollar */}
                     <div>
                       <div className="text-[10px] uppercase tracking-[0.18em] text-white/55 font-bold mb-2">
-                        {hasDualEdition ? '2. Modo de Navegação' : 'Modo de Navegação'}
+                        {hasDualEdition ? '2. Navegação no PDF' : 'Navegação no PDF'}
                       </div>
                       <div className="grid grid-cols-2 gap-2.5">
                         <button
@@ -334,7 +334,7 @@ const LerAgoraDialog = ({
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="font-display font-bold text-sm text-white flex items-center gap-1.5">
-                          Abrir Leitura em PDF HD
+                          PDF
                           {!isPremium && <Lock className="w-3.5 h-3.5 text-white/80" />}
                         </div>
                         <div className="text-[11px] text-white/85 leading-tight mt-0.5">
@@ -342,9 +342,28 @@ const LerAgoraDialog = ({
                             ? `${prefs.edicao === 'claro' ? 'Versão Clara' : 'Versão Escura'} • Modo ${
                                 prefs.navegacao === 'folhear' ? 'Folhear' : 'Scrollar'
                               }`
-                            : `Nitidez máxima • Modo ${
+                            : `Páginas originais do livro • Modo ${
                                 prefs.navegacao === 'folhear' ? 'Folhear' : 'Scrollar'
                               }`}
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelect('nativa')}
+                      className="w-full min-h-[60px] rounded-2xl bg-[#1B1B20] hover:bg-[#23232A] border border-white/10 px-4 py-3.5 text-left flex items-center gap-3.5 active:scale-[0.99] transition-all"
+                    >
+                      <div className="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
+                        <Sparkles className="w-5 h-5 text-white/85" strokeWidth={2} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-display font-bold text-sm text-white flex items-center gap-1.5">
+                          Leitura nativa
+                          {!isPremium && <Lock className="w-3.5 h-3.5 text-white/60" />}
+                        </div>
+                        <div className="text-[11px] text-white/55 leading-tight mt-0.5">
+                          Texto refluído estilo Kindle, com busca e assistente IA
                         </div>
                       </div>
                     </button>
@@ -393,13 +412,6 @@ const LerAgoraDialog = ({
                           />
                         )}
 
-                        <OptionRow
-                          icon={Sparkles}
-                          title="Modo Texto & Assistente IA"
-                          desc="Texto refluído estilo Kindle com busca e resumo por IA"
-                          onClick={() => handleSelect('nativa')}
-                          isPremium={isPremium}
-                        />
 
                         <OptionRow
                           icon={Monitor}

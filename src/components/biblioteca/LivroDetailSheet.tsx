@@ -13,7 +13,6 @@ import { directImg } from '@/lib/cdnImg';
 import type { LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import { openPdfNative } from '@/lib/fileOpener';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
-import { useIsDesktop } from '@/hooks/use-desktop';
 import type { PdfLeituraOpcoes, PdfEdicaoTema, LerModo } from './LerAgoraDialog';
 // Leitores e dialogos pesados fora do chunk do painel: so baixam ao ler,
 // para o primeiro clique no livro abrir a capa sem esperar esse codigo.
@@ -45,7 +44,6 @@ interface LivroDetailSheetProps {
 const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
   useEscapeKey(open, onClose);
   const navigate = useNavigate();
-  const isDesktop = useIsDesktop();
   const contentRef = useRef<HTMLDivElement>(null);
   const [readerMode, setReaderMode] = useState<null | 'pdf' | 'nativa' | 'online'>(null);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
@@ -158,6 +156,14 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
 
   const hasOnline = !!livro.link;
   const hasPdf = !!livro.download;
+  // Claro e escuro no PDF só nos Clássicos do Direito, que têm as duas
+  // edições. Fora deles o PDF é o normal, sem escolha de tema, mesmo que
+  // o banco tenha as duas urls preenchidas, caso de Liderança.
+  const hasDualEdition =
+    livro.colecaoId === 'classicos' &&
+    !!livro.pdfClaro &&
+    !!livro.pdfEscuro &&
+    livro.pdfClaro !== livro.pdfEscuro;
 
   const ensurePdfLocalUrl = async (): Promise<string> => {
     if (!livro.download) return '';
@@ -378,16 +384,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                         setGateOpen(true);
                         return;
                       }
-                      // No desktop, pula o dialog mobile e vai direto para a
-                      // leitura nativa (layout desktop já implementado dentro
-                      // do LeitorNativo).
-                      if (isDesktop) {
-                        if (!canUse) { setGateOpen(true); return; }
-                        register(String(livro.id));
-                        setReaderMode('nativa');
-
-                        return;
-                      }
+                      // Desktop e mobile abrem as opções: leitura nativa
+                      // ou PDF, com claro e escuro só nos Clássicos.
                       setLerDialog(true);
                     }}
                     disabled={!hasPdf && !hasOnline}
@@ -539,7 +537,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         onSelect={(m, o) => onSelectModo(m, false, o)}
         onSelectExample={(m, o) => onSelectModo(m, true, o)}
         onEdicaoChange={setEdicaoSel}
-        hasDualEdition={!!livro.pdfClaro && !!livro.pdfEscuro}
+        hasDualEdition={hasDualEdition}
         hasPdf={hasPdf}
         hasOnline={hasOnline}
         pdfCached={pdfCached}
@@ -553,8 +551,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         <Suspense fallback={null}>
         <PdfHdReader
           titulo={livro.titulo}
-          urlClaro={livro.pdfClaro || livro.download}
-          urlEscuro={livro.pdfEscuro}
+          urlClaro={hasDualEdition ? livro.pdfClaro : livro.download}
+          urlEscuro={hasDualEdition ? livro.pdfEscuro : null}
           initialEdicao={pdfOpts.edicao}
           initialModo={pdfOpts.navegacao}
           progressKey={`${livro.colecaoId}:${livro.id}`}
