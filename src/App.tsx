@@ -646,19 +646,23 @@ function AnimatedRoutes() {
 
   const { focusMode } = useLeituraStore();
   const { isOpen: isPaneOpen } = useDesktopPaneStore();
+  // Chat Jurídico desktop no padrão ChatGPT: a lateral padrão do app some
+  // e quem ocupa a esquerda é a lateral do próprio chat.
+  const isChatJuridico = location.pathname === '/chat-juridico';
+  const hideAppChrome = focusMode || isChatJuridico;
 
   return (
-    <div className={`overflow-x-clip transition-[padding] duration-300 min-h-dvh flex flex-col ${focusMode ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen ? 'lg:pr-[320px]' : ''}`}>
+    <div className={`overflow-x-clip transition-[padding] duration-300 min-h-dvh flex flex-col ${hideAppChrome ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen && !isChatJuridico ? 'lg:pr-[320px]' : ''}`}>
       <NativeBootstrap />
       <PushNavListener />
       <DeepLinkBootstrap />
       {user && <PresenceWrapper />}
       {user && <NovidadesRadarOverlay />}
-      {!focusMode && <DesktopSidebar />}
-      {!focusMode && <GlobalDesktopHeader />}
+      {!hideAppChrome && <DesktopSidebar />}
+      {!hideAppChrome && <GlobalDesktopHeader />}
       <DesktopFileDropOverlay />
-      <DesktopStatusBar />
-      <DesktopSupportingPane />
+      {!isChatJuridico && <DesktopStatusBar />}
+      {!isChatJuridico && <DesktopSupportingPane />}
       <PersistentHome />
       <Suspense fallback={<LazyFallback />}>
         <Routes>

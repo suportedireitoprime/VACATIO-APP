@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Send, Sparkles, Plus, Globe, History as HistoryIcon,
   FileDown, Layers, HelpCircle, GitBranch, Paperclip, X, Check, Loader2, Zap, FileText, Image as ImageIcon,
-  BookOpen, Share2, Scale, Mic, Camera, Music, Brain, ChevronDown, ArrowLeft,
+  BookOpen, Share2, Scale, Mic, Camera, Music, Brain, ChevronDown, ArrowLeft, PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { haptic } from '@/lib/nativeHaptics';
@@ -386,6 +386,14 @@ const AssistenteOverlay = ({ open, onClose, embedded = false, initialInput = '' 
   const [powersOpen, setPowersOpen] = useState(false);
   const [attachOpen, setAttachOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try { const pref = localStorage.getItem('chat_juridico_sidebar'); if (pref) return pref === 'recolhida'; return window.innerWidth < 1150; } catch { return false; }
+  });
+  const toggleSidebar = () => setSidebarCollapsed(prev => {
+    const next = !prev;
+    try { localStorage.setItem('chat_juridico_sidebar', next ? 'recolhida' : 'aberta'); } catch { /* sem persistencia */ }
+    return next;
+  });
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const [revealed, setRevealed] = useState<Record<string, number>>({});
   const [sessionId, setSessionId] = useState<string>(() => crypto.randomUUID());
@@ -429,6 +437,23 @@ const AssistenteOverlay = ({ open, onClose, embedded = false, initialInput = '' 
   }, [input]);
 
   useEffect(() => { if (open) { setSessions(loadSessions()); } }, [open]);
+
+  // Escape fecha a camada de cima e, sem camada aberta, volta ao aplicativo.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (gateFeature) { setGateFeature(null); return; }
+      if (shareText) { setShareText(null); return; }
+      if (activeArtifact) { setActiveArtifact(null); return; }
+      if (historyOpen) { setHistoryOpen(false); return; }
+      if (powersOpen) { setPowersOpen(false); return; }
+      if (attachOpen) { setAttachOpen(false); return; }
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, gateFeature, shareText, activeArtifact, historyOpen, powersOpen, attachOpen, onClose]);
 
   // Sugestões variam cada vez que o chat abre
   const [suggestions, setSuggestions] = useState<string[]>(() => pickSuggestions(4));
@@ -822,86 +847,88 @@ REGRAS DE ESTILO E FORMATO:
         <motion.div
           initial={embedded ? false : { y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          style={embedded && isDesktop ? { left: 'var(--desktop-sidebar-w, 0px)' } : undefined}
-          className={`fixed inset-y-0 right-0 ${embedded ? 'left-0' : 'left-0'} z-[60] bg-background ${isDesktop ? 'flex flex-row' : 'flex flex-col'}`}
+          className={`fixed inset-0 z-[60] bg-background ${isDesktop ? 'flex flex-row' : 'flex flex-col'}`}
         >
-          {/* Desktop sidebar (ChatGPT-style) */}
+          {/* Lateral do chat no desktop, padrao ChatGPT, recolhivel */}
           {isDesktop && (
-            <aside className="w-[280px] shrink-0 h-full border-r border-border bg-card/40 flex flex-col">
-              <div className="px-4 py-4 flex items-center gap-2 border-b border-border">
-                <div className="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center">
-                  <Scale className="w-4 h-4 text-accent" />
+            <aside className={`${sidebarCollapsed ? 'w-[68px]' : 'w-[248px] xl:w-[280px] 2xl:w-[300px]'} shrink-0 h-full min-h-0 border-r border-border/80 bg-gradient-to-b from-card/70 via-card/40 to-background flex flex-col transition-[width] duration-300`}>
+              {sidebarCollapsed ? (
+                <div className="flex flex-col items-center gap-2 px-2 py-4">
+                  <button type="button" onClick={toggleSidebar} title="Abrir menu do chat" aria-label="Abrir menu do chat" className="w-10 h-10 rounded-xl hover:bg-accent/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+                    <PanelLeftOpen className="w-5 h-5" />
+                  </button>
+                  <button type="button" onClick={onClose} title="Voltar às leis" aria-label="Voltar às leis" className="w-10 h-10 rounded-xl hover:bg-accent/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
+                  <button type="button" onClick={newSession} title="Nova conversa" aria-label="Nova conversa" className="w-10 h-10 rounded-xl border border-border bg-background hover:bg-accent/10 flex items-center justify-center transition-colors">
+                    <Plus className="w-5 h-5" />
+                  </button>
+                  <button type="button" onClick={() => toggleWebSearch()} title="Análise em tempo real" aria-label="Análise em tempo real" aria-pressed={webSearch} className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors ${webSearch ? 'bg-accent/15 border-accent text-accent' : 'bg-background border-border text-muted-foreground'}`}>
+                    <Globe className="w-5 h-5" />
+                  </button>
+                  <button type="button" onClick={toggleSidebar} title="Histórico de conversas" aria-label="Histórico de conversas" className="w-10 h-10 rounded-xl hover:bg-accent/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+                    <HistoryIcon className="w-5 h-5" />
+                  </button>
                 </div>
-                <div className="flex-1">
-                  <p className="font-display text-sm font-bold text-foreground leading-tight">Chat Jurídico</p>
-                  <p className="text-[10px] text-muted-foreground">Assistente Jurídico • IA</p>
-                </div>
-                <button
-                  onClick={onClose}
-                  aria-label="Fechar"
-                  className="w-8 h-8 rounded-full bg-secondary hover:bg-muted flex items-center justify-center"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <button
-                onClick={newSession}
-                className="mx-3 mt-3 py-2.5 rounded-xl border border-border bg-background hover:bg-accent/10 text-sm font-body font-semibold flex items-center justify-center gap-2 transition-colors"
-              >
-                <Plus className="w-4 h-4" /> Nova conversa
-              </button>
-
-              <div className="px-3 mt-3">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2 px-2">Ferramentas</p>
-                <button
-                  onClick={() => toggleWebSearch()}
-                  aria-pressed={webSearch}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-xs font-body transition-colors ${
-                    webSearch
-                      ? 'bg-accent/15 border-accent text-foreground'
-                      : 'bg-background border-border text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  <Globe className={`w-4 h-4 ${webSearch ? 'text-accent' : ''}`} />
-                  <span className="flex-1 text-left">Análise em tempo real</span>
-                  <span className={`w-8 h-4 rounded-full flex items-center px-0.5 transition-colors ${webSearch ? 'bg-accent justify-end' : 'bg-muted justify-start'}`}>
-                    <span className="w-3 h-3 rounded-full bg-background" />
-                  </span>
-                </button>
-              </div>
-
-              <div className="px-3 mt-4 flex-1 overflow-y-auto pb-4">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2 px-2">Histórico</p>
-                {groupedSessions.length === 0 && (
-                  <p className="text-xs text-muted-foreground px-2 py-4">Sem conversas ainda.</p>
-                )}
-                {groupedSessions.map(([date, list]) => (
-                  <div key={date} className="mb-3">
-                    <p className="text-[10px] text-muted-foreground/70 mb-1 px-2">
-                      {new Date(date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
-                    </p>
-                    <div className="space-y-0.5">
-                      {list.map(s => (
-                        <div key={s.id} className="group flex items-center rounded-lg hover:bg-accent/10">
-                          <button
-                            onClick={() => openSession(s)}
-                            className={`flex-1 min-w-0 text-left px-2.5 py-2 text-xs font-body truncate ${s.id === sessionId ? 'text-accent font-semibold' : 'text-foreground'}`}
-                          >
-                            {s.title || 'Conversa'}
-                          </button>
-                          <button
-                            onClick={() => deleteSession(s.id)}
-                            aria-label="Excluir"
-                            className="opacity-0 group-hover:opacity-100 p-1.5 mr-1 rounded hover:bg-muted transition-opacity"
-                          >
-                            <X className="w-3 h-3 text-muted-foreground" />
-                          </button>
-                        </div>
-                      ))}
+              ) : (
+                <>
+                  <div className="px-4 py-4 flex items-center gap-2.5 border-b border-border/70">
+                    <div className="w-9 h-9 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center shrink-0">
+                      <Scale className="w-4.5 h-4.5 text-accent" />
                     </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-display text-sm font-bold text-foreground leading-tight truncate">Chat Jurídico</p>
+                      <p className="text-[10px] text-muted-foreground truncate">Assistente Jurídico • IA</p>
+                    </div>
+                    <button type="button" onClick={toggleSidebar} title="Recolher menu do chat" aria-label="Recolher menu do chat" className="w-8 h-8 rounded-full hover:bg-accent/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0">
+                      <PanelLeftClose className="w-4 h-4" />
+                    </button>
                   </div>
-                ))}
-              </div>
+                  <button type="button" onClick={newSession} className="mx-3 mt-3 py-2.5 rounded-xl border border-border bg-background hover:bg-accent/10 hover:border-accent/40 text-sm font-body font-semibold flex items-center justify-center gap-2 transition-colors shrink-0">
+                    <Plus className="w-4 h-4" /> Nova conversa
+                  </button>
+                  <div className="px-3 mt-4 shrink-0">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2 px-2">Ferramentas</p>
+                    <button type="button" onClick={() => toggleWebSearch()} aria-pressed={webSearch} className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-xs font-body transition-colors ${webSearch ? 'bg-accent/15 border-accent text-foreground' : 'bg-background border-border text-muted-foreground hover:text-foreground'}`}>
+                      <Globe className={`w-4 h-4 shrink-0 ${webSearch ? 'text-accent' : ''}`} />
+                      <span className="flex-1 text-left">Análise em tempo real</span>
+                      <span className={`w-8 h-4 rounded-full flex items-center px-0.5 transition-colors shrink-0 ${webSearch ? 'bg-accent justify-end' : 'bg-muted justify-start'}`}>
+                        <span className="w-3 h-3 rounded-full bg-background" />
+                      </span>
+                    </button>
+                  </div>
+                  <div className="px-3 mt-4 flex-1 min-h-0 overflow-y-auto overscroll-contain pb-3">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2 px-2">Histórico</p>
+                    {groupedSessions.length === 0 && (
+                      <p className="text-xs text-muted-foreground px-2 py-4">Sem conversas ainda.</p>
+                    )}
+                    {groupedSessions.map(([date, list]) => (
+                      <div key={date} className="mb-3">
+                        <p className="text-[10px] text-muted-foreground/70 mb-1 px-2">
+                          {new Date(date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
+                        </p>
+                        <div className="space-y-0.5">
+                          {list.map(s => (
+                            <div key={s.id} className={`group flex items-center rounded-lg transition-colors ${s.id === sessionId ? 'bg-accent/15' : 'hover:bg-accent/10'}`}>
+                              <button type="button" onClick={() => openSession(s)} className={`flex-1 min-w-0 text-left px-2.5 py-2 text-xs font-body truncate ${s.id === sessionId ? 'text-accent font-semibold' : 'text-foreground'}`}>
+                                {s.title || 'Conversa'}
+                              </button>
+                              <button type="button" onClick={() => deleteSession(s.id)} aria-label="Excluir conversa" title="Excluir conversa" className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1.5 mr-1 rounded hover:bg-muted transition-opacity shrink-0">
+                                <X className="w-3 h-3 text-muted-foreground" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="p-3 border-t border-border/70 shrink-0">
+                    <button type="button" onClick={onClose} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-body font-semibold text-foreground hover:bg-accent/10 transition-colors">
+                      <ArrowLeft className="w-4 h-4 shrink-0" /> Voltar às leis
+                    </button>
+                  </div>
+                </>
+              )}
             </aside>
           )}
 
@@ -964,7 +991,7 @@ REGRAS DE ESTILO E FORMATO:
 
           {/* Messages */}
           <div ref={scrollRef} onScroll={handleScroll} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-3 relative">
-            <div className={isDesktop ? 'max-w-3xl mx-auto w-full space-y-3' : 'contents'}>
+            <div className={isDesktop ? 'max-w-3xl xl:max-w-[820px] mx-auto w-full space-y-3' : 'contents'}>
             {messages.length === 0 && !loading && (
               <BrainEmptyState
                 suggestions={suggestions}
@@ -1162,7 +1189,7 @@ REGRAS DE ESTILO E FORMATO:
                 : 'calc(0.75rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)))',
             }}
           >
-            <div className={isDesktop ? 'max-w-3xl mx-auto w-full' : 'w-full'}>
+            <div className={isDesktop ? 'max-w-3xl xl:max-w-[820px] mx-auto w-full' : 'w-full'}>
               {/* Attachment chip if present */}
                         {attachment && attachmentPreview && (
             <div className="mb-2.5 rounded-2xl bg-[#161618] border border-white/10 p-3 space-y-2">
