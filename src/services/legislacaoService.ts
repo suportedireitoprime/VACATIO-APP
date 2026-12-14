@@ -343,7 +343,12 @@ export async function fetchArtigosInstant(tabelaNome: string, count = 10): Promi
     const ref = await resolveLeiRef(tabelaNome);
     if (ref) {
       const rows = await fetchFromVadeMecum(ref.id, 0, count);
-      if (rows.length > 0) return rows;
+      if (rows.length > 0 && !isPartialArtigos(rows)) return rows;
+      if (rows.length > 0) {
+        const bundled = await fetchBundledLeiFallback(ref.slug);
+        if (bundled.length > rows.length) return bundled.slice(0, count);
+        return rows;
+      }
     }
   } catch (e) { console.error('vm instant', e); }
 
@@ -378,6 +383,40 @@ export async function fetchArtigosInstant(tabelaNome: string, count = 10): Promi
   }
 }
 
+
+
+// Uma lei completa comeca no artigo 1 ou em linha estrutural. Resultado
+// curto comecando em artigo alto e base parcial, como o CPC em 2026-12-14:
+// 27 linhas na base unificada, primeiro artigo 344, e a tela mostrava so
+// esse pedaco sem nunca buscar outra fonte.
+export function isPartialArtigos(artigos: ArtigoLei[]): boolean {
+  if (!artigos.length || artigos.length >= 100) return false;
+  const firstNumeric = artigos.find((a) => /^\d/.test((a.numero || '').trim()));
+  if (!firstNumeric) return false;
+  const n = Number((firstNumeric.numero || '').replace(/[^0-9]/g, ''));
+  return Number.isFinite(n) && n > 1;
+}
+
+async function fetchBundledLeiFallback(slug: string): Promise<ArtigoLei[]> {
+  try {
+    const res = await fetch(`/laws-bundle/${encodeURIComponent(slug)}.json`, { cache: 'force-cache' });
+    if (!res.ok) return [];
+    const raw = await res.json();
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .map((r: any) => ({
+        id: r.id,
+        numero: normalizeArtigoLabel(r.numero, r.texto),
+        caput: cleanArticleText(r.texto),
+        titulo: r.epigrafe || undefined,
+        capitulo: undefined,
+        ordem: typeof r.ordem === 'number' ? r.ordem : undefined,
+      }))
+      .filter((a: ArtigoLei) => a.caput.trim() !== '');
+  } catch {
+    return [];
+  }
+}
 
 export async function fetchArtigosPaginado(tabelaNome: string, offset: number, limit: number): Promise<ArtigoLei[]> {
   // 0) Bundle nativo — se existir manifest e essa lei tiver JSON embutido, usa direto.
@@ -416,6 +455,16 @@ export async function fetchArtigosPaginado(tabelaNome: string, offset: number, l
         all.push(...rows);
         if (rows.length < take) break;
         cursor += take;
+      }
+      // Base unificada parcial nao vence fonte completa: tenta o bundle
+      // da lei e, se ele for maior, usa e guarda ele no cache.
+      if (offset === 0 && isPartialArtigos(all)) {
+        const bundled = await fetchBundledLeiFallback(ref.slug);
+        if (bundled.length > all.length) {
+          artigosCache.set(tabelaNome, bundled);
+          setPersistedArtigosCache(tabelaNome, bundled);
+          return bundled.slice(0, Math.min(limit, 10000));
+        }
       }
       if (all.length > 0 && offset === 0) {
         artigosCache.set(tabelaNome, all);
@@ -501,7 +550,7 @@ export async function loadPersistedArtigos(tabelaNome: string): Promise<ArtigoLe
   }
   try {
     const persisted = await getPersistedArtigosCache(tabelaNome);
-    if (persisted && persisted.length > 0) {
+    if (persisted && persisted.length > 0 && !isPartialArtigos(persisted as ArtigoLei[])) {
       // Warm memory cache
       artigosCache.set(tabelaNome, persisted as ArtigoLei[]);
       return (persisted as ArtigoLei[]).map((a) => ({ ...a, numero: normalizeArtigoLabel(a.numero) }));
