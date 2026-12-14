@@ -42,7 +42,6 @@ interface LivroDetailSheetProps {
 }
 
 const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
-  useEscapeKey(open, onClose);
   const navigate = useNavigate();
   const contentRef = useRef<HTMLDivElement>(null);
   const [readerMode, setReaderMode] = useState<null | 'pdf' | 'nativa' | 'online'>(null);
@@ -58,6 +57,9 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
   const [gateOpen, setGateOpen] = useState(false);
   const [lembreteOpen, setLembreteOpen] = useState(false);
   const [apresentacaoId, setApresentacaoId] = useState<string | null>(null);
+  // Escape fecha só a camada de cima: com diálogo, leitor ou gate abertos,
+  // quem trata a tecla é a camada aberta, não o painel do livro.
+  useEscapeKey(open && !lerDialog && !readerMode && !gateOpen && !lembreteOpen, onClose);
   const { user } = useAuth();
   const { isPremium } = useSubscription();
   const hasBookAccess = isPremium || isAdminEmail(user?.email);

@@ -19,6 +19,7 @@ import PremiumGate from '@/components/PremiumGate';
 import { useSubscription } from '@/hooks/useSubscription';
 import { haptic } from '@/lib/nativeHaptics';
 import { syncUserPreference } from '@/lib/userPreferencesSync';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export type LerModo = 'nativa' | 'pdf' | 'online' | 'download' | 'desktop';
 export type PdfEdicaoTema = 'claro' | 'escuro';
@@ -87,6 +88,7 @@ const LerAgoraDialog = ({
   downloadProgress,
   onEdicaoChange,
 }: Props) => {
+  useEscapeKey(open, onClose);
   const isDownloading = downloadProgress != null;
   const { isPremium } = useSubscription();
   const [showPremiumGate, setShowPremiumGate] = useState(false);
@@ -144,7 +146,7 @@ const LerAgoraDialog = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[1200] bg-black/70 backdrop-blur-xs flex items-end justify-center"
+            className="fixed inset-0 z-[1250] bg-black/70 backdrop-blur-sm flex items-end justify-center"
             onClick={onClose}
           >
             <motion.div
