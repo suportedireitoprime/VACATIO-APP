@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, BookOpen, Crown, Heart, Info, FileText, Bell, Clock, Layers, Calendar, Presentation } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -13,11 +13,13 @@ import type { LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import { openPdfNative } from '@/lib/fileOpener';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
 import { useIsDesktop } from '@/hooks/use-desktop';
-import PdfHdReader from './PdfHdReader';
-import type { PdfLeituraOpcoes, PdfEdicaoTema } from './LerAgoraDialog';
-import LeitorNativo from './LeitorNativo';
-import LerAgoraDialog, { LerModo } from './LerAgoraDialog';
-import InAppWebView from './InAppWebView';
+import type { PdfLeituraOpcoes, PdfEdicaoTema, LerModo } from './LerAgoraDialog';
+// Leitores e dialogos pesados fora do chunk do painel: so baixam ao ler,
+// para o primeiro clique no livro abrir a capa sem esperar esse codigo.
+const PdfHdReader = lazy(() => import('./PdfHdReader'));
+const LeitorNativo = lazy(() => import('./LeitorNativo'));
+const LerAgoraDialog = lazy(() => import('./LerAgoraDialog'));
+const InAppWebView = lazy(() => import('./InAppWebView'));
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { Capacitor } from '@capacitor/core';
@@ -27,8 +29,8 @@ import { useFeatureLimit } from '@/hooks/useFeatureLimit';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/hooks/useAuth';
 import { isAdminEmail } from '@/lib/adminEmails';
-import PremiumGate from '@/components/PremiumGate';
-import LembreteSheet from '@/components/lembretes/LembreteSheet';
+const PremiumGate = lazy(() => import('@/components/PremiumGate'));
+const LembreteSheet = lazy(() => import('@/components/lembretes/LembreteSheet'));
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useNavigate } from 'react-router-dom';
 import { Library } from 'lucide-react';
@@ -73,7 +75,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
     let cancel = false;
     setApresentacaoId(null);
     if (!open || !livro) return;
-    (async () => {
+    // Adia a consulta para nao competir com a capa na abertura do painel.
+    const timer = setTimeout(() => { void (async () => {
       const col = String(livro.colecaoId || '');
       const variantes = Array.from(new Set([col, `biblioteca_${col}`, `biblioteca_${col.replace(/-/g, '_')}`]));
       const { data } = await supabase
@@ -84,8 +87,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         .eq('publicada', true)
         .maybeSingle();
       if (!cancel) setApresentacaoId(data?.id ?? null);
-    })();
-    return () => { cancel = true; };
+    })(); }, 700);
+    return () => { cancel = true; clearTimeout(timer); };
   }, [open, livro?.id, livro?.colecaoId]);
   const minutosLeitura = estimarMinutosLeitura(numPages);
   const sobreMarkdown = livro ? formatarSobreLivro(livro.sobre, { titulo: livro.titulo, autor: livro.autor }) : '';
@@ -93,7 +96,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
   // Capas resolvem localmente (filesystem) no app nativo quando pré-baixadas,
   // caindo para CDN no web/desktop. Chamadas de hook ficam antes de qualquer return.
   const capaUrl = useBibliotecaCapa(livro?.capa, 500);
-  const capaHorizontalUrl = useBibliotecaCapa(livro?.capaHorizontal, 1400);
+  const capaHorizontalUrl = useBibliotecaCapa(livro?.capaHorizontal, 800);
 
   useEffect(() => {
     if (!livro?.download) return;
@@ -307,17 +310,9 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                     src={capaHorizontalUrl || capaUrl}
                     alt=""
                     aria-hidden
+                    loading="eager"
+                    decoding="async"
                     className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60"
-                  />
-                )}
-                {(capaHorizontalUrl || capaUrl) && (
-                  <img
-                    src={capaHorizontalUrl || capaUrl}
-                    alt=""
-                    aria-hidden
-                    className="absolute inset-0 w-full h-full object-cover"
-                    style={{ objectPosition: 'center' }}
-                    onLoad={() => { const el = contentRef.current; if (el && el.scrollTop < 4) el.scrollTop = 0; }}
                   />
                 )}
                 {/* Palette-tinted gradients (uses theme primary/wine) to blend, not black-hollow */}
@@ -327,11 +322,24 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
 
                 {/* Capa vertical sobreposta */}
                 {capaUrl && (
-                  <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10">
+                  <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 w-28 h-40">
+                    {livro.capa && (
+                      <img
+                        src={directImg(livro.capa, 300)}
+                        alt=""
+                        aria-hidden
+                        loading="eager"
+                        decoding="async"
+                        className="absolute inset-0 w-full h-full rounded-lg object-cover blur-[2px] scale-[1.02]"
+                      />
+                    )}
                     <img
                       src={capaUrl}
                       alt={livro.titulo}
-                      className="w-28 h-40 rounded-lg object-cover shadow-[0_20px_60px_-10px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                      className="relative w-28 h-40 rounded-lg object-cover shadow-[0_20px_60px_-10px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
                       onLoad={() => { const el = contentRef.current; if (el && el.scrollTop < 4) el.scrollTop = 0; }}
                     />
                   </div>
@@ -522,6 +530,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
 
 
       {/* Diálogo de escolha de modo */}
+      {lerDialog && (
+      <Suspense fallback={null}>
       <LerAgoraDialog
         open={lerDialog}
         onClose={() => setLerDialog(false)}
@@ -534,9 +544,12 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         pdfCached={pdfCached}
         downloadProgress={downloadingPdf}
       />
+      </Suspense>
+      )}
 
       {/* Leitores em fullscreen */}
       {readerMode === 'pdf' && (pdfUrlForReader || livro.download) && (
+        <Suspense fallback={null}>
         <PdfHdReader
           titulo={livro.titulo}
           urlClaro={livro.pdfClaro || livro.download}
@@ -547,8 +560,10 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
           isPreview={isPreviewMode}
           onClose={() => { setReaderMode(null); setPdfUrlForReader(null); setIsPreviewMode(false); }}
         />
+        </Suspense>
       )}
       {readerMode === 'nativa' && livro.download && (
+        <Suspense fallback={null}>
         <LeitorNativo
           livroId={String(livro.id)}
           livroTabela={livro.colecaoId}
@@ -563,11 +578,14 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
           isPreview={isPreviewMode}
           onClose={() => { setReaderMode(null); setIsPreviewMode(false); }}
         />
+        </Suspense>
       )}
       {readerMode === 'online' && livro.link && (
-        <InAppWebView url={livro.link} titulo={livro.titulo} onClose={() => setReaderMode(null)} />
+        <Suspense fallback={null}><InAppWebView url={livro.link} titulo={livro.titulo} onClose={() => setReaderMode(null)} /></Suspense>
       )}
 
+      {gateOpen && (
+      <Suspense fallback={null}>
       <PremiumGate
         open={gateOpen}
         onClose={() => setGateOpen(false)}
@@ -576,7 +594,11 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         description="No plano gratuito você lê 1 livro por mês — com leitura nativa, PDF, folheada, offline e desktop. Assine para liberar todo o acervo."
         usageLabel={config ? 'Livro gratuito do mês já utilizado' : undefined}
       />
+      </Suspense>
+      )}
 
+      {lembreteOpen && (
+      <Suspense fallback={null}>
       <LembreteSheet
         open={lembreteOpen}
         onClose={() => setLembreteOpen(false)}
@@ -585,6 +607,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         livroTitulo={livro.titulo}
         livroCapa={capaUrl}
       />
+      </Suspense>
+      )}
     </>
   ), document.body);
 };

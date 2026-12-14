@@ -18,12 +18,27 @@ interface LivroCardProps {
   priority?: boolean;
 }
 
+const preloadedCapas = new Set<string>();
+
 const LivroCard = ({ livro, onClick, priority }: LivroCardProps) => {
   const capaUrl = livro.capa ? directImg(livro.capa, 300) : '';
+
+  // Pre-carrega a capa do detalhe (500) na intencao de abrir, para o painel
+  // nao esperar uma conversao fria do proxy de imagens ao clicar.
+  const preloadDetalhe = () => {
+    if (!livro.capa || preloadedCapas.has(livro.capa)) return;
+    preloadedCapas.add(livro.capa);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = directImg(livro.capa, 500);
+  };
 
   return (
     <button
       onClick={onClick}
+      onMouseEnter={preloadDetalhe}
+      onFocus={preloadDetalhe}
+      onTouchStart={preloadDetalhe}
       className="flex-shrink-0 w-[120px] snap-start group text-left"
     >
       <div className="w-[120px] h-[170px] rounded-lg overflow-hidden bg-muted border border-border shadow-sm group-hover:shadow-md transition-shadow">

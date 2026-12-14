@@ -46,8 +46,21 @@ export function useLivroPageCount(url: string | null | undefined) {
       if (!cancelled) setNumPages(result);
     };
 
-    run();
-    return () => { cancelled = true; };
+    // Contar paginas importa o pdfjs e abre o PDF. Adiar para tempo
+    // ocioso para a capa do painel aparecer sem competir por rede e CPU.
+    let idleId: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ric = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    if (ric) idleId = ric(() => { void run(); }, { timeout: 3000 });
+    else timer = setTimeout(() => { void run(); }, 900);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      const cic = (window as any).cancelIdleCallback as ((id: number) => void) | undefined;
+      if (idleId !== undefined && cic) cic(idleId);
+    };
   }, [url]);
 
   return numPages;
