@@ -253,13 +253,17 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
       </AnimatePresence>
       <AnimatePresence>
         {open && (
+          /* Painel do livro: sobe de baixo para cima, centralizado e com
+             largura limitada (max-w-2xl, a mesma do conteúdo), sem expandir
+             para a tela toda no desktop. No celular continua ocupando a
+             largura inteira. */
           <motion.div
             key="sheet"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-            className="fixed inset-x-0 bottom-0 z-[1201] h-[90dvh] bg-background flex flex-col overflow-hidden rounded-t-3xl shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.5)]"
+            className="fixed inset-x-0 bottom-0 z-[1201] mx-auto w-full max-w-2xl h-[90dvh] bg-background flex flex-col overflow-hidden rounded-t-3xl border-t border-border/60 shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.5)] sm:border-x"
           >
 
 
