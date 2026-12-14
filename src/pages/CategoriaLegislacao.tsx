@@ -40,10 +40,11 @@ import SearchOverlay from '@/components/vademecum/SearchOverlay';
 import NovidadeDetalheSheet from '@/components/vademecum/NovidadeDetalheSheet';
 import type { ArtigoLei } from '@/data/mockData';
 import brasaoImgAsset from '@/assets/brasao-republica.webp';
+import logoVacatioBundled from '@/assets/bundled/logo-vacatio-v2.webp';
 const brasaoImg = brasaoImgAsset;
 import { useIsDesktop } from '@/hooks/use-desktop';
 import RadarLegislacaoContent, { prefetchRadarData } from '@/components/vademecum/RadarLegislacaoContent';
-import { getLeiColor, getLeiCover, getLeiCoverDesktop, shade } from '@/lib/leiTheme';
+import { getLeiColor, getLeiCover, shade } from '@/lib/leiTheme';
 import { pushRecente, getRecentes, registrarArtigoRecente, getArtigosRecentesDaLei } from '@/lib/leisRecentes';
 import { warmCoverCache } from '@/lib/coverLoader';
 
@@ -2838,20 +2839,19 @@ const CategoriaLegislacao = () => {
         {/* Painel hero estilo Home — corte diagonal amarelo + imagem da lei */}
         {!focusMode && (() => {
           const cover = getLeiCover(selectedLeiId, tipo);
-          const coverDesktop = getLeiCoverDesktop(selectedLeiId, tipo);
           const selectedLei = leis.find(l => l.id === selectedLeiId);
           const planaltoUrl = (selectedLei as any)?.url_planalto;
           const baseColor = getLeiColor(selectedLeiId, tipo);
           return (
             <div
-              className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 flex flex-col z-20 pt-[var(--sai-top,0px)] min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[320px]"
+              className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 flex flex-col z-20 pt-[var(--sai-top,0px)] min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[225px] lg:max-h-[235px]"
               style={{
                 transform: 'translateZ(0)',
                 backgroundColor: '#050505',
               }}
             >
               {/* Imagem de capa da lei (lado direito) — animação de entrada igual à da Biblioteca Jurídica */}
-              <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+              <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 lg:hidden">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`lei-cover-${selectedLeiId || tipo}`}
@@ -2862,9 +2862,6 @@ const CategoriaLegislacao = () => {
                     className="absolute inset-0"
                   >
                     <picture>
-                      {coverDesktop && (
-                        <source media="(min-width: 1024px)" srcSet={coverDesktop} />
-                      )}
                       <img
                         src={cover}
                         alt={`Capa — ${selectedLeiNome}`}
@@ -2878,8 +2875,15 @@ const CategoriaLegislacao = () => {
                 </AnimatePresence>
               </div>
 
+              {/* Desktop: faixa compacta vermelha estilo inicio, imagem leve a direita */}
+              <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden lg:block" aria-hidden="true">
+                <img src={`${import.meta.env.BASE_URL}images/hero-pillars-desktop.jpg`} alt="" loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-top select-none opacity-90" />
+                <img src={cover} alt="" loading="lazy" decoding="async" className="absolute right-0 top-0 h-full w-[52%] object-cover object-center select-none opacity-25" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 45%)', maskImage: 'linear-gradient(90deg, transparent 0%, black 45%)' }} />
+                <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(64,6,18,0.97) 0%, rgba(92,9,26,0.92) 42%, rgba(74,5,18,0.62) 74%, rgba(28,4,10,0.72) 100%)' }} />
+              </div>
+
               {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
-              <HeroAnimatedWave themeColor={baseColor} />
+              <div className="lg:hidden"><HeroAnimatedWave themeColor={baseColor} /></div>
 
               {/* Botão flutuante — Planalto no topo direito do painel */}
               {planaltoUrl && (
@@ -2896,7 +2900,7 @@ const CategoriaLegislacao = () => {
               )}
 
               {/* Conteúdo: Título da lei no lado esquerdo */}
-              <div className="relative z-10 pt-16 sm:pt-20 flex-1 flex flex-col justify-end px-5 sm:px-6 pb-6 max-w-[60%]">
+              <div className="relative z-10 pt-16 sm:pt-20 flex-1 flex flex-col justify-end px-5 sm:px-6 pb-6 max-w-[60%] lg:hidden">
 
                 {selectedLei && (selectedLei as any).sigla ? (
                   <>
@@ -2919,6 +2923,33 @@ const CategoriaLegislacao = () => {
                 )}
 
               </div>
+
+              {/* Desktop: selo, sigla ou nome correto e referencia, como a faixa do inicio */}
+              {(() => {
+                const sigla = ((selectedLei as any)?.sigla || '') as string;
+                const SIGLAS_CURTAS = ['CF/88','CPC','CPP','CP','CC','CLT','CDC','CTN','CTB','CPM','CPPM','CE','CBA','CCom','CMin','CAgua','ECA','EOAB','LGPD','LINDB','LRF','LDB','LOAS','LAI','LIA','MCI','ADPF'];
+                const mostrarSigla = SIGLAS_CURTAS.includes(sigla) || ((tipo === 'codigo' || tipo === 'constituicao') && /^[A-Z]{2,5}$/.test(sigla));
+                return (
+                  <div className="relative z-10 hidden lg:flex flex-1 items-center gap-5 w-full max-w-[1360px] mx-auto pl-24 pr-60 py-6">
+                    <div className="relative w-[74px] h-[74px] rounded-full border-2 border-white/90 bg-primary flex items-center justify-center overflow-hidden shadow-[0_10px_26px_rgba(0,0,0,0.55)] shrink-0">
+                      <img src={logoVacatioBundled} alt="Vade Mecum Vacatio" width={74} height={74} loading="eager" className="w-full h-full rounded-full object-cover scale-[1.08]" />
+                    </div>
+                    <div className="min-w-0">
+                      {mostrarSigla ? (
+                        <>
+                          <h1 className="font-display text-white text-[40px] xl:text-[44px] font-black uppercase tracking-widest leading-none drop-shadow-sm">{sigla}</h1>
+                          <p className="text-white/90 text-[13px] xl:text-sm font-semibold uppercase tracking-wide leading-snug mt-1.5 line-clamp-2">{selectedLeiNome}</p>
+                        </>
+                      ) : (
+                        <h1 className="font-display text-white text-[26px] xl:text-[30px] font-bold leading-tight drop-shadow-sm line-clamp-2">{selectedLeiNome}</h1>
+                      )}
+                      {selectedLeiDescricao && (
+                        <p className="text-white/75 text-xs mt-1.5 leading-snug line-clamp-1">{selectedLeiDescricao}</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Ações rápidas na base direita do painel (igual aos 3 botões da Home): Favoritos, Anotações e Novidades */}
               <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
