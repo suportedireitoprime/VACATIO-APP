@@ -18,7 +18,7 @@ import {
   Briefcase,
 } from 'lucide-react';
 import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
-import { LEIS_CATALOG } from '@/data/leisCatalog';
+import { leisDaCategoriaCatalogo, type CategoriaCatalogo } from '@/data/leisCatalog';
 import { leiPath } from '@/lib/legislacaoSlugs';
 
 const HomeExplorarCatalogo = () => {
@@ -27,58 +27,34 @@ const HomeExplorarCatalogo = () => {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [catSheet, setCatSheet] = useState<{ nome: string; tipo: string } | null>(null);
 
-  const CAT_TIPO_MAP: Record<string, string> = {
-    'Constituições': 'constituicao',
-    'Códigos': 'codigo',
-    'Estatutos': 'estatuto',
-    'Leis Penais': 'lei-penal-especial',
+  const CAT_MAP: Record<string, CategoriaCatalogo> = {
+    'Constituições': 'constituicoes',
+    'Códigos': 'codigos',
+    'Estatutos': 'estatutos',
+    'Leis Penais': 'leis-penais',
     'OAB': 'oab',
-    'Ordinárias': 'lei-ordinaria',
-    'Complementares': 'lei-complementar',
-    'Decretos': 'decreto',
-    'Decretos-Leis': 'decreto-lei',
-    'Medidas Provisórias': 'medida-provisoria',
-    'Leis Especiais': 'lei-especial',
+    'Ordinárias': 'ordinarias',
+    'Complementares': 'complementares',
+    'Decretos': 'decretos',
+    'Decretos-Leis': 'decretos-leis',
+    'Leis Especiais': 'leis-especiais',
   };
 
+  const SUMULAS_ITEMS = [
+    { nome: 'Súmulas Vinculantes', descricao: 'Supremo Tribunal Federal', to: '/jurisprudencia/sumulas-vinculantes' },
+    { nome: 'Súmulas do STF', descricao: 'Supremo Tribunal Federal', to: '/jurisprudencia/sumulas-stf' },
+    { nome: 'Súmulas do STJ', descricao: 'Superior Tribunal de Justiça', to: '/jurisprudencia/sumulas-stj' },
+    { nome: 'Jurisprudência', descricao: 'Teses, informativos e pesquisas prontas', to: '/jurisprudencia' },
+  ];
+
   const handleCatalogoClick = (c: CatalogoItem) => {
-    const tipo = CAT_TIPO_MAP[c.nome];
-    if (tipo) {
-      const hasMatches = LEIS_CATALOG.some((l) => {
-        if (tipo === 'lei-penal-especial') {
-          return (
-            l.tipo === 'lei-penal-especial' ||
-            l.tipo === 'lei_penal' ||
-            (l.tipo === 'lei' && /penal|crime|droga|tortura|hediond|maria da penha|execução penal/i.test(l.nome))
-          );
-        }
-        return l.tipo === tipo;
-      });
-      if (hasMatches) {
-        setSheetOpen(false);
-        setCatSheet({ nome: c.nome, tipo });
-        return;
-      }
-    }
-    navigate(c.to);
+    setSheetOpen(false);
+    setCatSheet({ nome: c.nome, tipo: CAT_MAP[c.nome] ?? 'sumulas' });
   };
 
   const leisDaCategoria = useMemo(() => {
-    if (!catSheet) return [];
-    const list = LEIS_CATALOG.filter((l) => {
-      if (catSheet.tipo === 'lei-penal-especial') {
-        return (
-          l.tipo === 'lei-penal-especial' ||
-          l.tipo === 'lei_penal' ||
-          (l.tipo === 'lei' && /penal|crime|droga|tortura|hediond|maria da penha|execução penal/i.test(l.nome))
-        );
-      }
-      return l.tipo === catSheet.tipo;
-    });
-    if (catSheet.tipo === 'constituicao') {
-      return [...list].sort((a, b) => (a.id === 'cf88' ? -1 : b.id === 'cf88' ? 1 : 0));
-    }
-    return list;
+    if (!catSheet || catSheet.tipo === 'sumulas') return [];
+    return leisDaCategoriaCatalogo(catSheet.tipo as CategoriaCatalogo);
   }, [catSheet]);
 
   // Bloqueia scroll do fundo e permite fechar com Escape enquanto o sheet estiver aberto
@@ -195,7 +171,7 @@ const HomeExplorarCatalogo = () => {
                 role="dialog"
                 aria-modal="true"
                 aria-label={catSheet.nome}
-                className="fixed inset-0 z-[1200] flex items-end lg:items-center justify-center lg:p-6"
+                className="fixed inset-0 z-[1200] flex items-end justify-center"
               >
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -210,13 +186,17 @@ const HomeExplorarCatalogo = () => {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: '100%', opacity: 0.9 }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                  className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl lg:rounded-3xl bg-[#121214] border-t lg:border border-white/10 p-5 pb-[calc(1.5rem+var(--sai-bottom,0px))] lg:pb-5 max-h-[88dvh] lg:max-h-[82dvh] flex flex-col shadow-2xl"
+                  className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(1.5rem+var(--sai-bottom,0px))] max-h-[92dvh] flex flex-col shadow-2xl"
                 >
-                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0 lg:hidden" />
+                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
                   <div className="flex items-center justify-between mb-4 shrink-0">
                     <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
                       <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
                       <span>{catSheet.nome}</span>
+                      <span className="text-[11px] font-semibold normal-case tracking-normal text-white/45">
+                        {catSheet.tipo === 'sumulas' ? SUMULAS_ITEMS.length : leisDaCategoria.length}{' '}
+                        {catSheet.tipo === 'sumulas' ? 'acessos' : leisDaCategoria.length === 1 ? 'lei' : 'leis'}
+                      </span>
                     </h3>
                     <button
                       type="button"
@@ -229,6 +209,25 @@ const HomeExplorarCatalogo = () => {
                   </div>
 
                   <div className="overflow-y-auto overscroll-contain rounded-2xl bg-[#161618] border border-white/10 divide-y divide-white/10">
+                    {catSheet.tipo === 'sumulas' &&
+                      SUMULAS_ITEMS.map((item) => (
+                        <button
+                          key={item.to}
+                          type="button"
+                          onClick={() => {
+                            setCatSheet(null);
+                            navigate(item.to);
+                          }}
+                          className="w-full px-4 py-3.5 flex items-center gap-3.5 text-left hover:bg-white/[0.04] active:bg-white/[0.07] transition-colors cursor-pointer"
+                        >
+                          <Scale className="w-5 h-5 shrink-0 text-violet-400" strokeWidth={1.6} />
+                          <div className="min-w-0 flex-1">
+                            <span className="font-card font-bold text-[14px] text-white truncate block">{item.nome}</span>
+                            <p className="font-body text-xs text-white/50 truncate mt-0.5">{item.descricao}</p>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
+                        </button>
+                      ))}
                     {leisDaCategoria.map((lei, idx) => {
                       const iconPool = [Landmark, Scale, Shield, BookOpen, Gavel, ScrollText, Users, FileText, GraduationCap, Coins, Briefcase];
                       const colorPool = ['#10B981', '#F43F5E', '#3B82F6', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16'];
@@ -247,7 +246,7 @@ const HomeExplorarCatalogo = () => {
                           ? Scale
                           : iconPool[idx % iconPool.length];
                       const iconColor = (lei as { cor?: string; iconColor?: string }).cor || lei.iconColor || colorPool[idx % colorPool.length];
-                      const isVigente = catSheet.tipo === 'constituicao' && lei.id === 'cf88';
+                      const isVigente = catSheet.tipo === 'constituicoes' && lei.id === 'cf88';
                       return (
                         <button
                           key={lei.id}
@@ -296,7 +295,7 @@ const HomeExplorarCatalogo = () => {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Explorar Catálogo"
-                className="fixed inset-0 z-[999] flex items-end lg:items-center justify-center lg:p-6"
+                className="fixed inset-0 z-[999] flex items-end justify-center"
               >
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -311,9 +310,9 @@ const HomeExplorarCatalogo = () => {
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                  className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl lg:rounded-3xl bg-[#121214] border-t lg:border border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] lg:pb-5 max-h-[90vh] lg:max-h-[82vh] flex flex-col shadow-2xl"
+                  className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] max-h-[92dvh] flex flex-col shadow-2xl"
                 >
-                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0 lg:hidden" />
+                  <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
                   <div className="flex items-center justify-between mb-4 shrink-0">
                     <h3 className="font-display text-base font-bold uppercase tracking-wider text-white flex items-center gap-2">
                       <span className="w-1 h-5 rounded-full bg-primary shrink-0" />

@@ -196,3 +196,55 @@ export function getLeiByTabela(tabela: string): LeiCatalogItem | undefined {
 export function getLeisPorTipo(tipo: string): LeiCatalogItem[] {
   return LEIS_CATALOG.filter(l => l.tipo === tipo);
 }
+
+/**
+ * Categoria do Explorar Catálogo. O campo tipo guarda só a família ampla
+ * da lei, então a categoria de navegação é derivada aqui, numa regra única
+ * e testável, sem mudar tipo, rota nem slug de nenhuma lei.
+ * Precedência: família ampla, depois matéria penal, depois instrumento
+ * normativo da descrição oficial, depois leis temáticas especiais e, por
+ * fim, leis ordinárias. Cada lei cai em exatamente uma categoria.
+ */
+export type CategoriaCatalogo =
+  | 'constituicoes' | 'codigos' | 'estatutos' | 'leis-penais' | 'oab'
+  | 'ordinarias' | 'complementares' | 'decretos' | 'decretos-leis'
+  | 'medidas-provisorias' | 'leis-especiais';
+
+const LEIS_PENAIS_IDS = new Set([
+  'lep', 'lmp', 'ld', 'loc', 'laa', 'lit', 'lat', 'lch', 'ltort', 'lca',
+  'lrac', 'llav', 'lcsf', 'lci', 'lcp', 'lei-identificacao-criminal',
+  'lei-crimes-responsabilidade', 'lei-crimes-tributario',
+  'lei-prisao-temporaria', 'lei-pacote-anticrime', 'lei-henry-borel',
+  'lei-escuta-protegida', 'lpt',
+]);
+
+const LEIS_ESPECIAIS_IDS = new Set([
+  'lgpd', 'mci', 'lf', 'la', 'li', 'lrp', 'lai', 'ldb', 'lsa', 'lpi',
+  'lda', 'lcon', 'lppp', 'lbio', 'lsus', 'lpsu', 'lalp', 'lalim',
+  'lcade', 'lle', 'lei-residuos-solidos', 'lei-superendividamento',
+  'lei-greve', 'lei-meio-ambiente', 'lei-recursos-hidricos',
+  'lei-mediacao', 'lei-oscip', 'lei-governo-digital',
+]);
+
+export function categoriaCatalogo(lei: LeiCatalogItem): CategoriaCatalogo {
+  if (lei.tipo === 'constituicao') return 'constituicoes';
+  if (lei.tipo === 'codigo') return 'codigos';
+  if (lei.tipo === 'oab') return 'oab';
+  if (lei.tipo === 'estatuto' || lei.nome.startsWith('Estatuto')) return 'estatutos';
+  if (LEIS_PENAIS_IDS.has(lei.id)) return 'leis-penais';
+  const d = lei.descricao;
+  if (/^LC\b|Lei Complementar/i.test(d)) return 'complementares';
+  if (/^Decreto-Lei/i.test(d)) return 'decretos-leis';
+  if (/^Decreto\b/i.test(d)) return 'decretos';
+  if (/Medida Provisória|^MP\b/i.test(d)) return 'medidas-provisorias';
+  if (LEIS_ESPECIAIS_IDS.has(lei.id)) return 'leis-especiais';
+  return 'ordinarias';
+}
+
+export function leisDaCategoriaCatalogo(categoria: CategoriaCatalogo): LeiCatalogItem[] {
+  const list = LEIS_CATALOG.filter((l) => categoriaCatalogo(l) === categoria);
+  if (categoria === 'constituicoes') {
+    return [...list].sort((a, b) => (a.id === 'cf88' ? -1 : b.id === 'cf88' ? 1 : 0));
+  }
+  return list;
+}

@@ -1,7 +1,6 @@
 import {
   BookMarked,
   BookOpen,
-  Clock,
   FileCheck,
   FileText,
   Gavel,
@@ -50,13 +49,14 @@ export const CATALOGO_ITEMS: readonly CatalogoItem[] = [
   { nome: 'Complementares', to: '/legislacao/lei-complementar', icon: BookMarked, color: '#6366F1' },
   { nome: 'Decretos', to: '/legislacao/decreto', icon: Stamp, color: '#14B8A6' },
   { nome: 'Decretos-Leis', to: '/legislacao/decreto-lei', icon: FileCheck, color: '#F97316' },
-  { nome: 'Medidas Provisórias', to: '/legislacao/medida-provisoria', icon: Clock, color: '#A855F7' },
+  // Medidas Provisórias saiu do grid: nenhuma lei do catálogo é MP hoje.
+  // Volta quando entrar a primeira, a classificação já reconhece o instrumento.
   { nome: 'Leis Especiais', to: '/legislacao/lei-especial', icon: Sparkles, color: '#E11D48' },
 ] as const;
 
 export const CATALOGO_PAGES: readonly [readonly CatalogoItem[], readonly CatalogoItem[]] = [
   CATALOGO_ITEMS.slice(0, 6),
-  CATALOGO_ITEMS.slice(6, 12),
+  CATALOGO_ITEMS.slice(6),
 ];
 
 /** 20 títulos do bloco de busca da Home — um diferente a cada abertura do app */
