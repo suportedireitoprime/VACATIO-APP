@@ -25,6 +25,9 @@ interface ProfileCadastro {
   perfil_contexto: string | null;
   onboarding_completed?: boolean | null;
   created_at?: string | null;
+  faixa_etaria?: string | null;
+  dor_label?: string | null;
+  areas_interesse?: string[] | null;
 }
 
 const PERFIL_LABELS: Record<string, string> = {
@@ -57,16 +60,38 @@ export default function AdminCadastros() {
         .limit(300);
       if (error) throw error;
       if (!Array.isArray(data)) return [];
-      return data.map((p: any) => ({
-        id: p.id,
-        display_name: p.display_name,
-        nome_preferido: p.nome,
-        email: p.email,
-        perfil_tipos: p.categoria_perfil ? [p.categoria_perfil] : [],
-        perfil_contexto: p.plano || (p.is_premium ? 'Premium' : null),
-        onboarding_completed: null,
-        created_at: p.created_at,
-      })) as ProfileCadastro[];
+      // Respostas da triagem que nao refletiram em profiles por causa do
+      // payload com coluna inexistente. Mescla a mais recente por usuario,
+      // sem inventar dado de quem nunca respondeu.
+      const triagemPorUsuario = new Map<string, any>();
+      const { data: triagem, error: triagemError } = await (supabase as any)
+        .from('triagem_respostas')
+        .select('user_id, categoria, faixa_etaria, dor_label, areas_interesse, created_at')
+        .order('created_at', { ascending: false })
+        .limit(1000);
+      if (triagemError) console.error('Erro ao ler triagem_respostas:', triagemError);
+      if (Array.isArray(triagem)) {
+        for (const t of triagem) {
+          if (t.user_id && !triagemPorUsuario.has(t.user_id)) triagemPorUsuario.set(t.user_id, t);
+        }
+      }
+      return data.map((p: any) => {
+        const t = triagemPorUsuario.get(p.id);
+        const categoria = p.categoria_perfil || t?.categoria || null;
+        return {
+          id: p.id,
+          display_name: p.display_name,
+          nome_preferido: p.nome,
+          email: p.email,
+          perfil_tipos: categoria ? [categoria] : [],
+          perfil_contexto: p.plano || (p.is_premium ? 'Premium' : null),
+          onboarding_completed: !!t,
+          created_at: p.created_at,
+          faixa_etaria: t?.faixa_etaria || null,
+          dor_label: t?.dor_label || null,
+          areas_interesse: Array.isArray(t?.areas_interesse) ? t.areas_interesse : null,
+        };
+      }) as ProfileCadastro[];
     },
   });
 
@@ -189,6 +214,11 @@ export default function AdminCadastros() {
                   {p.perfil_contexto && (
                     <p className="text-xs text-white/65">
                       Contexto: <span className="text-white/90">{p.perfil_contexto}</span>
+                    </p>
+                  )}
+                  {(p.faixa_etaria || p.dor_label || (p.areas_interesse && p.areas_interesse.length > 0)) && (
+                    <p className="text-xs text-white/65">
+                      {[p.faixa_etaria, p.dor_label, ...(p.areas_interesse || [])].filter(Boolean).join(', ')}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-1.5 pt-0.5">

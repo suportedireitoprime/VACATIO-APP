@@ -55,7 +55,8 @@ const Onboarding = () => {
         interesses: r.dorId ? [r.dorId] : (r.interesses || []),
         whatsapp_number: r.whatsapp || null,
         desktop_onboarding_done_at: new Date().toISOString(),
-        onboarding_completed_at: new Date().toISOString(),
+        // onboarding_completed_at nao existe na profiles real da VPS e
+        // derrubava o update inteiro, por isso a categoria nunca gravava.
       };
 
       // Salva no Supabase com timeout de segurança de 3.5s para nunca travar a tela
@@ -68,14 +69,15 @@ const Onboarding = () => {
             .eq('id', user.id);
 
           if (updateError) {
-            console.warn('Tentando upsert após erro no update:', updateError);
-            await supabase
+            console.error('Erro ao gravar categoria da triagem em profiles:', updateError);
+            const { error: upsertError } = await supabase
               .from('profiles')
               .upsert({ id: user.id, ...payload } as any);
+            if (upsertError) console.error('Erro no upsert da triagem:', upsertError);
           }
 
           // 2. Salva na tabela triagem_respostas para histórico e relatórios
-          await supabase.from('triagem_respostas' as any).insert({
+          const { error: triagemError } = await supabase.from('triagem_respostas' as any).insert({
             user_id: user.id,
             nome: r.nome || null,
             categoria: r.categoria || r.persona || 'faculdade',
@@ -88,6 +90,7 @@ const Onboarding = () => {
             interesses: r.interesses || (r.dorId ? [r.dorId] : []),
             areas_interesse: r.areas || [],
           });
+          if (triagemError) console.error('Erro ao gravar triagem_respostas:', triagemError);
         } catch (e) {
           console.warn('Erro ao salvar perfil/triagem no Supabase:', e);
         }
