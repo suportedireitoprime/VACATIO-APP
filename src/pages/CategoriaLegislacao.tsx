@@ -23,7 +23,7 @@ import ArtigoCard from '@/components/vademecum/ArtigoCard';
 import { cascadeContainer } from '@/components/vademecum/staggerVariants';
 import ArtigoBottomSheet, { EDITORIAL_NOTE_REGEX, EDITORIAL_NOTE_TEST_REGEX } from '@/components/vademecum/ArtigoBottomSheet';
 import { matchArtigoKeyFromFilename } from '@/services/narracaoArtigosSyncService';
-import { getR2PublicUrl, convertSupabaseUrlToR2 } from '@/lib/r2Storage';
+import { getR2PublicUrl, convertSupabaseUrlToR2 } from '@/lib/r2Url';
 import GrafoOverlay from '@/components/vademecum/GrafoOverlay';
 import LeiOrdinariaDetail from '@/components/vademecum/LeiOrdinariaDetail';
 import OcrScanner from '@/components/vademecum/OcrScanner';

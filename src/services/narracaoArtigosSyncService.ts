@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
-import { getR2PublicUrl, uploadToR2 } from '@/lib/r2Storage';
+import { getR2PublicUrl } from '@/lib/r2Url';
 import { leisSupabase } from '@/lib/legislacaoBackend';
 import { getAllAudioAulasConfigs } from '@/services/audioAulasService';
 
@@ -867,6 +867,7 @@ export async function vincularAudioAoArtigo(params: {
     // 1. Upload padrão para o Cloudflare R2 (com fallback para Supabase Storage)
     let audioUrl = '';
     try {
+      const { uploadToR2 } = await import('@/lib/r2Storage');
       const { url } = await uploadToR2(`narracoes/${storagePath}`, fileBlob, ext === 'wav' ? 'audio/wav' : 'audio/mpeg');
       audioUrl = url;
 
