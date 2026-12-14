@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <button
           onClick={() => {
             const msg = String(error.message || '');
-            if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg)) {
+            if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Cannot read properties of undefined \(reading 'default'\)/i.test(msg)) {
               void this.recarregarLimpo();
             } else {
               this.reset();

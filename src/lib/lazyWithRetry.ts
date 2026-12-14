@@ -8,7 +8,7 @@ const CHUNK_RELOAD_WINDOW_MS = 60_000;
 
 export function isChunkLoadError(error: any): boolean {
   const msg = String(error?.message || error || '');
-  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg);
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Cannot read properties of undefined \(reading 'default'\)/i.test(msg);
 }
 
 export function reloadOnceForChunk(): boolean {

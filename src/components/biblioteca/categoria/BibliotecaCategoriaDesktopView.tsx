@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Mic, MicOff } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { directImg } from '@/lib/cdnImg';
-import DesktopSidebar from '@/components/vademecum/DesktopSidebar';
 import DesktopBreadcrumb from '@/components/vademecum/DesktopBreadcrumb';
 import LivroDetailSheet from '@/components/biblioteca/LivroDetailSheet';
 import { BibliotecaCategoriaLivroCard } from './BibliotecaCategoriaLivroCard';
@@ -51,15 +50,6 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
   return (
     <div className="h-[calc(100dvh-104px)] bg-background flex flex-col">
       <div className="flex flex-1 min-h-0">
-        <DesktopSidebar
-          activeTab="biblioteca"
-          onTabChange={(tab) => {
-            if (tab === 'legislacao') navigate('/');
-            else if (tab === 'noticias') navigate('/noticias');
-            else if (tab === 'ferramentas') navigate('/ferramentas');
-            else navigate('/bibliotecas');
-          }}
-        />
         <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden relative contain-content overscroll-contain">
           <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border flex flex-col">
             <DesktopBreadcrumb />

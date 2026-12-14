@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { createPortal } from 'react-dom';
 import { ChevronDown, BookOpen, Crown, Heart, Info, FileText, Bell, Clock, Layers, Calendar, Presentation } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
