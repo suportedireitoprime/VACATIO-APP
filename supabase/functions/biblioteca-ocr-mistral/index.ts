@@ -29,6 +29,7 @@ serve(async (req) => {
 
     // Router: ações adicionais empacotadas nesta função para respeitar o limite de edge functions.
     if (action === "refino") return await handleRefino(raw);
+    if (action === "salvar-preprocessado") return await handleSalvarPreprocessado(req, raw);
     if (action === "worker") return await handleWorker();
 
     // Padrão: OCR (comportamento existente, retro-compatível)
@@ -511,6 +512,91 @@ serve(async (req) => {
     return json({ error: String(e?.message || e) }, 500);
   }
 });
+
+// ============================================================
+// Salvar leitura nativa pre-processada fora do app (extracao local
+// do PDF com camada de texto). Somente administradores autenticados.
+// O conteudo chega pronto no formato que o LeitorNativo ja le:
+// conteudo_md com marcadores de pagina, capitulos_json e sumario_json.
+// Imagens opcionais em base64 vao para o bucket biblioteca-ocr,
+// criado aqui se ainda nao existir, e os nomes no markdown sao
+// trocados pelas URLs assinadas.
+// ============================================================
+const ADMIN_EMAILS_PREPROCESSO = [
+  "wn7corporation@gmail.com",
+  "suporte.vacatio@gmail.com",
+  "wn7juridico@gmail.com",
+];
+const TABELAS_LEITURA_VALIDAS = new Set([
+  "areas", "classicos", "lideranca", "oab", "oratoria",
+  "biblioteca_estudos", "biblioteca_classicos", "biblioteca_lideranca",
+  "biblioteca_oab", "biblioteca_oratoria",
+]);
+
+async function handleSalvarPreprocessado(req: Request, raw: any) {
+  const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
+  const authHeader = req.headers.get("Authorization") || "";
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const { data: userData } = await supabase.auth.getUser(token);
+  const email = userData?.user?.email?.toLowerCase();
+  if (!email || !ADMIN_EMAILS_PREPROCESSO.includes(email)) {
+    return json({ error: "Somente administradores podem salvar leitura pre-processada." }, 403);
+  }
+  const { livro_id, livro_tabela, conteudo_md, capitulos_json, sumario_json, total_paginas, imagens } = raw || {};
+  if (!livro_id || !TABELAS_LEITURA_VALIDAS.has(String(livro_tabela))) {
+    return json({ error: "livro_id e livro_tabela validos sao obrigatorios." }, 400);
+  }
+  if (typeof conteudo_md !== "string" || conteudo_md.length < 1000) {
+    return json({ error: "conteudo_md ausente ou curto demais." }, 400);
+  }
+  if (!Array.isArray(capitulos_json) || !capitulos_json.length) {
+    return json({ error: "capitulos_json obrigatorio." }, 400);
+  }
+  let md = conteudo_md;
+  let imagensSalvas = 0;
+  if (Array.isArray(imagens) && imagens.length) {
+    await supabase.storage.createBucket("biblioteca-ocr", { public: false }).catch(() => null);
+    for (const img of imagens.slice(0, 300)) {
+      if (!img?.nome || !img?.base64) continue;
+      try {
+        const bytes = base64ToBytes(stripDataUrl(String(img.base64)));
+        const path = `${livro_tabela}/${livro_id}/${img.nome}`;
+        const up = await supabase.storage.from("biblioteca-ocr")
+          .upload(path, bytes, { contentType: img.content_type || "image/png", upsert: true });
+        if (up.error) continue;
+        const signed = await supabase.storage.from("biblioteca-ocr")
+          .createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
+        if (signed.data?.signedUrl) {
+          md = md.replaceAll(`](${img.nome})`, `](${signed.data.signedUrl})`);
+          imagensSalvas++;
+        }
+      } catch (_) { /* imagem individual nao bloqueia o livro */ }
+    }
+  }
+  const { data: anterior } = await supabase
+    .from("biblioteca_leitura_nativa")
+    .select("status,total_paginas,updated_at")
+    .eq("livro_tabela", livro_tabela).eq("livro_id", String(livro_id)).maybeSingle();
+  const { error } = await supabase.from("biblioteca_leitura_nativa").upsert({
+    livro_id: String(livro_id),
+    livro_tabela,
+    status: "pronto",
+    etapa: "Leitura nativa pronta (pre-processada)",
+    progresso: 6,
+    total_etapas: 6,
+    total_paginas: Number(total_paginas) || null,
+    conteudo_md: md,
+    conteudo_md_refinado: md,
+    capitulos_json,
+    sumario_json: Array.isArray(sumario_json) ? sumario_json : [],
+    erro_detalhe: null,
+    refino_status: "pronto",
+    refino_modelo: "extracao-local-pdf",
+    refino_erro: null,
+  }, { onConflict: "livro_tabela,livro_id" });
+  if (error) return json({ error: error.message }, 500);
+  return json({ status: "pronto", imagens_salvas: imagensSalvas, anterior: anterior ?? null });
+}
 
 // ==============================================================
 // Helpers

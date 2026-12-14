@@ -578,6 +578,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
           capa={livro.capa}
           isPreview={isPreviewMode}
           onClose={() => { setReaderMode(null); setIsPreviewMode(false); }}
+          onLerPdf={() => setReaderMode('pdf')}
         />
         </Suspense>
       )}

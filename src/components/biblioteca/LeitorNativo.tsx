@@ -47,6 +47,7 @@ interface Props {
   curiosidades?: string[] | null;
   capa?: string | null;
   isPreview?: boolean;
+  onLerPdf?: () => void;
 }
 
 type CapituloJson = {
@@ -134,8 +135,11 @@ const LeitorNativo = ({
   curiosidades, 
   capa,
   isPreview,
+  onLerPdf,
 }: Props) => {
   const [status, setStatus] = useState<Registro['status']>('pendente');
+  const [naoPronto, setNaoPronto] = useState(false);
+  const prepararRef = useRef<(() => void) | null>(null);
   const [conteudo, setConteudo] = useState<string>('');
   const [speaking, setSpeaking] = useState(false);
   const [showPremiumGate, setShowPremiumGate] = useState(false);
@@ -361,14 +365,21 @@ const LeitorNativo = ({
           return;
         }
 
-        setStatus('processando');
-        startPolling();
-
-        const { error } = await supabase.functions.invoke('biblioteca-ocr-mistral', {
-          body: { livro_id: livroId, livro_tabela: livroTabela, pdf_url: pdfUrl, titulo },
-        });
-        if (error) throw error;
-        void fetchLatest();
+        // Livro ainda sem leitura nativa pronta: nao disparar OCR pesado
+        // na frente do usuario. Mostra estado claro com caminho para o
+        // PDF e botao manual de preparar.
+        setNaoPronto(true);
+        prepararRef.current = () => {
+          setNaoPronto(false);
+          setStatus('processando');
+          startPolling();
+          void supabase.functions.invoke('biblioteca-ocr-mistral', {
+            body: { livro_id: livroId, livro_tabela: livroTabela, pdf_url: pdfUrl, titulo },
+          }).then(({ error }) => {
+            if (error) { setStatus('erro'); setErro(error.message || 'Falha ao preparar a leitura.'); }
+            else void fetchLatest();
+          });
+        };
       } catch (e: any) {
         console.error('[LeitorNativo]', e);
         if (!cancelled) {
@@ -1265,7 +1276,23 @@ const LeitorNativo = ({
             titulo={titulo}
           />
         )}
-        {status === 'pendente' && (
+        {status === 'pendente' && naoPronto && (
+          <div className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center">
+            <p className="text-base font-semibold">Leitura nativa ainda não preparada para este livro.</p>
+            <p className="text-sm opacity-60 max-w-md">Você pode ler agora na versão em PDF. A versão nativa deste livro está sendo preparada e vai abrir direto aqui quando ficar pronta.</p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {onLerPdf && (
+                <button type="button" onClick={onLerPdf} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold">
+                  Ler em PDF
+                </button>
+              )}
+              <button type="button" onClick={() => prepararRef.current?.()} className="px-5 py-2.5 rounded-xl border border-current/30 text-sm font-semibold opacity-80">
+                Preparar leitura nativa agora
+              </button>
+            </div>
+          </div>
+        )}
+        {status === 'pendente' && !naoPronto && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="w-8 h-8 rounded-full border-2 border-current border-t-transparent animate-spin opacity-30" />
           </div>
