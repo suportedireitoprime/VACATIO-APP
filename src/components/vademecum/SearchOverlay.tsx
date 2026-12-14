@@ -21,7 +21,7 @@ import { track } from '@/lib/analyticsEvents';
 import { haptic } from '@/lib/nativeHaptics';
 
 import { LEIS_CATALOG } from '@/data/leisCatalog';
-import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTES_EVENT } from '@/lib/leisRecentes';
+import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTES_EVENT, type LeiRecente } from '@/lib/leisRecentes';
 import { getFavoritos, isFavorito, toggleFavorito, LEIS_FAVORITOS_EVENT, type LeiFavorita } from '@/lib/leisFavoritos';
 import ConteudoBusca from './ConteudoBusca';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
@@ -163,12 +163,16 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   }, [open, onClose]);
 
   const [recentLeis, setRecentLeis] = useState<LeiCatalogItem[]>([]);
+  // Últimas pesquisas com lei e artigo, para o painel lateral do desktop.
+  const [recentes, setRecentes] = useState<LeiRecente[]>([]);
   useEffect(() => {
     if (!open) return;
     const load = () => {
+      const todos = getRecentes();
+      setRecentes(todos);
       const seen = new Set<string>();
       const list: LeiCatalogItem[] = [];
-      for (const r of getRecentes()) {
+      for (const r of todos) {
         if (seen.has(r.leiId)) continue;
         const lei = LEIS_CATALOG.find((l) => l.id === r.leiId);
         if (!lei) continue;
