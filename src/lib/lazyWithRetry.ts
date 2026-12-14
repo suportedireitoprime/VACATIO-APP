@@ -1,32 +1,40 @@
 import { lazy, ComponentType } from 'react';
 
+// Recuperação de chunk com hash antigo depois de deploy novo: recarrega
+// uma vez, com trava por tempo para nunca entrar em loop. Ao carregar com
+// sucesso, a trava é limpa para um deploy futuro poder recarregar de novo.
+const CHUNK_RELOAD_KEY = 'chunk_reload_at';
+const CHUNK_RELOAD_WINDOW_MS = 60_000;
+
+export function isChunkLoadError(error: any): boolean {
+  const msg = String(error?.message || error || '');
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg);
+}
+
+export function reloadOnceForChunk(): boolean {
+  try {
+    const last = parseInt(sessionStorage.getItem(CHUNK_RELOAD_KEY) || '0', 10);
+    if (Date.now() - last < CHUNK_RELOAD_WINDOW_MS) return false;
+    sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+  } catch { /* segue para o reload mesmo sem sessionStorage */ }
+  window.location.reload();
+  return true;
+}
+
 const retryPromise = async <T>(
   promiseFactory: () => Promise<T>,
   retriesLeft: number = 3,
   interval: number = 1000
 ): Promise<T> => {
   try {
-    return await promiseFactory();
+    const mod = await promiseFactory();
+    try { sessionStorage.removeItem(CHUNK_RELOAD_KEY); } catch { /* noop */ }
+    return mod;
   } catch (error: any) {
-    const isChunkLoadFailed = error?.message?.includes('Failed to fetch dynamically imported module');
-    
-    // Se for erro de chunk (hash antigo), forçar reload imediatamente
-    if (isChunkLoadFailed) {
-      const reloadCount = parseInt(sessionStorage.getItem('chunk_reload') || '0', 10);
-      if (reloadCount < 1) {
-        sessionStorage.setItem('chunk_reload', '1');
-        window.location.reload();
-        // Retorna uma promise que nunca resolve enquanto a página recarrega
-        return new Promise<T>(() => {});
-      }
+    if (isChunkLoadError(error) && reloadOnceForChunk()) {
+      return new Promise<T>(() => {});
     }
-
-    // Se acabaram as tentativas, joga o erro para o ErrorBoundary
-    if (retriesLeft === 1) {
-      throw error;
-    }
-
-    // Espera e tenta novamente
+    if (retriesLeft === 1) throw error;
     await new Promise(resolve => setTimeout(resolve, interval));
     return retryPromise(promiseFactory, retriesLeft - 1, interval);
   }
@@ -37,7 +45,5 @@ export const lazyWithRetry = <T extends ComponentType<any>>(
   retries: number = 3,
   interval: number = 1000
 ): React.LazyExoticComponent<T> => {
-  return lazy(() => retryPromise(componentImport, retries, interval).then(component => {
-    return component;
-  }));
+  return lazy(() => retryPromise(componentImport, retries, interval));
 };

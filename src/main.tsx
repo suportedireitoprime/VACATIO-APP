@@ -39,6 +39,15 @@ if (Capacitor.isNativePlatform()) {
 }
 
 
+// Chunk com hash antigo depois de deploy: o Vite avisa aqui antes de a
+// tela de erro aparecer. Recarrega uma vez para pegar o index novo.
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  void import('./lib/lazyWithRetry').then((m) => {
+    if (!m.reloadOnceForChunk()) window.location.reload();
+  }).catch(() => window.location.reload());
+});
+
 const rootElement = document.getElementById("root")!;
 createRoot(rootElement).render(<App />);
 if (typeof window !== "undefined") {

@@ -353,7 +353,7 @@ const Feed = () => {
                 role="dialog"
                 aria-modal="true"
                 aria-label={selectedNoticia.titulo}
-                className="fixed inset-0 z-[1200] flex items-end lg:items-center justify-center lg:p-6"
+                className="fixed inset-0 z-[1200] flex items-end justify-center"
               >
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -369,7 +369,7 @@ const Feed = () => {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: '100%', opacity: 0.9 }}
                   transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                  className="relative z-10 w-full max-w-2xl rounded-t-3xl lg:rounded-3xl bg-[#121215] border border-white/15 shadow-2xl max-h-[86dvh] flex flex-col overflow-hidden"
+                  className="relative z-10 w-full max-w-2xl rounded-t-3xl bg-[#121215] border border-b-0 border-white/15 shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden"
                 >
                   {selectedNoticia.imagem_url && (
                     <div className="relative h-56 w-full bg-[#1C1C1E] shrink-0 overflow-hidden">

@@ -42,18 +42,31 @@ export default function AdminCadastros() {
   const isAdmin = isAdminEmail(user?.email);
   const [search, setSearch] = useState('');
 
-  const { data: profiles = [], isLoading } = useQuery<ProfileCadastro[]>({
+  const { data: profiles = [], isLoading, isError, error, refetch } = useQuery<ProfileCadastro[]>({
     queryKey: ['admin-cadastros-triagem'],
     enabled: isAdmin,
     staleTime: 60_000,
     queryFn: async () => {
+      // Colunas reais de profiles na VPS. As antigas nome_preferido,
+      // perfil_tipos, perfil_contexto e onboarding_completed não existem
+      // nessa tabela e faziam a consulta falhar sempre, em silêncio.
       const { data, error } = await (supabase as any)
         .from('profiles')
-        .select('id, display_name, nome_preferido, perfil_tipos, perfil_contexto, onboarding_completed, created_at')
+        .select('id, display_name, nome, email, categoria_perfil, is_premium, plano, created_at')
         .order('created_at', { ascending: false })
         .limit(300);
-      if (error || !Array.isArray(data)) return [];
-      return data as ProfileCadastro[];
+      if (error) throw error;
+      if (!Array.isArray(data)) return [];
+      return data.map((p: any) => ({
+        id: p.id,
+        display_name: p.display_name,
+        nome_preferido: p.nome,
+        email: p.email,
+        perfil_tipos: p.categoria_perfil ? [p.categoria_perfil] : [],
+        perfil_contexto: p.plano || (p.is_premium ? 'Premium' : null),
+        onboarding_completed: null,
+        created_at: p.created_at,
+      })) as ProfileCadastro[];
     },
   });
 
@@ -202,7 +215,20 @@ export default function AdminCadastros() {
               </div>
             );
           })}
-          {!isLoading && filtered.length === 0 && (
+          {isError && (
+            <div className="py-8 px-4 text-center space-y-3">
+              <p className="text-sm text-red-300">Não foi possível carregar os cadastros.</p>
+              <p className="text-xs text-white/45 break-words">{String((error as any)?.message || 'Erro na consulta.')}</p>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold"
+              >
+                Tentar novamente
+              </button>
+            </div>
+          )}
+          {!isLoading && !isError && filtered.length === 0 && (
             <p className="py-8 text-center text-sm text-white/45">Nenhum cadastro encontrado.</p>
           )}
         </section>

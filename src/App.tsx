@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useState, useCallback } from "react";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { CustomSplashScreen } from "@/components/CustomSplashScreen";
 import { initAnalytics, trackPageview, setAnalyticsUserWithProfile } from "@/lib/analytics";

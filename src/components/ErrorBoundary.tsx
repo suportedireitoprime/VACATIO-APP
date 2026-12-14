@@ -26,6 +26,24 @@ export class ErrorBoundary extends Component<Props, State> {
 
   reset = () => this.setState({ error: null });
 
+  // Erro de chunk, hash antigo depois de deploy: só remontar não resolve,
+  // porque o arquivo pedido não existe mais no servidor. Limpa os caches
+  // do service worker, sem tocar nos dados offline em IndexedDB, e
+  // recarrega a página para pegar o index e os chunks novos.
+  recarregarLimpo = async () => {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => undefined)));
+      }
+    } catch { /* recarrega mesmo assim */ }
+    window.location.reload();
+  };
+
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
@@ -41,7 +59,14 @@ export class ErrorBoundary extends Component<Props, State> {
           {error.message}
         </pre>
         <button
-          onClick={this.reset}
+          onClick={() => {
+            const msg = String(error.message || '');
+            if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg)) {
+              void this.recarregarLimpo();
+            } else {
+              this.reset();
+            }
+          }}
           className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm"
         >
           Tentar novamente
