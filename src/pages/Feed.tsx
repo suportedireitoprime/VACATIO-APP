@@ -5,6 +5,9 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, ExternalLink, Newspaper, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchNoticiaConteudo } from '@/services/noticiasService';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { haptic } from '@/lib/nativeHaptics';
 import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import { useIsDesktop } from '@/hooks/use-desktop';
@@ -19,7 +22,7 @@ interface NoticiaItem {
   fonte?: string | null;
   data_publicacao: string | null;
   resumo?: string | null;
-  conteudo?: string | null;
+  conteudo_md?: string | null;
   link?: string | null;
 }
 
@@ -39,6 +42,46 @@ const Feed = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedNoticia]);
 
+  // A query fica antes do retorno condicional para não violar a ordem dos
+  // hooks ao cruzar o breakpoint, e só roda no desktop.
+  // Colunas leves, sem conteudo_md: o texto completo é buscado ao abrir.
+  // A tabela não tem coluna conteudo, pedir essa coluna fazia o PostgREST
+  // recusar a consulta inteira e o grid desktop ficava vazio em silêncio.
+  const {
+    data: noticias = [],
+    isLoading: noticiasLoading,
+    isError: noticiasError,
+    refetch: refetchNoticias,
+  } = useQuery({
+    queryKey: ['feed-noticias-carrossel'],
+    staleTime: 5 * 60 * 1000,
+    enabled: isDesktop,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('noticias_juridicas')
+        .select('id, titulo, imagem_url, categoria, data_publicacao, resumo, fonte, link')
+        .order('data_publicacao', { ascending: false })
+        .limit(12);
+      if (error) throw error;
+      return (Array.isArray(data) ? data : []) as NoticiaItem[];
+    },
+  });
+
+  // Texto completo da notícia aberta, buscado sob demanda.
+  const [conteudoMd, setConteudoMd] = useState<string | null>(null);
+  const [conteudoLoading, setConteudoLoading] = useState(false);
+  useEffect(() => {
+    if (!selectedNoticia) { setConteudoMd(null); return; }
+    let cancelled = false;
+    setConteudoMd(null);
+    setConteudoLoading(true);
+    fetchNoticiaConteudo(selectedNoticia.id)
+      .then((md) => { if (!cancelled) setConteudoMd(md); })
+      .catch(() => { if (!cancelled) setConteudoMd(null); })
+      .finally(() => { if (!cancelled) setConteudoLoading(false); });
+    return () => { cancelled = true; };
+  }, [selectedNoticia]);
+
   if (!isDesktop) {
     return (
       <Suspense fallback={<div className="min-h-dvh bg-[#09090B]" />}>
@@ -46,20 +89,6 @@ const Feed = () => {
       </Suspense>
     );
   }
-
-  const { data: noticias = [] } = useQuery({
-    queryKey: ['feed-noticias-carrossel'],
-    staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from('noticias_juridicas')
-        .select('id, titulo, imagem_url, categoria, data_publicacao, resumo, conteudo, link')
-        .order('data_publicacao', { ascending: false })
-        .limit(12);
-      if (error || !Array.isArray(data)) return [] as NoticiaItem[];
-      return data as NoticiaItem[];
-    },
-  });
 
   const handleNewsScroll = () => {
     const el = newsTrackRef.current;
@@ -158,6 +187,38 @@ const Feed = () => {
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
+
+        {noticiasLoading && (
+          <div className="grid lg:grid-cols-3 xl:grid-cols-4 gap-4" aria-label="Carregando notícias">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="rounded-2xl bg-[#161618] border border-white/[0.08] overflow-hidden animate-pulse">
+                <div className="h-40 bg-white/[0.06]" />
+                <div className="p-4 space-y-2">
+                  <div className="h-3.5 rounded bg-white/[0.08]" />
+                  <div className="h-3.5 w-2/3 rounded bg-white/[0.08]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!noticiasLoading && (noticiasError || noticias.length === 0) && (
+          <div className="rounded-2xl bg-[#161618] border border-white/[0.08] px-6 py-10 text-center space-y-3">
+            <Newspaper className="w-8 h-8 text-blue-400/60 mx-auto" />
+            <p className="text-sm text-white/70">
+              {noticiasError
+                ? 'Não foi possível carregar as notícias agora.'
+                : 'Nenhuma notícia publicada no momento.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => refetchNoticias()}
+              className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/20 border border-blue-500/35 px-4 py-2 text-xs font-semibold text-blue-300 hover:bg-blue-600/30 active:scale-95 transition-all cursor-pointer"
+            >
+              Tentar de novo
+            </button>
+          </div>
+        )}
 
         {/* Mobile: Carrossel horizontal */}
         <div className="lg:hidden">
@@ -353,10 +414,17 @@ const Feed = () => {
                       {selectedNoticia.titulo}
                     </h2>
 
-                    <div className="text-sm lg:text-[15px] text-white/80 leading-relaxed whitespace-pre-line">
-                      {selectedNoticia.conteudo ||
-                        selectedNoticia.resumo ||
-                        'Confira a íntegra desta notícia jurídica clicando no link abaixo.'}
+                    <div className="text-sm lg:text-[15px] text-white/80 leading-relaxed [&_p]:mb-3 [&_strong]:text-white">
+                      {conteudoMd ? (
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{conteudoMd}</ReactMarkdown>
+                      ) : conteudoLoading ? (
+                        <p className="text-white/50">Carregando a notícia completa...</p>
+                      ) : (
+                        <p className="whitespace-pre-line">
+                          {selectedNoticia.resumo ||
+                            'Confira a íntegra desta notícia jurídica clicando no link abaixo.'}
+                        </p>
+                      )}
                     </div>
 
                     {selectedNoticia.link && (
