@@ -149,8 +149,8 @@ export const DesktopSidebar = () => {
       label: "Chat IA",
       icon: MessageCircle,
       color: "#A855F7",
-      path: "/assistente",
-      matchPrefixes: ["/assistente"],
+      path: "/assistente-horus",
+      matchPrefixes: ["/assistente-horus"],
     },
     {
       id: "ferramentas",

@@ -20,7 +20,6 @@ const RULES: { test: RegExp; label: string; grupo: string }[] = [
   { test: /^\/noticias|^\/boletins|^\/blog|^\/opiniao|^\/novidades/, label: 'Notícias e Boletins', grupo: 'Conteúdo' },
   { test: /^\/radar/, label: 'Radar Legislativo', grupo: 'Conteúdo' },
   { test: /^\/assistente-horus|^\/ajustes\/horus/, label: 'Horus (WhatsApp)', grupo: 'IA' },
-  { test: /^\/assistente/, label: 'Assistente IA', grupo: 'IA' },
   { test: /^\/narracao/, label: 'Narração', grupo: 'Vade Mecum' },
   { test: /^\/anotacoes|^\/pessoal\/anotacoes/, label: 'Anotações', grupo: 'Meu Espaço' },
   { test: /^\/pessoal\/grifos/, label: 'Grifos', grupo: 'Meu Espaço' },

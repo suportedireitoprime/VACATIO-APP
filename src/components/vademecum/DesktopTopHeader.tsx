@@ -119,7 +119,7 @@ const DesktopTopHeader = ({ onSearchClick, onAssistenteClick }: Props) => {
             <TooltipTrigger asChild>
               <button
                 type="button"
-                onClick={() => (onAssistenteClick ? onAssistenteClick() : navigate('/assistente'))}
+                onClick={() => (onAssistenteClick ? onAssistenteClick() : navigate('/assistente-horus'))}
                 className="relative shrink-0 w-9 h-9 rounded-full bg-[#161618] border border-white/10 hover:border-white/25 hover:bg-[#1E1E22] flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Chat Jurídico IA"
               >
