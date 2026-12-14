@@ -247,6 +247,7 @@ const SuportePublico = lazy(() => import("./pages/SuportePublico.tsx"));
 const LembretesLocal = lazy(() => import("./pages/LembretesLocal.tsx"));
 const PreferenciasLembretes = lazy(() => import("./pages/PreferenciasLembretes.tsx"));
 const AssistenteHorus = lazy(() => import("./pages/AssistenteHorus.tsx"));
+const ChatJuridico = lazy(() => import("./pages/ChatJuridico.tsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -841,7 +842,8 @@ function AnimatedRoutes() {
           <Route path="/modo-offline/livros" element={<ProtectedRoute><PageTransition><ModoOfflineLivros /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-secrets" element={<ProtectedRoute><PageTransition><AdminSecretsDownload /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-apple-csr" element={<ProtectedRoute><PageTransition><AdminAppleCsr /></PageTransition></ProtectedRoute>} />
-          <Route path="/assistente" element={<Navigate to="/assistente-horus" replace />} />
+          <Route path="/assistente" element={<Navigate to="/chat-juridico" replace />} />
+          <Route path="/chat-juridico" element={<ProtectedRoute><PageTransition><ChatJuridico /></PageTransition></ProtectedRoute>} />
           <Route path="/assistente-horus" element={<ProtectedRoute><PageTransition><AssistenteHorus /></PageTransition></ProtectedRoute>} />
 
           <Route path="/pessoal/avisos" element={<ProtectedRoute><PageTransition><PessoalAvisos /></PageTransition></ProtectedRoute>} />

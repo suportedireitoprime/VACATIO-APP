@@ -19,6 +19,7 @@ const RULES: { test: RegExp; label: string; grupo: string }[] = [
   { test: /^\/biblioteca|^\/bibliotecas/, label: 'Biblioteca', grupo: 'Biblioteca' },
   { test: /^\/noticias|^\/boletins|^\/blog|^\/opiniao|^\/novidades/, label: 'Notícias e Boletins', grupo: 'Conteúdo' },
   { test: /^\/radar/, label: 'Radar Legislativo', grupo: 'Conteúdo' },
+  { test: /^\/chat-juridico/, label: 'Chat Jurídico', grupo: 'IA' },
   { test: /^\/assistente-horus|^\/ajustes\/horus/, label: 'Horus (WhatsApp)', grupo: 'IA' },
   { test: /^\/narracao/, label: 'Narração', grupo: 'Vade Mecum' },
   { test: /^\/anotacoes|^\/pessoal\/anotacoes/, label: 'Anotações', grupo: 'Meu Espaço' },

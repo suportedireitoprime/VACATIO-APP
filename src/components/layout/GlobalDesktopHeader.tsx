@@ -18,6 +18,7 @@ const EXCLUDED_EXACT = new Set<string>([
   '/excluir-conta',
   '/reset-password',
   '/onboarding',
+  '/chat-juridico',
 ]);
 
 const EXCLUDED_PREFIXES = ['/desktop-link/', '/legislacao'];

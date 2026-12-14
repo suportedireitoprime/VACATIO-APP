@@ -122,7 +122,7 @@ function loadSessions(): Session[] {
 }
 function saveSessions(s: Session[]) { localStorage.setItem(HIST_KEY, JSON.stringify(s.slice(0, 100))); }
 
-interface Props { open: boolean; onClose: () => void; }
+interface Props { open: boolean; onClose: () => void; embedded?: boolean; initialInput?: string; }
 
 const VORTEX_TERMS = [
   { text: 'STF', angle: 0, delay: 0, duration: 4.6, color: '#38BDF8' },
@@ -371,10 +371,10 @@ function ChatThinkingIndicator() {
   );
 }
 
-const AssistenteOverlay = ({ open, onClose }: Props) => {
+const AssistenteOverlay = ({ open, onClose, embedded = false, initialInput = '' }: Props) => {
   const isDesktop = useIsDesktop();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initialInput);
   const [loading, setLoading] = useState(false);
   const [analyzeStep, setAnalyzeStep] = useState(0);
   const [webSearch, setWebSearch] = useState(true);
@@ -820,9 +820,10 @@ REGRAS DE ESTILO E FORMATO:
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
+          initial={embedded ? false : { y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          className={`fixed inset-0 z-[60] bg-background ${isDesktop ? 'flex flex-row' : 'flex flex-col'}`}
+          style={embedded && isDesktop ? { left: 'var(--desktop-sidebar-w, 0px)' } : undefined}
+          className={`fixed inset-y-0 right-0 ${embedded ? 'left-0' : 'left-0'} z-[60] bg-background ${isDesktop ? 'flex flex-row' : 'flex flex-col'}`}
         >
           {/* Desktop sidebar (ChatGPT-style) */}
           {isDesktop && (

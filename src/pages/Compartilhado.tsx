@@ -34,7 +34,7 @@ export default function Compartilhado() {
 
   const perguntar = () => {
     if (!conteudo) return;
-    navigate(`/assistente-horus?pergunta=${encodeURIComponent(conteudo.slice(0, 500))}`);
+    navigate(`/chat-juridico?pergunta=${encodeURIComponent(conteudo.slice(0, 500))}`);
   };
 
   const copiar = async () => {

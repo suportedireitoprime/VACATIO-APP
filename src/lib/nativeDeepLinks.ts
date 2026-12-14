@@ -75,7 +75,7 @@ function parseDeepLink(url: string): string | null {
         return '/buscar';
       case 'evelyn':
       case 'assistente':
-        return '/assistente-horus';
+        return '/chat-juridico';
       case 'radar-360':
         return '/radar-360';
       case 'aprender':
