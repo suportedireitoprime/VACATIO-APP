@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { haptic } from '@/lib/nativeHaptics';
 import {
   ArrowLeft,
   Play,

@@ -399,7 +399,7 @@ const LandingScreen = ({ onStart }: { onStart: () => void }) => (
 const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
   const isDesktop = useIsDesktop();
   const navigate = useNavigate();
-  const { signIn, signInWithGoogle, resetPassword } = useAuth();
+  const { signIn, signUp, signInWithGoogle, resetPassword } = useAuth();
 
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
   const [drawerOpen, setDrawerOpen] = useState(false);

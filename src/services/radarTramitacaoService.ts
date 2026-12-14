@@ -1,3 +1,17 @@
+// Leis conhecidas pelo número, para casar ementa de proposição com a lei alvo.
+const NOMES_LEIS_CONHECIDAS: Record<string, string> = {
+  '8.078': 'Código de Defesa do Consumidor',
+  '10.406': 'Código Civil',
+  '13.105': 'Código de Processo Civil',
+  '3.689': 'Código de Processo Penal',
+  '2.848': 'Código Penal',
+  '5.452': 'Consolidação das Leis do Trabalho',
+  '9.503': 'Código de Trânsito Brasileiro',
+  '11.343': 'Lei de Drogas',
+  '7.210': 'Lei de Execução Penal',
+  '8.906': 'Estatuto da OAB',
+};
+
 /**
  * Serviço de monitoramento de proposições legislativas em tramitação
  * no Congresso Nacional (Câmara dos Deputados e Senado Federal).

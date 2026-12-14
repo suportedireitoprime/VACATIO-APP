@@ -172,12 +172,12 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
     if (!livro.download) return;
     if (!Capacitor.isNativePlatform()) {
       const { openExternal } = await import('@/lib/nativeBrowser');
-      openExternal(selectedPdfUrl);
+      openExternal(livro.download);
       return;
     }
     try {
       setDownloadingPdf(0);
-      await downloadPdf(selectedPdfUrl, (loaded, total) => {
+      await downloadPdf(livro.download, (loaded, total) => {
         if (total > 0) setDownloadingPdf(Math.round((loaded / total) * 100));
       });
       setDownloadingPdf(null);

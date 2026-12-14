@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { haptic } from '@/lib/nativeHaptics';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,

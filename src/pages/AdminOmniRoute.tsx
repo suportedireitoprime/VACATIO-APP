@@ -220,11 +220,19 @@ const FEATURE_STYLES: Record<string, FeatureStyle> = {
   },
 };
 
+const POPULAR_VISION_MODELS = [
+  'antigravity/gemini-3.8-flash-tiered',
+  'antigravity/gemini-3.8-pro-tiered',
+  'openai/gpt-4o-mini',
+  'anthropic/claude-3-5-sonnet',
+];
+
 export default function AdminOmniRoute() {
   const navigate = useNavigate();
 
   // Conexão
   const [baseUrl, setBaseUrl] = useState(() => localStorage.getItem(STORAGE_KEYS.BASE_URL) || DEFAULT_BASE_URL);
+  const [apiKey, setApiKey] = useState('');
   const [connStatus, setConnStatus] = useState<'idle' | 'checking' | 'connected' | 'error'>('idle');
   const [connError, setConnError] = useState<string | null>(null);
   const [availableModels, setAvailableModels] = useState<string[]>(() =>

@@ -130,7 +130,6 @@ export const AudioaulasSecaoLegislacao: React.FC<AudioaulasSecaoLegislacaoProps>
             onClick={() => {
               haptic.selection();
               setModalAtivo('codigos');
-              setBuscaModal('');
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/10 text-xs sm:text-sm font-semibold transition active:scale-95 shrink-0"
           >
@@ -231,7 +230,6 @@ export const AudioaulasSecaoLegislacao: React.FC<AudioaulasSecaoLegislacaoProps>
             onClick={() => {
               haptic.selection();
               setModalAtivo('estatutos');
-              setBuscaModal('');
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/10 text-xs sm:text-sm font-semibold transition active:scale-95 shrink-0"
           >
@@ -332,7 +330,6 @@ export const AudioaulasSecaoLegislacao: React.FC<AudioaulasSecaoLegislacaoProps>
             onClick={() => {
               haptic.selection();
               setModalAtivo('sumulas');
-              setBuscaModal('');
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/10 text-xs sm:text-sm font-semibold transition active:scale-95 shrink-0"
           >
@@ -428,7 +425,6 @@ export const AudioaulasSecaoLegislacao: React.FC<AudioaulasSecaoLegislacaoProps>
             onClick={() => {
               haptic.selection();
               setModalAtivo('leis-especiais');
-              setBuscaModal('');
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/10 text-xs sm:text-sm font-semibold transition active:scale-95 shrink-0"
           >
