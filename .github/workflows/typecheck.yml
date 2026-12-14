@@ -1,0 +1,41 @@
+name: Typecheck
+
+# Trava contra erro de tipo e variável não definida, como o crash
+# recentes is not defined, que o build do Vite não pega.
+# Começa como relatório visível, sem bloquear deploy, enquanto os erros
+# acumulados são zerados. Ao zerar, remover o continue-on-error.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Instalar dependências
+        run: bun install
+      - name: Conferir tipos
+        id: tsc
+        continue-on-error: true
+        run: |
+          set +e
+          bunx tsc --noEmit -p tsconfig.app.json > typecheck.log 2>&1
+          code=$?
+          erros=$(grep -c 'error TS' typecheck.log || true)
+          echo "Erros de tipo encontrados: $erros" >> "$GITHUB_STEP_SUMMARY"
+          head -100 typecheck.log >> "$GITHUB_STEP_SUMMARY"
+          tail -50 typecheck.log
+          exit $code
+      - name: Guardar relatório completo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: typecheck-log
+          path: typecheck.log
+          if-no-files-found: ignore

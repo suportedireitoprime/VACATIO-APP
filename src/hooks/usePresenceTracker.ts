@@ -62,8 +62,10 @@ export function usePresenceTracker() {
 
     channelRef.current = channel;
 
-    // Heartbeat: upsert activity log every 30s
+    // Heartbeat: upsert activity log a cada 60s, pausado com a aba oculta.
+    // A janela de online do Admin é de 5 minutos, então nada muda na tela.
     const upsert = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       supabase
         .from('user_activity_log')
         .upsert(
@@ -84,7 +86,7 @@ export function usePresenceTracker() {
     };
 
     upsert();
-    intervalRef.current = setInterval(upsert, 30_000);
+    intervalRef.current = setInterval(upsert, 60_000);
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);

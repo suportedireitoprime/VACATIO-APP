@@ -1,7 +1,7 @@
 // Vacatio service worker — estratégias inspiradas em Workbox (sem dependência),
 // mantém compat com o registro atual em src/main.tsx. Não interfere no
 // firebase-messaging-sw.js nem no push-sw.js.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const IMG_CACHE = `vacatio-img-${VERSION}`;
 const ASSET_CACHE = `vacatio-assets-${VERSION}`;
 const RUNTIME_CACHE = `vacatio-runtime-${VERSION}`;
@@ -78,7 +78,8 @@ self.addEventListener('fetch', (e) => {
 
   const isImage =
     IMG_EXT.test(url.pathname) ||
-    url.hostname.endsWith('supabase.co') && (url.pathname.includes('/storage') || url.pathname.includes('/object')) ||
+    (url.hostname === 'api.vacatio.com.br' || url.hostname.endsWith('supabase.co')) &&
+      (url.pathname.includes('/storage') || url.pathname.includes('/object')) ||
     url.hostname === 'wsrv.nl';
 
   if (isImage) {
@@ -86,9 +87,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // GETs de API do Supabase (metadados leves): SWR curto p/ resiliência offline
-  if (url.hostname.endsWith('supabase.co') && url.pathname.startsWith('/rest/v1/')) {
-    e.respondWith(staleWhileRevalidate(req, RUNTIME_CACHE, RUNTIME_LIMIT));
-    return;
-  }
+  // Resposta de API nunca entra em cache: pode ser autenticada e pessoal.
+  // A regra antiga mirava o host supabase.co, que não é mais o backend.
 });
