@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -16,16 +16,39 @@ import {
   GraduationCap,
   Coins,
   Briefcase,
+  Search,
 } from 'lucide-react';
 import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
 import { leisDaCategoriaCatalogo, type CategoriaCatalogo } from '@/data/leisCatalog';
 import { leiPath } from '@/lib/legislacaoSlugs';
+
+/** Normaliza para busca: sem acento, minuscula e sem pontuacao, para 11.343 casar com 11343. */
+const normalizarBusca = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+const leiCasaBusca = (lei: { nome: string; sigla: string; descricao: string; tags?: string[] }, busca: string) => {
+  const termos = normalizarBusca(busca).split(' ').filter(Boolean);
+  if (termos.length === 0) return true;
+  const alvo = normalizarBusca([lei.nome, lei.sigla, lei.descricao, ...(lei.tags ?? [])].join(' '));
+  const alvoCompacto = alvo.replace(/ /g, '');
+  return termos.every((termo) => alvo.includes(termo) || alvoCompacto.includes(termo));
+};
+
+/** Barra de pesquisa so nas categorias com muita lei, para nao ocupar espaco nas pequenas. */
+const LIMIAR_BUSCA_CATEGORIA = 8;
 
 const HomeExplorarCatalogo = () => {
   const navigate = useNavigate();
   const [catalogoPage, setCatalogoPage] = useState<0 | 1>(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [catSheet, setCatSheet] = useState<{ nome: string; tipo: string } | null>(null);
+  const [buscaCategoria, setBuscaCategoria] = useState('');
+  const buscaRef = useRef<HTMLInputElement>(null);
 
   const CAT_MAP: Record<string, CategoriaCatalogo> = {
     'Constituições': 'constituicoes',
@@ -52,10 +75,26 @@ const HomeExplorarCatalogo = () => {
     setCatSheet({ nome: c.nome, tipo: CAT_MAP[c.nome] ?? 'sumulas' });
   };
 
+  useEffect(() => {
+    setBuscaCategoria('');
+  }, [catSheet]);
+
   const leisDaCategoria = useMemo(() => {
     if (!catSheet || catSheet.tipo === 'sumulas') return [];
     return leisDaCategoriaCatalogo(catSheet.tipo as CategoriaCatalogo);
   }, [catSheet]);
+
+  const mostrarBusca = !!catSheet && catSheet.tipo !== 'sumulas' && leisDaCategoria.length > LIMIAR_BUSCA_CATEGORIA;
+  const leisVisiveis = useMemo(() => {
+    if (!mostrarBusca || !buscaCategoria.trim()) return leisDaCategoria;
+    const filtradas = leisDaCategoria.filter((lei) => leiCasaBusca(lei, buscaCategoria));
+    const termo = normalizarBusca(buscaCategoria);
+    // Sigla exata primeiro: LEP mostra a Lei de Execucao Penal no topo.
+    return [...filtradas].sort(
+      (a, b) => Number(normalizarBusca(b.sigla) === termo) - Number(normalizarBusca(a.sigla) === termo),
+    );
+  }, [mostrarBusca, leisDaCategoria, buscaCategoria]);
+  const buscando = mostrarBusca && buscaCategoria.trim().length > 0;
 
   // Bloqueia scroll do fundo e permite fechar com Escape enquanto o sheet estiver aberto
   useEffect(() => {
@@ -67,6 +106,10 @@ const HomeExplorarCatalogo = () => {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (buscaCategoria) {
+          setBuscaCategoria('');
+          return;
+        }
         setCatSheet(null);
         setSheetOpen(false);
       }
@@ -78,7 +121,7 @@ const HomeExplorarCatalogo = () => {
       document.body.style.touchAction = prevTouch;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [sheetOpen, catSheet]);
+  }, [sheetOpen, catSheet, buscaCategoria]);
 
   return (
     <section aria-labelledby="home-explorar-catalogo-heading" className="space-y-4">
@@ -194,8 +237,11 @@ const HomeExplorarCatalogo = () => {
                       <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
                       <span>{catSheet.nome}</span>
                       <span className="text-[11px] font-semibold normal-case tracking-normal text-white/45">
-                        {catSheet.tipo === 'sumulas' ? SUMULAS_ITEMS.length : leisDaCategoria.length}{' '}
-                        {catSheet.tipo === 'sumulas' ? 'acessos' : leisDaCategoria.length === 1 ? 'lei' : 'leis'}
+                        {catSheet.tipo === 'sumulas'
+                          ? `${SUMULAS_ITEMS.length} acessos`
+                          : buscando
+                            ? `${leisVisiveis.length} de ${leisDaCategoria.length} leis`
+                            : `${leisDaCategoria.length} ${leisDaCategoria.length === 1 ? 'lei' : 'leis'}`}
                       </span>
                     </h3>
                     <button
@@ -208,7 +254,40 @@ const HomeExplorarCatalogo = () => {
                     </button>
                   </div>
 
-                  <div className="overflow-y-auto overscroll-contain rounded-2xl bg-[#161618] border border-white/10 divide-y divide-white/10">
+                  {mostrarBusca && (
+                    <div className="relative mb-3 shrink-0">
+                      <Search className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" strokeWidth={1.8} />
+                      <input
+                        ref={buscaRef}
+                        type="search"
+                        inputMode="search"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        enterKeyHint="search"
+                        value={buscaCategoria}
+                        onChange={(e) => setBuscaCategoria(e.target.value)}
+                        placeholder={`Pesquisar em ${catSheet.nome}`}
+                        aria-label={`Pesquisar lei em ${catSheet.nome}`}
+                        className="w-full h-11 rounded-2xl bg-[#1C1C1E] border border-white/10 pl-10 pr-10 text-base text-white placeholder:text-white/40 outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/25 transition [&::-webkit-search-cancel-button]:hidden"
+                      />
+                      {buscaCategoria && (
+                        <button
+                          type="button"
+                          aria-label="Limpar pesquisa"
+                          onClick={() => {
+                            setBuscaCategoria('');
+                            buscaRef.current?.focus();
+                          }}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white/80 transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="overflow-y-auto overscroll-contain min-h-0 rounded-2xl bg-[#161618] border border-white/10 divide-y divide-white/10">
                     {catSheet.tipo === 'sumulas' &&
                       SUMULAS_ITEMS.map((item) => (
                         <button
@@ -228,7 +307,25 @@ const HomeExplorarCatalogo = () => {
                           <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
                         </button>
                       ))}
-                    {leisDaCategoria.map((lei, idx) => {
+                    {buscando && leisVisiveis.length === 0 && (
+                      <div className="px-5 py-8 text-center" role="status">
+                        <p className="font-card font-bold text-[14px] text-white">Nenhuma lei encontrada</p>
+                        <p className="font-body text-xs text-white/50 mt-1">
+                          Nada em {catSheet.nome} casa com a pesquisa. Tente o nome, a sigla ou o numero da lei.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBuscaCategoria('');
+                            buscaRef.current?.focus();
+                          }}
+                          className="mt-3 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-[13px] font-semibold text-white transition-colors cursor-pointer"
+                        >
+                          Limpar pesquisa
+                        </button>
+                      </div>
+                    )}
+                    {leisVisiveis.map((lei, idx) => {
                       const iconPool = [Landmark, Scale, Shield, BookOpen, Gavel, ScrollText, Users, FileText, GraduationCap, Coins, Briefcase];
                       const colorPool = ['#10B981', '#F43F5E', '#3B82F6', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16'];
                       const IconComp =
