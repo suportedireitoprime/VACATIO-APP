@@ -43,7 +43,7 @@ import brasaoImgAsset from '@/assets/brasao-republica.webp';
 const brasaoImg = brasaoImgAsset;
 import { useIsDesktop } from '@/hooks/use-desktop';
 import RadarLegislacaoContent, { prefetchRadarData } from '@/components/vademecum/RadarLegislacaoContent';
-import { getLeiColor, getLeiCover, shade } from '@/lib/leiTheme';
+import { getLeiColor, getLeiCover, getLeiCoverDesktop, shade } from '@/lib/leiTheme';
 import { pushRecente, getRecentes, registrarArtigoRecente, getArtigosRecentesDaLei } from '@/lib/leisRecentes';
 import { warmCoverCache } from '@/lib/coverLoader';
 
@@ -2828,12 +2828,13 @@ const CategoriaLegislacao = () => {
         {/* Painel hero estilo Home — corte diagonal amarelo + imagem da lei */}
         {!focusMode && (() => {
           const cover = getLeiCover(selectedLeiId, tipo);
+          const coverDesktop = getLeiCoverDesktop(selectedLeiId, tipo);
           const selectedLei = leis.find(l => l.id === selectedLeiId);
           const planaltoUrl = (selectedLei as any)?.url_planalto;
           const baseColor = getLeiColor(selectedLeiId, tipo);
           return (
             <div
-              className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 flex flex-col z-20 pt-[var(--sai-top,0px)] min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))]"
+              className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 flex flex-col z-20 pt-[var(--sai-top,0px)] min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[320px]"
               style={{
                 transform: 'translateZ(0)',
                 backgroundColor: '#050505',
@@ -2842,19 +2843,28 @@ const CategoriaLegislacao = () => {
               {/* Imagem de capa da lei (lado direito) — animação de entrada igual à da Biblioteca Jurídica */}
               <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
                 <AnimatePresence mode="wait">
-                  <motion.img
+                  <motion.div
                     key={`lei-cover-${selectedLeiId || tipo}`}
-                    src={cover}
-                    alt={`Capa — ${selectedLeiNome}`}
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
                     initial={{ opacity: 0, scale: 1.03 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 1.2, ease: 'easeOut' }}
-                    className="absolute inset-0 w-full h-full object-cover object-top select-none"
-                  />
+                    className="absolute inset-0"
+                  >
+                    <picture>
+                      {coverDesktop && (
+                        <source media="(min-width: 1024px)" srcSet={coverDesktop} />
+                      )}
+                      <img
+                        src={cover}
+                        alt={`Capa — ${selectedLeiNome}`}
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority="high"
+                        className="absolute inset-0 w-full h-full object-cover object-top lg:object-center select-none"
+                      />
+                    </picture>
+                  </motion.div>
                 </AnimatePresence>
               </div>
 

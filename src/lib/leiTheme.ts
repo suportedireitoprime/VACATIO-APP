@@ -1,7 +1,7 @@
 // Central theme (accent color + hero cover) per legislation.
 // Reused by CategoriaLegislacao header and ArtigoCard badge.
 
-import { COVERS, getR2CoverUrl } from './coverLoader';
+import { COVERS, getR2CoverUrl, getDesktopCoverAsset } from './coverLoader';
 
 const COLOR_MAP: Record<string, string> = {
   'cf88': '#059669',
@@ -390,6 +390,21 @@ const COVER_MAP: Record<string, string> = {
   eggm:                          COVERS.ed,
   emot:                          COVERS.default,
 };
+
+// Leis com capa panoramica propria de desktop. Comecou como teste no CPP,
+// escalar adicionando a chave aqui e o arquivo lei-cover-{chave}-desktop.webp.
+const DESKTOP_COVER_KEYS: Record<string, string> = {
+  cpp: 'cpp',
+  'codigo-processo-penal': 'cpp',
+  cpp_codigo_processo_penal: 'cpp',
+};
+
+export function getLeiCoverDesktop(id?: string | null, tipo?: string | null): string | null {
+  const key = (id || tipo || '').toLowerCase().trim();
+  const coverKey = DESKTOP_COVER_KEYS[key];
+  if (!coverKey) return null;
+  return getDesktopCoverAsset(coverKey);
+}
 
 export function getLeiCover(id?: string | null, tipo?: string | null): string {
   if (!id && !tipo) return COVERS.default;

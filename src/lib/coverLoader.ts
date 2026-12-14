@@ -44,6 +44,16 @@ const localCoversMap: Record<string, string> = (() => {
 /**
  * Retorna o asset local empacotado pelo Vite (offline) ou fallback para a CDN R2.
  */
+/**
+ * Variante panoramica de desktop, quando existe o arquivo
+ * lei-cover-{chave}-desktop.webp em src/assets. Retorna null quando nao
+ * existe, para o hero cair na capa normal. Teste inicial: so o CPP.
+ */
+export function getDesktopCoverAsset(key: string): string | null {
+  const clean = key.replace(/\.webp$/, '').replace(/^lei-cover-/, '');
+  return localCoversMap[`lei-cover-${clean}-desktop.webp`] || localCoversMap[`${clean}-desktop`] || null;
+}
+
 export function getCoverAsset(filenameOrKey: string): string {
   const clean = filenameOrKey.replace(/\.webp$/, '').replace(/^lei-cover-/, '');
   const local = localCoversMap[`lei-cover-${clean}.webp`] || localCoversMap[clean];
