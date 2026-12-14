@@ -1090,10 +1090,20 @@ const CategoriaLegislacao = () => {
 
 
 
-  // Show títulos for laws that have them (check if artigos have titulo filled)
+  // Agrupar por titulo, que na base unificada vem da epigrafe do artigo, so
+  // faz sentido quando a epigrafe cobre a lei, como no Codigo Penal, com
+  // epigrafe em mais de 80 por cento dos artigos. Poucas epigrafes soltas,
+  // como as 5 do CPC em 1073 artigos, nao podem capturar o agrupamento:
+  // nesse caso quem manda e a estrutura da lei, linhas PARTE, LIVRO, TITULO
+  // e CAPITULO, derivada no ramo estrutural abaixo. Sem linhas de capitulo
+  // estrutural, mantem o comportamento antigo de agrupar pelo titulo.
   const showTitulos = useMemo(() => {
     if (artigos.length === 0) return false;
-    return artigos.some(a => a.titulo && a.titulo.trim() !== '');
+    const numerados = artigos.filter(a => /^\d/.test((a.numero || '').trim()));
+    const comTitulo = numerados.filter(a => a.titulo && a.titulo.trim() !== '').length;
+    if (numerados.length === 0 || comTitulo === 0) return false;
+    const capitulosEstruturais = artigos.filter(a => /^\s*CAP[ÍI]TULO\b/i.test(a.numero || '')).length;
+    return comTitulo / numerados.length >= 0.5 || capitulosEstruturais === 0;
   }, [artigos]);
 
   // Build hierarchical groups: Título → Capítulo → Artigos
