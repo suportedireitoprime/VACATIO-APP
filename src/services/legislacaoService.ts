@@ -607,7 +607,18 @@ if (typeof window !== 'undefined') {
 
 
 // Prefetch tables by type for contextual priority
+// Economia de dados: sem prefetch remoto em Save-Data ou rede 2G.
+function prefetchRemotoPermitido(): boolean {
+  try {
+    const conn = (navigator as any)?.connection;
+    if (!conn) return true;
+    if (conn.saveData) return false;
+    return !/^(slow-)?2g$/i.test(String(conn.effectiveType || ''));
+  } catch { return true; }
+}
+
 export function prefetchByTipo(tipo: string, concurrency = 4): Promise<void> {
+  if (!prefetchRemotoPermitido()) return Promise.resolve();
   const tabelas = LEIS_CATALOG.filter(l => l.tipo === tipo && !artigosCache.has(l.tabela_nome));
   if (!tabelas.length) return Promise.resolve();
   let i = 0;
@@ -622,6 +633,7 @@ export function prefetchByTipo(tipo: string, concurrency = 4): Promise<void> {
 }
 
 export function prefetchAllArtigos(concurrency = 4, priorityOnly = false): Promise<void> {
+  if (!prefetchRemotoPermitido()) return Promise.resolve();
   if (priorityOnly && prefetchPromise) return prefetchPromise;
   if (!priorityOnly && _fullPrefetchPromise) return _fullPrefetchPromise;
 

@@ -34,7 +34,7 @@ const IndexMobile = () => {
       cancelIdleCallback?: (id: number) => void;
     };
     const runIdlePrefetch = () => {
-      prefetchAllArtigos(4);
+      prefetchAllArtigos(2, true);
       prefetchResenha();
       prefetchNoticias();
     };

@@ -47,9 +47,11 @@ export function prefetchHeroRoutesIdle(): void {
   if (idleScheduled || typeof window === "undefined") return;
   idleScheduled = true;
   const run = () => {
-    // Dispara todas em paralelo — o browser dedupe e o bundler
-    // já entrega em chunks separados, então cada uma carrega rapidamente.
-    for (const key of Object.keys(routePrefetch) as PrefetchKey[]) {
+    // Tempo ocioso só para as rotas principais da navegação. As demais
+    // carregam por intenção, hover, foco ou toque, via prefetchRoute,
+    // para não baixar dezenas de chunks de quem nunca abre essas telas.
+    const principais: PrefetchKey[] = ['categoriaLegislacao', 'biblioteca', 'noticias', 'praticar'];
+    for (const key of principais) {
       try { routePrefetch[key](); } catch { /* noop */ }
     }
   };

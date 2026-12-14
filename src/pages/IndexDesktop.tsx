@@ -144,7 +144,7 @@ const IndexDesktop = () => {
       ? (cb) => win.requestIdleCallback!(cb, { timeout: 1500 })
       : (cb) => window.setTimeout(cb, 300);
     const id = ric(() => {
-      prefetchAllArtigos(4);
+      prefetchAllArtigos(2, true);
       prefetchResenha();
       prefetchNoticias();
     });

@@ -4,7 +4,7 @@
  * e revalidação suave em background.
  */
 import { supabase } from '@/integrations/supabase/client';
-import { AUDIOAULAS_ACERVO_INICIAL, type AulaAudio } from '@/data/audioaulasAcervo';
+import type { AulaAudio } from '@/data/audioaulasAcervo';
 
 const ACERVO_CACHE_KEY = 'vacatio:audioaulas_acervo_v2';
 const TTL_MS = 12 * 60 * 60 * 1000; // 12h
@@ -28,9 +28,9 @@ export function getCachedAudioaulas(): AulaAudio[] {
     }
   } catch {}
 
-  // Fallback imediato do acervo bundled
-  memoryAcervo = (AUDIOAULAS_ACERVO_INICIAL as AulaAudio[]) || [];
-  return memoryAcervo;
+  // Sem cache local: o acervo embutido, cerca de 1 MB, só é baixado sob
+  // demanda no fallback de warmAudioaulasCache, fora do caminho inicial.
+  return [];
 }
 
 export function saveCachedAudioaulas(items: AulaAudio[]): void {
@@ -65,7 +65,15 @@ export async function warmAudioaulasCache(): Promise<AulaAudio[]> {
     } finally {
       revalidatePromise = null;
     }
-    return getCachedAudioaulas();
+    const cached = getCachedAudioaulas();
+    if (cached.length > 0) return cached;
+    try {
+      const mod = await import('@/data/audioaulasAcervo');
+      memoryAcervo = (mod.AUDIOAULAS_ACERVO_INICIAL as AulaAudio[]) || [];
+      return memoryAcervo;
+    } catch {
+      return [];
+    }
   })();
 
   return revalidatePromise;

@@ -731,7 +731,7 @@ const CategoriaLegislacao = () => {
   useEffect(() => {
     if (leis.length === 0) return;
     // Use the centralized parallel prefetch
-    prefetchAllArtigos(4);
+    prefetchAllArtigos(2, true);
     // Aquece o cache das capas (CDN → memória do browser) para abrir instantâneo
     warmCoverCache();
   }, [leis]);

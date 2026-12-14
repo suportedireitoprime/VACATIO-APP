@@ -5,7 +5,6 @@ import { telaAcesa } from '@/lib/nativo/telaAcordada';
 import { fonteDeAudio, estaBaixado } from '@/lib/nativo/audioOffline';
 import { notifyMediaPlay, subscribeMediaPlay } from '@/lib/mediaCoordinator';
 import { toast } from 'sonner';
-import { AUDIOAULAS_ACERVO_INICIAL } from '@/data/audioaulasAcervo';
 import { getCachedAudioaulas, warmAudioaulasCache } from '@/services/audioaulasWarmup';
 import { capaDaArea } from '@/lib/audioaulasHelper';
 import {
