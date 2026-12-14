@@ -617,10 +617,14 @@ const CategoriaLegislacao = () => {
 
   // Scroll-to-top visibility + sticky search bar + detecção de scroll para o botão voltar flutuante
   useEffect(() => {
+    let lastScrolled = false;
+    let lastShowTop = false;
     const handleScroll = () => {
       const y = window.scrollY;
-      setIsScrolled(y > 36);
-      setShowScrollTop(y > 320);
+      const scrolled = y > 36;
+      const showTop = y > 320;
+      if (scrolled !== lastScrolled) { lastScrolled = scrolled; setIsScrolled(scrolled); }
+      if (showTop !== lastShowTop) { lastShowTop = showTop; setShowScrollTop(showTop); }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
@@ -3200,7 +3204,8 @@ const CategoriaLegislacao = () => {
               transition={{ duration: 0.18 }}
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Voltar ao topo"
-              className="fixed bottom-[calc(1.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] right-[calc(1rem+var(--sai-right,0px))] z-40 w-12 h-12 rounded-full flex items-center justify-center bg-[#1C1C1E]/95 border border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-white active:scale-95 transition-transform"
+              title="Voltar ao topo"
+              className="fixed bottom-[calc(6rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:bottom-20 right-[calc(1rem+var(--sai-right,0px))] lg:right-6 z-40 w-12 h-12 rounded-full flex items-center justify-center bg-[#1C1C1E]/95 border border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-white active:scale-95 transition-transform"
             >
               <ArrowUp className="w-5 h-5" />
             </motion.button>

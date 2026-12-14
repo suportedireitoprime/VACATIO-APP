@@ -56,7 +56,6 @@ import { useIsDesktop } from "@/hooks/use-desktop";
 import { useLeituraStore } from "@/stores/useLeituraStore";
 import { useDesktopPaneStore } from "@/stores/useDesktopPaneStore";
 import DesktopSupportingPane from "@/components/desktop/DesktopSupportingPane";
-import DesktopStatusBar from "@/components/desktop/DesktopStatusBar";
 import brasaoImgAsset from '@/assets/brasao-republica.webp';
 const brasaoImg = brasaoImgAsset;
 import { Loader2 } from "lucide-react";
@@ -661,7 +660,6 @@ function AnimatedRoutes() {
       {!hideAppChrome && <DesktopSidebar />}
       {!hideAppChrome && <GlobalDesktopHeader />}
       <DesktopFileDropOverlay />
-      {!isChatJuridico && <DesktopStatusBar />}
       {!isChatJuridico && <DesktopSupportingPane />}
       <PersistentHome />
       <Suspense fallback={<LazyFallback />}>
