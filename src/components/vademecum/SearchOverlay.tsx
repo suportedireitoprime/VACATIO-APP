@@ -373,7 +373,10 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop sólido leve (zero backdrop-blur para 60/120 FPS garantido) */}
+          {/* Fundo bem desfocado e escuro para nao ler a tela de tras.
+              Blur forte no desktop, leve no mobile para nao custar FPS na
+              subida. So a opacidade anima, o raio do blur fica fixo.
+              z acima da barra lateral desktop, que e z-50. */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -381,7 +384,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
             transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={onClose}
             style={{ willChange: 'opacity' }}
-            className="fixed inset-0 z-[49] bg-black/75"
+            className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md lg:bg-black/70 lg:backdrop-blur-2xl lg:backdrop-saturate-150"
           />
 
           <motion.div
@@ -394,7 +397,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               backfaceVisibility: 'hidden',
               contain: 'layout style',
             }}
-            className="fixed z-50 inset-0 bg-[#050507] flex flex-col lg:flex-row lg:top-[8%] lg:bottom-auto lg:h-[84vh] lg:max-w-[1040px] lg:mx-auto lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl"
+            className="fixed z-[61] inset-0 bg-[#050507] flex flex-col lg:flex-row lg:top-[8%] lg:bottom-auto lg:h-[84vh] lg:max-w-[1040px] lg:mx-auto lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl"
           >
             <div className="flex-1 flex flex-col min-w-0 min-h-0">
             {/* Header com instrução + alternância Número | Palavra-chave à direita */}

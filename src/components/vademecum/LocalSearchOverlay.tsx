@@ -182,7 +182,7 @@ export const LocalSearchOverlay: React.FC<LocalSearchOverlayProps> = ({
             transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={onClose}
             style={{ willChange: 'opacity' }}
-            className="fixed inset-0 z-[99] bg-black/75"
+            className="fixed inset-0 z-[99] bg-black/80 backdrop-blur-md lg:bg-black/70 lg:backdrop-blur-2xl lg:backdrop-saturate-150"
           />
 
           <motion.div
