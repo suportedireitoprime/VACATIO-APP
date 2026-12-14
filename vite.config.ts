@@ -58,7 +58,6 @@ export default defineConfig(({ mode }) => ({
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
           if (id.includes("framer-motion")) return "motion";
-          if (id.includes("jspdf") || id.includes("react-pdf") || id.includes("pdfjs-dist")) return "pdf";
           if (id.includes("@tanstack/react-virtual")) return "virtual";
           if (id.includes("dexie")) return "dexie";
           if (id.includes("fuse.js")) return "search";
