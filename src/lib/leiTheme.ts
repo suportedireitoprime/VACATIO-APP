@@ -2,6 +2,10 @@
 // Reused by CategoriaLegislacao header and ArtigoCard badge.
 
 import { COVERS, getR2CoverUrl, getDesktopCoverAsset } from './coverLoader';
+import areaPenalDesktop from '@/assets/lei-area-penal-desktop.webp';
+import areaAdministrativoDesktop from '@/assets/lei-area-administrativo-desktop.webp';
+import areaDigitalDesktop from '@/assets/lei-area-digital-desktop.webp';
+import areaPrevidenciarioDesktop from '@/assets/lei-area-previdenciario-desktop.webp';
 
 const COLOR_MAP: Record<string, string> = {
   'cf88': '#059669',
@@ -404,6 +408,51 @@ export function getLeiCoverDesktop(id?: string | null, tipo?: string | null): st
   const coverKey = DESKTOP_COVER_KEYS[key];
   if (!coverKey) return null;
   return getDesktopCoverAsset(coverKey);
+}
+
+
+// Imagem do painel desktop da lei: capa propria tematica quando existe,
+// senao imagem da area da lei. Nenhuma lei cai em imagem generica errada.
+const AREA_PENAL = new Set(['lep','lmp','ld','loc','lat','lch','ltort','lca','lrac','llav','lcsf','lcp','lei-identificacao-criminal','lei-crimes-responsabilidade','lei-prisao-temporaria','lei-pacote-anticrime','lei-henry-borel','lei-escuta-protegida','lpt','ed']);
+const AREA_ADMINISTRATIVO = new Set(['l8112','lia','nll','lms','lacp','loman','lpaf','lrf','lai','lap','lomp','lcon','lppp','lotcu','ces','lei-adpf','lei-adi-adc','lei-defensoria','lei-governo-digital','lei-desapropriacao','lhd','lmi','lfl','line','lpp','lele']);
+const AREA_DIGITAL = new Set(['lgpd','mci','lit','lci','ctel']);
+const AREA_PREVIDENCIARIO = new Set(['lbps','lcss','lpc','loas']);
+const AREA_COVER: Record<string, string> = {
+  // eleitoral e politico
+  ce: COVERS.ce,
+  // tributario e fiscal
+  ctn: COVERS.ctn, 'lei-crimes-tributario': COVERS.ctn, 'lei-execucao-fiscal': COVERS.ctn, lrt: COVERS.ctn,
+  // ambiental
+  cflor: COVERS.cflor, 'lei-residuos-solidos': COVERS.cflor, 'lei-meio-ambiente': COVERS.cflor, 'lei-recursos-hidricos': COVERS.cagua,
+  // empresarial e economico
+  lf: COVERS.ccom, lsa: COVERS.ccom, lpi: COVERS.ccom, lda: COVERS.ccom, lcade: COVERS.ccom, lle: COVERS.eme, lmls: COVERS.eme, 'lei-superendividamento': COVERS.cdc,
+  // civil, familia e processo
+  li: COVERS.cc, lrp: COVERS.cc, lalp: COVERS.eca, lalim: COVERS.eca, lje: COVERS.cpc, 'lei-juizados-fazenda': COVERS.cpc, 'lei-juizados-federais': COVERS.cpc, 'lei-mediacao': COVERS.cc, la: COVERS.la, lindb: COVERS.cc,
+  // saude e social
+  lsus: COVERS.epc, lbio: COVERS.epc, ldb: COVERS.ej,
+  // trabalho
+  'lei-greve': COVERS.clt,
+  // urbano
+  lpsu: COVERS.ec,
+  // oab
+  reg_oab: COVERS.eoab, prov205: COVERS.eoab, prov188: COVERS.eoab, prov112: COVERS.eoab, prov144: COVERS.eoab, res02: COVERS.eoab, res01: COVERS.eoab,
+  // terceiro setor
+  'lei-oscip': COVERS.cc, 'lei-sinase': COVERS.eca,
+};
+
+export function getLeiDesktopImage(id?: string | null, tipo?: string | null): string {
+  const key = (id || '').toLowerCase().trim();
+  const own = COVER_MAP[key];
+  if (own && own !== COVERS.default) return own;
+  if (AREA_COVER[key]) return AREA_COVER[key];
+  if (AREA_PENAL.has(key)) return areaPenalDesktop;
+  if (AREA_DIGITAL.has(key)) return areaDigitalDesktop;
+  if (AREA_PREVIDENCIARIO.has(key) || tipo === 'previdenciario') return areaPrevidenciarioDesktop;
+  if (AREA_ADMINISTRATIVO.has(key)) return areaAdministrativoDesktop;
+  if (tipo === 'oab') return COVERS.eoab;
+  if (tipo === 'constituicao') return COVERS.cf88;
+  if (tipo === 'estatuto') return COVERS.default;
+  return areaAdministrativoDesktop;
 }
 
 export function getLeiCover(id?: string | null, tipo?: string | null): string {

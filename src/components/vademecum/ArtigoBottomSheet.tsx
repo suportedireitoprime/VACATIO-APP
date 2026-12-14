@@ -4566,7 +4566,7 @@ Separe cada julgado com:
 
       {/* Desktop: barra lateral única com todas as ações à direita */}
       {isDesktop && artigo && (activeTab ?? 'artigo') === 'artigo' && createPortal(
-        <div className="fixed right-8 top-1/2 -translate-y-1/2 z-[10000] flex flex-col gap-3">
+        <div className="fixed right-8 top-1/2 -translate-y-1/2 z-[10000] flex flex-col items-stretch gap-3">
           <button
             onClick={(e) => { handleNarrarButtonPress(e as any); }}
             className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md transition-all ${
@@ -4585,7 +4585,7 @@ Separe cada julgado com:
             ) : (
               <VolumeX className="w-5 h-5 shrink-0 text-zinc-500" />
             )}
-            <span className="font-display text-[13px] font-bold tracking-wider max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100 group-hover:ml-1">
+            <span className="font-display text-[13px] font-bold tracking-wider whitespace-nowrap">
               {narracaoPlaying ? 'Pausar' : effectiveNarracaoUrl ? 'Ouvir' : 'Sem áudio'}
             </span>
           </button>
@@ -4601,7 +4601,7 @@ Separe cada julgado com:
             title="Praticar"
           >
             <Target className="w-5 h-5 shrink-0" />
-            <span className="font-display text-[13px] font-bold tracking-wider max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100 group-hover:ml-1">Praticar</span>
+            <span className="font-display text-[13px] font-bold tracking-wider whitespace-nowrap">Praticar</span>
           </button>
           <button
             onClick={() => {
@@ -4615,7 +4615,7 @@ Separe cada julgado com:
             title="Anotações"
           >
             <StickyNote className="w-5 h-5 shrink-0" />
-            <span className="font-display text-[13px] font-bold tracking-wider max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100 group-hover:ml-1">Anotações</span>
+            <span className="font-display text-[13px] font-bold tracking-wider whitespace-nowrap">Anotações</span>
           </button>
           <button
             onClick={() => {
@@ -4629,7 +4629,7 @@ Separe cada julgado com:
             title="Grifar"
           >
             <Feather className="w-5 h-5 shrink-0" />
-            <span className="font-display text-[13px] font-bold tracking-wider max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100 group-hover:ml-1">Grifar</span>
+            <span className="font-display text-[13px] font-bold tracking-wider whitespace-nowrap">Grifar</span>
           </button>
           <button
             onClick={() => setActiveActionMenu('funcoes')}
@@ -4637,7 +4637,7 @@ Separe cada julgado com:
             title="Mais Funções"
           >
             <LayoutGrid className="w-5 h-5 shrink-0" />
-            <span className="font-display text-[13px] font-bold tracking-wider max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100 group-hover:ml-1">Mais Funções</span>
+            <span className="font-display text-[13px] font-bold tracking-wider whitespace-nowrap">Mais Funções</span>
           </button>
         </div>,
         document.body

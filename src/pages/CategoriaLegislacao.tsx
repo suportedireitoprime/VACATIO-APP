@@ -40,11 +40,10 @@ import SearchOverlay from '@/components/vademecum/SearchOverlay';
 import NovidadeDetalheSheet from '@/components/vademecum/NovidadeDetalheSheet';
 import type { ArtigoLei } from '@/data/mockData';
 import brasaoImgAsset from '@/assets/brasao-republica.webp';
-import logoVacatioBundled from '@/assets/bundled/logo-vacatio-v2.webp';
 const brasaoImg = brasaoImgAsset;
 import { useIsDesktop } from '@/hooks/use-desktop';
 import RadarLegislacaoContent, { prefetchRadarData } from '@/components/vademecum/RadarLegislacaoContent';
-import { getLeiColor, getLeiCover, shade } from '@/lib/leiTheme';
+import { getLeiColor, getLeiCover, getLeiDesktopImage, shade } from '@/lib/leiTheme';
 import { pushRecente, getRecentes, registrarArtigoRecente, getArtigosRecentesDaLei } from '@/lib/leisRecentes';
 import { warmCoverCache } from '@/lib/coverLoader';
 
@@ -2875,11 +2874,12 @@ const CategoriaLegislacao = () => {
                 </AnimatePresence>
               </div>
 
-              {/* Desktop: faixa compacta vermelha estilo inicio, imagem leve a direita */}
+              {/* Desktop: faixa compacta na cor original da lei, imagem tematica a direita */}
               <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden lg:block" aria-hidden="true">
-                <img src={`${import.meta.env.BASE_URL}images/hero-pillars-desktop.jpg`} alt="" loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-top select-none opacity-90" />
-                <img src={cover} alt="" loading="lazy" decoding="async" className="absolute right-0 top-0 h-full w-[52%] object-cover object-center select-none opacity-25" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 45%)', maskImage: 'linear-gradient(90deg, transparent 0%, black 45%)' }} />
-                <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(64,6,18,0.97) 0%, rgba(92,9,26,0.92) 42%, rgba(74,5,18,0.62) 74%, rgba(28,4,10,0.72) 100%)' }} />
+                <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${shade(baseColor, -0.78)} 0%, ${shade(baseColor, -0.62)} 46%, ${shade(baseColor, -0.45)} 100%)` }} />
+                <img src={getLeiDesktopImage(selectedLeiId, tipo)} alt="" loading="eager" decoding="async" className="absolute right-0 top-0 h-full w-[64%] object-cover object-center select-none" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 38%)', maskImage: 'linear-gradient(90deg, transparent 0%, black 38%)' }} />
+                <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${shade(baseColor, -0.8)}F2 0%, ${shade(baseColor, -0.72)}CC 34%, ${shade(baseColor, -0.6)}4D 58%, transparent 82%)` }} />
+                <div className="absolute inset-x-0 bottom-0 h-1" style={{ background: baseColor }} />
               </div>
 
               {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
@@ -2924,17 +2924,14 @@ const CategoriaLegislacao = () => {
 
               </div>
 
-              {/* Desktop: selo, sigla ou nome correto e referencia, como a faixa do inicio */}
+              {/* Desktop: so a identificacao da lei, sem logo do aplicativo */}
               {(() => {
                 const sigla = ((selectedLei as any)?.sigla || '') as string;
                 const SIGLAS_CURTAS = ['CF/88','CPC','CPP','CP','CC','CLT','CDC','CTN','CTB','CPM','CPPM','CE','CBA','CCom','CMin','CAgua','ECA','EOAB','LGPD','LINDB','LRF','LDB','LOAS','LAI','LIA','MCI','ADPF'];
                 const mostrarSigla = SIGLAS_CURTAS.includes(sigla) || ((tipo === 'codigo' || tipo === 'constituicao') && /^[A-Z]{2,5}$/.test(sigla));
                 return (
-                  <div className="relative z-10 hidden lg:flex flex-1 items-center gap-5 w-full max-w-[1360px] mx-auto pl-24 pr-60 py-6">
-                    <div className="relative w-[74px] h-[74px] rounded-full border-2 border-white/90 bg-primary flex items-center justify-center overflow-hidden shadow-[0_10px_26px_rgba(0,0,0,0.55)] shrink-0">
-                      <img src={logoVacatioBundled} alt="Vade Mecum Vacatio" width={74} height={74} loading="eager" className="w-full h-full rounded-full object-cover scale-[1.08]" />
-                    </div>
-                    <div className="min-w-0">
+                  <div className="relative z-10 hidden lg:flex flex-1 items-center w-full max-w-[1360px] mx-auto pl-24 pr-60 py-6">
+                    <div className="min-w-0 max-w-[560px]">
                       {mostrarSigla ? (
                         <>
                           <h1 className="font-display text-white text-[40px] xl:text-[44px] font-black uppercase tracking-widest leading-none drop-shadow-sm">{sigla}</h1>
