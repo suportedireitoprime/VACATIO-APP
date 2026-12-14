@@ -398,7 +398,7 @@ const IndexDesktop = () => {
       </main>
 
       {/* Modais e Overlays Globais */}
-      <NotificationsSheet open={notifOpen} onOpenChange={setNotifOpen} />
+      <NotificationsSheet open={notifOpen} onClose={() => setNotifOpen(false)} />
 
       <Suspense fallback={null}>
         {searchOpen && (

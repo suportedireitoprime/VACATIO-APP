@@ -151,7 +151,7 @@ const DesktopTopHeader = ({ onSearchClick, onAssistenteClick }: Props) => {
         </div>
       </div>
 
-      <NotificationsSheet open={notifOpen} onOpenChange={setNotifOpen} />
+      <NotificationsSheet open={notifOpen} onClose={() => setNotifOpen(false)} />
     </div>
   );
 };

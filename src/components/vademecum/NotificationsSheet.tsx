@@ -111,7 +111,22 @@ async function saveReadState(userId: string | undefined | null, lastRead: number
     }, { onConflict: 'user_id' });
 }
 
-async function fetchTodayNotifications(): Promise<NotifItem[]> {
+let notifCache: { at: number; items: NotifItem[] } | null = null;
+let notifInFlight: Promise<NotifItem[]> | null = null;
+const NOTIF_CACHE_TTL_MS = 60_000;
+
+function fetchTodayNotifications(): Promise<NotifItem[]> {
+  if (notifCache && Date.now() - notifCache.at < NOTIF_CACHE_TTL_MS) {
+    return Promise.resolve(notifCache.items);
+  }
+  if (notifInFlight) return notifInFlight;
+  notifInFlight = fetchTodayNotificationsFresh()
+    .then((items) => { notifCache = { at: Date.now(), items }; return items; })
+    .finally(() => { notifInFlight = null; });
+  return notifInFlight;
+}
+
+async function fetchTodayNotificationsFresh(): Promise<NotifItem[]> {
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
   const since = startOfDay.toISOString();
@@ -271,8 +286,9 @@ export default function NotificationsSheet({ open, onClose }: Props) {
       if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; }
       setMounted(true);
       // próximo frame → aplica a classe de "entrado" (dispara transição)
-      const raf = requestAnimationFrame(() => setEntered(true));
-      return () => cancelAnimationFrame(raf);
+      let raf2 = 0;
+      const raf = requestAnimationFrame(() => { raf2 = requestAnimationFrame(() => setEntered(true)); });
+      return () => { cancelAnimationFrame(raf); cancelAnimationFrame(raf2); };
     }
     setEntered(false);
     closeTimer.current = window.setTimeout(() => setMounted(false), 260);
@@ -283,7 +299,19 @@ export default function NotificationsSheet({ open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    setLoading(true);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (items.length === 0) setLoading(true);
     Promise.all([fetchTodayNotifications(), loadReadState(user?.id)])
       .then(([nextItems, state]) => {
         setItems(nextItems);
@@ -337,18 +365,11 @@ export default function NotificationsSheet({ open, onClose }: Props) {
           transition: 'transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1)',
         }}
       >
-        <style>{`
-          @keyframes slideGrid {
-            0% { background-position: 0 0; }
-            100% { background-position: 32px 32px; }
-          }
-        `}</style>
         <div 
           className="absolute inset-0 pointer-events-none opacity-20 z-0" 
           style={{ 
             backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px)',
             backgroundSize: '32px 32px',
-            animation: 'slideGrid 15s linear infinite'
           }} 
         />
         <header className="relative z-10 border-b border-border/50 bg-gradient-to-b from-primary/10 via-background to-background">
@@ -415,11 +436,12 @@ export default function NotificationsSheet({ open, onClose }: Props) {
               <button
                 key={it.id}
                 onClick={() => openItem(it)}
-                className="w-full h-[124px] text-left rounded-2xl border p-3 flex gap-3 bg-secondary/50 border-border active:scale-[0.99] transition-transform animate-fade-in relative overflow-hidden"
+                style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 124px' }}
+                className="w-full h-[124px] text-left rounded-2xl border p-3 flex gap-3 bg-secondary/50 border-border active:scale-[0.99] transition-transform relative overflow-hidden"
               >
                 <div className={`w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center shrink-0 overflow-hidden`}>
                   {it.image ? (
-                    <img src={it.image} alt="" loading="lazy" className="w-full h-full object-cover" />
+                    <img src={it.image} alt="" loading="lazy" decoding="async" width={44} height={44} className="w-full h-full object-cover" />
                   ) : it.kind === 'diario' ? (
                     <img src={brasaoRepublica} alt="Brasão da República" loading="lazy" className="w-7 h-7 object-contain" />
                   ) : (
