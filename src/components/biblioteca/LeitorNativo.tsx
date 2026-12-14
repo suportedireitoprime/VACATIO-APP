@@ -365,6 +365,23 @@ const LeitorNativo = ({
           return;
         }
 
+        // Conteudo pre-processado publicado junto do site (piloto e lotes
+        // prioritarios enquanto a gravacao em massa no banco nao entra).
+        try {
+          const resp = await fetch(`/leitura-nativa/${livroTabela}-${livroId}.json`);
+          if (resp.ok) {
+            const pre = await resp.json();
+            if (pre?.conteudo_md && !cancelled) {
+              setStatus('pronto');
+              setConteudo(pre.conteudo_md);
+              setSumario(pre.sumario_json || []);
+              setCapitulos(pre.capitulos_json || []);
+              setTotalPaginas(pre.total_paginas ?? null);
+              return;
+            }
+          }
+        } catch { /* sem pre-processado estatico, segue para estado claro */ }
+
         // Livro ainda sem leitura nativa pronta: nao disparar OCR pesado
         // na frente do usuario. Mostra estado claro com caminho para o
         // PDF e botao manual de preparar.
