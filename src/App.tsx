@@ -246,7 +246,7 @@ const SuportePublico = lazy(() => import("./pages/SuportePublico.tsx"));
 const LembretesLocal = lazy(() => import("./pages/LembretesLocal.tsx"));
 const PreferenciasLembretes = lazy(() => import("./pages/PreferenciasLembretes.tsx"));
 const AssistenteApp = lazy(() => import("./pages/AssistenteApp.tsx"));
-import AssistenteHorus from "./pages/AssistenteHorus.tsx";
+const AssistenteHorus = lazy(() => import("./pages/AssistenteHorus.tsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {

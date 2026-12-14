@@ -40,16 +40,16 @@ import {
   Headphones,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import MentorOverlay from "./MentorOverlay";
+const MentorOverlay = lazy(() => import("./MentorOverlay"));
 // PessoalSheet removido — Meu Espaço agora é rota dedicada (/meu-espaco).
-import AssistenteOverlay from "./AssistenteOverlay";
+const AssistenteOverlay = lazy(() => import("./AssistenteOverlay"));
 
 import { motion, AnimatePresence } from "framer-motion";
 import { haptic } from "@/lib/nativeHaptics";
 
-import DicionarioJuridico from "@/components/ferramentas/DicionarioJuridico";
+const DicionarioJuridico = lazy(() => import("@/components/ferramentas/DicionarioJuridico"));
 const SideMenu = lazy(() => import("./SideMenu"));
-import SearchOverlay from "./SearchOverlay";
+const SearchOverlay = lazy(() => import("./SearchOverlay"));
 import { pushRecente } from "@/lib/leisRecentes";
 import { startAppMetrics } from "@/lib/appMetrics";
 import { usePrefetchProfileSummary } from "@/hooks/useProfileSummary";
@@ -69,7 +69,7 @@ import {
   CAT_OUTRAS,
   useFavoritasLeis,
 } from "./AtalhosCarousel";
-import JurisprudenciaSheet from "./JurisprudenciaSheet";
+const JurisprudenciaSheet = lazy(() => import("./JurisprudenciaSheet"));
 import { leiPath } from "@/lib/legislacaoSlugs";
 import { LEIS_CATALOG } from "@/data/leisCatalog";
 import vacatioLogoAsset from "@/assets/logo-vacatio-v2.png.asset.json";
@@ -129,6 +129,16 @@ interface BottomNavProps {
   forceVisible?: boolean;
 }
 
+// Overlays pesados (busca, chat com PDF e markdown, mentor, dicionario e
+// jurisprudencia) so entram no bundle inicial se forem montados de cara.
+// Montar apenas depois da primeira abertura mantem a animacao de saida e
+// tira esse codigo do caminho inicial da home.
+function useEverOpened(open: boolean): boolean {
+  const [ever, setEver] = useState(false);
+  useEffect(() => { if (open) setEver(true); }, [open]);
+  return ever || open;
+}
+
 const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -147,6 +157,11 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
   >("chooser");
 
   const [jurisprudenciaOpen, setJurisprudenciaOpen] = useState(false);
+  const searchEver = useEverOpened(searchOpen);
+  const dicionarioEver = useEverOpened(dicionarioOpen);
+  const mentorEver = useEverOpened(mentorOpen);
+  const chatEver = useEverOpened(chatOpen);
+  const jurisprudenciaEver = useEverOpened(jurisprudenciaOpen);
   const [pickerTipo, setPickerTipo] = useState<string | null>(null);
   const { ids: favIds, toggle: toggleFav, isFav } = useFavoritasLeis();
 
@@ -1045,6 +1060,8 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
       </Suspense>
 
       {/* Search Overlay (80% bottom sheet) */}
+      {searchEver && (
+      <Suspense fallback={null}>
       <SearchOverlay
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
@@ -1066,28 +1083,44 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
           );
         }}
       />
+      </Suspense>
+      )}
 
       {/* Dicionário Jurídico */}
-      <DicionarioJuridico
-        open={dicionarioOpen}
-        onClose={() => setDicionarioOpen(false)}
-      />
+      {dicionarioEver && (
+        <Suspense fallback={null}>
+          <DicionarioJuridico
+            open={dicionarioOpen}
+            onClose={() => setDicionarioOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Mentor Jurídico */}
-      <MentorOverlay open={mentorOpen} onClose={() => setMentorOpen(false)} />
+      {mentorEver && (
+        <Suspense fallback={null}>
+          <MentorOverlay open={mentorOpen} onClose={() => setMentorOpen(false)} />
+        </Suspense>
+      )}
 
       {/* Pessoal — agora é rota dedicada em /meu-espaco */}
 
       {/* Chat Jurídico */}
-      <AssistenteOverlay open={chatOpen} onClose={() => setChatOpen(false)} />
+      {chatEver && (
+        <Suspense fallback={null}>
+          <AssistenteOverlay open={chatOpen} onClose={() => setChatOpen(false)} />
+        </Suspense>
+      )}
 
       {/* Jurisprudência bottom sheet */}
       <AnimatePresence>
-        {jurisprudenciaOpen && (
-          <JurisprudenciaSheet
-            open={jurisprudenciaOpen}
-            onClose={() => setJurisprudenciaOpen(false)}
-          />
+        {jurisprudenciaOpen && jurisprudenciaEver && (
+          <Suspense fallback={null}>
+            <JurisprudenciaSheet
+              open={jurisprudenciaOpen}
+              onClose={() => setJurisprudenciaOpen(false)}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 

@@ -22,21 +22,17 @@ export default defineConfig(({ mode }) => ({
     // O plugin gerava um segundo build + polyfills (~40–60 KB no bundle
     // inicial) que ninguém usava. Se algum dia precisar suportar navegador
     // antigo, reintroduza aqui.
-    // Emit precompressed .gz and .br artifacts alongside each JS/CSS/HTML/SVG.
-    // Static hosts (Netlify, Cloudflare Pages, Nginx) will serve these
-    // directly when the client sends Accept-Encoding: br/gzip, cutting
-    // transfer size ~70–85%. Skip in dev so HMR stays fast.
-    // Skip precompression for native (Capacitor) builds: the WebView reads files
-    // straight from the APK's assets folder with no Accept-Encoding negotiation,
-    // so shipping both `foo.js` and `foo.js.gz` only wastes space AND makes
-    // Android's Asset Merger fail with "Duplicate resources" (it strips .gz).
-    mode !== "development" && !process.env.SKIP_PRECOMPRESS && viteCompression({
+    // Pre-compressao desligada por padrao: Vercel e GitHub Pages ja comprimem
+    // na borda e ignoram os .gz/.br do dist. Gerar os dois, com brotli
+    // qualidade 11 sobre bundle de varios MB, so alongava build e deploy.
+    // Para host estatico que sirva arquivo pre-comprimido, use PRECOMPRESS=1.
+    process.env.PRECOMPRESS === "1" && mode !== "development" && viteCompression({
       algorithm: "gzip",
       ext: ".gz",
       threshold: 1024,
       deleteOriginFile: false,
     }),
-    mode !== "development" && !process.env.SKIP_PRECOMPRESS && viteCompression({
+    process.env.PRECOMPRESS === "1" && mode !== "development" && viteCompression({
       algorithm: "brotliCompress",
       ext: ".br",
       threshold: 1024,
@@ -51,6 +47,8 @@ export default defineConfig(({ mode }) => ({
     dedupe: ["react", "react-dom"],
   },
   build: {
+    // Nao gastar tempo comprimindo so para o relatorio de tamanhos.
+    reportCompressedSize: false,
     // Split heavy vendors so initial route doesn't ship them.
     rollupOptions: {
       output: {

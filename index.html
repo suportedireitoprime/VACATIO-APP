@@ -24,13 +24,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
     <link rel="manifest" href="/site.webmanifest">
 
-    <!-- Preconnects (projeto Supabase correto: tlpxubeagmxapkysgobk) -->
-    <link rel="preconnect" href="https://tlpxubeagmxapkysgobk.supabase.co" crossorigin>
-    <link rel="dns-prefetch" href="https://tlpxubeagmxapkysgobk.supabase.co">
-    <link rel="preconnect" href="https://www.camara.leg.br" crossorigin>
-    <link rel="dns-prefetch" href="https://www.camara.leg.br">
-    <link rel="preconnect" href="https://dadosabertos.camara.leg.br" crossorigin>
-    <link rel="dns-prefetch" href="https://dadosabertos.camara.leg.br">
+    <!-- Preconnect da API que o app realmente usa na abertura -->
+    <link rel="preconnect" href="https://api.vacatio.com.br" crossorigin>
 
     <!-- Google Fonts — non-blocking (preconnect + async stylesheet) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
@@ -79,18 +74,9 @@
       }
     </style>
 
-    <!-- Preload LCP hero image -->
-    <link rel="preload" as="image" href="/__l5e/assets-v1/4c94f969-9450-4c6c-821d-7c82c5e23416/hero-vademecum.webp" fetchpriority="high" />
-    <!-- Preload Themis hero cutout (Home LCP) -->
-    <link rel="preload" as="image" href="/__l5e/assets-v1/32858d74-92e9-41a5-ba33-43b073fafa89/themis-marble-cutout.webp" fetchpriority="high" />
-    <!-- Preload auth Themis backgrounds (instant login screen) -->
-    <link rel="preload" as="image" href="/__l5e/assets-v1/b9b519e1-8763-4f18-b315-270d282abf3a/themis-bg.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/__l5e/assets-v1/66c25456-3470-4c86-9015-85baada1f014/themis-auth-yellow.webp" fetchpriority="high" />
-    <!-- Preload logo (usado em Home, Auth, Landing, Onboarding) -->
-    <link rel="preload" as="image" href="/__l5e/assets-v1/4067f3c5-6837-42c2-bab5-977c31b6f9db/logo-vacatio-v2.png" fetchpriority="high" />
-    <link rel="preload" as="image" href="/__l5e/assets-v1/09b674aa-ed18-4b41-b4ed-caa85d38dfd4/auth-bg-left.webp" />
-    <link rel="preload" as="image" href="/__l5e/assets-v1/9c61445b-e55b-42d2-afeb-e6f3d6b89f01/auth-bg-right.webp" />
-
+    <!-- Sem preload de imagem aqui: os caminhos antigos retornavam 404 na Vercel e
+         disputavam rede com o JS. Logo e coruja sao pre-carregadas no main.tsx
+         com a URL com hash ja resolvida pelo Vite. -->
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     
