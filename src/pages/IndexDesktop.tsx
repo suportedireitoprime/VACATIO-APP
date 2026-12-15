@@ -241,7 +241,7 @@ const IndexDesktop = () => {
               <div className="mt-2.5 flex items-center gap-2.5">
                 <span className="w-[2px] h-5 bg-white/45 rounded-full shrink-0" />
                 <p className="font-serif italic text-white/85 text-[14px] leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)]">
-                  A força da lei na palma da sua mão — legislação seca, jurisprudência e estudo integrado.
+                  A força da lei na palma da sua mão. Legislação seca, jurisprudência e estudo integrado.
                 </p>
               </div>
             </div>
@@ -277,7 +277,7 @@ const IndexDesktop = () => {
         </div>
       </header>
 
-      {/* 2. BLOCO GRAFITE DE PESQUISA SPOTLIGHT (Sem vermelho — foco e contraste neutro igual ao app) */}
+      {/* 2. BLOCO GRAFITE DE PESQUISA SPOTLIGHT (Sem vermelho, foco e contraste neutro igual ao app) */}
       <div className="relative bg-[#141416] border-b border-white/[0.06] overflow-hidden">
         <HomeAmbientGlow variant="silver" active className="z-0" />
         <div className="relative z-10 max-w-[1360px] mx-auto px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -313,10 +313,10 @@ const IndexDesktop = () => {
 
       {/* 3. CONTEÚDO PRINCIPAL EM FUNDO ESCURO NEUTRO (#09090B) COM A PALETA MULTICOR DO APLICATIVO */}
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-8 py-8 space-y-9">
-        {/* Dia a Dia — 8 Leis com a paleta multicor original */}
+        {/* Dia a Dia, 8 Leis com a paleta multicor original */}
         <HomeMaisAcessadosGrid shouldAnimate={true} />
 
-        {/* Continuar de onde parou — Cards compactos com a cor individual de cada lei */}
+        {/* Continuar de onde parou, Cards compactos com a cor individual de cada lei */}
         {ultimasRecentes.length > 0 && (
           <section className="space-y-3.5">
             <div className="flex items-center justify-between px-1">
@@ -383,17 +383,17 @@ const IndexDesktop = () => {
 
         <hr className="border-white/[0.06]" />
 
-        {/* Explorar Catálogo — Todos os cards visíveis em grid no desktop */}
+        {/* Explorar Catálogo, Todos os cards visíveis em grid no desktop */}
         <HomeExplorarCatalogo />
 
         <hr className="border-white/[0.06]" />
 
-        {/* Em Alta — Carrossel oficial com capas reais e setas de navegação desktop */}
+        {/* Em Alta, Carrossel oficial com capas reais e setas de navegação desktop */}
         <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
 
         <hr className="border-white/[0.06]" />
 
-        {/* Áreas do Direito — Grid de 2/3 colunas com ícones finos coloridos */}
+        {/* Áreas do Direito, Grid de 2/3 colunas com ícones finos coloridos */}
         <HomeAreasDireitoSection />
       </main>
 
