@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Bell, CheckCheck, Scale, Newspaper, Video, BookOpen, ArrowRight, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import brasaoRepublica from '@/assets/brasao-republica.webp';
+import { useIsDesktop } from '@/hooks/use-desktop';
+import type { Noticia } from '@/services/noticiasService';
+
+const NoticiaViewerSheet = lazy(() => import('@/components/vademecum/NoticiaViewerSheet'));
 
 const LAST_READ_KEY = 'notifications_last_read_at';
 const OPENED_IDS_KEY = 'notifications_opened_ids';
@@ -18,6 +22,7 @@ export interface NotifItem {
   subtitle?: string;
   createdAt: string;
   to: string;
+  refId?: string;
   image?: string;
 }
 
@@ -186,6 +191,7 @@ async function fetchTodayNotificationsFresh(): Promise<NotifItem[]> {
       subtitle: r.resumo || r.fonte,
       createdAt: r.created_at,
       to: `/noticias?item=${encodeURIComponent(r.id)}`,
+      refId: String(r.id),
       image: r.imagem_url || undefined,
     });
   }
@@ -270,7 +276,9 @@ interface Props {
  */
 export default function NotificationsSheet({ open, onClose }: Props) {
   const navigate = useNavigate();
+  const isDesktop = useIsDesktop();
   const { user } = useAuth();
+  const [noticiaAberta, setNoticiaAberta] = useState<Noticia | null>(null);
   const [items, setItems] = useState<NotifItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [openedIds, setOpenedIds] = useState<Set<string>>(() => readOpenedIds());
@@ -299,7 +307,7 @@ export default function NotificationsSheet({ open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !noticiaAberta) onClose(); };
     document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -307,7 +315,7 @@ export default function NotificationsSheet({ open, onClose }: Props) {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, onClose]);
+  }, [open, onClose, noticiaAberta]);
 
   useEffect(() => {
     if (!open) return;
@@ -337,12 +345,25 @@ export default function NotificationsSheet({ open, onClose }: Props) {
     window.dispatchEvent(new Event('notifications-changed'));
   };
 
-  const openItem = (it: NotifItem) => {
+  const openItem = async (it: NotifItem) => {
     const merged = new Set(openedIds);
     merged.add(it.id);
     setOpenedIds(merged);
     saveReadState(user?.id, lastRead, merged).catch(() => undefined);
     window.dispatchEvent(new Event('notifications-changed'));
+    // No desktop a notícia abre em painel de baixo para cima sobre a tela
+    // atual, sem navegar para a rota /noticias, que é a página do mobile.
+    if (isDesktop && it.kind === 'noticia' && it.refId) {
+      const { data } = await supabase
+        .from('noticias_juridicas' as any)
+        .select('id,titulo,resumo,conteudo_md,imagem_url,categoria,link,data_publicacao,fonte')
+        .eq('id', it.refId)
+        .maybeSingle();
+      if (data) {
+        setNoticiaAberta(data as Noticia);
+        return;
+      }
+    }
     onClose();
     navigate(it.to);
   };
@@ -481,6 +502,11 @@ export default function NotificationsSheet({ open, onClose }: Props) {
           })}
         </div>
       </aside>
+      {noticiaAberta && (
+        <Suspense fallback={null}>
+          <NoticiaViewerSheet noticia={noticiaAberta} onClose={() => setNoticiaAberta(null)} />
+        </Suspense>
+      )}
     </>,
     document.body
   );

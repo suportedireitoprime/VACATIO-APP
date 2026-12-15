@@ -124,6 +124,13 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
     return () => { cancelled = true; };
   }, [noticia?.id]);
 
+  useEffect(() => {
+    if (!noticia) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [noticia, onClose]);
+
   // Trava scroll do fundo enquanto o painel estiver aberto
   useEffect(() => {
     if (!noticia) return;
@@ -155,7 +162,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-50 bg-black/85"
+            className="fixed inset-0 z-[1500] bg-black/85"
             onClick={onClose}
           />
           <motion.div
@@ -165,8 +172,8 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
             transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] }}
             className={
               isDesktop
-                ? 'fixed z-50 inset-x-0 mx-auto top-[4vh] bottom-[4vh] bg-card border border-border rounded-2xl flex flex-col w-[880px] max-w-[92vw] shadow-2xl overflow-hidden'
-                : 'fixed inset-x-0 bottom-0 z-50 h-[90dvh] bg-card rounded-t-3xl flex flex-col overflow-hidden shadow-2xl mx-auto max-w-3xl'
+                ? 'fixed z-[1501] inset-x-0 bottom-0 mx-auto max-h-[92dvh] bg-card border border-b-0 border-border rounded-t-3xl flex flex-col w-[880px] max-w-[92vw] shadow-2xl overflow-hidden'
+                : 'fixed inset-x-0 bottom-0 z-[1501] h-[90dvh] bg-card rounded-t-3xl flex flex-col overflow-hidden shadow-2xl mx-auto max-w-3xl'
             }
           >
             <div ref={scrollRef} className="flex-1 overflow-y-auto pb-8 relative">
@@ -376,7 +383,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.15 }}
-                  className="fixed inset-0 z-[60] bg-black/50"
+                  className="fixed inset-0 z-[1510] bg-black/50"
                   onClick={() => setComentariosOpen(false)}
                 />
                 <motion.div
@@ -386,8 +393,8 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                   transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] }}
                   className={
                     isDesktop
-                      ? 'fixed z-[60] bottom-0 left-0 right-0 mx-auto bg-card border border-border rounded-t-2xl flex flex-col w-[600px] max-h-[80vh] shadow-2xl'
-                      : 'fixed inset-x-0 bottom-0 z-[60] rounded-t-3xl bg-card border-t border-border flex flex-col max-h-[80vh]'
+                      ? 'fixed z-[1511] bottom-0 left-0 right-0 mx-auto bg-card border border-border rounded-t-2xl flex flex-col w-[600px] max-h-[80vh] shadow-2xl'
+                      : 'fixed inset-x-0 bottom-0 z-[1511] rounded-t-3xl bg-card border-t border-border flex flex-col max-h-[80vh]'
                   }
                 >
                   <div className="flex items-center justify-between px-5 pt-3 pb-2">
