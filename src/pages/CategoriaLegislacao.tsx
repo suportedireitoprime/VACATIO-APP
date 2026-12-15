@@ -2878,13 +2878,15 @@ const CategoriaLegislacao = () => {
                 </AnimatePresence>
               </div>
 
-              {/* Desktop: faixa compacta na cor original da lei, imagem tematica a direita */}
+              {/* Desktop: mesma linguagem do painel do inicio, imagem da lei ofuscada e integrada ao fundo na cor da lei */}
               <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden lg:block" aria-hidden="true">
-                <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${shade(baseColor, -0.78)} 0%, ${shade(baseColor, -0.62)} 46%, ${shade(baseColor, -0.45)} 100%)` }} />
-                <img src={getLeiDesktopImage(selectedLeiId, tipo)} alt="" loading="eager" decoding="async" className="absolute right-0 top-0 h-full w-[64%] object-cover object-center select-none" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 38%)', maskImage: 'linear-gradient(90deg, transparent 0%, black 38%)' }} />
-                <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${shade(baseColor, -0.8)}F2 0%, ${shade(baseColor, -0.72)}CC 34%, ${shade(baseColor, -0.6)}4D 58%, transparent 82%)` }} />
-                <div className="absolute inset-x-0 bottom-0 h-1" style={{ background: baseColor }} />
+                <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${shade(baseColor, -0.82)} 0%, ${shade(baseColor, -0.66)} 46%, ${shade(baseColor, -0.5)} 100%)` }} />
+                <img src={getLeiDesktopImage(selectedLeiId, tipo)} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center select-none opacity-60" style={{ filter: 'saturate(0.85) brightness(0.9)' }} />
+                <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${shade(baseColor, -0.82)}F5 0%, ${shade(baseColor, -0.72)}E0 38%, ${shade(baseColor, -0.58)}80 72%, ${shade(baseColor, -0.75)}A6 100%)` }} />
               </div>
+
+              {/* Desktop: brilho subindo de baixo para cima com icones de direito surgindo, mesma animacao do inicio na cor da lei */}
+              <HomeAmbientGlow accentColor={baseColor} active className="z-[5] hidden lg:block" />
 
               {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
               <div className="lg:hidden"><HeroAnimatedWave themeColor={baseColor} /></div>

@@ -279,7 +279,7 @@ const IndexDesktop = () => {
 
       {/* 2. BLOCO GRAFITE DE PESQUISA SPOTLIGHT (Sem vermelho — foco e contraste neutro igual ao app) */}
       <div className="relative bg-[#141416] border-b border-white/[0.06] overflow-hidden">
-        <HomeAmbientGlow variant="silver" active={false} className="z-0 opacity-60" />
+        <HomeAmbientGlow variant="silver" active className="z-0" />
         <div className="relative z-10 max-w-[1360px] mx-auto px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h2 className="font-body font-medium text-[16px] text-white/95 tracking-wide">

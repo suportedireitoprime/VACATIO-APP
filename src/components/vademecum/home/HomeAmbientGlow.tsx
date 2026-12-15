@@ -132,11 +132,14 @@ const HomeAmbientGlow = ({
     const warm = shadeHex(base, 0.74);
 
     const icons: readonly FloatingLegalIconConfig[] = [
-      { Icon: Scale, left: '11%', drift: '10px', delay: '0.1s', dur: '6.2s', size: 26, color: bright },
-      { Icon: Gavel, left: '31%', drift: '-12px', delay: '1.9s', dur: '6.8s', size: 24, color: warm },
-      { Icon: Landmark, left: '53%', drift: '8px', delay: '0.7s', dur: '6.4s', size: 26, color: soft },
-      { Icon: ScrollText, left: '72%', drift: '-10px', delay: '2.6s', dur: '7.0s', size: 24, color: warm },
-      { Icon: Scale, left: '88%', drift: '-8px', delay: '1.3s', dur: '6.5s', size: 22, color: soft },
+      { Icon: Scale, left: '8%', drift: '10px', delay: '0.1s', dur: '5.8s', size: 25, color: bright },
+      { Icon: Gavel, left: '20%', drift: '-12px', delay: '1.5s', dur: '6.2s', size: 23, color: warm },
+      { Icon: BookOpen, left: '33%', drift: '9px', delay: '2.9s', dur: '6.6s', size: 22, color: soft },
+      { Icon: Landmark, left: '46%', drift: '8px', delay: '0.6s', dur: '6.0s', size: 25, color: bright },
+      { Icon: Shield, left: '59%', drift: '-9px', delay: '2.1s', dur: '6.4s', size: 22, color: warm },
+      { Icon: ScrollText, left: '72%', drift: '-10px', delay: '1.1s', dur: '6.7s', size: 24, color: soft },
+      { Icon: Feather, left: '83%', drift: '10px', delay: '3.2s', dur: '6.1s', size: 21, color: warm },
+      { Icon: Scale, left: '93%', drift: '-8px', delay: '1.8s', dur: '6.3s', size: 22, color: bright },
     ];
 
     const embers: readonly EmberConfig[] = compact
