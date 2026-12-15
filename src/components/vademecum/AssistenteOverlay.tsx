@@ -9,7 +9,7 @@ import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { haptic } from '@/lib/nativeHaptics';
 import ReactMarkdown from 'react-markdown';
 import { supabase } from '@/integrations/supabase/client';
-import { generateOmniChat, generateOmniChatStream } from '@/lib/omniRouteClient';
+import { generateOmniChat, generateOmniChatStream, invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'sonner';
 import { pdf, Document, Page, Text as PdfText, StyleSheet } from '@react-pdf/renderer';
@@ -794,9 +794,7 @@ REGRAS DE ESTILO E FORMATO:
         : kind === 'questoes' ? 'questoes_conteudo'
         : kind === 'termos' ? 'termos_conteudo'
         : 'mapa_conteudo';
-      const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-        body: { mode, conteudo: msg.content },
-      });
+      const { data, error } = await invocarAssistenteJuridica({ mode, conteudo: msg.content }      });
       if (error) throw error;
       const parsed = JSON.parse(data?.reply || '{}');
       const title = kind === 'mapa' ? (parsed?.titulo || 'Mapa mental') : msg.content.slice(0, 60);

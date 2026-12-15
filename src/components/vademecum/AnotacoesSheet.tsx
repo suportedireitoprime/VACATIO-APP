@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Plus, Sparkles, Loader2, Trash2, Mic, Square, Play, Pause, FileText } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
@@ -261,9 +262,7 @@ const AnotacoesSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto, 
   const handleSugerir = async () => {
     setSugerindo(true); setSugestoes([]);
     try {
-      const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-        body: { mode: 'sugerir-anotacoes', artigoTexto, artigoNumero, leiNome: tabelaNome },
-      });
+      const { data, error } = await invocarAssistenteJuridica({ mode: 'sugerir-anotacoes', artigoTexto, artigoNumero, leiNome: tabelaNome }      });
       if (!error && data?.reply) {
         const lines = data.reply.split('\n')
           .map((l: string) => l.replace(/^\d+[.)]\s*/, '').replace(/^\*\*/, '').replace(/\*\*$/, '').replace(/^[-•]\s*/, '').trim())

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { pickAsset } from '@/lib/assetUrl';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download, Loader2, ImageIcon, ChevronLeft, ChevronRight, Image, Type } from 'lucide-react';
@@ -390,8 +391,7 @@ const GeradorPost = () => {
     try {
       const artigo = artigos.find(a => a.numero === selectedArtigo);
       const comImagens = formato === 'imagens';
-      const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-        body: {
+      const { data, error } = await invocarAssistenteJuridica({
           mode: 'carrossel_post',
           tabelaNome: selectedLei,
           artigoNumero: selectedArtigo,
@@ -399,8 +399,7 @@ const GeradorPost = () => {
           leiNome: lei?.nome || '',
           tipoConteudo,
           comImagens,
-        },
-      });
+              });
       if (error) throw error;
       const reply = data?.reply;
       if (!reply) throw new Error('Sem resposta');

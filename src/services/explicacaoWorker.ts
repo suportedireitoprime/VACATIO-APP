@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { getLeisCatalog, fetchArtigosPaginado } from '@/services/legislacaoService';
 
 const MODES = ['explicacao', 'exemplo', 'termos', 'sugerir_perguntas'] as const;
@@ -167,9 +168,7 @@ class ExplicacaoWorker {
               textoEnvio = parts.join('\n\n');
             }
 
-            const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-              body: { mode, artigoTexto: textoEnvio, artigoNumero: artigoNum, leiNome: lei.nome },
-            });
+            const { data, error } = await invocarAssistenteJuridica({ mode, artigoTexto: textoEnvio, artigoNumero: artigoNum, leiNome: lei.nome }            });
             if (error) throw error;
             const reply = data?.reply;
             if (!reply) throw new Error('Resposta vazia');

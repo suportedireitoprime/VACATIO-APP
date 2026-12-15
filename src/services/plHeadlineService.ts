@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 
 interface PLData {
   id: string | number;
@@ -47,16 +48,14 @@ export async function getOrGenerateHeadline(pl: PLData): Promise<string | null> 
   try {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-        body: {
+      const { data, error } = await invocarAssistenteJuridica({
           mode: 'headline',
           ementa: pl.ementa,
           plNumero: pl.numero,
           plAno: pl.ano,
           autorNome: pl.autorNome,
           urlInteiroTeor: pl.urlInteiroTeor,
-        },
-      });
+              });
 
       if (error || !data?.reply) continue;
 
@@ -91,16 +90,14 @@ export async function getOrGenerateAnalise(pl: PLData): Promise<string | null> {
 
   try {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
-    const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-      body: {
+    const { data, error } = await invocarAssistenteJuridica({
         mode: 'analise_pl',
         ementa: pl.ementa,
         plNumero: pl.numero,
         plAno: pl.ano,
         autorNome: pl.autorNome,
         urlInteiroTeor: pl.urlInteiroTeor,
-      },
-    });
+          });
 
     if (error || !data?.reply) return null;
 

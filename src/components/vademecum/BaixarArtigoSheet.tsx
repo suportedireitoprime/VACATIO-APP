@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, FileText, Image as ImageIcon, Loader2, Download, BookOpen, Sparkles } from 'lucide-react';
@@ -72,9 +73,7 @@ const BaixarArtigoSheet = ({ open, onClose, artigo, tabelaNome, leiLabel }: Prop
       if (cached?.conteudo) return cached.conteudo as string;
 
       // 2) gerar
-      const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-        body: { mode: tipo, artigoTexto: artigo.caput, artigoNumero: artigo.numero, leiNome: tabelaNome },
-      });
+      const { data, error } = await invocarAssistenteJuridica({ mode: tipo, artigoTexto: artigo.caput, artigoNumero: artigo.numero, leiNome: tabelaNome }      });
       if (error || !data?.reply) return undefined;
       // salva cache
       supabase

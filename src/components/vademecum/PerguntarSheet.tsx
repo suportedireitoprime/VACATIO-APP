@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Loader2, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -51,8 +52,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
           } catch { /* fall through */ }
         }
         // Fallback: generate via AI
-        supabase.functions.invoke('assistente-juridica', {
-          body: {
+        invocarAssistenteJuridica({
             mode: 'sugerir_perguntas',
             artigoTexto,
             artigoNumero,
@@ -106,8 +106,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
       const history = [...messages, userMsg].map(m => ({ role: m.role, content: m.content }));
       const { withOnlineGuard } = await import('@/lib/onlineGuard');
       const { data, error } = await withOnlineGuard(
-        () => supabase.functions.invoke('assistente-juridica', {
-          body: {
+        () => invocarAssistenteJuridica({
             mode: 'perguntar',
             artigoTexto,
             artigoNumero,

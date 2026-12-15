@@ -24,10 +24,10 @@ export const DEFAULT_OMNIROUTE_URL = 'http://147.224.236.150:20128/v1';
 export const DEFAULT_OMNIROUTE_MODEL = 'antigravity/gemini-3-flash';
 
 // Plano B de cota: provedor Gemini (Google AI Studio) cadastrado no
-// OmniRoute da VPS com o nome Vacatio Reserva e a chave colada la pelo
+// OmniRoute da VPS com o nome Gemini Reserva e a chave colada la pelo
 // Mason. O nome no painel e so identificacao, quem chama e este modelo.
 // A chave nunca vem para o cliente, a chamada segue pela funcao segura.
-export const OMNI_RESERVA_NOME = 'Vacatio Reserva';
+export const OMNI_RESERVA_NOME = 'Gemini Reserva';
 export const OMNI_MODELO_RESERVA = 'gemini/gemini-2.5-flash';
 
 function ehErroDeCota(detalhe: unknown): boolean {
@@ -65,13 +65,41 @@ async function invocarComReserva(url: string, messages: any[], model: string): P
     return await invocarOmniChat(url, messages, model);
   } catch (err: any) {
     if (!err?.quota || model === OMNI_MODELO_RESERVA) throw err;
-    console.warn('[OmniRoute] Cota do principal esgotada, tentando a reserva Vacatio Reserva');
+    console.warn('[OmniRoute] Cota do principal esgotada, tentando a reserva Gemini Reserva');
     try {
       return await invocarOmniChat(url, messages, OMNI_MODELO_RESERVA);
     } catch (errReserva: any) {
       console.error('[OmniRoute] Reserva tambem falhou:', errReserva);
       throw new Error(CHAT_ERRO_AMIGAVEL);
     }
+  }
+}
+
+// Caminho comum das chamadas de texto da funcao assistente-juridica
+// (anotacoes, perguntar, baixar artigo, videoaula, artefatos do chat,
+// explicacoes, headlines, gerador de post). Se a funcao devolver erro
+// de cota, a mesma tarefa e refeita na reserva Gemini Reserva pelo
+// OmniRoute, sem a pessoa ver o erro e sem duplicar a pergunta.
+export async function invocarAssistenteJuridica(body: Record<string, any>): Promise<{ data: any; error: any }> {
+  const primeira = await supabase.functions.invoke('assistente-juridica', { body });
+  const detalheErro = primeira.error?.message || primeira.data?.error || '';
+  const semResposta = !primeira.data?.reply && !primeira.data?.resposta && !primeira.data?.text;
+  if (!ehErroDeCota(detalheErro) && !(semResposta && ehErroDeCota(primeira.data))) {
+    return primeira as any;
+  }
+  console.warn('[IA] Cota esgotada na funcao, tentando a reserva Gemini Reserva');
+  try {
+    const config = getOmniRouteConfig();
+    const url = config.baseUrl.endsWith('/v1') ? `${config.baseUrl}/chat/completions` : `${config.baseUrl.replace(/\/$/, '')}/v1/chat/completions`;
+    const mensagens = Array.isArray(body.messages) && body.messages.length
+      ? body.messages
+      : [{ role: 'user', content: `Execute a tarefa de texto do Vacatio indicada pelos dados abaixo e responda somente com o resultado pedido, no mesmo formato esperado pela tarefa. Dados: ${JSON.stringify(body).slice(0, 12000)}` }];
+    const texto = await invocarOmniChat(url, mensagens, OMNI_MODELO_RESERVA);
+    if (!texto) throw new Error(CHAT_ERRO_AMIGAVEL);
+    return { data: { reply: texto, resposta: texto, text: texto, reserva: OMNI_RESERVA_NOME }, error: null };
+  } catch (err: any) {
+    console.error('[IA] Reserva Gemini Reserva tambem falhou:', err);
+    return { data: null, error: new Error(CHAT_ERRO_AMIGAVEL) };
   }
 }
 
@@ -217,7 +245,7 @@ export async function generateOmniChatStream(args: {
     return await generateOmniChatStreamOnce(args);
   } catch (err: any) {
     if (!err?.quota || args.modelOverride === OMNI_MODELO_RESERVA) throw err;
-    console.warn('[Chat] Cota do principal esgotada, tentando a reserva Vacatio Reserva');
+    console.warn('[Chat] Cota do principal esgotada, tentando a reserva Gemini Reserva');
     try {
       return await generateOmniChatStreamOnce({ ...args, modelOverride: OMNI_MODELO_RESERVA });
     } catch (errReserva: any) {

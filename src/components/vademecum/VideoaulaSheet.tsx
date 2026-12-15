@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Loader2, Play, RotateCcw, Check, X as XIcon, ChevronLeft, ChevronRight, MessageCircle, Download, Send, ThumbsUp, ThumbsDown, GraduationCap, Layers, Brain, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -443,16 +444,14 @@ const VideoaulaSheet = ({ open, onClose, video, tabelaNome, artigoNumero, artigo
     setChatInput('');
     setChatLoading(true);
     try {
-      const { data } = await supabase.functions.invoke('assistente-juridica', {
-        body: {
+      const { data } = await invocarAssistenteJuridica({
           messages: [
             { role: 'system', content: `Você é uma professora de Direito explicando o conteúdo de uma videoaula sobre o ${artigoNumero}. Seja didática e objetiva.\n\nResumo da aula:\n${(resumo || '').substring(0, 4000)}` },
             ...chatMessages.map(m => ({ role: m.role, content: m.content })),
             { role: 'user', content: msg.trim() },
           ],
           tabelaNome, artigoNumero,
-        },
-      });
+              });
       const reply = data?.resposta || data?.reply || 'Desculpe, não consegui responder.';
       setChatMessages(prev => [...prev, { role: 'assistant', content: reply }]);
     } catch (e) {
