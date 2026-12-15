@@ -12,6 +12,8 @@ interface BibliotecaCategoriaLivroCardProps {
   badge?: LivroBadgeInfo;
   index?: number;
   onPrefetch?: () => void;
+  /** Linha larga da lista do desktop, capa maior e título inteiro. */
+  expansivo?: boolean;
 }
 
 export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLivroCard({
@@ -21,6 +23,7 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
   badge,
   index = 0,
   onPrefetch,
+  expansivo = false,
 }: BibliotecaCategoriaLivroCardProps) {
   const capaUrl = useBibliotecaCapa(livro.capa, 300);
   const pct = badge?.progresso ? Math.round(badge.progresso * 100) : 0;
@@ -32,10 +35,12 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
       onPointerEnter={onPrefetch}
       onTouchStart={onPrefetch}
       aria-label={`Abrir livro ${livro.titulo}${livro.autor ? ` de ${livro.autor}` : ''}`}
-      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 124px' } as React.CSSProperties}
-      className="group flex items-stretch gap-3 p-2.5 rounded-2xl bg-card border border-border hover:border-primary/40 hover:bg-secondary/40 transition-colors text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 relative overflow-hidden active:scale-[0.99] transition-transform"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: expansivo ? 'auto 168px' : 'auto 124px' } as React.CSSProperties}
+      className={`group flex items-stretch rounded-2xl bg-card border border-border hover:border-primary/40 hover:bg-secondary/40 transition-colors text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 relative overflow-hidden active:scale-[0.99] transition-transform ${
+        expansivo ? 'gap-5 p-4' : 'gap-3 p-2.5'
+      }`}
     >
-      <div className="w-[72px] h-[100px] shrink-0 rounded-lg overflow-hidden bg-muted shadow-sm">
+      <div className={`${expansivo ? 'w-[100px] h-[140px] rounded-xl' : 'w-[72px] h-[100px] rounded-lg'} shrink-0 overflow-hidden bg-muted shadow-sm`}>
         <PrimeImage
           src={capaUrl}
           alt={`Capa do livro: ${livro.titulo}`}
@@ -48,12 +53,17 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
         />
       </div>
       <div className="flex-1 min-w-0 flex flex-col justify-center py-0.5">
-        <p className="text-[14px] sm:text-[15px] font-bold text-foreground line-clamp-2 leading-tight group-hover:text-primary transition-colors break-words">
+        <p className={`${expansivo ? 'text-[19px] line-clamp-3 leading-snug' : 'text-[14px] sm:text-[15px] line-clamp-2 leading-tight'} font-bold text-foreground group-hover:text-primary transition-colors break-words`}>
           {livro.titulo}
         </p>
         {livro.autor && (
-          <p className="mt-1 text-[11px] text-muted-foreground line-clamp-1">
+          <p className={`${expansivo ? 'mt-1.5 text-[13px]' : 'mt-1 text-[11px]'} text-muted-foreground line-clamp-1`}>
             {livro.autor}
+          </p>
+        )}
+        {expansivo && livro.sobre && (
+          <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground line-clamp-2 max-w-3xl">
+            {livro.sobre}
           </p>
         )}
 
@@ -76,7 +86,7 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
       </div>
 
       <div className="flex flex-col items-center justify-center pl-2 pr-1 shrink-0">
-         <span className="text-[11px] uppercase tracking-wide font-bold text-primary px-3 py-1.5 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors shrink-0">
+         <span className={`${expansivo ? 'text-[13px] px-6 py-2.5' : 'text-[11px] px-3 py-1.5'} uppercase tracking-wide font-bold text-primary rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors shrink-0`}>
             Ler
          </span>
       </div>

@@ -203,6 +203,7 @@ const BibliotecaCategoria = () => {
         descricaoLivros={concursoAtivo ? (areaConcursoAtiva ? `Livros de ${areaConcursoAtiva} para ${concursoAtivo.nome}.` : 'Escolha uma área da prova para ver os livros dela.') : undefined}
         concursoAreas={concursoAreas}
         areaConcursoAtiva={areaConcursoAtiva}
+        areaAtiva={areaAtiva}
         mostrarAreas={mostrarAreas}
         isLoading={isLoading}
         query={query}

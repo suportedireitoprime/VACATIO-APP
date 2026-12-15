@@ -653,13 +653,16 @@ function AnimatedRoutes() {
   // Dentro de uma lei no desktop, o menu padrao some e quem ocupa a
   // esquerda sao os capitulos da lei, igual ao padrao do Chat Juridico.
   const isLeiDetalhe = /^\/legislacao\/[^/]+\/[^/]+/.test(location.pathname);
-  const hideAppChrome = focusMode || isChatJuridico || isLeiDetalhe;
+  // Dentro de uma área da biblioteca no desktop, o menu normal some e quem
+  // ocupa a esquerda é a lateral das áreas, igual aos capítulos na lei.
+  const isBibliotecaArea = /^\/bibliotecas\/[^/]+\/[^/]+/.test(location.pathname);
+  const hideAppChrome = focusMode || isChatJuridico || isLeiDetalhe || isBibliotecaArea;
 
   return (
     // Sem transicao de padding: ao entrar numa lei, o recuo da lateral
     // animava por 300ms e relayoutava a pagina inteira da direita para
     // a esquerda, painel, capitulos e artigos repintando a cada quadro.
-    <div className={`overflow-x-clip min-h-dvh flex flex-col ${hideAppChrome ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen && !isChatJuridico && !isLeiDetalhe ? 'lg:pr-[320px]' : ''}`}>
+    <div className={`overflow-x-clip min-h-dvh flex flex-col ${hideAppChrome ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen && !isChatJuridico && !isLeiDetalhe && !isBibliotecaArea ? 'lg:pr-[320px]' : ''}`}>
       <NativeBootstrap />
       <PushNavListener />
       <DeepLinkBootstrap />
@@ -668,7 +671,7 @@ function AnimatedRoutes() {
       {!hideAppChrome && <DesktopSidebar />}
       {!hideAppChrome && <GlobalDesktopHeader />}
       <DesktopFileDropOverlay />
-      {!isChatJuridico && !isLeiDetalhe && <DesktopSupportingPane />}
+      {!isChatJuridico && !isLeiDetalhe && !isBibliotecaArea && <DesktopSupportingPane />}
       <PersistentHome />
       <Suspense fallback={<LazyFallback />}>
         <Routes>
