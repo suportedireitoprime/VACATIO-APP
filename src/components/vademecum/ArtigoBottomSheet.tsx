@@ -512,7 +512,7 @@ const ArtigoBottomSheet = ({
   const [premiumGateDesc, setPremiumGateDesc] = useState<string | undefined>(undefined);
   const [premiumGateFeature, setPremiumGateFeature] = useState<PremiumFeatureKey>('default');
   const [showHistoricoSheet, setShowHistoricoSheet] = useState(false);
-  const [showLembretesLocal, setShowLembretesLocal] = useState(false);
+  const [showLembretes, setShowLembretes] = useState(false);
   const [showBaixarSheet, setShowBaixarSheet] = useState(false);
   
   const [crossRefArtigo, setCrossRefArtigo] = useState<ArtigoLei | null>(null);
@@ -548,7 +548,7 @@ const ArtigoBottomSheet = ({
     setHoveredCrossRef(null);
   };
 
-  useEffect(() => { setShowLembretesLocal(false); }, [artigo?.numero, tabelaNome]);
+  useEffect(() => { setShowLembretes(false); }, [artigo?.numero, tabelaNome]);
   // Desktop: pílula flutuante Narrar/Grifar quando há seleção de texto no artigo
   useEffect(() => {
     if (!isDesktop || !artigo) { setSelectionPill(null); return; }
@@ -3676,7 +3676,7 @@ Separe cada julgado com:
                     { icon: Bell, label: 'Lembretes', desc: 'Avisar ao chegar em um local', color: '#F59E0B', onClick: () => {
                       setActiveActionMenu(null);
                       import('./LembretesArtigoSheet');
-                      strictGateFeature('lembretes', () => setShowLembretesLocal(true));
+                      strictGateFeature('lembretes', () => setShowLembretes(true));
                     } },
                     { icon: Download, label: 'Baixar artigo', desc: 'PDF ou imagem, lei seca ou comentado', color: '#0EA5E9', onClick: () => {
                       setActiveActionMenu(null);
@@ -4554,10 +4554,10 @@ Separe cada julgado com:
             artigoNumero={artigo.numero}
           />
         )}
-        {showLembretesLocal && (
+        {showLembretes && (
           <LembretesArtigoSheet
-            open={showLembretesLocal}
-            onClose={() => setShowLembretesLocal(false)}
+            open={showLembretes}
+            onClose={() => setShowLembretes(false)}
             artigoRef={`${tabelaNome || 'artigo'}::${artigo?.numero ?? 'x'}`}
             artigoTitulo={artigo ? `Art. ${artigo.numero}${tabelaNome ? ' — ' + tabelaNome : ''}` : 'Artigo'}
           />

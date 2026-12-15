@@ -59,8 +59,8 @@ export async function downloadPdf(
     await Filesystem.mkdir({ path: DIR, directory: Directory.Data, recursive: true });
   } catch { /* ok */ }
   try {
-    const { baixarRetomavel } = await import('@/lib/nativo/downloadRetomavel');
-    const uri = await baixarRetomavel({
+    const { baixarComAppAberto } = await import('@/lib/nativo/downloadAppAberto');
+    const uri = await baixarComAppAberto({
       id: `livro-${pdfFileName(url)}`,
       url,
       path: `${DIR}/${pdfFileName(url)}`,

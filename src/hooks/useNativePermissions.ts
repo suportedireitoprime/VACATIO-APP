@@ -128,14 +128,6 @@ export function useNativePermissions() {
         await installScreenshotGuard();
       } catch (e) { console.warn('screenshotGuard skipped', e); }
 
-      // 9. Watcher de geofence pra lembretes por local — inicia se houver sessão
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user) {
-          const { startGeofenceWatcher } = await import('@/lib/nativeGeofence');
-          startGeofenceWatcher(session.user.id);
-        }
-      } catch (e) { console.warn('geofence init skipped', e); }
     })();
 
     return () => {

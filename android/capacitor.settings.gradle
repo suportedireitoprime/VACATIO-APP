@@ -63,8 +63,6 @@ project(':capacitor-dialog').projectDir = new File('../node_modules/@capacitor/d
 include ':capacitor-filesystem'
 project(':capacitor-filesystem').projectDir = new File('../node_modules/@capacitor/filesystem/android')
 
-include ':capacitor-geolocation'
-project(':capacitor-geolocation').projectDir = new File('../node_modules/@capacitor/geolocation/android')
 
 include ':capacitor-haptics'
 project(':capacitor-haptics').projectDir = new File('../node_modules/@capacitor/haptics/android')
@@ -105,11 +103,7 @@ project(':capawesome-capacitor-file-picker').projectDir = new File('../node_modu
 include ':capawesome-capacitor-maps-launcher'
 project(':capawesome-capacitor-maps-launcher').projectDir = new File('../node_modules/@capawesome/capacitor-maps-launcher/android')
 
-include ':capgo-background-geolocation'
-project(':capgo-background-geolocation').projectDir = new File('../node_modules/@capgo/background-geolocation/android')
 
-include ':capgo-capacitor-downloader'
-project(':capgo-capacitor-downloader').projectDir = new File('../node_modules/@capgo/capacitor-downloader/android')
 
 include ':capgo-capacitor-social-login'
 project(':capgo-capacitor-social-login').projectDir = new File('../node_modules/@capgo/capacitor-social-login/android')

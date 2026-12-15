@@ -65,7 +65,6 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { RecordingProvider } from "@/contexts/RecordingContext";
 import { GravacaoFlutuante } from "@/components/GravacaoFlutuante";
-import { GeofencePresenceBanner } from "@/components/GeofencePresenceBanner";
 import { ReminderInAppBanner } from "@/components/ReminderInAppBanner";
 import HorusTakeoverNoticeDialog from "@/components/horus/HorusTakeoverNoticeDialog";
 
@@ -248,7 +247,6 @@ const Lembretes = lazy(() => import("./pages/Lembretes.tsx"));
 const MeusLembretes = lazy(() => import("./pages/MeusLembretes.tsx"));
 const Suporte = lazy(() => import("./pages/Suporte.tsx"));
 const SuportePublico = lazy(() => import("./pages/SuportePublico.tsx"));
-const LembretesLocal = lazy(() => import("./pages/LembretesLocal.tsx"));
 const PreferenciasLembretes = lazy(() => import("./pages/PreferenciasLembretes.tsx"));
 const AssistenteHorus = lazy(() => import("./pages/AssistenteHorus.tsx"));
 const ChatJuridico = lazy(() => import("./pages/ChatJuridico.tsx"));
@@ -738,7 +736,6 @@ function AnimatedRoutes() {
           <Route path="/ajustes/seguranca" element={<ProtectedRoute><PageTransition><Seguranca /></PageTransition></ProtectedRoute>} />
           <Route path="/ajustes/lembretes" element={<ProtectedRoute><PageTransition><Lembretes /></PageTransition></ProtectedRoute>} />
           <Route path="/meus-lembretes" element={<ProtectedRoute><PageTransition><MeusLembretes /></PageTransition></ProtectedRoute>} />
-          <Route path="/lembretes/local" element={<ProtectedRoute><PageTransition><LembretesLocal /></PageTransition></ProtectedRoute>} />
           <Route path="/lembretes/preferencias" element={<ProtectedRoute><PageTransition><PreferenciasLembretes /></PageTransition></ProtectedRoute>} />
           <Route path="/ajustes/excluir-conta" element={<ProtectedRoute><PageTransition><ExcluirConta /></PageTransition></ProtectedRoute>} />
           <Route path="/radar/deputados" element={<ProtectedRoute><PageTransition><RadarDeputados /></PageTransition></ProtectedRoute>} />
@@ -984,8 +981,6 @@ const App = () => (
               )}
               <OfflineStatusBadge />
               <OfflineWatcher />
-              
-              <GeofencePresenceBanner />
               <ReminderInAppBanner />
               <HorusTakeoverNoticeDialog />
               <AudioaulasPlayerProvider>
