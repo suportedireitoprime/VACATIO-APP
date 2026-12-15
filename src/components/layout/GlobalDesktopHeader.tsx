@@ -30,8 +30,9 @@ const GlobalDesktopHeader = () => {
   const location = useLocation();
 
   if (!isDesktop) return null;
-  if (EXCLUDED_EXACT.has(location.pathname)) return null;
-  if (EXCLUDED_PREFIXES.some((p) => location.pathname.startsWith(p))) return null;
+  const pathname = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
+  if (EXCLUDED_EXACT.has(pathname)) return null;
+  if (EXCLUDED_PREFIXES.some((p) => pathname.startsWith(p))) return null;
 
   return (
     <>

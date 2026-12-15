@@ -30,6 +30,7 @@ const Pilulas = () => {
   const [aberta, setAberta] = useState(false);
   const [telaArea, setTelaArea] = useState(false);
   const [tituloId, setTituloId] = useState('pg-i');
+  const [limiteArtigos, setLimiteArtigos] = useState(60);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [tocando, setTocando] = useState(false);
   const [tempo, setTempo] = useState(0);
@@ -39,7 +40,19 @@ const Pilulas = () => {
   const area = useMemo(() => PILULAS_AREAS.find((a) => a.id === areaId) ?? PILULAS_AREAS[0], [areaId]);
   const disponivel = area.artigos.find((a) => a.disponivel);
   const tituloAtual = area.titulos.find((t) => t.id === tituloId) ?? area.titulos[0];
-  const artigosTitulo = area.artigos.filter((a) => a.tituloId === tituloAtual.id);
+  const artigosTitulo = Array.from({ length: tituloAtual.fim - tituloAtual.inicio + 1 }, (_, i) => {
+    const numero = tituloAtual.inicio + i;
+    const existente = area.artigos.find((a) => a.tituloId === tituloAtual.id && Number(a.artigo.replace(/\D/g, '')) === numero);
+    return existente ?? {
+      id: `${area.id}-${tituloAtual.id}-${numero}`,
+      artigo: `Art. ${numero}º`,
+      titulo: 'Pílula em produção',
+      disponivel: false,
+      tituloId: tituloAtual.id,
+    };
+  });
+  const artigosVisiveis = artigosTitulo.slice(0, limiteArtigos);
+  const totalArtigosArea = area.titulos.reduce((total, titulo) => total + titulo.fim - titulo.inicio + 1, 0);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = velocidade;
@@ -103,9 +116,15 @@ const Pilulas = () => {
         <span className="pilulas-icone-subindo pointer-events-none absolute bottom-4 right-[22%] text-white/70 [animation-delay:1.8s]" aria-hidden="true"><BookOpen className="h-5 w-5" strokeWidth={1.2} /></span>
         <span className="pilulas-icone-subindo pointer-events-none absolute bottom-6 right-[12%] text-amber-200/70 [animation-delay:3.4s]" aria-hidden="true"><Gavel className="h-5 w-5" strokeWidth={1.2} /></span>
         <div className="relative z-10 flex flex-1 flex-col justify-center px-6 pb-10 pt-10 sm:px-8 lg:px-14 lg:pb-10">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
-            <Headphones className="h-4 w-4 text-amber-300" /> Só escutar
-          </span>
+          {telaArea ? (
+            <button type="button" onClick={() => setTelaArea(false)} className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 text-[13px] font-bold text-white">
+              <ArrowLeft className="h-4 w-4" /> Todas as áreas
+            </button>
+          ) : (
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
+              <Headphones className="h-4 w-4 text-amber-300" /> Só escutar
+            </span>
+          )}
           <h1 className="mt-4 font-serif text-[34px] font-bold italic leading-none text-white sm:text-[42px]">{telaArea ? area.nome : 'Pílulas'}</h1>
           <div className="mt-3 flex max-w-xl items-stretch gap-2.5">
             <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
@@ -155,22 +174,23 @@ const Pilulas = () => {
               const ativa = item.id === areaId;
               const Icone = AREA_ICONES[item.id] ?? Scale;
               const disponiveis = item.artigos.filter((a) => a.disponivel).length;
+              const totalArtigos = item.titulos.reduce((total, titulo) => total + titulo.fim - titulo.inicio + 1, 0);
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => { haptic.light(); setAreaId(item.id); setTituloId(item.titulos[0].id); setAberta(false); setTelaArea(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`group relative aspect-square overflow-hidden rounded-[24px] border p-4 text-left transition active:scale-[0.98] ${ativa ? 'border-white/70 ring-2 ring-violet-400/70' : 'border-white/10 hover:border-white/30'}`}
+                  onClick={() => { haptic.light(); setAreaId(item.id); setTituloId(item.titulos[0].id); setLimiteArtigos(60); setAberta(false); setTelaArea(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  className={`group relative flex aspect-square flex-col overflow-hidden rounded-[24px] border p-4 text-left transition active:scale-[0.98] ${ativa ? 'border-white/70 ring-2 ring-violet-400/70' : 'border-white/10 hover:border-white/30'}`}
                   style={{ background: `linear-gradient(145deg, ${item.cor} 0%, #17142A 78%)` }}
                 >
                   <span className="pilulas-icone-subindo pointer-events-none absolute bottom-16 right-4 z-0 text-white/60" aria-hidden="true"><Scale className="h-5 w-5" strokeWidth={1.1} /></span>
                   <span className="relative z-10 block bg-transparent text-white">
                     <Icone className="h-9 w-9 bg-transparent" strokeWidth={1.15} />
                   </span>
-                  <span className="absolute inset-x-4 bottom-4 z-10">
+                  <span className="relative z-10 mt-auto block pt-3">
                     <span className="block font-display text-[15px] font-black leading-tight text-white">{item.nome}</span>
                     <span className="mt-1 block truncate text-[12px] font-semibold text-white/70">{item.lei}</span>
-                    <span className="mt-2 inline-flex rounded-full bg-black/30 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-white/85">{disponiveis ? `${disponiveis} disponível` : 'Em breve'}</span>
+                    <span className="mt-2 inline-flex rounded-full bg-black/30 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-white/85">{disponiveis ? `${disponiveis} disponível` : `${totalArtigos} artigos`}</span>
                   </span>
                 </button>
               );
@@ -180,53 +200,42 @@ const Pilulas = () => {
 
         </>) : (
         <section aria-labelledby="pilulas-area-titulo">
-          <button type="button" onClick={() => setTelaArea(false)} className="mb-5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-white">
-            <ArrowLeft className="h-4 w-4" /> Todas as áreas
-          </button>
-
           <div className="flex flex-wrap items-end justify-between gap-2 px-1">
             <div>
               <h2 id="pilulas-area-titulo" className="font-display text-xl font-bold text-white">Pílulas de {area.nome}</h2>
               <p className="mt-1 text-sm text-white/55">Escolha um título para ver os artigos daquela faixa.</p>
             </div>
             <span className="text-xs font-semibold text-white/50">
-              {area.artigos.filter((a) => a.disponivel).length} disponível · {area.artigos.filter((a) => !a.disponivel).length} em breve
+              {area.artigos.filter((a) => a.disponivel).length} disponível · {totalArtigosArea - area.artigos.filter((a) => a.disponivel).length} em breve
             </span>
           </div>
 
           <nav className="mt-4 flex gap-2.5 overflow-x-auto pb-2 scrollbar-none" aria-label={`Títulos de ${area.lei}`}>
             {area.titulos.map((titulo) => {
               const ativo = titulo.id === tituloAtual.id;
-              const total = area.artigos.filter((a) => a.tituloId === titulo.id).length;
+              const total = titulo.fim - titulo.inicio + 1;
               return (
                 <button
                   key={titulo.id}
                   type="button"
                   aria-pressed={ativo}
-                  onClick={() => { haptic.light(); setTituloId(titulo.id); }}
-                  className={`min-h-[88px] w-[220px] shrink-0 rounded-2xl border p-3.5 text-left transition active:scale-[0.98] sm:w-[240px] ${ativo ? 'border-white/70 text-white shadow-lg' : 'border-white/10 bg-white/[0.035] text-white/70 hover:border-white/30'}`}
+                  onClick={() => { haptic.light(); setTituloId(titulo.id); setLimiteArtigos(60); }}
+                  className={`min-h-[68px] w-[176px] shrink-0 rounded-2xl border p-3 text-left transition active:scale-[0.98] sm:w-[196px] ${ativo ? 'border-white/70 text-white shadow-lg' : 'border-white/10 bg-white/[0.035] text-white/70 hover:border-white/30'}`}
                   style={ativo ? { background: `linear-gradient(145deg, ${area.cor} 0%, #17142A 82%)` } : undefined}
                 >
-                  {titulo.parte ? <span className="block text-[10.5px] font-bold uppercase tracking-[0.13em] opacity-70">{titulo.parte}</span> : null}
                   <span className="mt-0.5 block font-display text-[16px] font-black leading-tight">{titulo.rotulo}</span>
-                  <span className="mt-1 line-clamp-2 block min-h-[32px] text-[12.5px] font-semibold leading-snug opacity-80">{titulo.nome}</span>
-                  <span className="mt-2 flex items-center justify-between gap-2 text-[11.5px] font-bold opacity-75">
+                  <span className="mt-0.5 block truncate text-[12px] font-semibold leading-snug opacity-80">{titulo.nome}</span>
+                  <span className="mt-1.5 flex items-center justify-between gap-2 text-[11px] font-bold opacity-75">
                     <span>{titulo.faixa}</span>
-                    <span>{total ? `${total} ${total === 1 ? 'pílula' : 'pílulas'}` : 'Em breve'}</span>
+                    <span>{total} {total === 1 ? 'artigo' : 'artigos'}</span>
                   </span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.13em] text-white/45">{tituloAtual.parte ? `${tituloAtual.parte} · ` : ''}{tituloAtual.rotulo}</p>
-            <h3 className="mt-1 font-display text-[17px] font-black leading-tight text-white">{tituloAtual.nome}</h3>
-            <p className="mt-1 text-[13px] font-semibold text-white/55">{tituloAtual.faixa} · {artigosTitulo.length ? 'Escolha um artigo para ouvir e revisar na tabela Cornell.' : 'Pílulas deste título em produção.'}</p>
-          </div>
-
           <div className="mt-4 grid grid-cols-1 gap-3.5">
-            {artigosTitulo.length ? artigosTitulo.map((artigo) => (
+            {artigosVisiveis.map((artigo) => (
               <button
                 key={artigo.id}
                 type="button"
@@ -247,16 +256,13 @@ const Pilulas = () => {
                   <span className="rounded-full bg-white/[0.07] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white/55">Em breve</span>
                 )}
               </button>
-            )) : (
-              <div className="grid min-h-[132px] place-items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-6 text-center">
-                <div>
-                  <Clock3 className="mx-auto h-8 w-8 text-white/45" strokeWidth={1.3} />
-                  <p className="mt-3 font-display text-[16px] font-black text-white">Pílulas em produção</p>
-                  <p className="mt-1 text-[13px] font-medium text-white/55">{tituloAtual.rotulo}, {tituloAtual.faixa.toLowerCase()}.</p>
-                </div>
-              </div>
-            )}
+            ))}
           </div>
+          {limiteArtigos < artigosTitulo.length ? (
+            <button type="button" onClick={() => setLimiteArtigos((limite) => limite + 60)} className="mt-4 min-h-[48px] w-full rounded-2xl border border-white/15 bg-white/[0.05] px-4 text-sm font-bold text-white">
+              Mostrar mais artigos · {artigosVisiveis.length} de {artigosTitulo.length}
+            </button>
+          ) : null}
         </section>
         )}
       </main>
@@ -279,7 +285,7 @@ const Pilulas = () => {
                 </button>
               </div>
             <nav className="mb-4 flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:hidden" aria-label="Pílulas desta área">
-              {area.artigos.map((artigo) => (
+              {artigosVisiveis.map((artigo) => (
                 <button key={artigo.id} type="button" disabled={!artigo.disponivel} onClick={() => { if (audioRef.current) audioRef.current.currentTime = 0; void audioRef.current?.play().catch(() => setTocando(false)); }} className={`min-h-[44px] shrink-0 rounded-full border px-4 text-[13px] font-bold ${artigo.disponivel ? 'border-violet-400/60 bg-violet-600/20 text-white' : 'border-white/10 bg-white/[0.04] text-white/45'}`}>{artigo.artigo}{artigo.disponivel ? '' : ' · Em breve'}</button>
               ))}
             </nav>
@@ -416,7 +422,7 @@ const Pilulas = () => {
                 <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Nesta área</p>
                 <p className="px-2 pb-3 text-[13px] font-semibold text-white/60">{area.nome} · {area.lei}</p>
                 <div className="grid gap-2">
-                  {area.artigos.map((artigo) => (
+                  {artigosVisiveis.map((artigo) => (
                     <button key={artigo.id} type="button" disabled={!artigo.disponivel} onClick={() => { if (audioRef.current) audioRef.current.currentTime = 0; void audioRef.current?.play().catch(() => setTocando(false)); }} className={`flex min-h-[64px] items-center gap-3 rounded-2xl border p-3 text-left ${artigo.disponivel ? 'border-violet-400/50 bg-violet-600/15 text-white' : 'border-white/[0.08] bg-white/[0.03] text-white/50'}`}>
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.07]">{artigo.disponivel ? <Play className="ml-0.5 h-4 w-4 fill-white" /> : <Clock3 className="h-4 w-4" />}</span>
                       <span className="min-w-0">
