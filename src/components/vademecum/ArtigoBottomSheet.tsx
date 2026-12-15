@@ -3581,7 +3581,7 @@ Separe cada julgado com:
         </div>
 
         {/* Floating FABs — Font size */}
-        <div className={`absolute ${activeTab === 'artigo' ? 'bottom-32 sm:bottom-36' : 'bottom-6'} right-4 sm:right-5 z-[60] flex flex-col items-end gap-2`}>
+        <div className={`absolute ${activeTab === 'artigo' && !isDesktop ? 'bottom-28' : 'bottom-6'} right-4 sm:right-5 z-[60] flex flex-col items-end gap-2`}>
           <AnimatePresence>
             {showFontControls && (
               <motion.div
