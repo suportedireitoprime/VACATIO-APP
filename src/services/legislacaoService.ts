@@ -7,6 +7,7 @@ const supabaseKey = LEIS_SUPABASE_ANON_KEY;
 
 import { LEIS_CATALOG, getLeisPorTipo as _getLeisPorTipo } from '@/data/leisCatalog';
 import { splitArtigosEmbutidos } from '@/lib/artigosEmbutidos';
+import { isLeiRemovida, LEI_REMOVIDA_EQUIVALENTE } from '@/lib/leisRemovidas';
 
 export { LEIS_CATALOG };
 
@@ -36,6 +37,8 @@ const LEI_ALIASES: Record<string, string> = {
   'lei-juizados-especiais': 'lje',
   'lei-eleicoes': 'lele',
   'lei-partidos': 'lpp',
+  // Pregao revogado: link antigo cai na Nova Lei de Licitacoes.
+  'lei-pregao': LEI_REMOVIDA_EQUIVALENTE['lei-pregao'],
 };
 let _leiIndexPromise: Promise<Map<string, LeiRef>> | null = null;
 
@@ -91,6 +94,7 @@ async function getLegacyToVMIndex(forceRefresh = false): Promise<Map<string, Lei
       res.ok ? await res.json() : [];
     const byKey = new Map<string, LeiRef>();
     for (const r of rows) {
+      if (isLeiRemovida(r.slug)) continue;
       const ref = { id: r.id, slug: r.slug };
       byKey.set(normName(r.nome), ref);
       if (r.nome_curto) byKey.set(normName(r.nome_curto), ref);
@@ -112,6 +116,7 @@ async function getLegacyToVMIndex(forceRefresh = false): Promise<Map<string, Lei
 }
 
 async function resolveLeiRef(tabelaNome: string): Promise<LeiRef | undefined> {
+  if (isLeiRemovida(tabelaNome) && !LEI_REMOVIDA_EQUIVALENTE[tabelaNome]) return undefined;
   const alias = LEI_ALIASES[tabelaNome];
   if (alias) tabelaNome = alias;
   const idx = await getLegacyToVMIndex();
@@ -188,7 +193,7 @@ export async function getLeisPorTipo(tipo: string) {
       );
       if (!res.ok) return [];
       const rows: Array<{ id: string; slug: string; nome: string; nome_curto: string | null; planalto_url: string | null }> = await res.json();
-      return rows.map(r => {
+      return rows.filter(r => !isLeiRemovida(r.slug)).map(r => {
         if (r.planalto_url) DYNAMIC_PLANALTO_URLS.set(r.slug, r.planalto_url);
         return {
           id: r.id,

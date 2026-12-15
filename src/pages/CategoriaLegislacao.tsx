@@ -87,6 +87,7 @@ function faixaArtigosLabel(artigos: ArtigoLei[]): string {
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import { slugToTipo, tipoToSlug, leiToSlug, leiPath, findLeiBySlug, CATEGORIAS_FIXAS } from '@/lib/legislacaoSlugs';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
+import { isLeiRemovida } from '@/lib/leisRemovidas';
 import { parseStructuralHeading, formatCapituloDisplay } from '@/lib/capituloFormat';
 import { Navigate } from 'react-router-dom';
 import { track } from '@/lib/analyticsEvents';
@@ -153,6 +154,16 @@ const CategoriaLegislacao = () => {
   const tipo = rawTipo ? slugToTipo(rawTipo) : rawTipo;
   const navigate = useNavigate();
   const location = useLocation();
+  // Lei revogada retirada: link antigo nao abre texto morto.
+  // Pregao cai na Nova Lei de Licitacoes, as outras voltam para a lista.
+  useEffect(() => {
+    if (!leiSlugParam || !isLeiRemovida(leiSlugParam)) return;
+    if (leiSlugParam.toLowerCase() === 'lei-pregao') {
+      navigate('/legislacao/leis-especiais/nova-lei-de-licitacoes', { replace: true });
+    } else {
+      navigate('/legislacao/estatutos', { replace: true });
+    }
+  }, [leiSlugParam, navigate]);
   // Mobile/tablet não têm telas de lista intermediárias por categoria — as
   // categorias abrem por bottom-sheet a partir da home. Então o botão voltar
   // de qualquer lei (Constituição, Códigos, Estatutos, Leis Ordinárias, Lei

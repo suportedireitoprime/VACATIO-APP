@@ -12992,233 +12992,6 @@ const NOVIDADES_BY_SLUG: Record<string, ModItem[]> = {
       ]
     }
   ],
-  "estatuto-magisterio": [
-    {
-      "artigo": {
-        "id": "2a569e1f-9430-4085-8e8a-5b5ac7a0f3d1",
-        "numero": "Art. 16",
-        "caput": "Art. 16 — *(Revogado pela Lei nº 15.367, de 30/3/2026)*\n\nArts. 17 a 30. *(Revogados pela Lei nº 9.394, de 20/12/1996)*\n\n#### CAPÍTULO II — DO CORPO DOCENTE\n\nArts. 31 a 37. *(Revogados pela Lei nº 9.394, de 20/12/1996)*\n\n#### CAPÍTULO III — DO CORPO DISCENTE\n\nArts. 38 a 41. *( Revogados pela Lei nº 6.680, de 16/8/1979)*\n\n#### CAPÍTULO IV — DISPOSIÇÕES GERAIS\n\nArts. 42 a 51. *(Revogados pela Lei nº 9.394, de 20/12/1996)*\n\n#### CAPÍTULO V — DISPOSIÇÕES TRANSITÓRIAS\n\nArts. 52 a 59. *(Revogados pela Lei nº 9.394, de 20/12/1996)*\n\nBrasília, 28 de novembro de 1968; 147º da Independência e 80º da República.\n\nA. COSTA E SILVA\n\nTarso Dutra"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 15.367, de 30/3/2026",
-      "ano": 2026,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 15.367",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "589a4ff9-35ac-4c9e-868a-a8ffc73bb81c",
-        "numero": "Art. 1º",
-        "caput": "Art. 1º — *º (Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "4a7b8855-67c8-46cc-8f44-b28a6d93b8c0",
-        "numero": "Art. 2º",
-        "caput": "Art. 2º — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "b682b80f-7e9b-4399-91a3-f595d1e38985",
-        "numero": "Art. 3º",
-        "caput": "Art. 3º — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "f6d0f23d-260d-4d2a-a4c6-b8f83d66985a",
-        "numero": "Art. 4º",
-        "caput": "Art. 4º — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "5d2a81db-7710-49d7-9a78-93eac8da987d",
-        "numero": "Art. 5º",
-        "caput": "Art. 5º — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "9899a4ed-70db-4f2e-af08-cce6497b970d",
-        "numero": "Art. 6º",
-        "caput": "Art. 6º — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "0de3b920-fdc9-4fd7-a0d7-e70f9529ce94",
-        "numero": "Art. 8º",
-        "caput": "Art. 8º — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "463cd679-846a-41ca-8a2d-41e6f8a44ecf",
-        "numero": "Art. 9º",
-        "caput": "Art. 9º — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "869405ff-13d3-4115-9b97-3db5203dc529",
-        "numero": "Art. 10",
-        "caput": "Art. 10 — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "dbe1b4e6-d7de-45c8-a1f7-79814f8ae6ac",
-        "numero": "Art. 11",
-        "caput": "Art. 11 — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "e213f6e6-5da3-4a90-9c39-d235c6d504cd",
-        "numero": "Art. 12",
-        "caput": "Art. 12 — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "ae06a3ff-ea4f-4808-a542-5a597ece69b8",
-        "numero": "Art. 13",
-        "caput": "Art. 13 — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "0eb4ea14-1c72-4df0-bfed-d588d728f21f",
-        "numero": "Art. 14",
-        "caput": "Art. 14 — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    },
-    {
-      "artigo": {
-        "id": "3053a196-594c-4431-af79-39aa06d1fd29",
-        "numero": "Art. 15",
-        "caput": "Art. 15 — *(Revogado pela Lei nº 9.394, de 20/12/1996)*"
-      },
-      "tipo": "Revogado",
-      "referencia": "Revogado pela Lei nº 9.394, de 20/12/1996",
-      "ano": 1996,
-      "parteModificada": "Artigo inteiro",
-      "leiNome": "Lei nº 9.394",
-      "linhasModificadas": [
-        0
-      ]
-    }
-  ],
   "lpp": [
     {
       "artigo": {
@@ -20427,7 +20200,6 @@ const ID_TO_SLUG: Record<string, string> = {
   "eb6370e9-e37f-4f4a-868a-b9a3df95457c": "lei-abuso-autoridade",
   "2ca423c0-a373-435e-a210-f74afc3da0d0": "estatuto-desporto",
   "63b36ce4-631b-4adb-955d-ae967b138def": "lotcu",
-  "5e98fdb5-9bbd-4029-aba3-876cc66655d2": "estatuto-magisterio",
   "38539901-bdba-47c8-82ea-84605151c1dc": "lpp",
   "3fe03c1b-4928-438b-87f8-2cbad1fd5f32": "lc-loman",
   "42ec31fd-9175-46f9-9379-9ba4fe14a960": "estatuto-indio",
@@ -20451,7 +20223,6 @@ const ID_TO_SLUG: Record<string, string> = {
   "ab1ce1b0-d52f-4ed3-acd0-b8b86d82a2b2": "resolucao-02-2015-oab",
   "06c7e129-42ff-4fb1-b40a-bf6e88ac4de5": "resolucao-01-2011-oab",
   "057e56d9-8d54-4dd8-acc2-a184829296c9": "lei-crimes-transnacionais",
-  "56e89404-397c-4bda-a32b-7e157cb0f474": "lei-pregao",
   "2cce19f7-c5e7-4f2d-bd66-05b3f5d4e030": "lei-feminicidio",
   "2986d542-bf86-4c70-b30f-8e16684db5ab": "estatuto-oab",
   "4fe9039a-496a-4695-8042-c4ec010c9c4b": "lei-oscip",
@@ -20476,7 +20247,6 @@ const ID_TO_SLUG: Record<string, string> = {
   "3c8edfeb-ef82-4ef8-b651-b9c1b14e2b62": "declaracao-cartagena",
   "40be0c40-dde6-4139-8a4f-def57bb0afd0": "declaracao-universal-direitos-humanos",
   "9452fd99-fe26-4177-89e0-dd004449d0b3": "lei-tortura",
-  "9a4ffdad-51f0-4092-96bb-04e37bb9608f": "estatuto-seguranca-privada",
   "bd6622c7-be06-4471-b1b3-46a3deeebf2f": "constituicao-1937",
   "f266e935-a041-4943-8e3b-2eb624f46d2d": "lei-adi-adc",
   "c376439e-1ca8-4828-94ad-10a40a0faa4b": "cpi",

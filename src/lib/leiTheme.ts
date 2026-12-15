@@ -416,7 +416,6 @@ const COVER_MAP: Record<string, string> = {
   LACE_ANTICORRUPCAO:            COVERS.lace,
 
   // Fallbacks de estatutos com capa compartilhada aproximada
-  'estatuto-seguranca-privada':  COVERS.ed,
   'estatuto-policial':           COVERS.cp,
   eggm:                          COVERS.ed,
   emot:                          COVERS.default,
