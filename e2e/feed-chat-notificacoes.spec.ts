@@ -1,7 +1,7 @@
-import { test, expect, esperarTela } from './fixtures';
+import { test, expect, esperarTela, irPara } from './fixtures';
 
 test('Feed mostra datas e noticias, noticia abre de baixo para cima', async ({ page }) => {
-  await page.goto('/feed');
+  await irPara(page, '/feed');
   await esperarTela(page);
   await expect(page.locator('body')).toContainText(/Feed|Notícias/i);
   const noticia = page.locator('article, [class*="card" i]').filter({ hasText: /\w{20,}/ }).first();
@@ -14,7 +14,7 @@ test('Feed mostra datas e noticias, noticia abre de baixo para cima', async ({ p
 });
 
 test('Chat Juridico abre sem lateral do aplicativo no desktop', async ({ page }, testInfo) => {
-  await page.goto('/chat-juridico');
+  await irPara(page, '/chat-juridico');
   await esperarTela(page);
   await expect(page.locator('body')).toContainText(/Chat Jurídico|Nova conversa|Pergunte|Como posso ajudar/i);
   if (testInfo.project.name === 'desktop') {
@@ -24,7 +24,7 @@ test('Chat Juridico abre sem lateral do aplicativo no desktop', async ({ page },
 
 test('notificacoes abrem e fecham, noticia nao cai em rota mobile no desktop', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'sino do cabecalho desktop');
-  await page.goto('/');
+  await irPara(page, '/');
   await esperarTela(page);
   const sino = page.getByRole('button', { name: /notifica/i }).first();
   await expect(sino).toBeVisible();

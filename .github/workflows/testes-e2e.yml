@@ -8,7 +8,7 @@ on:
       base_url:
         description: 'Endereco para testar'
         required: false
-        default: 'https://vacatio.com.br'
+        default: 'https://suportedireitoprime.github.io/VACATIO-APP/'
   push:
     paths:
       - 'e2e/**'
@@ -18,7 +18,7 @@ on:
 jobs:
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,7 +31,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Rodar testes clicando no site
         env:
-          E2E_BASE_URL: ${{ inputs.base_url || 'https://vacatio.com.br' }}
+          E2E_BASE_URL: ${{ inputs.base_url || 'https://suportedireitoprime.github.io/VACATIO-APP/' }}
         run: npx playwright test
       - name: Guardar relatorio, prints e traces
         if: always()

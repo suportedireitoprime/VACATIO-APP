@@ -1,7 +1,7 @@
-import { test, expect, esperarTela } from './fixtures';
+import { test, expect, esperarTela, irPara } from './fixtures';
 
 test('Explorar Catalogo abre categoria de baixo para cima com busca', async ({ page }) => {
-  await page.goto('/');
+  await irPara(page, '/');
   await esperarTela(page);
   const explorar = page.getByText('Explorar Catálogo').filter({ visible: true }).first();
   await explorar.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
@@ -20,7 +20,7 @@ test('Explorar Catalogo abre categoria de baixo para cima com busca', async ({ p
 });
 
 test('biblioteca abre, livro abre painel e Ler agora mostra opcoes', async ({ page }) => {
-  await page.goto('/biblioteca');
+  await irPara(page, '/biblioteca');
   await esperarTela(page);
   await expect(page.locator('body')).toContainText(/Biblioteca|Áreas|Clássicos/i);
   // Entra numa colecao se houver card clicavel
@@ -46,7 +46,7 @@ test('biblioteca abre, livro abre painel e Ler agora mostra opcoes', async ({ pa
 });
 
 test('Ferramentas mostra as funcoes', async ({ page }) => {
-  await page.goto('/ferramentas');
+  await irPara(page, '/ferramentas');
   await esperarTela(page);
   await expect(page.locator('body')).toContainText(/Dicionário|Ferramentas/i);
   await expect(page.locator('body')).toContainText(/Audioaulas|Blog|Offline/i);
