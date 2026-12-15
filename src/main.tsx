@@ -52,12 +52,21 @@ const rootElement = document.getElementById("root")!;
 createRoot(rootElement).render(<App />);
 
 // OTA Capgo: confirma que o pacote atual abriu bem. Sem essa chamada o
-// plugin volta atrás sozinho para o pacote anterior. A atualização em si
-// segue desativada na configuração até existir backend próprio aprovado.
+// plugin volta atrás sozinho para o pacote anterior. Depois, em tempo
+// ocioso, pergunta ao backend próprio na VPS se há conteúdo web novo e
+// deixa baixado para a próxima abertura, sem mudar nada no meio do uso.
 if (Capacitor.isNativePlatform()) {
   void import("@capgo/capacitor-updater")
     .then(({ CapacitorUpdater }) => CapacitorUpdater.notifyAppReady())
     .catch(() => {});
+  const checkLater = () => {
+    void import("./lib/otaUpdate").then((m) => m.checkOtaUpdate()).catch(() => {});
+  };
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(checkLater, { timeout: 15000 });
+  } else {
+    window.setTimeout(checkLater, 8000);
+  }
 }
 if (typeof window !== "undefined") {
   (window as any).__REACT_MOUNTED__ = true;

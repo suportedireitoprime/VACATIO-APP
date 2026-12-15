@@ -78,9 +78,12 @@ const config: CapacitorConfig = {
     // Prefetch nativo em background desativado: o prefetch em foreground
     // continua ativo via idle callback.
 
-    // Atualização OTA Capgo instalada, porém desativada: sem backend
-    // próprio aprovado, nada é baixado nem aplicado. O notifyAppReady no
-    // boot mantém a volta atrás automática pronta para quando ligar.
+    // Atualização OTA Capgo em modo manual com backend próprio na VPS,
+    // aprovado pelo Mason em 2026-12-14. O modo automático fica desligado
+    // de propósito: quem consulta o manifesto, baixa com checksum e deixa
+    // pronto para a próxima abertura é src/lib/otaUpdate.ts. O
+    // notifyAppReady no boot mantém a volta atrás automática se o pacote
+    // novo não abrir bem.
     CapacitorUpdater: {
       autoUpdate: 'off',
     },
