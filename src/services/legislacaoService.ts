@@ -82,10 +82,49 @@ function cleanArticleText(value?: string | null): string {
   );
 }
 
+const LEI_INDEX_CACHE_KEY = 'leis_index_v1';
+
+function readPersistedLeiIndex(): Map<string, LeiRef> | null {
+  try {
+    const raw = localStorage.getItem(LEI_INDEX_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Array<[string, LeiRef]>;
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    return new Map(parsed);
+  } catch {
+    return null;
+  }
+}
+
 async function getLegacyToVMIndex(forceRefresh = false): Promise<Map<string, LeiRef>> {
   if (forceRefresh) _leiIndexPromise = null;
   if (_leiIndexPromise) return _leiIndexPromise;
-  _leiIndexPromise = (async () => {
+  // Índice guardado no aparelho: abrir lei não espera listar mil leis
+  // no Supabase antes de buscar os artigos. Atualiza por trás.
+  if (!forceRefresh) {
+    const persisted = readPersistedLeiIndex();
+    if (persisted && persisted.size > 0) {
+      _leiIndexPromise = Promise.resolve(persisted);
+      // Renova a cópia guardada sem trocar a promessa em uso.
+      refreshLeiIndexInBackground();
+      return _leiIndexPromise;
+    }
+  }
+  _leiIndexPromise = fetchLeiIndex();
+  return _leiIndexPromise;
+}
+
+let _leiIndexRefreshing = false;
+function refreshLeiIndexInBackground() {
+  if (_leiIndexRefreshing) return;
+  _leiIndexRefreshing = true;
+  fetchLeiIndex()
+    .then((map) => { if (map.size > 0) _leiIndexPromise = Promise.resolve(map); })
+    .catch(() => {})
+    .finally(() => { _leiIndexRefreshing = false; });
+}
+
+async function fetchLeiIndex(): Promise<Map<string, LeiRef>> {
     const res = await fetch(
       `${supabaseUrl}/rest/v1/vade_mecum_leis?select=id,slug,nome,nome_curto&limit=1000`,
       { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } }
@@ -110,9 +149,10 @@ async function getLegacyToVMIndex(forceRefresh = false): Promise<Map<string, Lei
         if (hit) { map.set(lei.tabela_nome, hit); break; }
       }
     }
+    try {
+      if (map.size > 0) localStorage.setItem(LEI_INDEX_CACHE_KEY, JSON.stringify(Array.from(map.entries())));
+    } catch { /* ignore */ }
     return map;
-  })();
-  return _leiIndexPromise;
 }
 
 async function resolveLeiRef(tabelaNome: string): Promise<LeiRef | undefined> {
@@ -367,7 +407,7 @@ export async function fetchArtigosInstant(tabelaNome: string, count = 10): Promi
       const rows = await fetchFromVadeMecum(ref.id, 0, count);
       if (rows.length > 0 && !isPartialArtigos(rows)) return rows;
       if (rows.length > 0) {
-        const bundled = await (ref.slug);
+        const bundled = await fetchBundledLeiFallback(ref.slug);
         if (bundled.length > rows.length) return bundled.slice(0, count);
         return rows;
       }

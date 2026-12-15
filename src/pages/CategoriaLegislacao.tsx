@@ -1000,7 +1000,13 @@ const CategoriaLegislacao = () => {
       setLoadingArtigos(false);
       // Revalida em background (sem bloquear UI).
       fetchArtigosPaginado(tabelaAtual, 0, 10000).then((fresh) => {
-        if (!cancelled && fresh.length > 0) {
+        // Só troca a lista se mudou de verdade. Trocar igual rerenderiza
+        // mil artigos e faz a abertura engasgar sem ganho nenhum.
+        const igual = fresh.length === cached.length
+          && String(fresh[0]?.id) === String(cached[0]?.id)
+          && String(fresh[fresh.length - 1]?.id) === String(cached[cached.length - 1]?.id)
+          && fresh[fresh.length - 1]?.caput === cached[cached.length - 1]?.caput;
+        if (!cancelled && fresh.length > 0 && !igual) {
           startTransition(() => setArtigos(fresh));
         }
       }).catch(() => {});

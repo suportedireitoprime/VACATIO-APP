@@ -64,16 +64,26 @@ function normalizeArtigos(rows: any[]): ArtigoLei[] {
     .filter((a) => a.caput.trim() !== ''));
 }
 
-/** Carrega artigos bundlados de uma lei (via slug). Retorna null se sem bundle. */
-export async function loadBundledLei(slug: string): Promise<ArtigoLei[] | null> {
-  try {
-    const res = await fetch(`/laws-bundle/${slug}.json`, { cache: 'force-cache' });
-    if (!res.ok) return null;
-    const raw = await res.json();
-    return normalizeArtigos(raw);
-  } catch {
-    return null;
-  }
+const _bundledLeiPromises = new Map<string, Promise<ArtigoLei[] | null>>();
+
+/** Carrega artigos bundlados de uma lei (via slug). Retorna null se sem bundle.
+ * Memorizado por slug: reabrir a mesma lei não relê nem reprocessa o JSON
+ * inteiro, que em lei grande passa de mil artigos. */
+export function loadBundledLei(slug: string): Promise<ArtigoLei[] | null> {
+  const hit = _bundledLeiPromises.get(slug);
+  if (hit) return hit;
+  const promise = (async () => {
+    try {
+      const res = await fetch(`/laws-bundle/${slug}.json`, { cache: 'force-cache' });
+      if (!res.ok) return null;
+      const raw = await res.json();
+      return normalizeArtigos(raw);
+    } catch {
+      return null;
+    }
+  })();
+  _bundledLeiPromises.set(slug, promise);
+  return promise;
 }
 
 /**
