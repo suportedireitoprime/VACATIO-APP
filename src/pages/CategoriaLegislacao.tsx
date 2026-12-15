@@ -619,30 +619,36 @@ const CategoriaLegislacao = () => {
   useEffect(() => {
     let lastScrolled = false;
     let lastShowTop = false;
+    let raf = 0;
     const handleScroll = () => {
-      const y = window.scrollY;
-      const scrolled = y > 36;
-      const showTop = y > 320;
-      if (scrolled !== lastScrolled) { lastScrolled = scrolled; setIsScrolled(scrolled); }
-      if (showTop !== lastShowTop) { lastShowTop = showTop; setShowScrollTop(showTop); }
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY || document.documentElement.scrollTop;
+        const scrolled = y > 36;
+        const showTop = y > 240;
+        if (scrolled !== lastScrolled) { lastScrolled = scrolled; setIsScrolled(scrolled); }
+        if (showTop !== lastShowTop) { lastShowTop = showTop; setShowScrollTop(showTop); }
+      });
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     handleScroll();
 
     const observer = new IntersectionObserver(
       ([entry]) => setStickySearch(!entry.isIntersecting),
-      { threshold: 0 }
+      { threshold: 0, rootMargin: '-72px 0px 0px 0px' }
     );
     const el = searchBarRef.current;
     if (el) observer.observe(el);
 
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('scroll', handleScroll, { capture: true });
       if (el) observer.unobserve(el);
     };
-  }, [selectedLeiId]);
-
-  
+  }, [selectedLeiId, loadingArtigos]);
 
   const toggleFavorito = (id: string) => {
     if (!isPremium) {
@@ -1865,7 +1871,7 @@ const CategoriaLegislacao = () => {
         <p className="shrink-0 px-4 pb-2 pt-3 text-[10px] font-body font-semibold text-muted-foreground uppercase tracking-wider">
           Capítulos ({totalCapitulos})
         </p>
-        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto scroll-smooth px-3 pb-3">
+        <div className="min-h-0 flex-1 overflow-y-auto scroll-smooth px-3 pb-3 [scrollbar-width:thin]">
         {capituloGroups.map((tGroup, ti) => (
           <div key={ti}>
             {showTitulos && (
@@ -1886,12 +1892,12 @@ const CategoriaLegislacao = () => {
                     if (isDesktop && !isExpanded && capGroup.artigos.length > 0) {
                       const el = document.getElementById(`artigo-${capGroup.artigos[0].id}`);
                       if (el) {
-                        const y = el.getBoundingClientRect().top + window.scrollY - 100;
+                        const y = el.getBoundingClientRect().top + window.scrollY - 96;
                         window.scrollTo({ top: y, behavior: 'smooth' });
                       }
                     }
                   }}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-body transition-colors border-b border-border/30 last:border-b-0 ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-body transition-colors border-b border-white/10 last:border-b-0 ${
                     isExpanded ? 'bg-primary/15 text-primary font-semibold' : 'text-foreground/70 hover:bg-secondary'
                   }`}
                 >
@@ -3007,7 +3013,7 @@ const CategoriaLegislacao = () => {
           {!focusMode && (
           <div className="space-y-4">
             {/* Bloco Cinza de Busca encaixado atrás do painel (com Recentes integrados) */}
-            <div className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-4 bg-[#141416] rounded-b-[2rem]">
+            <div ref={searchBarRef} className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-4 bg-[#141416] rounded-b-[2rem]">
               <HomeAmbientGlow variant="silver" className="z-0" />
               <button
                 type="button"
@@ -3117,48 +3123,28 @@ const CategoriaLegislacao = () => {
               </div>
             )}
 
-            {/* Sticky floating audio search */}
+            {/* Busca flutuante ao rolar, desktop e mobile, abre a pesquisa da lei */}
           <AnimatePresence>
-            {stickySearch && !focusMode && !isDesktop && (
+            {stickySearch && !focusMode && (
               <motion.div
-                initial={{ y: -60, opacity: 0 }}
+                initial={{ y: -56, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -60, opacity: 0 }}
-                transition={{ type: 'spring', damping: 24, stiffness: 300 }}
-                className="fixed top-0 left-0 right-0 z-[100] bg-[#1C1C1E]/95 backdrop-blur-md border-b border-white/10 px-4 py-3 shadow-2xl"
+                exit={{ y: -56, opacity: 0 }}
+                transition={{ type: 'spring', damping: 28, stiffness: 320, mass: 0.7 }}
+                className="fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none lg:pl-[calc(var(--desktop-sidebar-w,0px)+1.5rem)] lg:pr-6"
               >
-                <div className={`mx-auto ${isDesktop ? 'max-w-xl w-full' : 'w-full'}`}>
-                  <form className="relative min-w-0" onSubmit={(e) => { e.preventDefault(); handleSearch(); }}>
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
-                    <Input
-                      value={voiceSearch.listening ? (voiceSearch.partial || searchQuery) : searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Pesquisar..."
-                      inputMode="search"
-                      enterKeyHint="search"
-                      className="h-[46px] rounded-2xl bg-[#2C2C2E] border-transparent pl-10 pr-12 text-[14px] text-white placeholder:text-white/50 shadow-inner focus-visible:ring-1 focus-visible:ring-primary/50"
-                      autoFocus
-                    />
-                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                      {searchQuery && !voiceSearch.listening && (
-                        <button
-                          type="button"
-                          onClick={() => { setSearchQuery(''); handleSearch(''); }}
-                          className="w-8 h-8 rounded-full hover:bg-white/10 text-white/50 transition-colors flex items-center justify-center"
-                        >
-                          <XIcon className="w-4 h-4" />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => voiceSearch.toggle()}
-                        className={`w-[34px] h-[34px] rounded-full flex items-center justify-center ${voiceSearch.listening ? 'bg-red-500/20 text-red-500' : 'bg-primary/10 text-primary'}`}
-                      >
-                        {voiceSearch.listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-                      </button>
-                    </div>
-                  </form>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsLocalSearchOpen(true)}
+                  aria-label="Pesquisar artigo, inciso ou tema"
+                  className="pointer-events-auto mx-auto flex w-full max-w-xl items-center gap-3 rounded-full border border-white/15 bg-[#141416]/92 px-4 py-2.5 text-left shadow-[0_16px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-transform duration-200 hover:scale-[1.01] active:scale-[0.98] cursor-pointer will-change-transform"
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary shadow-sm">
+                    <Search className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} />
+                  </span>
+                  <span className="truncate font-body text-sm text-white/70">Pesquisar artigo, inciso ou tema...</span>
+                  <span className="ml-auto hidden shrink-0 rounded-md border border-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/45 lg:block">Ctrl+K</span>
+                </button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -3188,25 +3174,18 @@ const CategoriaLegislacao = () => {
           </motion.div>
         </div>
 
-        {/* Floating controls (Voltar ao topo ao scrollar fundo) */}
-        <AnimatePresence>
-          {showScrollTop && (
-            <motion.button
-              key="up-glass"
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 0.18 }}
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              aria-label="Voltar ao topo"
-              title="Voltar ao topo"
-              className="fixed bottom-[calc(6rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:bottom-20 right-[calc(1rem+var(--sai-right,0px))] lg:right-6 z-40 w-12 h-12 rounded-full flex items-center justify-center bg-[#1C1C1E]/95 border border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-white active:scale-95 transition-transform"
-            >
-              <ArrowUp className="w-5 h-5" />
-            </motion.button>
-          )}
-        </AnimatePresence>
-
+        {/* Voltar ao topo, sempre montado e animado por transform e opacidade */}
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Voltar ao topo"
+          title="Voltar ao topo"
+          aria-hidden={!showScrollTop}
+          tabIndex={showScrollTop ? 0 : -1}
+          className={`fixed bottom-[calc(6rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:bottom-20 right-[calc(1rem+var(--sai-right,0px))] lg:right-6 z-[90] grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-primary text-primary-foreground shadow-[0_12px_32px_rgba(0,0,0,0.55)] transition-[opacity,transform] duration-300 ease-out will-change-transform hover:scale-105 active:scale-95 ${showScrollTop ? 'translate-y-0 opacity-100 pointer-events-auto' : 'translate-y-3 opacity-0 pointer-events-none'}`}
+        >
+          <ArrowUp className="h-5 w-5" strokeWidth={2.4} />
+        </button>
 
         {isDesktop && (
           <div className="fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-all">
