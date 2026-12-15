@@ -16,6 +16,7 @@ export interface GrifoHighlight {
   tags?: string[];
   origem?: 'manual' | 'ia' | 'voz' | 'foto';
   corNome?: string;
+  cor?: string;
   categoria?: string;
   explicacao?: string;
   hierarquia?: string;

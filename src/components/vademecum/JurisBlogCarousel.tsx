@@ -104,7 +104,7 @@ export default function JurisBlogCarousel() {
                 className={`relative w-full h-[170px] overflow-hidden rounded-2xl transition-all duration-300 ${
                   isActive ? 'opacity-100 scale-100 shadow-lg' : 'opacity-60 scale-[0.94]'
                 }`}
-                style={c ? { background: c.bg } : undefined}
+                style={c ? { background: c.chip } : undefined}
               >
                 {post.imagem_url && (
                   <img

@@ -41,4 +41,12 @@ export const haptic = {
   success: () => run(({ Haptics, NotificationType }) => Haptics.notification({ type: NotificationType.Success })),
   warning: () => run(({ Haptics, NotificationType }) => Haptics.notification({ type: NotificationType.Warning })),
   error: () => run(({ Haptics, NotificationType }) => Haptics.notification({ type: NotificationType.Error })),
+  impactMedium: () => run(({ Haptics, ImpactStyle }) => Haptics.impact({ style: ImpactStyle.Medium })),
+  notificationSuccess: () => run(({ Haptics, NotificationType }) => Haptics.notification({ type: NotificationType.Success })),
+  notification: (type: 'success' | 'warning' | 'error') =>
+    run(({ Haptics, NotificationType }) =>
+      Haptics.notification({
+        type: type === 'success' ? NotificationType.Success : type === 'warning' ? NotificationType.Warning : NotificationType.Error,
+      }),
+    ),
 };

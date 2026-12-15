@@ -50,15 +50,15 @@ export async function warmAudioaulasCache(): Promise<AulaAudio[]> {
   revalidatePromise = (async () => {
     try {
       const { data, error } = await supabase
-        .from('audioaulas_acervo')
+        .from('audioaulas_acervo' as any)
         .select('id, area, tema, sequencia, titulo, descricao, url_audio')
         .order('area', { ascending: true })
         .order('sequencia', { ascending: true });
 
       if (error) throw error;
       if (data && data.length > 0) {
-        saveCachedAudioaulas(data as AulaAudio[]);
-        return data as AulaAudio[];
+        saveCachedAudioaulas(data as unknown as AulaAudio[]);
+        return data as unknown as AulaAudio[];
       }
     } catch (err) {
       console.warn('[audioaulasWarmup] Falha ao revalidar acervo remoto, mantendo cache:', err);

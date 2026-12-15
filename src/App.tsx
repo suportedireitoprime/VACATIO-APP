@@ -363,7 +363,7 @@ function ProtectedRoute({ children, requireOnboarding = true }: { children: Reac
         for (let i = 0; i < 3; i++) {
           const [{ data: prof, error: errProf }, { data: triagem, error: errTriagem }] = await Promise.all([
             supabase
-              .from('profiles')
+              .from('profiles' as any)
               .select('status_perfil, categoria_perfil, desktop_onboarding_done_at')
               .eq('id', user.id)
               .maybeSingle(),

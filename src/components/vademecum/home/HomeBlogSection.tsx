@@ -7,7 +7,7 @@ const MAX_HOME_BLOG_POSTS = 10;
 
 const HomeBlogSection = () => {
   const navigate = useNavigate();
-  const { posts: blogPosts, loading } = useBlogPostsCache();
+  const { posts: blogPosts, loaded } = useBlogPostsCache();
 
   const visiblePosts = useMemo(
     () => blogPosts.slice(0, MAX_HOME_BLOG_POSTS),
@@ -33,7 +33,7 @@ const HomeBlogSection = () => {
         </button>
       </div>
 
-      {loading && visiblePosts.length === 0 ? (
+      {!loaded && visiblePosts.length === 0 ? (
         <div className="space-y-2.5" aria-busy="true">
           {[0, 1, 2].map((i) => (
             <div
@@ -70,9 +70,9 @@ const HomeBlogSection = () => {
               </div>
 
               <div className="min-w-0 flex-1 space-y-1">
-                {post.categoria && (
+                {post.tema && (
                   <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-primary">
-                    {post.categoria}
+                    {post.tema.replace(/^[0-9]{2}\s*-\s*/, '')}
                   </span>
                 )}
                 <p className="font-card text-[13.5px] font-semibold text-white line-clamp-2 leading-snug">

@@ -8,6 +8,7 @@ export interface TrackPlayStat {
   titulo: string;
   leiNome: string;
   artigoNumero?: string;
+  leiSlug?: string;
   tipo: 'lei' | 'aula';
   totalSegundos: number;
   reproducoes: number;
@@ -23,6 +24,7 @@ export interface AudioStatsData {
   dataHoje: string; // YYYY-MM-DD
   tracksStats: Record<string, TrackPlayStat>;
   trilhasConcluidas: string[];
+  artigosOuvidosCount?: number;
 }
 
 const STORAGE_KEY = 'vacatio_audio_stats_v2';

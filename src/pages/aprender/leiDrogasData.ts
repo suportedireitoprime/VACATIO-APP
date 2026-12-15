@@ -424,26 +424,31 @@ export const LEI_DROGAS_AULA_01_SLIDES: AulaSlide[] = [
     perguntas: [
       {
         q: 'O crime de tráfico de drogas exige para sua consumação que o agente obtenha vantagem financeira ou lucro comprovado na operação.',
+        ops: ['Verdadeiro', 'Falso'],
         certa: 1, // Falso
         exp: 'Falso! O artigo 33 pune expressamente o fornecimento "ainda que gratuitamente". A ausência de lucro não desclassifica o tráfico.'
       },
       {
         q: 'A exclusão de uma substância do rol da Portaria 344/98 da Anvisa opera abolitio criminis retroativa em benefício do acusado.',
+        ops: ['Verdadeiro', 'Falso'],
         certa: 0, // Verdadeiro
         exp: 'Verdadeiro! Por ser norma penal em branco heterogênea, a alteração favorável da norma integradora retroage para extinguir a punibilidade.'
       },
       {
         q: 'O Tráfico Privilegiado (Art. 33, § 4º) é considerado crime hediondo segundo o Pacote Anticrime (Lei 13.964/2019).',
+        ops: ['Verdadeiro', 'Falso'],
         certa: 1, // Falso
         exp: 'Falso! O art. 112, § 5º da LEP, inserido pelo Pacote Anticrime, pacificou expressamente que o tráfico privilegiado NÃO é crime hediondo.'
       },
       {
         q: 'A competência para julgar a posse para consumo pessoal (Art. 28) é, em regra, da Justiça Estadual e do Juizado Especial Criminal.',
+        ops: ['Verdadeiro', 'Falso'],
         certa: 0, // Verdadeiro
         exp: 'Verdadeiro! O Artigo 28 não prevê pena de prisão e tramita no rito da Lei 9.099/1995, salvo atração pela Justiça Federal em caso de internacionalidade.'
       },
       {
         q: 'O agente que guarda e vende drogas no mesmo contexto fático responde por dois crimes de tráfico em concurso material de delitos.',
+        ops: ['Verdadeiro', 'Falso'],
         certa: 1, // Falso
         exp: 'Falso! O tipo é misto alternativo (crime de ação múltipla): praticar vários verbos sobre o mesmo objeto fático configura crime único.'
       }

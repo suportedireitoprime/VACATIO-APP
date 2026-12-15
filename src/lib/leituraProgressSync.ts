@@ -37,7 +37,7 @@ export async function pullLeituraProgress(force = false): Promise<void> {
     if (!uid) return;
 
     const { data, error } = await supabase
-      .from('biblioteca_leitura_progresso')
+      .from('biblioteca_leitura_progresso' as any)
       .select('*')
       .eq('user_id', uid)
       .order('updated_at', { ascending: false })
@@ -98,7 +98,7 @@ async function flush(livroTabela: string, livroId: string) {
     if (!uid) return;
     const local = readLocal(livroTabela, livroId) as any;
     if (!local || !local.updatedAt) return;
-    await supabase.from('biblioteca_leitura_progresso').upsert(
+    await supabase.from('biblioteca_leitura_progresso' as any).upsert(
       {
         user_id: uid,
         livro_tabela: livroTabela,

@@ -826,7 +826,7 @@ export default function Novidades() {
                 {selectedLeiCard.textoCompleto ? (
                   <Button
                     onClick={() => {
-                      const itemToOpen: LeiOrdinaria = {
+                      const itemToOpen = {
                         id: selectedLeiCard.id,
                         tipo_ato: selectedLeiCard.tipoAto,
                         numero_ato: selectedLeiCard.numeroAto,
@@ -838,7 +838,7 @@ export default function Novidades() {
                           selectedLeiCard.dataPublicacao,
                         texto_completo: selectedLeiCard.textoCompleto,
                         explicacao: selectedLeiCard.explicacao,
-                      };
+                      } as unknown as LeiOrdinaria;
                       setSelectedLeiCard(null);
                       setDetailItem(itemToOpen);
                     }}

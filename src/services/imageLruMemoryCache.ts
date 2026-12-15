@@ -29,7 +29,6 @@ class ImageLruMemoryCache {
   constructor() {
     // Mobile opera com teto mais restrito para proteção de VRAM (Item 54 do relatório)
     const isMobile = typeof window !== 'undefined' && (Capacitor.isNativePlatform() || window.innerWidth < 768);
-    // @ts-expect-error deviceMemory API experimental
     const deviceMem = typeof navigator !== 'undefined' ? (navigator as any).deviceMemory : undefined;
     // Em dispositivos modestos (ex: <= 4GB RAM no Android), limita a 40 slots para prevenir crash OOM
     if (deviceMem && deviceMem <= 4) {

@@ -153,7 +153,7 @@ const AdminAprenderLeisCriar = () => {
 
       // Busca contagem de aulas na tabela aprender_leis_aulas
       const { data: aulasData, error: errAulas } = await supabase
-        .from('aprender_leis_aulas')
+        .from('aprender_leis_aulas' as any)
         .select('lei_id');
 
       const mapaAulas: Record<string, number> = {};
@@ -223,7 +223,7 @@ const AdminAprenderLeisCriar = () => {
 
       // Busca aulas existentes desta lei
       const { data: aulasData, error: errAulas } = await supabase
-        .from('aprender_leis_aulas')
+        .from('aprender_leis_aulas' as any)
         .select('id, lei_id, artigo_numero, titulo_aula, objetivo, slides, modelo_ia, total_slides, updated_at')
         .eq('lei_id', lei.id);
 
@@ -356,7 +356,7 @@ Formato JSON estrito:
 
     // Salva na tabela aprender_leis_aulas
     const { error: errUpsert } = await supabase
-      .from('aprender_leis_aulas')
+      .from('aprender_leis_aulas' as any)
       .upsert({
         lei_id: artigo.lei_id,
         artigo_id: artigo.id,
@@ -540,7 +540,7 @@ Formato JSON estrito:
 
     try {
       const { error } = await supabase
-        .from('aprender_leis_aulas')
+        .from('aprender_leis_aulas' as any)
         .delete()
         .eq('lei_id', leiSelecionada.id)
         .eq('artigo_numero', artigo.numero);

@@ -321,7 +321,6 @@ export async function syncEssentialCoversOffline(urls: string[]): Promise<number
     // Concede tempo para o event loop e renderização da UI
     await new Promise<void>((resolve) => {
       if ('requestIdleCallback' in window) {
-        // @ts-expect-error requestIdleCallback compat
         window.requestIdleCallback(() => resolve(), { timeout: 150 });
       } else {
         setTimeout(resolve, 50);

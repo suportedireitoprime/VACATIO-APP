@@ -117,7 +117,7 @@ export default function ResumoJuridicoReaderSheet({ resumo, onClose, onFavoritoC
 
       if (!data) {
         const res = await supabase
-          .from("resumo_metodologias")
+          .from("resumo_metodologias" as any)
           .select("metodo, conteudo")
           .eq("resumo_id", resumoId);
         data = res.data;
@@ -202,7 +202,7 @@ export default function ResumoJuridicoReaderSheet({ resumo, onClose, onFavoritoC
     const raw = JSON.parse(cleanJson);
     
     // Salvar no banco (opcional, omitido aqui mas idealmente salvo para cache)
-    await supabase.from("resumo_metodologias").insert({
+    await supabase.from("resumo_metodologias" as any).insert({
       resumo_id: resumo.id,
       metodo: alvo,
       conteudo: raw

@@ -18,6 +18,7 @@ export interface AreaTheme {
   primaryAlpha10: string;    // rgba com 10% de opacidade
   primaryAlpha15: string;    // rgba com 15% de opacidade
   primaryAlpha25: string;    // rgba com 25% de opacidade
+  primaryAlpha30: string;    // rgba com 30% de opacidade
   primaryAlpha40: string;    // rgba com 40% de opacidade
   primaryAlpha60: string;    // rgba com 60% de opacidade
   gradientButton: string;    // Gradiente para botões de ação ("Ouvir todas")
@@ -47,6 +48,7 @@ const criarTema = (
   primaryAlpha10: hexToRgba(primary, 0.1),
   primaryAlpha15: hexToRgba(primary, 0.15),
   primaryAlpha25: hexToRgba(primary, 0.25),
+  primaryAlpha30: hexToRgba(primary, 0.3),
   primaryAlpha40: hexToRgba(primary, 0.4),
   primaryAlpha60: hexToRgba(primary, 0.6),
   gradientButton: `linear-gradient(135deg, ${primary} 0%, ${primaryDark} 100%)`,

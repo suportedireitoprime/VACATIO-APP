@@ -56,14 +56,14 @@ export default function AdminFeedbacks() {
           .select('*')
           .order('created_at', { ascending: false })
           .limit(100);
-        setOpinioes(data || []);
+        setOpinioes((data || []) as Opiniao[]);
       } else {
         const { data } = await supabase
           .from('mensagens_suporte' as any)
           .select('*')
           .order('created_at', { ascending: false })
           .limit(100);
-        setSuportes(data || []);
+        setSuportes((data || []) as Suporte[]);
       }
     } catch (e) {
       console.error(e);

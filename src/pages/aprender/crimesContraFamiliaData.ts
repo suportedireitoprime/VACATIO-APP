@@ -37,6 +37,7 @@ export interface AulaSlide {
   ramos?: { nome: string; texto: string; chips: string[] }[];
   centro?: string;
   marcos?: { ano: string; titulo: string; texto: string }[];
+  afirmacoes?: any[];
 }
 
 export const CRIMES_CONTRA_FAMILIA_SLIDES: AulaSlide[] = [

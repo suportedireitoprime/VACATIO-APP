@@ -251,7 +251,7 @@ const Jurisprudencia = () => {
                   loading="eager"
                   decoding="async"
                   // @ts-expect-error non-standard yet-widely-supported hint
-                  fetchpriority="high"
+                  fetchPriority="high"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 0.92 }}
                   exit={{ opacity: 0 }}
