@@ -1861,19 +1861,11 @@ const CategoriaLegislacao = () => {
 
     // Desktop: chapters sidebar + articles
     const chaptersPanel = !loadingArtigos && capituloGroups.length > 0 && (
-      <div className="space-y-2">
-        <p className="text-[10px] font-body font-semibold text-muted-foreground uppercase tracking-wider px-1">
+      <div className="flex h-full min-h-0 flex-col">
+        <p className="shrink-0 px-4 pb-2 pt-3 text-[10px] font-body font-semibold text-muted-foreground uppercase tracking-wider">
           Capítulos ({totalCapitulos})
         </p>
-        {/* "Todos" option to clear filter */}
-        {isDesktop && expandedTitulo && (
-          <button
-            onClick={() => setExpandedTitulo(null)}
-            className="w-full text-left px-3 py-2 rounded-lg text-xs font-body text-primary hover:bg-secondary transition-colors font-semibold border-b border-border/30"
-          >
-            ← Todos os artigos
-          </button>
-        )}
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto scroll-smooth px-3 pb-3">
         {capituloGroups.map((tGroup, ti) => (
           <div key={ti}>
             {showTitulos && (
@@ -1890,8 +1882,8 @@ const CategoriaLegislacao = () => {
                 <button
                   key={ci}
                   onClick={() => {
-                    setExpandedTitulo(isExpanded && !isDesktop ? null : capKey);
-                    if (isDesktop && capGroup.artigos.length > 0) {
+                    setExpandedTitulo(isExpanded ? null : capKey);
+                    if (isDesktop && !isExpanded && capGroup.artigos.length > 0) {
                       const el = document.getElementById(`artigo-${capGroup.artigos[0].id}`);
                       if (el) {
                         const y = el.getBoundingClientRect().top + window.scrollY - 100;
@@ -1909,6 +1901,7 @@ const CategoriaLegislacao = () => {
             })}
           </div>
         ))}
+        </div>
       </div>
     );
 
@@ -3181,7 +3174,7 @@ const CategoriaLegislacao = () => {
             {isDesktop ? (
               <div className="flex gap-6">
                 {/* Chapters sidebar */}
-                <div className="w-[320px] shrink-0 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto rounded-xl bg-card border border-border p-3">
+                <div className="w-[320px] shrink-0 sticky top-4 self-start h-[calc(100dvh-2rem)] overflow-hidden rounded-xl bg-card border border-border">
                   {chaptersPanel}
                 </div>
                 {/* Articles */}
