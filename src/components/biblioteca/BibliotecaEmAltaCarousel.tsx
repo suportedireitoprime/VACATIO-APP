@@ -39,7 +39,7 @@ const BibliotecaEmAltaCarousel = ({ onAbrirLivro }: BibliotecaEmAltaCarouselProp
 
   return (
     <section className="pt-4 pb-2">
-      <div className="px-4 sm:px-6 mb-3">
+      <div className="px-5 sm:px-7 lg:px-10 mb-3">
         <div className="flex items-center gap-2.5">
           <span className="w-[3px] h-5 rounded-full bg-primary shrink-0" aria-hidden="true" />
           <h2 className="font-display text-lg sm:text-xl font-black uppercase tracking-wide text-white leading-none">
@@ -51,7 +51,7 @@ const BibliotecaEmAltaCarousel = ({ onAbrirLivro }: BibliotecaEmAltaCarouselProp
         </p>
       </div>
 
-      <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar px-4 sm:px-6 snap-x snap-mandatory">
+      <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar px-5 sm:px-7 lg:px-10 snap-x snap-mandatory">
         {livros.map((livro, idx) => (
           <button
             key={`${livro.colecaoId}-${livro.id}`}

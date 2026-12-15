@@ -120,7 +120,7 @@ const BibliotecaHero = ({ children }: Props) => {
       </div>
 
       {children && (
-        <div className="relative z-10 px-4 sm:px-6 w-full pb-5">
+        <div className="relative z-10 px-5 sm:px-7 lg:px-10 w-full pb-5">
           {children}
         </div>
       )}

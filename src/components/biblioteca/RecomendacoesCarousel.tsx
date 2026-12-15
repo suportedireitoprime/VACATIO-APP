@@ -246,7 +246,7 @@ const RecomendacoesCarousel = ({ onAbrirLivro }: Props) => {
 
   return (
     <div className="mt-6 mb-8">
-      <div className="px-4 lg:px-6 mb-4 flex items-center justify-between gap-3">
+      <div className="px-5 sm:px-7 lg:px-10 mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <span className="w-1 h-6 rounded-full bg-primary shrink-0" aria-hidden />
           <h2 className="text-lg font-bold text-foreground leading-tight truncate">
