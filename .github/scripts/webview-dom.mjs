@@ -109,6 +109,34 @@ async function evaluate() {
 await send('Runtime.enable');
 await send('Log.enable');
 await send('Page.enable');
+const phase = process.argv[3] || 'dom';
+if (phase !== 'dom') {
+  const expressions = {
+    'hide-splash': `(async () => {
+      const plugin = window.Capacitor?.Plugins?.SplashScreen;
+      if (!plugin) return { ok: false, reason: 'SplashScreen plugin ausente' };
+      await plugin.hide({ fadeOutDuration: 0 });
+      return { ok: true };
+    })()`,
+    'reset-islands': `(async () => {
+      const plugin = window.Capacitor?.Plugins?.Geolocation;
+      if (!plugin) return { ok: false, reason: 'Geolocation plugin ausente' };
+      if (typeof plugin.nativeIslandsReset !== 'function') return { ok: false, reason: 'nativeIslandsReset ausente', methods: Object.keys(plugin) };
+      const result = await plugin.nativeIslandsReset({});
+      return { ok: true, result };
+    })()`,
+  };
+  const result = await send('Runtime.evaluate', {
+    expression: expressions[phase],
+    returnByValue: true,
+    awaitPromise: true,
+  });
+  await sleep(2000);
+  fs.writeFileSync(out, JSON.stringify(result, null, 2));
+  console.log(JSON.stringify(result?.result?.value || result, null, 2));
+  ws.close();
+  process.exit(0);
+}
 const beforeReload = await evaluate();
 events.length = 0;
 await send('Page.reload', { ignoreCache: false });

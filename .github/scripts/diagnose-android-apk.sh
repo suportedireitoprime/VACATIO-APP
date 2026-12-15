@@ -78,6 +78,12 @@ if [ -n "$PID" ]; then
   curl -sS http://127.0.0.1:9222/json/list > "$OUT/devtools-targets.json" 2> "$OUT/devtools-curl.txt" || true
   node .github/scripts/webview-dom.mjs "$OUT/webview-dom.json" > "$OUT/webview-dom-resumo.txt" 2>&1 || true
   adb exec-out screencap -p > "$OUT/screenshot-apos-reload.png" || true
+  node .github/scripts/webview-dom.mjs "$OUT/hide-splash.json" hide-splash > "$OUT/hide-splash.txt" 2>&1 || true
+  adb exec-out screencap -p > "$OUT/screenshot-apos-hide-splash.png" || true
+  adb shell dumpsys activity top > "$OUT/activity-top-apos-hide-splash.txt" 2>&1 || true
+  node .github/scripts/webview-dom.mjs "$OUT/reset-islands.json" reset-islands > "$OUT/reset-islands.txt" 2>&1 || true
+  adb exec-out screencap -p > "$OUT/screenshot-apos-reset-islands.png" || true
+  adb shell dumpsys activity top > "$OUT/activity-top-apos-reset-islands.txt" 2>&1 || true
   adb forward --remove tcp:9222 >> "$OUT/devtools-forward.txt" 2>&1 || true
 fi
 adb shell dumpsys activity processes > "$OUT/activity-processes.txt" 2>&1 || true
