@@ -2894,6 +2894,7 @@ const CategoriaLegislacao = () => {
           const selectedLei = leis.find(l => l.id === selectedLeiId);
           const planaltoUrl = (selectedLei as any)?.url_planalto;
           const baseColor = getLeiColor(selectedLeiId, tipo);
+          const pillAcaoDesktop = 'flex h-11 shrink items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-black/65 px-3 text-xs font-semibold text-white shadow-lg transition hover:bg-black/80 active:scale-95 cursor-pointer xl:gap-2 xl:px-4 xl:text-[13px]';
           return (
             <div
               className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 flex flex-col z-20 pt-[var(--sai-top,0px)] min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[225px] lg:max-h-[235px]"
@@ -2950,7 +2951,7 @@ const CategoriaLegislacao = () => {
                   rel="noopener noreferrer"
                   title="Texto Oficial no Planalto"
                   aria-label="Abrir texto oficial no Planalto"
-                  className="absolute right-[calc(1rem+var(--sai-right,0px))] top-[calc(var(--sai-top,0px)+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center bg-black/65 hover:bg-black/80 border border-white/25 text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition-transform touch-manipulation select-none"
+                  className="absolute right-[calc(1rem+var(--sai-right,0px))] top-[calc(var(--sai-top,0px)+12px)] z-20 w-12 h-12 rounded-full flex lg:hidden items-center justify-center bg-black/65 hover:bg-black/80 border border-white/25 text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition-transform touch-manipulation select-none"
                 >
                   <ExternalLink className="w-5 h-5 drop-shadow" strokeWidth={2.2} />
                 </a>
@@ -2987,8 +2988,8 @@ const CategoriaLegislacao = () => {
                 const SIGLAS_CURTAS = ['CF/88','CPC','CPP','CP','CC','CLT','CDC','CTN','CTB','CPM','CPPM','CE','CBA','CCom','CMin','CAgua','ECA','EOAB','LGPD','LINDB','LRF','LDB','LOAS','LAI','LIA','MCI','ADPF'];
                 const mostrarSigla = SIGLAS_CURTAS.includes(sigla) || ((tipo === 'codigo' || tipo === 'constituicao') && /^[A-Z]{2,5}$/.test(sigla));
                 return (
-                  <div className="relative z-10 hidden lg:flex flex-1 items-center w-full max-w-[1360px] mx-auto pl-10 pr-60 py-6">
-                    <div className="min-w-0 max-w-[560px]">
+                  <div className="relative z-10 hidden lg:flex flex-1 items-center w-full max-w-[1360px] mx-auto pl-10 pr-10 pt-5 pb-16">
+                    <div className="min-w-0 max-w-[640px]">
                       {mostrarSigla ? (
                         <>
                           <h1 className="font-display text-white text-[40px] xl:text-[44px] font-black uppercase tracking-widest leading-none drop-shadow-sm">{sigla}</h1>
@@ -3006,7 +3007,7 @@ const CategoriaLegislacao = () => {
               })()}
 
               {/* Ações rápidas na base direita do painel (igual aos 3 botões da Home): Favoritos, Anotações e Novidades */}
-              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5">
+              <div className="absolute bottom-5 right-4 z-20 flex items-center gap-2.5 lg:hidden">
                 <button
                   type="button"
                   onClick={() => setOverlayPanel('fav')}
@@ -3034,6 +3035,28 @@ const CategoriaLegislacao = () => {
                 >
                   <History className="w-6 h-6" strokeWidth={2.2} />
                 </button>
+              </div>
+
+              {/* Desktop: as quatro acoes expandidas com texto, na mesma linha */}
+              <div className="absolute bottom-5 right-6 z-20 hidden max-w-[calc(100%-3rem)] flex-nowrap items-center justify-end gap-2 lg:flex">
+                <button type="button" onClick={() => setOverlayPanel('fav')} title="Artigos Favoritos" aria-label="Artigos Favoritos" className={pillAcaoDesktop}>
+                  <Heart className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} />
+                  <span>Favoritar</span>
+                </button>
+                <button type="button" onClick={() => setOverlayPanel('anotacoes')} title="Anotações" aria-label="Anotações" className={pillAcaoDesktop}>
+                  <StickyNote className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} />
+                  <span>Anotações</span>
+                </button>
+                <button type="button" onClick={() => setOverlayPanel('novidades')} title="Novidades e Alterações" aria-label="Novidades e Alterações" className={pillAcaoDesktop}>
+                  <History className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} />
+                  <span>Atualizações</span>
+                </button>
+                {planaltoUrl && (
+                  <a href={planaltoUrl} target="_blank" rel="noopener noreferrer" title="Texto Oficial no Planalto" aria-label="Abrir texto oficial no Planalto" className={pillAcaoDesktop}>
+                    <ExternalLink className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} />
+                    <span>Ver no Planalto</span>
+                  </a>
+                )}
               </div>
             </div>
           );
