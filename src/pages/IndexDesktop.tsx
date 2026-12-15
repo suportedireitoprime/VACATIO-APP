@@ -18,7 +18,7 @@ import HomeAtalhosLeisCarousel from '@/components/vademecum/HomeAtalhosLeisCarou
 import NotificationsSheet, { useUnreadNotifCount } from '@/components/vademecum/NotificationsSheet';
 import { HOME_SEARCH_TITLES } from '@/components/vademecum/home/homeConstants';
 import { getLeiColor } from '@/lib/leiTheme';
-import { LEIS_CATALOG, type LeiCatalogItem } from '@/data/leisCatalog';
+import { LEIS_CATALOG } from '@/data/leisCatalog';
 import {
   pushRecente,
   getRecentes,
@@ -175,7 +175,9 @@ const IndexDesktop = () => {
     navigate(lei.artigoNumero ? `${base}/${encodeURIComponent(lei.artigoNumero)}` : base);
   };
 
-  const handleOpenLei = (lei: LeiCatalogItem) => {
+  const handleOpenLei = (leiId: string) => {
+    const lei = LEIS_CATALOG.find((l) => l.id === leiId);
+    if (!lei) return;
     pushRecente({
       tipo: lei.tipo,
       leiId: lei.id,
