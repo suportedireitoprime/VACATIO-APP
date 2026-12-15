@@ -2,6 +2,7 @@ import { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useRef, useS
 import { createPortal } from 'react-dom';
 import HTMLFlipBook from 'react-pageflip';
 import { ArrowLeft, Loader2, Sun, Moon, BookOpenCheck, ScrollText, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { haptic } from '@/lib/nativeHaptics';
 import { syncUserPreference } from '@/lib/userPreferencesSync';
 import { loadPdfDocumentFast, renderPdfPageHiDpi, releaseCanvasMemory } from './pdfHiDpiRender';
@@ -21,6 +22,9 @@ interface Props {
 const PREFS_KEY = 'biblioteca_pdf_reader_prefs';
 const PAGE_KEY = (k: string, ed: string) => `pdf-hd:${k}:${ed}:page`;
 const WINDOW = 2;
+// Android estreito mantem atual e vizinhas imediatas prontas, tres canvas.
+// A janela de cinco paginas estourava memoria e banda da GPU na WebView.
+const WINDOW_ANDROID = 1;
 
 interface PageCanvasProps {
   pdf: any;
@@ -64,7 +68,7 @@ const PageCanvas = memo(function PageCanvas({ pdf, pageNumber, width, height, fi
   );
 });
 
-const FlipPage = forwardRef<HTMLDivElement, PageCanvasProps & { bg: string; side?: 'left' | 'right' | null }>(function FlipPage(
+const FlipPage = memo(forwardRef<HTMLDivElement, PageCanvasProps & { bg: string; side?: 'left' | 'right' | null }>(function FlipPage(
   { bg, side, ...p },
   ref,
 ) {
@@ -86,15 +90,15 @@ const FlipPage = forwardRef<HTMLDivElement, PageCanvasProps & { bg: string; side
       )}
     </div>
   );
-});
+}));
 
 
 /** Fundo espacial do modo paginação: preenche o vão acima e abaixo da
  * página com céu estrelado e estrelas cadentes discretas. Animação só
  * em transform e opacity, pausada com movimento reduzido pelo CSS global. */
-const FundoEspaco = memo(function FundoEspaco() {
+const FundoEspaco = memo(function FundoEspaco({ estatico = false }: { estatico?: boolean }) {
   return (
-    <div aria-hidden className="leitor-espaco absolute inset-0 overflow-hidden pointer-events-none">
+    <div aria-hidden className={`leitor-espaco absolute inset-0 overflow-hidden pointer-events-none ${estatico ? 'leitor-espaco--estatico' : ''}`}>
       <span className="estrela-cadente" style={{ top: '12%', left: '78%', animationDelay: '0.6s' }} />
       <span className="estrela-cadente" style={{ top: '30%', left: '92%', animationDelay: '3.4s' }} />
       <span className="estrela-cadente" style={{ top: '68%', left: '84%', animationDelay: '5.8s' }} />
@@ -213,6 +217,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   // Celular: página de ponta a ponta, sem respiro lateral, enchendo a
   // largura da tela na proporção real do PDF. Desktop mantém respiro.
   const telaEstreita = dims.w > 0 && dims.w < 1024;
+  const androidEstreito = telaEstreita && Capacitor.isNativePlatform();
   const pad = telaEstreita ? 0 : 12;
   const maxW = Math.max(1, dims.w - pad * 2);
   const maxH = Math.max(1, dims.h - pad * 2);
@@ -306,7 +311,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
       </header>
 
       <div ref={areaRef} className={`${telaEstreita ? 'absolute inset-0' : 'flex-1 min-h-0 relative'} overflow-hidden`}>
-        {modo === 'folhear' && <FundoEspaco />}
+        {modo === 'folhear' && <FundoEspaco estatico={androidEstreito} />}
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70">
             <Loader2 className="w-8 h-8 animate-spin" />
@@ -355,8 +360,8 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
               showCover={twoPage}
               startPage={Math.max(0, leftPage - 1)}
               drawShadow
-              maxShadowOpacity={0.6}
-              flippingTime={780}
+              maxShadowOpacity={androidEstreito ? 0.28 : 0.6}
+              flippingTime={androidEstreito ? 620 : 780}
               mobileScrollSupport={false}
               swipeDistance={18}
               showPageCorners
@@ -365,7 +370,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
               autoSize={false}
               startZIndex={0}
               style={{}}
-              className="pdf-hd-flip"
+              className={`pdf-hd-flip ${androidEstreito ? 'pdf-hd-flip--android' : ''}`}
               onFlip={(e: any) => {
                 if (typeof e?.data === 'number') {
                   setCurrent(e.data + 1);
@@ -384,7 +389,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
                   height={flipH}
                   fit="contain"
                   edicao={edicao}
-                  active={Math.abs(n - leftPage) <= (twoPage ? WINDOW + 1 : WINDOW)}
+                  active={Math.abs(n - leftPage) <= (twoPage ? WINDOW + 1 : androidEstreito ? WINDOW_ANDROID : WINDOW)}
                 />
               ))}
             </HTMLFlipBook>
