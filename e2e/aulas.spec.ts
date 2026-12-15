@@ -71,7 +71,7 @@ test('Aulas abre vitrines, favoritos, áreas e player do art. 3º do Código Civ
   await expect(frame.locator('#chaptersSheet')).not.toHaveClass(/open/);
   await frame.locator('#chaptersBtn').click();
   await expect(frame.locator('#chaptersSheet')).toHaveClass(/open/);
-  await frame.locator('#board').click({ position: { x: 30, y: 30 } });
+  await frame.locator('#board').click({ position: { x: 30, y: 120 } });
   await expect(frame.locator('#chaptersSheet')).not.toHaveClass(/open/);
 
   // Pausada, arrastar a lousa move video e imagem junto, sem dar play,
