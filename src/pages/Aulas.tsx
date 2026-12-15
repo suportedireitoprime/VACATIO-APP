@@ -403,7 +403,7 @@ const Aulas = () => {
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               transition={{ type: 'spring', damping: 30, stiffness: 260 }}
-              className="absolute inset-x-0 bottom-0 top-[4dvh] overflow-y-auto rounded-t-[28px] bg-[#101013] shadow-2xl shadow-black sm:left-1/2 sm:right-auto sm:top-[6dvh] sm:w-[min(680px,94vw)] sm:-translate-x-1/2"
+              className="absolute inset-x-0 bottom-0 top-[4dvh] mx-auto w-full overflow-y-auto rounded-t-[28px] bg-[#101013] shadow-2xl shadow-black sm:top-[6dvh] sm:w-[min(760px,94vw)]"
             >
               <div className="relative aspect-[16/9] w-full overflow-hidden">
                 <img src={`${baseAulas()}${aulaAberta.capa}`} alt={aulaAberta.capaAlt} className="h-full w-full object-cover" />
@@ -420,9 +420,8 @@ const Aulas = () => {
                 <p className="mt-2 flex items-center gap-1.5 text-[13px] font-bold text-white/70">
                   <Clock3 className="h-4 w-4" /> Aula guiada · {fmt(aulaAberta.duracaoSeg)} · artigo na íntegra, parte por parte
                 </p>
-                <p className="mt-4 text-[15px] leading-relaxed text-white/80">{aulaAberta.descricao}</p>
-                <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[14px] leading-relaxed text-white/70">
-                  <span className="font-bold text-amber-300">Exemplo da aula: </span>{aulaAberta.exemplo}
+                <p className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-[15px] leading-relaxed text-white/85">
+                  {aulaAberta.caputResumo}
                 </p>
                 <button
                   type="button"
