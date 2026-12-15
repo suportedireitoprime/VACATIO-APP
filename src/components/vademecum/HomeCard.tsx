@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 
@@ -12,7 +12,6 @@ interface HomeCardProps {
   onClick: () => void;
   className?: string;
   statusBadge?: string;
-  tag?: ReactNode;
   'data-track'?: string;
   'data-track-name'?: string;
   'data-track-section'?: string;
@@ -32,7 +31,6 @@ const HomeCardImpl = ({
   onClick,
   className = '',
   statusBadge,
-  tag,
   'data-track': dataTrack,
   'data-track-name': dataTrackName,
   'data-track-section': dataTrackSection,
@@ -68,7 +66,6 @@ const HomeCardImpl = ({
               {label}
             </p>
           </div>
-          {tag}
         </div>
         <div className="flex items-end justify-between w-full mt-auto pt-1 gap-2">
           <div className="min-w-0 flex-1">

@@ -656,7 +656,10 @@ function AnimatedRoutes() {
   const hideAppChrome = focusMode || isChatJuridico || isLeiDetalhe;
 
   return (
-    <div className={`overflow-x-clip transition-[padding] duration-300 min-h-dvh flex flex-col ${hideAppChrome ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen && !isChatJuridico && !isLeiDetalhe ? 'lg:pr-[320px]' : ''}`}>
+    // Sem transicao de padding: ao entrar numa lei, o recuo da lateral
+    // animava por 300ms e relayoutava a pagina inteira da direita para
+    // a esquerda, painel, capitulos e artigos repintando a cada quadro.
+    <div className={`overflow-x-clip min-h-dvh flex flex-col ${hideAppChrome ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen && !isChatJuridico && !isLeiDetalhe ? 'lg:pr-[320px]' : ''}`}>
       <NativeBootstrap />
       <PushNavListener />
       <DeepLinkBootstrap />

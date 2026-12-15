@@ -90,7 +90,7 @@ async function prepararPagina(page: Page, registro: RegistroErros) {
 }
 
 export const test = base.extend<{ registro: RegistroErros }>({
-  registro: async ({ page }, use, testInfo) => {
+  registro: [async ({ page }, use, testInfo) => {
     const registro: RegistroErros = { errosPagina: [], errosConsole: [], falhasRede: [] };
     await prepararPagina(page, registro);
     await use(registro);
@@ -114,7 +114,7 @@ export const test = base.extend<{ registro: RegistroErros }>({
       (e) => !/ResizeObserver loop/.test(e),
     );
     expect(graves, `erros de JavaScript na pagina: ${graves.join(' | ')}`).toEqual([]);
-  },
+  }, { auto: true }],
 });
 
 export { expect };

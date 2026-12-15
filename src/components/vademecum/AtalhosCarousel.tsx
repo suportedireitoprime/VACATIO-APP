@@ -14,7 +14,6 @@ import { leiPath } from '@/lib/legislacaoSlugs';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { useFuzzySearch } from '@/hooks/useFuzzySearch';
 import JurisprudenciaSheet from './JurisprudenciaSheet';
-import { LeiLidaTag, useLeisLidas } from './LeiLidaTag';
 
 /* ------------------------------------------------------------------ */
 /*  Icon / color helpers                                              */
@@ -694,7 +693,6 @@ export function CategoryPickerSheet({
     () => (scope === 'favoritos' ? base.filter(l => favIds.includes(l.id)) : base),
     [base, scope, favIds]
   );
-  const leisLidas = useLeisLidas();
   const filtered = useFuzzySearch(scoped, query, {
     keys: ['nome', 'sigla', 'descricao'],
     threshold: 0.35,
@@ -864,7 +862,6 @@ export function CategoryPickerSheet({
                       </div>
                     </button>
                     <div className="flex items-center gap-2 shrink-0">
-                      <LeiLidaTag leiId={lei.id} lidas={leisLidas} compact />
                       <button
                         onClick={(e) => { e.stopPropagation(); onToggleFav(lei.id); }}
                         aria-label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}

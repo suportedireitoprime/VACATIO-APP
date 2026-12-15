@@ -11,7 +11,6 @@ import HomeActionShortcuts from '@/components/vademecum/HomeActionShortcuts';
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import NotificationsSheet, { useUnreadNotifCount } from '@/components/vademecum/NotificationsSheet';
 import { pushRecente } from '@/lib/leisRecentes';
-import { LeiLidaTag, useLeisLidas } from '@/components/vademecum/LeiLidaTag';
 import { leiPath, slugToTipo } from '@/lib/legislacaoSlugs';
 import { haptic } from '@/lib/nativeHaptics';
 
@@ -28,7 +27,6 @@ const normalizeText = (val: string) =>
     .replace(/[\u0300-\u036f]/g, '');
 
 const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
-  const leisLidas = useLeisLidas();
   const navigate = useNavigate();
   const params = useParams<{ tipo?: string }>();
   const resolvedTipo = propTipo || (params.tipo ? (slugToTipo(params.tipo) as 'codigo' | 'estatuto') : 'codigo');
@@ -307,7 +305,6 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
                     sublabel={cardSublabel}
                     color={lei.iconColor || (isCodigo ? '#F59E0B' : '#3B82F6')}
                     inlineTitle={true}
-                    tag={<LeiLidaTag leiId={lei.id} lidas={leisLidas} compact />}
                     delay={Math.min(i * 0.02, 0.25)}
                     className="min-h-[108px] sm:min-h-[116px] py-4 px-3.5"
                     onClick={() => handleOpenLei(lei)}
