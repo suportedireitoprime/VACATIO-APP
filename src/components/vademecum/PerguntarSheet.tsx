@@ -57,8 +57,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
             artigoTexto,
             artigoNumero,
             leiNome: tabelaNome,
-          },
-        }).then(({ data, error }) => {
+          }).then(({ data, error }) => {
           if (!error && data?.reply) {
             // Try JSON parse first
             try {
@@ -112,8 +111,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
             artigoNumero,
             leiNome: tabelaNome,
             messages: history,
-          },
-        }),
+          }),
         { message: 'Sem internet — o assistente jurídico precisa de conexão para responder.' },
       );
       if (!error && data?.reply) {

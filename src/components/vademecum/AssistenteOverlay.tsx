@@ -794,7 +794,7 @@ REGRAS DE ESTILO E FORMATO:
         : kind === 'questoes' ? 'questoes_conteudo'
         : kind === 'termos' ? 'termos_conteudo'
         : 'mapa_conteudo';
-      const { data, error } = await invocarAssistenteJuridica({ mode, conteudo: msg.content }      });
+      const { data, error } = await invocarAssistenteJuridica({ mode, conteudo: msg.content });
       if (error) throw error;
       const parsed = JSON.parse(data?.reply || '{}');
       const title = kind === 'mapa' ? (parsed?.titulo || 'Mapa mental') : msg.content.slice(0, 60);

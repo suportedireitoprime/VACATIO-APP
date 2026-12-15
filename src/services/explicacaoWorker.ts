@@ -168,7 +168,7 @@ class ExplicacaoWorker {
               textoEnvio = parts.join('\n\n');
             }
 
-            const { data, error } = await invocarAssistenteJuridica({ mode, artigoTexto: textoEnvio, artigoNumero: artigoNum, leiNome: lei.nome }            });
+            const { data, error } = await invocarAssistenteJuridica({ mode, artigoTexto: textoEnvio, artigoNumero: artigoNum, leiNome: lei.nome });
             if (error) throw error;
             const reply = data?.reply;
             if (!reply) throw new Error('Resposta vazia');

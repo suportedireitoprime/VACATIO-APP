@@ -262,7 +262,7 @@ const AnotacoesSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto, 
   const handleSugerir = async () => {
     setSugerindo(true); setSugestoes([]);
     try {
-      const { data, error } = await invocarAssistenteJuridica({ mode: 'sugerir-anotacoes', artigoTexto, artigoNumero, leiNome: tabelaNome }      });
+      const { data, error } = await invocarAssistenteJuridica({ mode: 'sugerir-anotacoes', artigoTexto, artigoNumero, leiNome: tabelaNome });
       if (!error && data?.reply) {
         const lines = data.reply.split('\n')
           .map((l: string) => l.replace(/^\d+[.)]\s*/, '').replace(/^\*\*/, '').replace(/\*\*$/, '').replace(/^[-•]\s*/, '').trim())
