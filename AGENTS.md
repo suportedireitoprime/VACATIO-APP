@@ -16,3 +16,5 @@
 - **Paleta das capas, regra de Mason em 2026-12-15:** toda imagem criada para painel deve nascer com a paleta da cor do painel predominante na cena, nao apenas com um degrade por cima. Nao precisa ser monocromatica, mas a cor principal da imagem, luz, reflexos e elementos de destaque devem combinar com painel e icone. Vale para Biblioteca, vermelha, e para cada lei na sua cor, nunca reaproveitar tonalidade de outra lei.
 
 - **Margem de segurança com respiro, regra de Mason em 2026-12-15:** conteúdo nunca colado nas laterais nem no menu lateral. Biblioteca usa margem lateral visível de 24px no mobile, 32px em tela média e 56px no desktop, alinhando painel, busca, títulos, capas e listas. Ao ajustar margem, medir antes e depois e aumentar de verdade quando Mason pedir mais respiro, nunca diminuir.
+
+- **Tudo em lote, regra de Mason em 2026-12-15:** agrupar frentes pendentes, preparar local sem buscar master repetido, fechar uma vez com um push, um deploy Pages e uma build Android final com APK automático no WhatsApp. Não disparar build nem deploy de um em um por ajuste, salvo Mason pedir urgência isolada.
