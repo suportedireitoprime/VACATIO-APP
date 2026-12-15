@@ -781,6 +781,15 @@ function AnimatedRoutes() {
           <Route path="/jurisprudencia" element={<ProtectedRoute><PageTransition><Jurisprudencia /></PageTransition></ProtectedRoute>} />
           <Route path="/aprender/:slug" element={<ProtectedRoute><PageTransition><ArtigoEducacional /></PageTransition></ProtectedRoute>} />
           <Route path="/resumos" element={<Navigate to="/resumos-juridicos" replace />} />
+          {/* Rotas quebradas do inventario Admin Rotas: clique antigo cai na tela certa. */}
+          <Route path="/admin" element={<Navigate to="/admin-funcoes" replace />} />
+          <Route path="/admin-secrets-download" element={<Navigate to="/admin-secrets" replace />} />
+          <Route path="/anotacoes-audio" element={<Navigate to="/anotacoes" replace />} />
+          <Route path="/anotacoes/audio" element={<Navigate to="/anotacoes" replace />} />
+          <Route path="/favoritos" element={<Navigate to="/pessoal/favoritos" replace />} />
+          <Route path="/politica-privacidade" element={<Navigate to="/privacidade" replace />} />
+          <Route path="/preferencias-lembretes" element={<Navigate to="/lembretes/preferencias" replace />} />
+          <Route path="/premium" element={<Navigate to="/assinatura" replace />} />
           <Route path="/resumos-juridicos" element={<ProtectedRoute><PageTransition><ResumosJuridicosAreas /></PageTransition></ProtectedRoute>} />
           <Route path="/resumos-juridicos/:area" element={<ProtectedRoute><PageTransition><ResumosJuridicosTemas /></PageTransition></ProtectedRoute>} />
           <Route path="/resumos-juridicos/:area/:tema" element={<ProtectedRoute><PageTransition><ResumosJuridicosSubtemas /></PageTransition></ProtectedRoute>} />

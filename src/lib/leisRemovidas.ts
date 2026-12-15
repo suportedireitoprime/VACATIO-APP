@@ -13,5 +13,8 @@ export const LEI_REMOVIDA_EQUIVALENTE: Record<string, string> = {
 };
 
 export function isLeiRemovida(chave?: string | null): boolean {
-  return !!chave && LEIS_REMOVIDAS.has(chave.toLowerCase());
+  if (!chave) return false;
+  const c = chave.toLowerCase();
+  // Registros temporarios de extracao assistida nunca sao lei do catalogo.
+  return LEIS_REMOVIDAS.has(c) || c.startsWith('tmp-');
 }
