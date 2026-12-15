@@ -89,15 +89,15 @@ const DesktopTopHeader = ({ onSearchClick, onAssistenteClick }: Props) => {
                 ) : (
                   favoritos.map((fav) => (
                     <button
-                      key={fav.id}
+                      key={fav.leiId}
                       type="button"
-                      onClick={() => navigate(`/lei/${fav.lei_id}?artigo=${fav.artigo_id}`)}
+                      onClick={() => navigate('/pessoal/favoritos')}
                       className="flex flex-col text-left p-3 rounded-xl hover:bg-white/[0.05] transition-colors cursor-pointer"
                     >
                       <span className="font-display font-bold text-sm text-white mb-0.5 line-clamp-1">
-                        {fav.artigo_label || fav.artigo_id}
+                        {fav.nome}
                       </span>
-                      <span className="font-body text-xs text-white/50 line-clamp-2">{fav.lei_nome}</span>
+                      <span className="font-body text-xs text-white/50 line-clamp-2">{fav.descricao}</span>
                     </button>
                   ))
                 )}
