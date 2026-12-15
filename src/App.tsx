@@ -672,7 +672,11 @@ function AnimatedRoutes() {
   const isChatJuridico = backgroundLocation.pathname === '/chat-juridico';
   // Dentro de uma lei no desktop, o menu padrao some e quem ocupa a
   // esquerda sao os capitulos da lei, igual ao padrao do Chat Juridico.
-  const isLeiDetalhe = /^\/legislacao\/[^/]+\/[^/]+/.test(backgroundLocation.pathname);
+  // A CF/88 vigente e a unica lei com rota canonica de um segmento so,
+  // /legislacao/constituicao. Sem esse caso, o menu padrao ficava sobre
+  // os capitulos somente nela.
+  const isLeiDetalhe = backgroundLocation.pathname === '/legislacao/constituicao'
+    || /^\/legislacao\/[^/]+\/[^/]+/.test(backgroundLocation.pathname);
   // Dentro de uma área da biblioteca no desktop, o menu normal some e quem
   // ocupa a esquerda é a lateral das áreas, igual aos capítulos na lei.
   const isBibliotecaArea = /^\/bibliotecas\/[^/]+\/[^/]+/.test(backgroundLocation.pathname);
