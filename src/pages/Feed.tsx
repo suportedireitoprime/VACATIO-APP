@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUpRight, ChevronRight, Clock, ExternalLink, Newspaper, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clock, ExternalLink, Newspaper, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchNoticiaConteudo } from '@/services/noticiasService';
 import ReactMarkdown from 'react-markdown';
@@ -26,12 +26,32 @@ interface NoticiaItem {
   link?: string | null;
 }
 
+const WEEKDAYS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+const MONTHS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+function toYMD(d: Date) {
+  const y = d.getFullYear();
+  const m = (d.getMonth() + 1).toString().padStart(2, '0');
+  const day = d.getDate().toString().padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function dayBounds(ymd: string) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const start = new Date(y, m - 1, d);
+  const end = new Date(y, m - 1, d + 1);
+  return { start: start.toISOString(), end: end.toISOString() };
+}
+
 const Feed = () => {
   const isDesktop = useIsDesktop();
   const navigate = useNavigate();
   const [activeNewsDot, setActiveNewsDot] = useState(0);
   const [selectedNoticia, setSelectedNoticia] = useState<NoticiaItem | null>(null);
   const newsTrackRef = useRef<HTMLDivElement>(null);
+  const datesTrackRef = useRef<HTMLDivElement>(null);
+  // null = automático (hoje, ou o dia mais recente com notícia), '' = todas.
+  const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
 
   useEffect(() => {
     if (!selectedNoticia) return;
@@ -47,21 +67,64 @@ const Feed = () => {
   // Colunas leves, sem conteudo_md: o texto completo é buscado ao abrir.
   // A tabela não tem coluna conteudo, pedir essa coluna fazia o PostgREST
   // recusar a consulta inteira e o grid desktop ficava vazio em silêncio.
+  // Datas reais com notícia, só a coluna de data: leve, sem baixar o
+  // conteúdo de todos os dias para montar o carrossel.
+  const { data: datasBrutas = [] } = useQuery({
+    queryKey: ['feed-noticias-datas'],
+    staleTime: 5 * 60 * 1000,
+    enabled: isDesktop,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('noticias_juridicas')
+        .select('data_publicacao')
+        .not('data_publicacao', 'is', null)
+        .order('data_publicacao', { ascending: false })
+        .limit(800);
+      if (error) throw error;
+      return (Array.isArray(data) ? data : []) as { data_publicacao: string }[];
+    },
+  });
+
+  const diasDisponiveis = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of datasBrutas) {
+      const ymd = toYMD(new Date(row.data_publicacao));
+      counts.set(ymd, (counts.get(ymd) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([ymd, count]) => ({ ymd, count }))
+      .sort((a, b) => b.ymd.localeCompare(a.ymd));
+  }, [datasBrutas]);
+
+  const hojeYMD = toYMD(new Date());
+  const diaEfetivo =
+    diaSelecionado !== null
+      ? diaSelecionado
+      : diasDisponiveis.some((d) => d.ymd === hojeYMD)
+        ? hojeYMD
+        : (diasDisponiveis[0]?.ymd ?? '');
+
   const {
     data: noticias = [],
     isLoading: noticiasLoading,
     isError: noticiasError,
     refetch: refetchNoticias,
   } = useQuery({
-    queryKey: ['feed-noticias-carrossel'],
+    queryKey: ['feed-noticias-dia', diaEfetivo],
     staleTime: 5 * 60 * 1000,
-    enabled: isDesktop,
+    enabled: isDesktop && diasDisponiveis.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      let query = (supabase as any)
         .from('noticias_juridicas')
         .select('id, titulo, imagem_url, categoria, data_publicacao, resumo, fonte, link')
-        .order('data_publicacao', { ascending: false })
-        .limit(12);
+        .order('data_publicacao', { ascending: false });
+      if (diaEfetivo) {
+        const { start, end } = dayBounds(diaEfetivo);
+        query = query.gte('data_publicacao', start).lt('data_publicacao', end).limit(24);
+      } else {
+        query = query.limit(12);
+      }
+      const { data, error } = await query;
       if (error) throw error;
       return (Array.isArray(data) ? data : []) as NoticiaItem[];
     },
@@ -81,6 +144,17 @@ const Feed = () => {
       .finally(() => { if (!cancelled) setConteudoLoading(false); });
     return () => { cancelled = true; };
   }, [selectedNoticia]);
+
+  useEffect(() => {
+    const track = datesTrackRef.current;
+    if (!track || !diaEfetivo) return;
+    const el = track.querySelector<HTMLElement>(`[data-dia="${diaEfetivo}"]`);
+    if (!el) return;
+    track.scrollTo({
+      left: el.offsetLeft - track.clientWidth / 2 + el.clientWidth / 2,
+      behavior: 'smooth',
+    });
+  }, [diaEfetivo, diasDisponiveis.length]);
 
   if (!isDesktop) {
     return (
@@ -162,7 +236,83 @@ const Feed = () => {
       </header>
 
       {/* Conteúdo: Apenas Notícias Jurídicas */}
-      <div className="max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-7 space-y-6">
+      <div className="max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 space-y-5">
+        {/* Carrossel compacto de datas, igual ao mobile: só dias com notícia */}
+        {diasDisponiveis.length > 0 && (
+          <div className="flex items-center gap-2" aria-label="Filtrar notícias por dia">
+            <CalendarDays className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
+            <button
+              type="button"
+              aria-label="Dias anteriores"
+              onClick={() => datesTrackRef.current?.scrollBy({ left: -320, behavior: 'smooth' })}
+              className="hidden lg:grid w-7 h-7 shrink-0 place-items-center rounded-full bg-white/[0.05] border border-white/10 text-white/70 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div
+              ref={datesTrackRef}
+              className="flex gap-1.5 overflow-x-auto no-scrollbar scroll-smooth snap-x py-0.5 flex-1"
+            >
+              <button
+                type="button"
+                onClick={() => { haptic.selection(); setDiaSelecionado(''); }}
+                aria-pressed={diaEfetivo === ''}
+                className={`shrink-0 snap-start rounded-xl px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide border transition-all cursor-pointer ${
+                  diaEfetivo === ''
+                    ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-600/25'
+                    : 'bg-[#161618] border-white/[0.08] text-white/65 hover:border-blue-500/40 hover:text-white'
+                }`}
+              >
+                Todas
+              </button>
+              {diasDisponiveis.map(({ ymd, count }) => {
+                const d = new Date(`${ymd}T00:00:00`);
+                const isSelected = diaEfetivo === ymd;
+                const isToday = ymd === hojeYMD;
+                return (
+                  <button
+                    key={ymd}
+                    type="button"
+                    data-dia={ymd}
+                    onClick={() => { haptic.selection(); setDiaSelecionado(ymd); }}
+                    aria-pressed={isSelected}
+                    aria-label={`Notícias de ${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`}
+                    className={`relative shrink-0 snap-start rounded-xl px-2.5 py-1.5 border text-center transition-all cursor-pointer min-w-[52px] ${
+                      isSelected
+                        ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-600/25'
+                        : 'bg-[#161618] border-white/[0.08] text-white/65 hover:border-blue-500/40 hover:text-white'
+                    }`}
+                  >
+                    <span className={`block text-[9px] font-bold uppercase tracking-wider leading-none ${isSelected ? 'text-white/85' : 'text-white/45'}`}>
+                      {isToday ? 'Hoje' : WEEKDAYS[d.getDay()]}
+                    </span>
+                    <span className="block text-[15px] font-display font-bold leading-tight">
+                      {d.getDate()}
+                      <span className={`text-[9px] font-bold uppercase ml-1 ${isSelected ? 'text-white/85' : 'text-white/45'}`}>
+                        {MONTHS[d.getMonth()]}
+                      </span>
+                    </span>
+                    <span className={`block text-[9px] leading-none ${isSelected ? 'text-white/80' : 'text-white/40'}`}>
+                      {count} {count === 1 ? 'notícia' : 'notícias'}
+                    </span>
+                    {isToday && !isSelected && (
+                      <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-blue-500" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              aria-label="Dias seguintes"
+              onClick={() => datesTrackRef.current?.scrollBy({ left: 320, behavior: 'smooth' })}
+              className="hidden lg:grid w-7 h-7 shrink-0 place-items-center rounded-full bg-white/[0.05] border border-white/10 text-white/70 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2.5">
@@ -172,7 +322,9 @@ const Feed = () => {
               </h2>
             </div>
             <p className="font-body text-xs text-white/55 mt-1 pl-3.5">
-              Notícias do mundo jurídico em tempo real
+              {diaEfetivo
+                ? `Notícias de ${new Date(`${diaEfetivo}T00:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`
+                : 'Notícias do mundo jurídico em tempo real'}
             </p>
           </div>
           <button
@@ -208,7 +360,7 @@ const Feed = () => {
             <p className="text-sm text-white/70">
               {noticiasError
                 ? 'Não foi possível carregar as notícias agora.'
-                : 'Nenhuma notícia publicada no momento.'}
+                : diaEfetivo ? 'Nenhuma notícia neste dia.' : 'Nenhuma notícia publicada no momento.'}
             </p>
             <button
               type="button"
