@@ -17,8 +17,13 @@
 //   tokens?: string[],             // envio direto (teste)
 // }
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { espelharPushNoCanal } from "../_shared/horusCanal.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+// Autossuficiente: sem _shared/esm.sh, a copia na VPS quebrava na carga
+// (WORKER_ERROR ate em OPTIONS) e nenhum push saia. Espelho no canal
+// WhatsApp fica desligado ate o _shared voltar a carregar na VPS.
+async function espelharPushNoCanal(_db: unknown, _opts: unknown) {
+  return { skipped: "canal_desligado_send_push_autossuficiente" };
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
