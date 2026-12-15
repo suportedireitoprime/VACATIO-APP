@@ -9,8 +9,8 @@ import type { BlogPost, BlogTema } from '@/data/blogPosts';
 import { BLOG_POSTS } from '@/data/blogPosts';
 import { bundle } from '@/services/offlineBundle';
 
-const KEY = 'blog:posts:v6';
-const LEGACY_KEYS = ['blog:posts:v1', 'blog:posts:v2', 'blog:posts:v3', 'blog:posts:v4', 'blog:posts:v5'];
+const KEY = 'blog:posts:v7';
+const LEGACY_KEYS = ['blog:posts:v1', 'blog:posts:v2', 'blog:posts:v3', 'blog:posts:v4', 'blog:posts:v5', 'blog:posts:v6'];
 const TTL_MS = 24 * 60 * 60 * 1000; // 24 h
 
 const LISTA_COLS =
@@ -34,6 +34,15 @@ type RawPost = {
 };
 
 type Cached = { at: number; posts: BlogPost[] };
+
+function mergeBundled(posts: BlogPost[]): BlogPost[] {
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  for (const bundled of BLOG_POSTS) {
+    const existing = byId.get(bundled.id);
+    byId.set(bundled.id, existing ? { ...bundled, ...existing, conteudo_md: existing.conteudo_md || bundled.conteudo_md } : bundled);
+  }
+  return [...byId.values()].sort((a, b) => new Date(b.data_publicacao).getTime() - new Date(a.data_publicacao).getTime());
+}
 
 function map(rows: RawPost[]): BlogPost[] {
   return rows.map((p) => {
@@ -98,7 +107,7 @@ export async function prefetchBlogPosts(): Promise<void> {
 }
 
 export function useBlogPostsCache() {
-  const initial = useMemo(() => readCache() ?? (BLOG_POSTS as BlogPost[]), []);
+  const initial = useMemo(() => mergeBundled(readCache() ?? []), []);
   const [posts, setPosts] = useState<BlogPost[]>(initial);
   const [loaded, setLoaded] = useState<boolean>(true);
 
@@ -123,7 +132,7 @@ export function useBlogPostsCache() {
       }
       if (cancelled) return;
       if (rows && rows.length > 0) {
-        const mapped = map(rows);
+        const mapped = mergeBundled(map(rows));
         setPosts(mapped);
         writeCache(mapped);
       }

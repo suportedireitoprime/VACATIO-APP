@@ -1,3 +1,5 @@
+import { BLOG_HISTORIA_LEIS_POSTS } from './blogHistoriaLeis';
+
 export type BlogTema =
   | '01 - Leis - o que são e como funcionam'
   | '02 - Processo legislativo'
@@ -184,5 +186,5 @@ export interface BlogPost {
   audio_voice?: string | null;
 }
 
-// O acervo agora é 100% carregado dinamicamente do Supabase (blog_edicao_posts)
-export const BLOG_POSTS: BlogPost[] = [];
+// História das Leis entra com o aplicativo e é mesclada aos posts da base por id.
+export const BLOG_POSTS: BlogPost[] = [...BLOG_HISTORIA_LEIS_POSTS] as unknown as BlogPost[];
