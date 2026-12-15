@@ -115,7 +115,10 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   // Regra de Mason em 2026-12-15: no mobile e em tela estreita o PDF
   // só rola, sem opção de folhear. Folhear fica só no desktop largo.
   const [modo, setModo] = useState<PdfNavegacaoModo>(() =>
-    typeof window !== 'undefined' && window.innerWidth < 1024 ? 'scrollar' : initialModo,
+    Capacitor.isNativePlatform() ||
+    (typeof window !== 'undefined' && window.innerWidth < 1024)
+      ? 'scrollar'
+      : initialModo,
   );
   const url = edicao === 'claro' ? urlClaro || urlEscuro : urlEscuro || urlClaro;
 
@@ -210,7 +213,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   };
   const changeModo = (m: PdfNavegacaoModo) => {
     if (m === modo) return;
-    if (m === 'folhear' && dims.w > 0 && dims.w < 1024) return;
+    if (m === 'folhear' && (Capacitor.isNativePlatform() || (dims.w > 0 && dims.w < 1024))) return;
     haptic.selection();
     setModo(m);
     persistPrefs(edicao, m);
@@ -221,13 +224,13 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   // celular continuam em página única.
   // Celular: página de ponta a ponta, sem respiro lateral, enchendo a
   // largura da tela na proporção real do PDF. Desktop mantém respiro.
-  const telaEstreita = dims.w > 0 && dims.w < 1024;
+  const telaEstreita = Capacitor.isNativePlatform() || (dims.w > 0 && dims.w < 1024);
   // Se a janela encolher para mobile com o livro aberto, cai para rolar.
   useEffect(() => {
     if (telaEstreita && modo !== 'scrollar') setModo('scrollar');
   }, [telaEstreita, modo]);
   const androidEstreito = telaEstreita && Capacitor.isNativePlatform();
-  const pad = telaEstreita ? 0 : 12;
+  const pad = dims.w > 0 && dims.w < 1024 ? 0 : 12;
   const maxW = Math.max(1, dims.w - pad * 2);
   const maxH = Math.max(1, dims.h - pad * 2);
   const twoPage = modo === 'folhear' && dims.w >= 1024;

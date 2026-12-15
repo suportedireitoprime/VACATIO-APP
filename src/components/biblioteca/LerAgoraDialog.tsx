@@ -19,6 +19,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { haptic } from '@/lib/nativeHaptics';
 import { syncUserPreference } from '@/lib/userPreferencesSync';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { Capacitor } from '@capacitor/core';
 
 // Gate premium fora do chunk do diálogo: o card de opções abre sem
 // esperar esse código, ele só baixa se a pessoa sem assinatura tocar.
@@ -124,7 +125,9 @@ const LerAgoraDialog = ({
 
   // Mobile e tela estreita: PDF só rola, sem opção de folhear.
   // A preferência salva do desktop não é apagada, só não vale aqui.
-  const telaEstreita = typeof window !== 'undefined' && window.innerWidth < 1024;
+  const telaEstreita =
+    Capacitor.isNativePlatform() ||
+    (typeof window !== 'undefined' && window.innerWidth < 1024);
   const effectiveOpts: PdfLeituraOpcoes = {
     edicao: hasDualEdition ? prefs.edicao : 'claro',
     navegacao: telaEstreita ? 'scrollar' : prefs.navegacao,

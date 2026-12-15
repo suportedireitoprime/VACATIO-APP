@@ -779,7 +779,8 @@ const LeitorNativo = ({
   };
 
   const flipRef = useRef<LeitorFolhearHandle>(null);
-  const isCurlMode = prefs.pageMode === 'curl';
+  const isCurlMode = isDesktop && prefs.pageMode === 'curl';
+  const pageModeEfetivo = !isDesktop && prefs.pageMode === 'curl' ? 'scroll' : prefs.pageMode;
 
   const goTo = useCallback(
     (idx: number) => {
@@ -1359,23 +1360,23 @@ const LeitorNativo = ({
                     }}
                     custom={direction}
                     initial={
-                      prefs.pageMode === 'fade'
+                      pageModeEfetivo === 'fade'
                         ? { opacity: 0, filter: 'blur(6px)' }
-                        : prefs.pageMode === 'scroll'
+                        : pageModeEfetivo === 'scroll'
                           ? { opacity: 1 }
                           : { x: direction >= 0 ? '100%' : '-100%', opacity: 0.5 }
                     }
                     animate={
-                      prefs.pageMode === 'fade'
+                      pageModeEfetivo === 'fade'
                         ? { opacity: 1, filter: 'blur(0px)' }
-                        : prefs.pageMode === 'scroll'
+                        : pageModeEfetivo === 'scroll'
                           ? { opacity: 1 }
                           : { x: 0, opacity: 1 }
                     }
                     exit={
-                      prefs.pageMode === 'fade'
+                      pageModeEfetivo === 'fade'
                         ? { opacity: 0, filter: 'blur(6px)' }
-                        : prefs.pageMode === 'scroll'
+                        : pageModeEfetivo === 'scroll'
                           ? { opacity: 1 }
                           : { x: direction >= 0 ? '-40%' : '40%', opacity: 0 }
                     }
@@ -1383,9 +1384,9 @@ const LeitorNativo = ({
                       type: 'tween',
                       ease: [0.32, 0.72, 0, 1],
                       duration:
-                        prefs.pageMode === 'scroll'
+                        pageModeEfetivo === 'scroll'
                           ? 0
-                          : prefs.pageMode === 'fade'
+                          : pageModeEfetivo === 'fade'
                             ? 0.28
                             : 0.34,
                     }}
