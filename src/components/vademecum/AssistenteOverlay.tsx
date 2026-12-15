@@ -857,7 +857,7 @@ REGRAS DE ESTILO E FORMATO:
                   <button type="button" onClick={toggleSidebar} title="Abrir menu do chat" aria-label="Abrir menu do chat" className="w-10 h-10 rounded-xl hover:bg-accent/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
                     <PanelLeftOpen className="w-5 h-5" />
                   </button>
-                  <button type="button" onClick={onClose} title="Voltar às leis" aria-label="Voltar às leis" className="w-10 h-10 rounded-xl hover:bg-accent/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+                  <button type="button" onClick={onClose} title="Voltar às leis" aria-label="Voltar às leis" className="w-10 h-10 rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background flex items-center justify-center transition-colors">
                     <ArrowLeft className="w-5 h-5" />
                   </button>
                   <button type="button" onClick={newSession} title="Nova conversa" aria-label="Nova conversa" className="w-10 h-10 rounded-xl border border-border bg-background hover:bg-accent/10 flex items-center justify-center transition-colors">
@@ -923,7 +923,7 @@ REGRAS DE ESTILO E FORMATO:
                     ))}
                   </div>
                   <div className="p-3 border-t border-border/70 shrink-0">
-                    <button type="button" onClick={onClose} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-body font-semibold text-foreground hover:bg-accent/10 transition-colors">
+                    <button type="button" onClick={onClose} className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm font-body font-semibold bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors">
                       <ArrowLeft className="w-4 h-4 shrink-0" /> Voltar às leis
                     </button>
                   </div>
