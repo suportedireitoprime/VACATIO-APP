@@ -180,13 +180,16 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
             );
             const abrir = (a: AreaItem) =>
               navigate(a.destino ?? `/bibliotecas/${a.colecaoId ?? colecao.id}/${encodeURIComponent(a.name)}`);
+            // Áreas no mobile em formato de livro, igual ao carrossel de
+            // capas do desktop, concursos e em alta com capa colorida.
             const lista = (itens: AreaItem[], destaque = false) => (
-              <div className={destaque ? 'grid grid-cols-2 gap-2.5' : 'flex flex-col gap-2.5'}>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {itens.map((a) => (
                   <BibliotecaCategoriaAreaCard
                     key={a.name}
                     area={a}
                     variant="mobile"
+                    formatoCapa
                     destaque={destaque}
                     onClick={() => abrir(a)}
                   />
@@ -269,7 +272,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
             );
           })()
         ) : mostrarAreasConcurso ? (
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {(concursoAreas ?? [])
               .filter((a) => !query || norm(a.name).includes(norm(query)))
               .map((a) => (
@@ -277,6 +280,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
                   key={a.name}
                   area={a}
                   variant="mobile"
+                  formatoCapa
                   destaque
                   onClick={() =>
                     navigate(`${location.pathname}?area=${encodeURIComponent(a.name)}`)
