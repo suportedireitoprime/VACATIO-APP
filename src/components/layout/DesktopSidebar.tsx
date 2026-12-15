@@ -140,7 +140,7 @@ export const DesktopSidebar = () => {
       id: "feed",
       label: "Feed",
       icon: Newspaper,
-      color: "#FFB020",
+      color: "#FF2E55",
       path: "/feed",
       matchPrefixes: ["/feed", "/noticias"],
     },
@@ -148,7 +148,7 @@ export const DesktopSidebar = () => {
       id: "radar",
       label: "Radar",
       icon: Radar,
-      color: "#2EE66B",
+      color: "#FF2E55",
       path: "/radar-360",
       matchPrefixes: ["/radar-360", "/radar", "/radares", "/novidades"],
     },
@@ -156,7 +156,7 @@ export const DesktopSidebar = () => {
       id: "boletins",
       label: "Boletins",
       icon: Clapperboard,
-      color: "#FF5252",
+      color: "#FF2E55",
       path: "/boletins",
       matchPrefixes: ["/boletins", "/boletins-noticias"],
     },
@@ -164,7 +164,7 @@ export const DesktopSidebar = () => {
       id: "biblioteca",
       label: "Biblioteca",
       icon: BookOpen,
-      color: "#4D9FFF",
+      color: "#FF2E55",
       path: "/biblioteca",
       matchPrefixes: ["/biblioteca", "/bibliotecas"],
     },
@@ -172,7 +172,7 @@ export const DesktopSidebar = () => {
       id: "blog",
       label: "Blog Jurídico",
       icon: ScrollText,
-      color: "#FF2E63",
+      color: "#FF2E55",
       path: "/blog",
       matchPrefixes: ["/blog"],
     },
@@ -180,7 +180,7 @@ export const DesktopSidebar = () => {
       id: "chat",
       label: "Chat IA",
       icon: MessageCircle,
-      color: "#C26BFF",
+      color: "#FF2E55",
       path: "/chat-juridico",
       matchPrefixes: ["/chat-juridico"],
     },
@@ -188,7 +188,7 @@ export const DesktopSidebar = () => {
       id: "ferramentas",
       label: "Ferramentas",
       icon: Wrench,
-      color: "#1FE39A",
+      color: "#FF2E55",
       path: "/ferramentas",
       matchPrefixes: ["/ferramentas", "/tematica-juridica", "/modo-offline"],
     },
@@ -199,7 +199,7 @@ export const DesktopSidebar = () => {
       id: "aprender",
       label: "Aprender",
       icon: GraduationCap,
-      color: "#A78BFA",
+      color: "#FF2E55",
       path: "/aprender",
       matchPrefixes: ["/aprender", "/estudos"],
     },
@@ -207,7 +207,7 @@ export const DesktopSidebar = () => {
       id: "praticar",
       label: "Praticar",
       icon: Target,
-      color: "#FF8A2A",
+      color: "#FF2E55",
       path: "/praticar",
       matchPrefixes: ["/praticar"],
     },
@@ -215,7 +215,7 @@ export const DesktopSidebar = () => {
       id: "jurisprudencia",
       label: "Jurisprudência",
       icon: Gavel,
-      color: "#FFD21F",
+      color: "#FF2E55",
       path: "/jurisprudencia",
       matchPrefixes: ["/jurisprudencia"],
     },
@@ -223,7 +223,7 @@ export const DesktopSidebar = () => {
       id: "audioaulas",
       label: "Audioaulas",
       icon: Headphones,
-      color: "#FF5CA8",
+      color: "#FF2E55",
       path: "/audioaulas",
       matchPrefixes: ["/audioaulas", "/audio-aulas", "/audio-leis", "/audioleis"],
     },
@@ -231,7 +231,7 @@ export const DesktopSidebar = () => {
       id: "resumos",
       label: "Resumos Jurídicos",
       icon: NotebookText,
-      color: "#C26BFF",
+      color: "#FF2E55",
       path: "/resumos-juridicos",
       matchPrefixes: ["/resumos-juridicos", "/resumos"],
     },
@@ -242,7 +242,7 @@ export const DesktopSidebar = () => {
       id: "busca",
       label: "Pesquisar",
       icon: Search,
-      color: "#4CC9FF",
+      color: "#FF2E55",
       shortcut: "Ctrl+K",
       onClick: () => {
         if (location.pathname === "/") {
@@ -259,7 +259,7 @@ export const DesktopSidebar = () => {
       id: "favoritos",
       label: "Favoritos",
       icon: Heart,
-      color: "#FF4D6D",
+      color: "#FF2E55",
       path: "/pessoal/favoritos",
       matchPrefixes: ["/pessoal/favoritos", "/favoritos"],
     },
@@ -267,7 +267,7 @@ export const DesktopSidebar = () => {
       id: "anotacoes",
       label: "Anotações",
       icon: FileEdit,
-      color: "#22D3EE",
+      color: "#FF2E55",
       path: "/pessoal/anotacoes",
       matchPrefixes: ["/pessoal/anotacoes", "/anotacoes"],
     },
@@ -280,7 +280,7 @@ export const DesktopSidebar = () => {
             id: "admin",
             label: "Funções Admin",
             icon: ShieldCheck,
-            color: "#FDE047",
+            color: "#FF2E55",
             path: "/admin-funcoes",
             matchPrefixes: ["/admin"],
           },
@@ -290,7 +290,7 @@ export const DesktopSidebar = () => {
       id: "configuracoes",
       label: "Configurações",
       icon: Settings,
-      color: "#CBD5E1",
+      color: "#FF2E55",
       path: "/configuracoes",
       matchPrefixes: ["/configuracoes", "/ajustes"],
     },
@@ -336,11 +336,8 @@ export const DesktopSidebar = () => {
           <span className="w-8 h-8 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110">
             <Icon
               className="w-[21px] h-[21px] shrink-0"
-              strokeWidth={active ? 2.3 : 2.1}
-              style={{
-                color: item.color,
-                filter: `drop-shadow(0 0 6px ${item.color}66)`,
-              }}
+              strokeWidth={active ? 1.7 : 1.5}
+style={{ color: item.color }}
             />
           </span>
           {!collapsed && (
@@ -423,7 +420,7 @@ export const DesktopSidebar = () => {
             aria-label="Recolher menu lateral"
             className="w-8 h-8 rounded-lg text-white/45 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <PanelLeftClose className="w-4 h-4" />
+            <PanelLeftClose className="w-4 h-4 text-[#FF2E55]" strokeWidth={1.5} />
           </button>
         )}
       </div>
@@ -437,7 +434,7 @@ export const DesktopSidebar = () => {
             aria-label="Expandir menu lateral"
             className="w-9 h-9 rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <PanelLeftOpen className="w-4 h-4" />
+            <PanelLeftOpen className="w-4 h-4 text-[#FF2E55]" strokeWidth={1.5} />
           </button>
         </div>
       )}
@@ -500,7 +497,7 @@ export const DesktopSidebar = () => {
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <User2 className="w-4 h-4 text-white/75" />
+              <User2 className="w-4 h-4 text-[#FF2E55]" strokeWidth={1.5} />
             )}
           </div>
           {!collapsed && (
