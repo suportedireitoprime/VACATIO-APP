@@ -9,6 +9,9 @@ import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import { PILULAS_AREAS } from '@/data/pilulas';
 import { AULAS_RECENTES, aulasDaArea, type AulaArtigo } from '@/data/aulas';
 import { haptic } from '@/lib/nativeHaptics';
+import useEmblaCarousel from 'embla-carousel-react';
+import { motion } from 'motion/react';
+import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -32,6 +35,8 @@ const Aulas = () => {
   const [areaId, setAreaId] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
   const [aulaAberta, setAulaAberta] = useState<AulaArtigo | null>(null);
+  const [capaAmpliada, setCapaAmpliada] = useState<AulaArtigo | null>(null);
+  const [emblaRef] = useEmblaCarousel({ align: 'start', dragFree: true, containScroll: 'trimSnaps' });
 
   const area = useMemo(() => PILULAS_AREAS.find((a) => a.id === areaId) ?? null, [areaId]);
   const prontasDaArea = useMemo(() => (area ? aulasDaArea(area.id) : []), [area]);
@@ -176,7 +181,8 @@ const Aulas = () => {
                   <h2 id="aulas-recentes" className="font-display text-xl font-bold text-white">Recentes</h2>
                 </div>
                 {/* Carrossel sangrando até a borda direita, sem margem no fim. */}
-                <div className="-mr-6 mt-3 flex snap-x gap-3.5 overflow-x-auto pb-2 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
+                <div ref={emblaRef} className="-mr-6 mt-3 overflow-hidden pb-2 sm:-mr-8 lg:-mr-14">
+                <div className="flex gap-3.5 pr-6 sm:pr-8 lg:pr-14">
                   {recentesVisiveis.map((aula) => (
                     <button
                       key={aula.id}
@@ -201,6 +207,16 @@ const Aulas = () => {
                         <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-neutral-900 transition group-hover:scale-105">
                           <Play className="ml-0.5 h-5 w-5 fill-current" />
                         </span>
+                        <span
+                          role="button"
+                          aria-label={`Ampliar capa de ${aula.nome}`}
+                          tabIndex={0}
+                          onClick={(e) => { e.stopPropagation(); setCapaAmpliada(aula); }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); setCapaAmpliada(aula); } }}
+                          className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
+                        >
+                          <Search className="h-4 w-4" />
+                        </span>
                       </span>
                       <span className="block p-4">
                         <span className="block truncate font-display text-[16px] font-black leading-tight text-white">{aula.nome}</span>
@@ -211,6 +227,7 @@ const Aulas = () => {
                       </span>
                     </button>
                   ))}
+                </div>
                 </div>
               </section>
             )}
@@ -229,9 +246,13 @@ const Aulas = () => {
                   {areasVisiveis.map((item) => {
                     const prontas = aulasDaArea(item.id).length;
                     return (
-                      <button
+                      <motion.button
                         key={item.id}
                         type="button"
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-40px' }}
+                        transition={{ duration: 0.35, delay: Math.min(0.3, 0.04 * areasVisiveis.indexOf(item)) }}
                         onClick={() => abrirArea(item.id)}
                         className="group relative flex aspect-square flex-col overflow-hidden rounded-[24px] border border-white/10 p-4 text-left transition hover:border-white/30 active:scale-[0.98]"
                         style={{ background: `linear-gradient(145deg, ${item.cor} 0%, #17142A 82%)` }}
@@ -249,7 +270,7 @@ const Aulas = () => {
                             {prontas > 0 ? `${prontas} ${prontas === 1 ? 'aula pronta' : 'aulas prontas'}` : 'Em breve'}
                           </span>
                         </span>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -333,6 +354,20 @@ const Aulas = () => {
           </section>
         )}
       </main>
+
+      {capaAmpliada && (
+        <div className="fixed inset-0 z-[110] grid place-items-center bg-black/92 p-4" role="dialog" aria-modal="true" aria-label={`Capa ampliada de ${capaAmpliada.nome}`}>
+          <button type="button" onClick={() => setCapaAmpliada(null)} aria-label="Fechar capa ampliada" className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white">
+            <X className="h-5 w-5" />
+          </button>
+          <TransformWrapper minScale={1} maxScale={4} doubleClick={{ mode: 'toggle' }} wheel={{ step: 0.12 }}>
+            <TransformComponent wrapperClass="!max-h-[86dvh] !w-full" contentClass="!w-full">
+              <img src={`${baseAulas()}${capaAmpliada.capa}`} alt={capaAmpliada.capaAlt} className="mx-auto max-h-[86dvh] w-full max-w-5xl rounded-3xl object-contain" />
+            </TransformComponent>
+          </TransformWrapper>
+          <p className="absolute bottom-5 left-0 right-0 text-center text-sm font-bold text-white/80">{capaAmpliada.codigo} · {capaAmpliada.nome} · pinçe ou role para ampliar</p>
+        </div>
+      )}
 
       {aulaAberta && (
         <div className="fixed inset-0 z-[100] bg-black" role="dialog" aria-modal="true" aria-label={`Aula ${aulaAberta.codigo} ${aulaAberta.nome}`}>
