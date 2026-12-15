@@ -148,8 +148,8 @@ const IndexDesktop = () => {
       cancelIdleCallback?: (id: number) => void;
     };
     const ric: (cb: () => void) => number = win.requestIdleCallback
-      ? (cb) => win.requestIdleCallback!(cb, { timeout: 1500 })
-      : (cb) => window.setTimeout(cb, 300);
+      ? (cb) => win.requestIdleCallback!(cb, { timeout: 6000 })
+      : (cb) => window.setTimeout(cb, 4000);
     const id = ric(() => {
       prefetchAllArtigos(2, true);
       prefetchResenha();

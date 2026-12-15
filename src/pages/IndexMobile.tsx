@@ -45,7 +45,7 @@ const IndexMobile = () => {
       } else {
         runIdlePrefetch();
       }
-    }, 2200);
+    }, 6000); // fora da janela de abertura e do carrossel
 
     return () => {
       window.clearTimeout(delayId);
