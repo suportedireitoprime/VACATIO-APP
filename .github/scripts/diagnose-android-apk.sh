@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -u
+
+LABEL="${1:?label obrigatorio}"
+APK_DIR="${2:?pasta do apk obrigatoria}"
+PACKAGE="br.com.vacatio.app"
+OUT="diagnostico-${LABEL}"
+mkdir -p "$OUT"
+
+APK="$(find "$APK_DIR" -type f -name '*.apk' | head -n 1)"
+{
+  echo "label=${LABEL}"
+  echo "apk=${APK:-nao-encontrado}"
+  date -u '+inicio_utc=%Y-%m-%dT%H:%M:%SZ'
+  adb shell getprop ro.build.version.release || true
+  adb shell getprop ro.build.version.sdk || true
+  adb shell getprop ro.product.model || true
+} > "$OUT/resumo.txt"
+
+if [ -z "${APK:-}" ]; then
+  echo "APK nao encontrado em ${APK_DIR}" | tee -a "$OUT/resumo.txt"
+  exit 1
+fi
+
+ls -lh "$APK" >> "$OUT/resumo.txt"
+sha256sum "$APK" >> "$OUT/resumo.txt"
+
+adb wait-for-device
+adb shell input keyevent 82 || true
+adb logcat -c || true
+
+echo "Instalando ${APK}" | tee "$OUT/install.txt"
+adb install -r -g "$APK" >> "$OUT/install.txt" 2>&1
+INSTALL_STATUS=$?
+echo "install_status=${INSTALL_STATUS}" | tee -a "$OUT/resumo.txt" "$OUT/install.txt"
+
+adb shell dumpsys package "$PACKAGE" > "$OUT/package.txt" 2>&1 || true
+grep -E 'versionCode=|versionName=|firstInstallTime=|lastUpdateTime=' "$OUT/package.txt" >> "$OUT/resumo.txt" || true
+
+if [ "$INSTALL_STATUS" -ne 0 ]; then
+  adb logcat -d -v threadtime > "$OUT/logcat-completo.txt" 2>&1 || true
+  adb exec-out screencap -p > "$OUT/screenshot-install-falhou.png" || true
+  exit 0
+fi
+
+adb shell am force-stop "$PACKAGE" || true
+adb logcat -c || true
+date -u '+antes_start_utc=%Y-%m-%dT%H:%M:%SZ' >> "$OUT/resumo.txt"
+adb shell am start -W -n "${PACKAGE}/.MainActivity" > "$OUT/am-start.txt" 2>&1 || true
+cat "$OUT/am-start.txt" >> "$OUT/resumo.txt"
+
+for SECOND in 2 5 10 20 35; do
+  case "$SECOND" in
+    2) sleep 2 ;;
+    5) sleep 3 ;;
+    10) sleep 5 ;;
+    20) sleep 10 ;;
+    35) sleep 15 ;;
+  esac
+  adb exec-out screencap -p > "$OUT/screenshot-${SECOND}s.png" || true
+  {
+    echo "--- ${SECOND}s ---"
+    echo -n "pid="
+    adb shell pidof "$PACKAGE" || true
+    adb shell dumpsys activity activities 2>/dev/null | grep -E 'topResumedActivity|ResumedActivity|mResumedActivity' | head -n 5 || true
+    adb shell dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | head -n 5 || true
+  } >> "$OUT/estado-processo.txt" 2>&1
+done
+
+adb shell uiautomator dump /sdcard/window_dump.xml > "$OUT/uiautomator.txt" 2>&1 || true
+adb pull /sdcard/window_dump.xml "$OUT/window-dump.xml" >> "$OUT/uiautomator.txt" 2>&1 || true
+adb shell dumpsys activity processes > "$OUT/activity-processes.txt" 2>&1 || true
+adb shell dumpsys activity exit-info "$PACKAGE" > "$OUT/exit-info.txt" 2>&1 || true
+adb shell ps -A > "$OUT/ps.txt" 2>&1 || true
+adb logcat -d -v threadtime > "$OUT/logcat-completo.txt" 2>&1 || true
+adb logcat -d -b crash -v threadtime > "$OUT/logcat-crash.txt" 2>&1 || true
+adb logcat -d -b events -v threadtime > "$OUT/logcat-events.txt" 2>&1 || true
+
+{
+  echo "--- fim ---"
+  date -u '+fim_utc=%Y-%m-%dT%H:%M:%SZ'
+  echo -n "pid_final="
+  adb shell pidof "$PACKAGE" || true
+  grep -E 'topResumedActivity|ResumedActivity|mResumedActivity' "$OUT/estado-processo.txt" | tail -n 5 || true
+  echo "linhas_logcat=$(wc -l < "$OUT/logcat-completo.txt")"
+  echo "linhas_crash=$(wc -l < "$OUT/logcat-crash.txt")"
+} >> "$OUT/resumo.txt"
+
+cat "$OUT/resumo.txt"
+echo "--- ultimas linhas do logcat ---"
+tail -n 120 "$OUT/logcat-completo.txt" || true
+exit 0
