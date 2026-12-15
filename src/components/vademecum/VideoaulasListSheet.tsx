@@ -121,6 +121,20 @@ const VideoaulasListSheet = ({ open, onClose, tabelaNome, artigoNumero, leiNome,
   }, [open, tabelaNome, artigoNumero, leiNome]);
 
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -130,14 +144,18 @@ const VideoaulasListSheet = ({ open, onClose, tabelaNome, artigoNumero, leiNome,
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70]"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[10003]"
           />
+          <div className="fixed inset-0 z-[10004] flex items-end justify-center pointer-events-none">
           <motion.aside
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 26, stiffness: 260 }}
-            className="fixed bottom-0 left-0 right-0 z-[71] bg-card border-t border-border rounded-t-3xl shadow-2xl flex flex-col pb-[var(--sai-bottom,var(--sai-bottom))] max-h-[92vh] mx-auto max-w-lg md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-6 md:top-auto md:w-[92vw] md:max-w-2xl md:rounded-3xl md:border md:border-border md:shadow-2xl"
+            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Videoaulas do artigo"
+            className="pointer-events-auto w-full max-w-lg md:max-w-3xl bg-card border-t border-border md:border-x rounded-t-3xl shadow-2xl flex flex-col pb-[var(--sai-bottom,var(--sai-bottom))] max-h-[92dvh]"
           >
             <div className="pt-3 pb-2 flex justify-center">
               <span className="w-10 h-1 rounded-full bg-border" />
@@ -149,19 +167,20 @@ const VideoaulasListSheet = ({ open, onClose, tabelaNome, artigoNumero, leiNome,
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-heading text-base font-semibold text-foreground truncate">Videoaulas</h3>
-                  <p className="text-[11px] text-foreground/60 truncate">Art. {artigoNumero} — {leiNome || tabelaNome}</p>
+                  <p className="text-[11px] text-foreground/60 truncate">Art. {artigoNumero}, {leiNome || tabelaNome}</p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="w-8 h-8 rounded-full hover:bg-secondary flex items-center justify-center text-foreground/70 shrink-0"
-                aria-label="Fechar"
+                className="w-10 h-10 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center text-white shrink-0 shadow-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                aria-label="Fechar videoaulas"
+                title="Fechar"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-4">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-smooth py-4">
               {loading && (
                 <div className="px-6 py-10 text-center">
                   <p className="text-sm text-foreground/60">Buscando as melhores videoaulas para você…</p>
@@ -198,7 +217,7 @@ const VideoaulasListSheet = ({ open, onClose, tabelaNome, artigoNumero, leiNome,
                             onClick={() => onSelectVideo(v)}
                             className="w-full text-left rounded-xl bg-secondary/40 hover:bg-secondary/60 border border-border overflow-hidden group transition-colors flex items-stretch gap-3 p-2"
                           >
-                            <div className="relative w-32 aspect-video bg-black overflow-hidden rounded-lg shrink-0">
+                            <div className="relative w-32 md:w-44 aspect-video bg-black overflow-hidden rounded-lg shrink-0">
                               <img
                                 src={v.thumb}
                                 alt={v.titulo}
@@ -222,8 +241,8 @@ const VideoaulasListSheet = ({ open, onClose, tabelaNome, artigoNumero, leiNome,
                                   <Icon className="w-2.5 h-2.5" />
                                   {meta.label}
                                 </div>
-                                <p className="text-[13px] font-semibold text-foreground line-clamp-2 leading-snug">{v.titulo}</p>
-                                <p className="text-[10px] text-foreground/60 mt-0.5 truncate">{v.canal}</p>
+                                <p className="text-[13px] md:text-[15px] font-semibold text-foreground leading-snug break-words">{v.titulo}</p>
+                                <p className="text-[11px] text-foreground/60 mt-0.5 break-words">{v.canal}</p>
                               </div>
                               <div className="flex items-center gap-2.5 mt-1 text-[9px] text-foreground/60">
                                 <span className="flex items-center gap-0.5"><Eye className="w-2.5 h-2.5" />{formatCount(v.views)}</span>
@@ -246,6 +265,7 @@ const VideoaulasListSheet = ({ open, onClose, tabelaNome, artigoNumero, leiNome,
               )}
             </div>
           </motion.aside>
+          </div>
 
           <GeracaoAnimacaoOverlay
             open={loading}
