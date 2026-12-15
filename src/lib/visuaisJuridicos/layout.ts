@@ -66,11 +66,11 @@ function measure(text: string, size: number, weight = 400, font: 'sans' | 'serif
   const isDisplay = font === 'display';
   const isSerif = font === 'serif' || font === true;
   if (!ctx) {
-    const factor = isDisplay ? 0.44 : isSerif ? 0.54 : 0.52;
+    const factor = isDisplay ? 0.56 : isSerif ? 0.54 : 0.52;
     return text.length * size * factor;
   }
   const fontFam = isDisplay
-    ? '"Bebas Neue", "Barlow Condensed", system-ui, sans-serif'
+    ? '"Plus Jakarta Sans", "Barlow", system-ui, sans-serif'
     : isSerif
     ? '"Playfair Display", Georgia, "Times New Roman", serif'
     : '"Plus Jakarta Sans", "Barlow", Inter, system-ui, sans-serif';
@@ -197,7 +197,7 @@ function marca(rightX: number, baseY: number): SceneNode[] {
   });
 
   const textX = startX + emblemW + gap;
-  // Nome VACATIO na tipografia Display oficial (Bebas Neue / Barlow Condensed)
+  // Nome VACATIO na tipografia Display oficial expansiva
   nodes.push({
     k: 'text',
     x: textX,

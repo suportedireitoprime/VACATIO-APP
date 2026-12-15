@@ -124,7 +124,7 @@ export default {
         'bounce-out': 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       fontFamily: {
-        display: ['"Bebas Neue"', '"Barlow Condensed"', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', '"Barlow"', 'system-ui', 'sans-serif'],
         body: ['"Barlow"', 'system-ui', 'sans-serif'],
         legal: ['"Barlow"', 'Georgia', 'serif'],
         card: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],

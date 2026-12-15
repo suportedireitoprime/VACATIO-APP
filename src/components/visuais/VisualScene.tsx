@@ -4,7 +4,7 @@ import type { VisualContent, VisualEstilo } from '@/lib/visuaisJuridicos/types';
 
 const SANS = '"Plus Jakarta Sans", "Barlow", Inter, system-ui, sans-serif';
 const SERIF = '"Playfair Display", Georgia, "Times New Roman", serif';
-const DISPLAY = '"Bebas Neue", "Barlow Condensed", system-ui, sans-serif';
+const DISPLAY = '"Plus Jakarta Sans", "Barlow", system-ui, sans-serif';
 
 function getFontFamily(node: { font?: 'display' | 'serif' | 'sans'; serif?: boolean }) {
   if (node.font === 'display') return DISPLAY;

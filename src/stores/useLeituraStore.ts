@@ -28,6 +28,16 @@ export const useLeituraStore = create<LeituraStore>()(
       fontSizeScale: 1,
       setFontSizeScale: (val) => set({ fontSizeScale: val }),
     }),
-    { name: 'leitura-preferences' }
+    {
+      name: 'leitura-preferences',
+      // Modo compactado vale so dentro da lei aberta. Nunca persiste:
+      // recarregar, voltar ao inicio ou abrir outra lei comeca normal.
+      partialize: (state) => ({
+        bionicReading: state.bionicReading,
+        isPaintMode: state.isPaintMode,
+        paintColor: state.paintColor,
+        fontSizeScale: state.fontSizeScale,
+      }),
+    }
   )
 );

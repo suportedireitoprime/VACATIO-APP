@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, BookOpen, Calendar, Building2, Sparkles, ChevronDown, X, User } from 'lucide-react';
+import { directImg } from '@/lib/cdnImg';
 
 export type IntroTocItem = {
   titulo: string;
@@ -40,6 +41,8 @@ const IntroLivro = ({
   onSkip,
 }: Props) => {
   const [step, setStep] = useState<0 | 1>(0);
+  const [capaErro, setCapaErro] = useState(false);
+  const capaUrl = capa ? directImg(capa, 500) : '';
   const dark = tema.isDark;
 
   const beneficios =
@@ -125,8 +128,8 @@ const IntroLivro = ({
                     : '0 30px 60px -20px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,0,0,0.06)',
                 }}
               >
-                {capa ? (
-                  <img src={capa} alt={titulo} className="w-full h-full object-cover" />
+                {capaUrl && !capaErro ? (
+                  <img src={capaUrl} alt="" aria-label={`Capa do livro: ${titulo}`} onError={() => setCapaErro(true)} className="w-full h-full object-cover" />
                 ) : (
                   <div
                     className="w-full h-full flex items-center justify-center"
