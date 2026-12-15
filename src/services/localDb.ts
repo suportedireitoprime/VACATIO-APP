@@ -58,12 +58,12 @@ async function boot(): Promise<void> {
     const { CapacitorSQLite, SQLiteConnection } = await import('@capacitor-community/sqlite');
     const sqlite = new SQLiteConnection(CapacitorSQLite);
     if (!Capacitor.isNativePlatform()) {
-      try {
-        await initWeb(sqlite);
-      } catch {
-        db = mockDb;
-        return;
-      }
+      // Na web o jeep-sqlite quebra ao instanciar o WebAssembly e o erro
+      // escapa sem tratamento, sujando o console de toda tela logada.
+      // O comportamento real ja era cair no banco em memoria, entao a web
+      // usa ele direto, sem tentar carregar o componente.
+      db = mockDb;
+      return;
     }
     const isConn = (await sqlite.isConnection(DB_NAME, false)).result;
     if (isConn) {

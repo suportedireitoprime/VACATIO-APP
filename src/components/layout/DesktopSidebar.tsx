@@ -124,7 +124,7 @@ export const DesktopSidebar = () => {
       id: "leis",
       label: "Leis",
       icon: Scale,
-      color: "#E61942",
+      color: "#FF2E55",
       path: "/",
       matchPrefixes: ["/legislacao"],
     },
@@ -132,7 +132,7 @@ export const DesktopSidebar = () => {
       id: "feed",
       label: "Feed",
       icon: Newspaper,
-      color: "#F59E0B",
+      color: "#FFB020",
       path: "/feed",
       matchPrefixes: ["/feed", "/noticias"],
     },
@@ -140,7 +140,7 @@ export const DesktopSidebar = () => {
       id: "biblioteca",
       label: "Biblioteca",
       icon: BookOpen,
-      color: "#3B82F6",
+      color: "#4D9FFF",
       path: "/biblioteca",
       matchPrefixes: ["/biblioteca", "/bibliotecas"],
     },
@@ -148,7 +148,7 @@ export const DesktopSidebar = () => {
       id: "chat",
       label: "Chat IA",
       icon: MessageCircle,
-      color: "#A855F7",
+      color: "#C26BFF",
       path: "/chat-juridico",
       matchPrefixes: ["/chat-juridico"],
     },
@@ -156,7 +156,7 @@ export const DesktopSidebar = () => {
       id: "ferramentas",
       label: "Ferramentas",
       icon: Wrench,
-      color: "#10B981",
+      color: "#1FE39A",
       path: "/ferramentas",
       matchPrefixes: ["/ferramentas", "/radar", "/jurisprudencia", "/praticar", "/aprender"],
     },
@@ -167,7 +167,7 @@ export const DesktopSidebar = () => {
       id: "busca",
       label: "Pesquisar",
       icon: Search,
-      color: "#38BDF8",
+      color: "#4CC9FF",
       shortcut: "Ctrl+K",
       onClick: () => {
         if (location.pathname === "/") {
@@ -184,7 +184,7 @@ export const DesktopSidebar = () => {
       id: "favoritos",
       label: "Favoritos",
       icon: Heart,
-      color: "#F43F5E",
+      color: "#FF4D6D",
       path: "/pessoal/favoritos",
       matchPrefixes: ["/pessoal/favoritos", "/favoritos"],
     },
@@ -192,7 +192,7 @@ export const DesktopSidebar = () => {
       id: "anotacoes",
       label: "Anotações",
       icon: FileEdit,
-      color: "#06B6D4",
+      color: "#22D3EE",
       path: "/pessoal/anotacoes",
       matchPrefixes: ["/pessoal/anotacoes", "/anotacoes"],
     },
@@ -205,7 +205,7 @@ export const DesktopSidebar = () => {
             id: "admin",
             label: "Funções Admin",
             icon: ShieldCheck,
-            color: "#FACC15",
+            color: "#FDE047",
             path: "/admin-funcoes",
             matchPrefixes: ["/admin"],
           },
@@ -215,7 +215,7 @@ export const DesktopSidebar = () => {
       id: "configuracoes",
       label: "Configurações",
       icon: Settings,
-      color: "#94A3B8",
+      color: "#CBD5E1",
       path: "/configuracoes",
       matchPrefixes: ["/configuracoes", "/ajustes"],
     },
@@ -258,15 +258,14 @@ export const DesktopSidebar = () => {
           />
         )}
         <div className="flex items-center gap-3 min-w-0">
-          <span
-            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
-              active ? "bg-white/[0.08]" : "bg-white/[0.03]"
-            }`}
-          >
+          <span className="w-8 h-8 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110">
             <Icon
-              className="w-[18px] h-[18px] shrink-0"
-              strokeWidth={active ? 2.1 : 1.75}
-              style={{ color: active ? item.color : item.color + "CC" }}
+              className="w-[21px] h-[21px] shrink-0"
+              strokeWidth={active ? 2.3 : 2.1}
+              style={{
+                color: item.color,
+                filter: `drop-shadow(0 0 6px ${item.color}66)`,
+              }}
             />
           </span>
           {!collapsed && (

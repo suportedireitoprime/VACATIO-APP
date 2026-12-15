@@ -21,7 +21,6 @@ import {
 import { CATALOGO_ITEMS, CATALOGO_PAGES, type CatalogoItem } from './homeConstants';
 import { leisDaCategoriaCatalogo, type CategoriaCatalogo } from '@/data/leisCatalog';
 import { leiPath } from '@/lib/legislacaoSlugs';
-import { LeiLidaTag, useLeisLidas } from '../LeiLidaTag';
 
 /** Normaliza para busca: sem acento, minuscula e sem pontuacao, para 11.343 casar com 11343. */
 const normalizarBusca = (texto: string) =>
@@ -44,7 +43,6 @@ const leiCasaBusca = (lei: { nome: string; sigla: string; descricao: string; tag
 const LIMIAR_BUSCA_CATEGORIA = 8;
 
 const HomeExplorarCatalogo = () => {
-  const leisLidas = useLeisLidas();
   const navigate = useNavigate();
   const [catalogoPage, setCatalogoPage] = useState<0 | 1>(0);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -364,7 +362,6 @@ const HomeExplorarCatalogo = () => {
                               <span className="font-card font-bold text-[14px] text-white truncate">
                                 {lei.nome}
                               </span>
-                              <LeiLidaTag leiId={lei.id} lidas={leisLidas} compact />
                               {isVigente && (
                                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold uppercase tracking-wider text-emerald-400 shrink-0">
                                   Vigente

@@ -26,7 +26,6 @@ import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTE
 import { getFavoritos, isFavorito, toggleFavorito, LEIS_FAVORITOS_EVENT, type LeiFavorita } from '@/lib/leisFavoritos';
 import ConteudoBusca from './ConteudoBusca';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
-import { LeiLidaTag, useLeisLidas } from './LeiLidaTag';
 import { useOverlayRegistration } from '@/lib/overlayStack';
 
 const LEI_ICON_MAP: Record<string, LucideIcon> = {
@@ -106,7 +105,6 @@ const expandOrdinalArtigo = (text: string) =>
   );
 
 const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
-  const leisLidas = useLeisLidas();
   const [inputMode, setInputMode] = useState<InputMode>('numero');
   const [query, setQuery] = useState('');
   const [numericSubmitted, setNumericSubmitted] = useState(false);
@@ -652,7 +650,6 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                                         <p className="text-[15px] font-semibold text-foreground truncate">{lei.nome}</p>
                                         <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
                                       </div>
-                                      <LeiLidaTag leiId={lei.id} lidas={leisLidas} compact />
                                     </button>
                                     <button
                                       type="button"
@@ -698,7 +695,6 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                                     </p>
                                     <p className="text-xs text-muted-foreground truncate">{lei.descricao}</p>
                                   </div>
-                                  <LeiLidaTag leiId={lei.id} lidas={leisLidas} compact />
                                   <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
                                 </button>
                               ))}

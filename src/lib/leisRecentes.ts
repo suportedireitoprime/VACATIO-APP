@@ -123,6 +123,7 @@ export async function syncRecentesFromSupabase() {
     .from('artigos_visualizacoes')
     .select('tabela_codigo, numero_artigo, visualizado_em')
     .eq('user_id', session.session.user.id)
+    .neq('tabela_codigo', 'noticia')
     .order('visualizado_em', { ascending: false })
     .limit(150);
     
@@ -168,7 +169,6 @@ export async function syncRecentesFromSupabase() {
       
     localStorage.setItem(KEY, JSON.stringify(merged));
     notifyRecentesUpdated();
-    void syncLeisLidasFromSupabase();
 
     // 2) Sincroniza os artigos recentes específicos de cada legislação (alimenta o carrossel RECENTES dentro da lei)
     try {
@@ -218,7 +218,6 @@ export async function registrarArtigoRecente(params: {
 }) {
   const { tabelaCodigo, leiId, numeroArtigo } = params;
   if (!numeroArtigo) return;
-  marcarLeiLidaLocal(leiId || tabelaCodigo);
 
   const cleanNum = cleanArtigoNumero(numeroArtigo) || numeroArtigo;
 
@@ -327,7 +326,6 @@ export function notifyRecentesUpdated() {
 // Adiciona no cache local e envia para o Supabase assincronamente
 export function pushRecente(lei: Omit<LeiRecente, 'openedAt'>) {
   if (typeof window === 'undefined') return;
-  marcarLeiLidaLocal(lei.leiId || lei.tabela_nome);
   try {
     const list = getRecentes();
     const cleanNovo = cleanArtigoNumero(lei.artigoNumero);
@@ -362,144 +360,6 @@ export function clearRecentes() {
     localStorage.removeItem(KEY);
     notifyRecentesUpdated();
   } catch {}
-}
-
-
-// ---- Leis lidas (tag Lido / Não lido) ----
-// Reaproveita artigos_visualizacoes no Supabase da VPS: abrir a lei já grava
-// uma linha por usuário (pushRecente). Aqui só consolidamos o conjunto de leis
-// já abertas, com reserva local para deslogado.
-const LIDAS_KEY = 'leis_lidas_v1';
-const LIDAS_OWNER_KEY = 'leis_lidas_owner_v1';
-export const LEIS_LIDAS_EVENT = 'LEIS_LIDAS_UPDATED';
-
-export function resolverLeiIdCanonico(raw?: string | null): string | null {
-  if (!raw) return null;
-  const alvo = String(raw).trim().toLowerCase();
-  if (!alvo) return null;
-  const match = LEIS_CATALOG.find(
-    (l) =>
-      l.id.toLowerCase() === alvo ||
-      l.tabela_nome?.toLowerCase() === alvo ||
-      l.sigla?.toLowerCase() === alvo,
-  );
-  return match?.id ?? null;
-}
-
-function readLidasLocal(): Set<string> {
-  const ids = new Set<string>();
-  if (typeof window === 'undefined') return ids;
-  try {
-    const raw = localStorage.getItem(LIDAS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    if (Array.isArray(parsed)) {
-      parsed.forEach((v) => {
-        const id = resolverLeiIdCanonico(String(v));
-        if (id) ids.add(id);
-      });
-    }
-  } catch {}
-  // Leis recentes já abertas neste aparelho contam como lidas.
-  getRecentes().forEach((l) => {
-    const id = resolverLeiIdCanonico(l.leiId) || resolverLeiIdCanonico(l.tabela_nome);
-    if (id) ids.add(id);
-  });
-  return ids;
-}
-
-function writeLidasLocal(ids: Set<string>) {
-  try {
-    localStorage.setItem(LIDAS_KEY, JSON.stringify(Array.from(ids)));
-  } catch {}
-  if (typeof window !== 'undefined') {
-    try { window.dispatchEvent(new CustomEvent(LEIS_LIDAS_EVENT)); } catch {}
-  }
-}
-
-export function getLeisLidas(): Set<string> {
-  return readLidasLocal();
-}
-
-export function isLeiLida(raw?: string | null): boolean {
-  const id = resolverLeiIdCanonico(raw);
-  return Boolean(id && readLidasLocal().has(id));
-}
-
-/** Marca local na hora. A gravação no Supabase é a linha que pushRecente e
- *  registrarArtigoRecente já inserem em artigos_visualizacoes. */
-export function marcarLeiLidaLocal(raw?: string | null) {
-  const id = resolverLeiIdCanonico(raw);
-  if (!id) return;
-  const ids = readLidasLocal();
-  if (!ids.has(id)) {
-    ids.add(id);
-    writeLidasLocal(ids);
-  }
-}
-
-let lidasSyncPromise: Promise<void> | null = null;
-let lidasSyncedUserId: string | null = null;
-
-/** Busca no Supabase todas as leis já abertas pela pessoa e mescla com o local. */
-export function syncLeisLidasFromSupabase(): Promise<void> {
-  if (lidasSyncPromise) return lidasSyncPromise;
-  lidasSyncPromise = (async () => {
-    try {
-      const { data: session } = await supabase.auth.getSession();
-      const user = session?.session?.user;
-      if (!user) return;
-      if (lidasSyncedUserId === user.id) return;
-
-      const remotas = new Set<string>();
-      const PAGINA = 1000;
-      for (let offset = 0; offset < 10000; offset += PAGINA) {
-        const { data, error } = await supabase
-          .from('artigos_visualizacoes')
-          .select('tabela_codigo')
-          .eq('user_id', user.id)
-          .neq('numero_artigo', 'BUSCA')
-          .order('visualizado_em', { ascending: false })
-          .range(offset, offset + PAGINA - 1);
-        if (error || !data) break;
-        data.forEach((row) => {
-          const id = resolverLeiIdCanonico(row.tabela_codigo);
-          if (id) remotas.add(id);
-        });
-        if (data.length < PAGINA) break;
-      }
-
-      let owner: string | null = null;
-      try { owner = localStorage.getItem(LIDAS_OWNER_KEY); } catch {}
-      const locais = readLidasLocal();
-
-      if (owner && owner !== user.id) {
-        // Aparelho trocou de conta: não mistura o histórico da outra pessoa.
-        writeLidasLocal(remotas);
-      } else {
-        const faltantes = Array.from(locais).filter((id) => !remotas.has(id));
-        faltantes.forEach((id) => remotas.add(id));
-        writeLidasLocal(remotas);
-        if (faltantes.length > 0) {
-          await supabase.from('artigos_visualizacoes').insert(
-            faltantes.map((id) => ({
-              user_id: user.id,
-              tabela_codigo: id,
-              numero_artigo: 'CAPA',
-              origem: 'lei_lida',
-              visualizado_em: new Date().toISOString(),
-            })),
-          );
-        }
-      }
-      try { localStorage.setItem(LIDAS_OWNER_KEY, user.id); } catch {}
-      lidasSyncedUserId = user.id;
-    } catch {
-      // Sem rede ou sem sessão, a reserva local continua valendo.
-    } finally {
-      lidasSyncPromise = null;
-    }
-  })();
-  return lidasSyncPromise;
 }
 
 // ---- Popularidade de busca (leis mais procuradas) ----

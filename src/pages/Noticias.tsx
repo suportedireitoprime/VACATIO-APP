@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { getNoticiasCache, getNoticiasUltimoErro, prefetchNoticias, subscribeNoticias, fetchNoticiaConteudo, type Noticia, type NoticiaFonte } from '@/services/noticiasService';
 import { useReadNoticias } from '@/hooks/useNoticiaTracking';
+import { NoticiaLidaTag } from '@/components/vademecum/NoticiaLidaTag';
 import { newsImg } from '@/lib/cdnImg';
 import NoticiaComentarios from '@/components/vademecum/NoticiaComentarios';
 import NoticiaViewerSheet from '@/components/vademecum/NoticiaViewerSheet';
@@ -310,11 +311,7 @@ const Noticias = () => {
                   onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/placeholder.svg'; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
-                {!isRead(heroNoticia.id) && (
-                  <span className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary/40 text-primary-foreground border border-primary/60 backdrop-blur-sm uppercase tracking-wide shadow-lg">
-                    Novo
-                  </span>
-                )}
+                <NoticiaLidaTag lida={isRead(heroNoticia.id)} className="absolute top-3 right-3 z-10" />
                 <div className="absolute bottom-0 left-0 right-0 p-4 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary text-primary-foreground uppercase tracking-wide">
@@ -349,6 +346,7 @@ const Noticias = () => {
                         {heroNoticia.categoria}
                       </span>
                     )}
+                    <NoticiaLidaTag lida={isRead(heroNoticia.id)} compact />
                   </div>
                   <h2 className="font-display text-lg text-foreground leading-tight font-bold">
                     {heroNoticia.titulo}
@@ -395,11 +393,7 @@ const Noticias = () => {
                       decoding="async"
                       onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/placeholder.svg'; }}
                     />
-                    {!isRead(item.id) && (
-                      <span className="absolute bottom-1.5 left-1.5 z-10 inline-flex items-center text-[9px] font-bold px-1.5 py-[1px] rounded bg-primary/80 text-primary-foreground backdrop-blur-sm uppercase tracking-wide">
-                        Novo
-                      </span>
-                    )}
+                    <NoticiaLidaTag lida={isRead(item.id)} compact className="absolute bottom-1.5 left-1.5 z-10" />
                   </div>
                 ) : (
                   <div className="w-2 shrink-0 bg-primary/60" />
@@ -420,6 +414,7 @@ const Noticias = () => {
                       <FonteIcon fonte={item.fonte} />
                       {fonteLabel(item.fonte)}
                     </span>
+                    {!item.imagem_url && <NoticiaLidaTag lida={isRead(item.id)} compact />}
                   </div>
                 </div>
               </motion.div>

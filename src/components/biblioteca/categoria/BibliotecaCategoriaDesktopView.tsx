@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase } from 'lucide-react';
+import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase, ChevronLeft, ChevronRight, ArrowLeft, Home } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { directImg } from '@/lib/cdnImg';
 import { Suspense } from 'react';
@@ -27,6 +27,7 @@ interface BibliotecaCategoriaDesktopViewProps {
   descricaoLivros?: string;
   concursoAreas?: AreaItem[];
   areaConcursoAtiva?: string | null;
+  areaAtiva?: string | null;
   mostrarAreas: boolean;
   isLoading: boolean;
   query: string;
@@ -40,6 +41,72 @@ interface BibliotecaCategoriaDesktopViewProps {
   norm: (s: string) => string;
 }
 
+/**
+ * Seção de áreas em carrossel horizontal de capas, com setas e rolagem
+ * suave. Nada de grade um lado do outro no desktop.
+ */
+const SecaoCarrosselAreas: React.FC<{
+  Icone: typeof Flame;
+  titulo: string;
+  subtitulo: string;
+  lista: AreaItem[];
+  destaque?: boolean;
+  onAbrir: (a: AreaItem) => void;
+}> = ({ Icone, titulo, subtitulo, lista, destaque = false, onAbrir }) => {
+  const trilho = useRef<HTMLDivElement>(null);
+  const rolar = (sentido: 1 | -1) => {
+    const el = trilho.current;
+    if (!el) return;
+    el.scrollBy({ left: sentido * Math.max(480, el.clientWidth * 0.8), behavior: 'smooth' });
+  };
+  if (lista.length === 0) return null;
+  return (
+    <section className="mt-7 first:mt-0">
+      <div className="mb-3 flex items-end justify-between gap-4">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <Icone className="h-4 w-4 translate-y-0.5 shrink-0 text-primary" strokeWidth={1.8} />
+          <h3 className="text-[16px] font-bold tracking-tight text-foreground">{titulo}</h3>
+          <span className="truncate text-xs text-muted-foreground">{subtitulo}</span>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => rolar(-1)}
+            aria-label={`Voltar no carrossel ${titulo}`}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:border-primary/50 hover:text-foreground"
+          >
+            <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            onClick={() => rolar(1)}
+            aria-label={`Avançar no carrossel ${titulo}`}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:border-primary/50 hover:text-foreground"
+          >
+            <ChevronRight className="h-4 w-4" strokeWidth={2} />
+          </button>
+        </div>
+      </div>
+      <div
+        ref={trilho}
+        className="no-scrollbar -mx-1 flex snap-x snap-proximity gap-3 overflow-x-auto scroll-smooth px-1 pb-2 pt-1"
+      >
+        {lista.map((a) => (
+          <div key={`${a.colecaoId ?? ''}-${a.name}`} className="w-[168px] shrink-0 snap-start 2xl:w-[184px]">
+            <BibliotecaCategoriaAreaCard
+              area={a}
+              variant="desktop"
+              destaque={destaque}
+              formatoCapa
+              onClick={() => onAbrir(a)}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
 export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktopViewProps> = ({
   colecao,
   livros,
@@ -50,6 +117,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
   descricaoLivros,
   concursoAreas,
   areaConcursoAtiva,
+  areaAtiva,
   mostrarAreas,
   isLoading,
   query,
@@ -65,10 +133,106 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
   const navigate = useNavigate();
   const location = useLocation();
   const mostrarAreasConcurso = !!concursoAreas && !areaConcursoAtiva && !mostrarAreas;
+  // Dentro de uma área, o menu normal some no desktop e quem ocupa a
+  // esquerda é a lateral das áreas, igual aos capítulos dentro da lei.
+  const dentroArea = !mostrarAreas;
+  const [filtroLateral, setFiltroLateral] = useState('');
+  const areasLateral = (concursoAreas ?? areas).filter(
+    (a) => !filtroLateral || norm(a.name).includes(norm(filtroLateral)),
+  );
+  const nomeAtivo = areaConcursoAtiva ?? areaAtiva ?? tituloLivros ?? colecao.label;
+  const abrirAreaLateral = (a: AreaItem) => {
+    if (concursoAreas) {
+      navigate(`${location.pathname}?area=${encodeURIComponent(a.name)}`);
+    } else {
+      navigate(a.destino ?? `/bibliotecas/${a.colecaoId ?? colecao.id}/${encodeURIComponent(a.name)}`);
+    }
+  };
 
   return (
-    <div className="h-[calc(100dvh-104px)] bg-background flex flex-col">
+    <div className={`${dentroArea ? 'h-dvh' : 'h-[calc(100dvh-104px)]'} bg-background flex flex-col`}>
       <div className="flex flex-1 min-h-0">
+        {dentroArea && (
+          <aside className="flex w-[300px] shrink-0 flex-col border-r border-border/60 bg-card/40 2xl:w-[340px]">
+            <div className="border-b border-border/60 px-5 pb-4 pt-5">
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(colecao.modo === 'categorias' ? `/bibliotecas/${colecao.id}` : '/bibliotecas')
+                }
+                className="flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground transition hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+                Voltar para a biblioteca
+              </button>
+              <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.22em] text-primary/90">
+                {colecao.label}
+              </p>
+              <h2 className="mt-1 text-[20px] font-bold leading-snug tracking-tight text-foreground">
+                {nomeAtivo}
+              </h2>
+              <p className="mt-1 text-[12px] text-muted-foreground">
+                {livrosVisiveis.length} {livrosVisiveis.length === 1 ? 'livro' : 'livros'} nesta lista
+              </p>
+              {areasLateral.length > 0 && (
+                <div className="relative mt-4">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={filtroLateral}
+                    onChange={(e) => setFiltroLateral(e.target.value)}
+                    placeholder="Buscar área…"
+                    className="h-10 rounded-xl border-border/60 bg-background pl-9 pr-3 text-sm"
+                  />
+                </div>
+              )}
+            </div>
+            <nav aria-label="Áreas da biblioteca" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+              <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                Áreas
+              </p>
+              {areasLateral.map((a) => {
+                const ativa = a.name === nomeAtivo;
+                return (
+                  <button
+                    key={`${a.colecaoId ?? ''}-${a.name}`}
+                    type="button"
+                    onClick={() => abrirAreaLateral(a)}
+                    aria-current={ativa ? 'page' : undefined}
+                    className={`mb-1 flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                      ativa
+                        ? 'bg-primary/15 text-foreground ring-1 ring-primary/40'
+                        : 'text-muted-foreground hover:bg-white/[0.04] hover:text-foreground'
+                    }`}
+                  >
+                    <span className="min-w-0 text-[14px] font-semibold leading-snug">{a.name}</span>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        ativa ? 'bg-primary text-primary-foreground' : 'bg-white/[0.07] text-zinc-300'
+                      }`}
+                    >
+                      {a.count}
+                    </span>
+                  </button>
+                );
+              })}
+              {areasLateral.length === 0 && (
+                <p className="px-2 py-4 text-[13px] text-muted-foreground">
+                  Nenhuma área encontrada.
+                </p>
+              )}
+            </nav>
+            <div className="border-t border-border/60 p-4">
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="btn-shine-loop flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-[13px] font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-[0.98]"
+              >
+                <Home className="relative z-10 h-4 w-4" strokeWidth={2.4} />
+                <span className="relative z-10">Voltar para o início</span>
+              </button>
+            </div>
+          </aside>
+        )}
         <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden relative contain-content overscroll-contain">
           <div className="px-8 pt-6 pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] 2xl:px-14">
             {/* Top row: Search + Última Leitura */}
@@ -142,7 +306,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
               <div className="flex items-center gap-2">
                 <span className="w-1 h-6 rounded-full bg-primary" />
                 <h2 className="text-2xl font-bold text-foreground">
-                  {mostrarAreas ? 'Áreas do Direito' : tituloLivros ?? 'Todos os livros'}
+                  {mostrarAreas ? 'Áreas do Direito' : nomeAtivo}
                 </h2>
               </div>
               <p className="text-sm text-muted-foreground mt-1 ml-3">
@@ -153,11 +317,11 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
             </div>
 
             {isLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
-                {Array.from({ length: 8 }).map((_, i) => (
+              <div className="flex flex-col gap-3">
+                {Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-[148px] rounded-2xl bg-muted animate-pulse border border-border"
+                    className="h-[168px] rounded-2xl bg-muted animate-pulse border border-border"
                   />
                 ))}
               </div>
@@ -174,30 +338,6 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                 );
                 const abrir = (a: AreaItem) =>
                   navigate(a.destino ?? `/bibliotecas/${a.colecaoId ?? colecao.id}/${encodeURIComponent(a.name)}`);
-                const grade = (lista: AreaItem[], destaque = false) => (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
-                    {lista.map((a) => (
-                      <BibliotecaCategoriaAreaCard
-                        key={a.name}
-                        area={a}
-                        variant="desktop"
-                        destaque={destaque}
-                        onClick={() => abrir(a)}
-                      />
-                    ))}
-                  </div>
-                );
-                const cabecalho = (
-                  Icone: typeof Flame,
-                  titulo: string,
-                  subtitulo: string,
-                ) => (
-                  <div className="mb-3 mt-8 flex items-baseline gap-2 first:mt-0">
-                    <Icone className="h-4 w-4 translate-y-0.5 text-primary" strokeWidth={1.8} />
-                    <h3 className="text-[15px] font-bold tracking-tight text-foreground">{titulo}</h3>
-                    <span className="text-xs text-muted-foreground">{subtitulo}</span>
-                  </div>
-                );
                 if (
                   filtradas.length === 0 &&
                   !objetivos.some((sec) =>
@@ -220,72 +360,81 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                   return (
                     <div>
                       {secoesBusca.map((sec) => (
-                        <div key={sec.titulo}>
-                          {cabecalho(Target, sec.titulo, sec.subtitulo)}
-                          {grade(sec.itens)}
-                        </div>
+                        <SecaoCarrosselAreas
+                          key={sec.titulo}
+                          Icone={Target}
+                          titulo={sec.titulo}
+                          subtitulo={sec.subtitulo}
+                          lista={sec.itens}
+                          onAbrir={abrir}
+                        />
                       ))}
-                      {filtradas.length > 0 && (
-                        <>
-                          {cabecalho(LayoutGrid, 'Áreas', `${filtradas.length} encontradas`)}
-                          {grade(filtradas)}
-                        </>
-                      )}
+                      <SecaoCarrosselAreas
+                        Icone={LayoutGrid}
+                        titulo="Áreas"
+                        subtitulo={`${filtradas.length} encontradas`}
+                        lista={filtradas}
+                        onAbrir={abrir}
+                      />
                     </div>
                   );
                 }
                 const { emAlta, restantes } = dividirAreas(areas, 8);
                 return (
                   <div>
-                    {emAlta.length > 0 && (
-                      <>
-                        {cabecalho(Flame, 'Em alta', 'áreas com mais livros no acervo')}
-                        {grade(emAlta, true)}
-                      </>
-                    )}
+                    <SecaoCarrosselAreas
+                      Icone={Flame}
+                      titulo="Em alta"
+                      subtitulo="áreas com mais livros no acervo"
+                      lista={emAlta}
+                      destaque
+                      onAbrir={abrir}
+                    />
                     {objetivos.map((sec) => (
-                      <div key={sec.titulo}>
-                        {cabecalho(
+                      <SecaoCarrosselAreas
+                        key={sec.titulo}
+                        Icone={
                           sec.titulo === 'Para OAB'
                             ? GraduationCap
                             : sec.titulo === 'Concursos'
                               ? Target
-                              : Briefcase,
-                          sec.titulo,
-                          sec.subtitulo,
-                        )}
-                        {grade(sec.itens)}
-                      </div>
+                              : Briefcase
+                        }
+                        titulo={sec.titulo}
+                        subtitulo={sec.subtitulo}
+                        lista={sec.itens}
+                        destaque={sec.titulo === 'Concursos'}
+                        onAbrir={abrir}
+                      />
                     ))}
-                    {cabecalho(
-                      LayoutGrid,
-                      emAlta.length > 0 ? 'Todas as áreas' : 'Áreas',
-                      `${areas.length} áreas em ordem alfabética`,
-                    )}
-                    {grade(restantes)}
+                    <SecaoCarrosselAreas
+                      Icone={LayoutGrid}
+                      titulo={emAlta.length > 0 ? 'Todas as áreas' : 'Áreas'}
+                      subtitulo={`${areas.length} áreas em ordem alfabética`}
+                      lista={restantes}
+                      onAbrir={abrir}
+                    />
                   </div>
                 );
               })()
             ) : mostrarAreasConcurso ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
-                {(concursoAreas ?? [])
-                  .filter((a) => !query || norm(a.name).includes(norm(query)))
-                  .map((a) => (
-                    <BibliotecaCategoriaAreaCard
-                      key={a.name}
-                      area={a}
-                      variant="desktop"
-                      destaque
-                      onClick={() =>
-                        navigate(`${location.pathname}?area=${encodeURIComponent(a.name)}`)
-                      }
-                    />
-                  ))}
-              </div>
+              <SecaoCarrosselAreas
+                Icone={Target}
+                titulo="Áreas da prova"
+                subtitulo="escolha uma área para ver os livros dela"
+                lista={(concursoAreas ?? []).filter(
+                  (a) => !query || norm(a.name).includes(norm(query)),
+                )}
+                destaque
+                onAbrir={(a) =>
+                  navigate(`${location.pathname}?area=${encodeURIComponent(a.name)}`)
+                }
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
+              <div className="flex flex-col gap-3">
                 {livrosVisiveis.map((l, i) => (
                   <BibliotecaCategoriaLivroCard
+                    expansivo
                     key={`${colecao.id}-${l.id}`}
                     livro={l}
                     index={i}
@@ -295,7 +444,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                   />
                 ))}
                 {livrosVisiveis.length === 0 && (
-                  <p className="text-sm text-muted-foreground col-span-full">
+                  <p className="py-10 text-center text-sm text-muted-foreground">
                     Nenhum livro encontrado.
                   </p>
                 )}

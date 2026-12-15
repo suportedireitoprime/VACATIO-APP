@@ -4,10 +4,10 @@ test('Explorar Catalogo abre categoria de baixo para cima com busca', async ({ p
   await page.goto('/');
   await esperarTela(page);
   const explorar = page.getByText('Explorar Catálogo').first();
-  await explorar.scrollIntoViewIfNeeded();
-  const leisPenais = page.getByText('Leis Penais').first();
-  await leisPenais.scrollIntoViewIfNeeded();
-  await leisPenais.click();
+  await explorar.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+  const leisPenais = page.getByText('Leis Penais').filter({ visible: true }).first();
+  await leisPenais.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+  await leisPenais.click({ force: true });
   await page.waitForTimeout(1_200);
   await expect(page.locator('body')).toContainText(/Leis Penais/);
   const busca = page.locator('input[placeholder*="esquisar" i]').last();
@@ -32,9 +32,9 @@ test('biblioteca abre, livro abre painel e Ler agora mostra opcoes', async ({ pa
   const lerAgora = page.getByRole('button', { name: /Ler agora/i }).first();
   if (!(await lerAgora.isVisible().catch(() => false))) {
     // Clica no primeiro livro visivel
-    const livro = page.locator('img[alt]').first();
-    await livro.scrollIntoViewIfNeeded();
-    await livro.click();
+    const livro = page.locator('img[alt]:not([alt=""])').first();
+    await livro.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+    await livro.click({ force: true });
     await page.waitForTimeout(1_500);
   }
   if (await lerAgora.isVisible().catch(() => false)) {

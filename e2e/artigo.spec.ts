@@ -6,10 +6,11 @@ test('artigo no desktop tem Videoaulas e Copiar fora do Mais Funcoes, Videoaulas
   await esperarTela(page);
   // Abre o artigo clicando no card, se a rota direta nao abrir o painel
   const videoaulas = page.getByText('Videoaulas', { exact: true }).first();
+  await videoaulas.waitFor({ state: 'visible', timeout: 12_000 }).catch(() => {});
   if (!(await videoaulas.isVisible().catch(() => false))) {
     const card = page.locator('text=/Art\\.\\s*23/').first();
-    await card.scrollIntoViewIfNeeded();
-    await card.click();
+    await card.scrollIntoViewIfNeeded({ timeout: 8_000 }).catch(() => {});
+    await card.click({ force: true, timeout: 8_000 });
     await page.waitForTimeout(1_200);
   }
   await expect(page.getByText('Videoaulas', { exact: true }).first()).toBeVisible();

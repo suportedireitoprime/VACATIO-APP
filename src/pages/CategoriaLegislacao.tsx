@@ -1,7 +1,6 @@
 import { useMemo, useState, useEffect, useCallback, useRef, useLayoutEffect, startTransition } from 'react';
 import { createPortal } from 'react-dom';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
-import { LeiLidaTag } from '@/components/vademecum/LeiLidaTag';
 import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import LawToolsGrid from '@/components/vademecum/LawToolsGrid';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
@@ -44,7 +43,7 @@ import brasaoImgAsset from '@/assets/brasao-republica.webp';
 const brasaoImg = brasaoImgAsset;
 import { useIsDesktop } from '@/hooks/use-desktop';
 import RadarLegislacaoContent, { prefetchRadarData } from '@/components/vademecum/RadarLegislacaoContent';
-import { getLeiColor, getLeiCover, getLeiCoverSrcSet, getLeiDesktopImage, shade } from '@/lib/leiTheme';
+import { getLeiColor, getLeiCover, getLeiCoverSrcSet, getLeiDesktopImage, getLeiDesktopImageSrcSet, isLeiDesktopPilot, shade } from '@/lib/leiTheme';
 import { pushRecente, getRecentes, registrarArtigoRecente, getArtigosRecentesDaLei } from '@/lib/leisRecentes';
 import { warmCoverCache } from '@/lib/coverLoader';
 
@@ -137,6 +136,15 @@ const LEI_ICON_MAP: Record<string, React.ElementType> = {
 
 const CategoriaLegislacao = () => {
   const isDesktop = useIsDesktop();
+  // Brilho e icones surgindo so depois da entrada da pagina assentar:
+  // largar as 18 animacoes do painel junto com o render de capitulos e
+  // artigos fazia o movimento da direita para a esquerda travar.
+  const [glowReady, setGlowReady] = useState(false);
+  useEffect(() => {
+    setGlowReady(false);
+    const t = setTimeout(() => setGlowReady(true), 420);
+    return () => clearTimeout(t);
+  }, []);
   const params = useParams<{ tipo: string; leiSlug?: string; artigoNumero?: string }>();
   const rawTipo = params.tipo;
   const leiSlugParam = params.leiSlug;
@@ -2871,14 +2879,13 @@ const CategoriaLegislacao = () => {
             ao rolar. Fica dentro da coluna principal, sem cobrir os
             capitulos da esquerda, e a busca flutuante desce para baixo
             dele no desktop. */}
-        <header className="sticky top-0 z-40 hidden h-[52px] items-center gap-3 border-b border-white/[0.07] bg-background/95 px-6 backdrop-blur-xl lg:flex">
+        <header className="sticky top-0 z-40 hidden h-[52px] items-center gap-3 border-b border-white/[0.07] bg-background px-6 lg:flex">
           <nav aria-label="Trilha de navegação" className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-body">
             <button type="button" onClick={() => navigate('/')} className="shrink-0 rounded-md px-1.5 py-1 font-medium text-muted-foreground transition hover:bg-white/[0.06] hover:text-white cursor-pointer">Início</button>
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />
             <button type="button" onClick={() => navigate(tipo === 'codigo' ? '/legislacao/codigos' : tipo === 'estatuto' ? '/legislacao/estatutos' : `/legislacao/${rawTipo || tipo || ''}`)} className="shrink-0 rounded-md px-1.5 py-1 font-medium text-muted-foreground transition hover:bg-white/[0.06] hover:text-white cursor-pointer">Leis</button>
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />
             <span aria-current="page" className="truncate px-1.5 py-1 font-semibold text-white">{selectedLeiNome}</span>
-            <LeiLidaTag leiId={selectedLeiId} compact />
           </nav>
           <button
             type="button"
@@ -2935,12 +2942,12 @@ const CategoriaLegislacao = () => {
               {/* Desktop: mesma linguagem do painel do inicio, imagem da lei ofuscada e integrada ao fundo na cor da lei */}
               <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden lg:block" aria-hidden="true">
                 <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${shade(baseColor, -0.82)} 0%, ${shade(baseColor, -0.66)} 46%, ${shade(baseColor, -0.5)} 100%)` }} />
-                <img src={getLeiDesktopImage(selectedLeiId, tipo)} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center select-none opacity-60" style={{ filter: 'saturate(0.85) brightness(0.9)' }} />
+                <img src={getLeiDesktopImage(selectedLeiId, tipo)} srcSet={getLeiDesktopImageSrcSet(selectedLeiId, tipo)} sizes="(min-width: 1600px) 1600px, 100vw" alt="" loading="eager" decoding="async" fetchPriority="high" style={isLeiDesktopPilot(selectedLeiId) ? { objectPosition: '72% 42%' } : undefined} className={`absolute inset-0 h-full w-full object-cover object-center select-none ${isLeiDesktopPilot(selectedLeiId) ? 'opacity-[0.82]' : 'opacity-[0.55]'}`} />
                 <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${shade(baseColor, -0.82)}F5 0%, ${shade(baseColor, -0.72)}E0 38%, ${shade(baseColor, -0.58)}80 72%, ${shade(baseColor, -0.75)}A6 100%)` }} />
               </div>
 
               {/* Desktop: brilho subindo de baixo para cima com icones de direito surgindo, mesma animacao do inicio na cor da lei */}
-              <HomeAmbientGlow accentColor={baseColor} active className="z-[5] hidden lg:block" />
+              <HomeAmbientGlow accentColor={baseColor} active={glowReady} className="z-[5] hidden lg:block" />
 
               {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
               <div className="lg:hidden"><HeroAnimatedWave themeColor={baseColor} /></div>
@@ -2981,9 +2988,6 @@ const CategoriaLegislacao = () => {
                     {selectedLeiDescricao}
                   </p>
                 )}
-                <div className="mt-2">
-                  <LeiLidaTag leiId={selectedLeiId} />
-                </div>
 
               </div>
 
@@ -3094,7 +3098,7 @@ const CategoriaLegislacao = () => {
           <div className="space-y-4">
             {/* Bloco Cinza de Busca encaixado atrás do painel (com Recentes integrados) */}
             <div ref={searchBarRef} className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-4 bg-[#141416] rounded-b-[2rem]">
-              <HomeAmbientGlow variant="silver" className="z-0" />
+              <HomeAmbientGlow variant="silver" active={glowReady} className="z-0" />
               <button
                 type="button"
                 onClick={() => setIsLocalSearchOpen(true)}

@@ -6,6 +6,8 @@ import { getNoticiasCache, prefetchNoticias, subscribeNoticias, type Noticia } f
 import { newsImg } from '@/lib/cdnImg';
 import NoticiaViewerSheet from '@/components/vademecum/NoticiaViewerSheet';
 import { prefetchRoute } from '@/lib/routePrefetch';
+import { useReadNoticias } from '@/hooks/useNoticiaTracking';
+import { NoticiaLidaTag } from './NoticiaLidaTag';
 
 const AUTOPLAY_MS = 8000;
 const MAX_NEWS = 12;
@@ -39,6 +41,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [heroIndex, setHeroIndex] = useState(0);
   const [selectedNoticia, setSelectedNoticia] = useState<Noticia | null>(null);
+  const { isRead } = useReadNoticias();
 
   useEffect(() => {
     if (noticias.length === 0) {
@@ -237,6 +240,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
                         {heroNoticia.categoria}
                       </span>
                     )}
+                    <NoticiaLidaTag lida={isRead(heroNoticia.id)} />
                   </div>
 
                   <div className="w-9 h-9 rounded-full bg-black/50 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg group-hover:bg-primary group-hover:border-primary transition-colors">
@@ -302,6 +306,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
                     <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1">
                       <Clock className="w-3 h-3 text-primary shrink-0" />
                       <span className="truncate">{formatTime(item.data_publicacao)}</span>
+                      <NoticiaLidaTag lida={isRead(item.id)} compact className="ml-auto" />
                     </div>
                     <p className="font-display text-[13px] lg:text-[13.5px] font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
                       {item.titulo}
@@ -365,6 +370,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
                   {/* Sombra e degradê para legibilidade do texto */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
 
+                  <NoticiaLidaTag lida={isRead(item.id)} compact className="absolute top-2.5 left-2.5 z-10" />
                   {/* Botão de seta para abrir */}
                   <div className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-md">
                     <ArrowUpRight className="w-3.5 h-3.5 text-white" strokeWidth={2.2} />
