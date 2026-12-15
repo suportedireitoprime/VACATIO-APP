@@ -15,7 +15,7 @@ import { ArrowUp, Search } from 'lucide-react';
 const ROTAS_LISTA: RegExp[] = [
   /^\/bibliotecas?(\/.*)?$/,
   /^\/biblioteca-offline$/,
-  /^\/legislacao\/[^/]+$/,
+  /^\/legislacao\/(codigos|estatutos)$/,
   /^\/legislacao-estadual(\/.*)?$/,
   /^\/feed(\/posts)?$/,
   /^\/noticias$/,
