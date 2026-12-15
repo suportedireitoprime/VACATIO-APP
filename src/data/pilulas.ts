@@ -6,6 +6,8 @@ export interface PilulaArtigo {
   duracao?: string;
   audioUrl?: string;
   tituloId?: string;
+  cornell?: { pergunta: string; resposta: string }[];
+  resumo?: string;
 }
 
 export interface PilulaTitulo {
@@ -157,8 +159,56 @@ export const PILULAS_AREAS: PilulaArea[] = [
         audioUrl:
           'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/pilulas/codigo-penal/artigo-5.mp3',
         tituloId: 'pg-i',
+        resumo: 'Resumo em uma frase: dentro da casa, regra da casa. Cômodo brasileiro passeando continua sendo casa. Visita estrangeira dentro da casa segue a regra da casa.',
       },
-      { id: 'cp-1', artigo: 'Art. 1º', titulo: 'Pílula em produção', disponivel: false, tituloId: 'pg-i' },
+      {
+        id: 'cp-1',
+        artigo: 'Art. 1º',
+        titulo: 'Legalidade',
+        disponivel: true,
+        duracao: '1 min 25 s',
+        audioUrl: 'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/pilulas/codigo-penal/artigo-1.mp3',
+        tituloId: 'pg-i',
+        cornell: [
+          { pergunta: 'Quando uma conduta é crime?', resposta: 'Só quando lei anterior já definia aquela conduta como crime.' },
+          { pergunta: 'E a pena, de onde vem?', resposta: 'Também precisa estar cominada em lei anterior ao fato.' },
+          { pergunta: 'Lei nova pode punir fato antigo?', resposta: 'Não. Sem lei anterior, não há crime nem pena para aquele fato.' },
+          { pergunta: 'Como eu lembro amanhã?', resposta: 'Primeiro a lei avisa, só depois o Estado pode punir.' },
+        ],
+        resumo: 'Resumo em uma frase: sem lei anterior definindo o crime e a pena, ninguém pode ser punido.',
+      },
+      {
+        id: 'cp-2',
+        artigo: 'Art. 2º',
+        titulo: 'Lei penal no tempo',
+        disponivel: true,
+        duracao: '1 min 27 s',
+        audioUrl: 'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/pilulas/codigo-penal/artigo-2.mp3',
+        tituloId: 'pg-i',
+        cornell: [
+          { pergunta: 'Lei nova deixou de ser crime, e agora?', resposta: 'Ninguém pode ser punido e apagam-se os efeitos penais da condenação.' },
+          { pergunta: 'Lei nova diminuiu a pena?', resposta: 'Vale para fatos anteriores, mesmo com sentença transitada em julgado.' },
+          { pergunta: 'Lei nova aumentou a pena?', resposta: 'Não volta para prejudicar. Só vale para fatos depois dela.' },
+          { pergunta: 'Como eu lembro amanhã?', resposta: 'Lei que ajuda volta no tempo. Lei que prejudica, não.' },
+        ],
+        resumo: 'Resumo em uma frase: lei posterior mais leve beneficia a pessoa, lei mais grave não retroage.',
+      },
+      {
+        id: 'cp-3',
+        artigo: 'Art. 3º',
+        titulo: 'Lei excepcional ou temporária',
+        disponivel: true,
+        duracao: '1 min 36 s',
+        audioUrl: 'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/pilulas/codigo-penal/artigo-3.mp3',
+        tituloId: 'pg-i',
+        cornell: [
+          { pergunta: 'O que é lei temporária?', resposta: 'Lei com prazo certo para acabar, feita para um período determinado.' },
+          { pergunta: 'E lei excepcional?', resposta: 'Lei para situação fora do normal, dura enquanto durar a emergência.' },
+          { pergunta: 'Acabou a lei, escapa quem agiu nela?', resposta: 'Não. Aplica-se ao fato praticado durante a sua vigência.' },
+          { pergunta: 'Como eu lembro amanhã?', resposta: 'Nasceu para acabar, mas quem agiu enquanto valia continua respondendo.' },
+        ],
+        resumo: 'Resumo em uma frase: o fim da lei temporária ou excepcional não apaga o fato cometido durante a vigência.',
+      },
       { id: 'cp-14', artigo: 'Art. 14º', titulo: 'Pílula em produção', disponivel: false, tituloId: 'pg-ii' },
       { id: 'cp-23', artigo: 'Art. 23º', titulo: 'Pílula em produção', disponivel: false, tituloId: 'pg-ii' },
       { id: 'cp-121', artigo: 'Art. 121º', titulo: 'Pílula em produção', disponivel: false, tituloId: 'pe-i' },

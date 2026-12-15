@@ -88,6 +88,7 @@ const Pilulas = () => {
   const navigate = useNavigate();
   const [leiId, setLeiId] = useState<string | null>(null);
   const [aberta, setAberta] = useState(false);
+  const [artigoAberto, setArtigoAberto] = useState<PilulaArtigo | null>(null);
   const [tituloId, setTituloId] = useState('');
   const [limiteArtigos, setLimiteArtigos] = useState(60);
   const [busca, setBusca] = useState('');
@@ -104,7 +105,7 @@ const Pilulas = () => {
   );
   const corPainel = area?.cor ?? lei?.iconColor ?? '#5B3DF0';
   const IconePainel = lei ? ICONES_LEI[lei.id] ?? Headphones : Headphones;
-  const disponivel = area?.artigos.find((a) => a.disponivel);
+  const disponivel = artigoAberto ?? area?.artigos.find((a) => a.id === 'cp-5') ?? area?.artigos.find((a) => a.disponivel);
   const tituloAtual = area?.titulos.find((t) => t.id === tituloId) ?? area?.titulos[0];
 
   const artigoDaFaixa = (numero: number, tituloDoArtigo: string): PilulaArtigo =>
@@ -201,12 +202,14 @@ const Pilulas = () => {
     }
   };
 
-  const abrirPlayer = () => {
+  const abrirPlayer = (artigo?: PilulaArtigo) => {
     const codigoPenal = LEIS_CATALOG.find((l) => l.id === 'cp');
     if (codigoPenal && leiId !== 'cp') {
       setLeiId('cp');
       setTituloId('pg-i');
     }
+    setArtigoAberto(artigo?.disponivel ? artigo : null);
+    setTempo(0); setTocando(false);
     setAberta(true);
   };
 
@@ -489,7 +492,7 @@ const Pilulas = () => {
                     key={artigo.id}
                     type="button"
                     disabled={!artigo.disponivel}
-                    onClick={abrirPlayer}
+                    onClick={() => abrirPlayer(artigo)}
                     className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
                       artigo.disponivel
                         ? 'border-white/25 bg-white/[0.07] hover:border-white/45'
@@ -541,7 +544,7 @@ const Pilulas = () => {
                 Enquanto isso, ouça o artigo 5º do Código Penal.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <button type="button" onClick={abrirPlayer} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FF2E55] px-5 text-sm font-bold text-white transition active:scale-95">
+                <button type="button" onClick={() => abrirPlayer()} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FF2E55] px-5 text-sm font-bold text-white transition active:scale-95">
                   <Play className="h-4 w-4 fill-white" /> Ouvir o art. 5º do Código Penal
                 </button>
                 <button type="button" onClick={voltar} className="min-h-[48px] rounded-full border border-white/20 px-5 text-sm font-bold text-white transition active:scale-95">
@@ -555,7 +558,7 @@ const Pilulas = () => {
 
       <AnimatePresence>
         {aberta && disponivel?.audioUrl && (
-          <motion.div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label="Pílula do artigo 5º do Código Penal">
+          <motion.div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={`Pílula do ${disponivel.artigo} do Código Penal`}>
             <motion.button type="button" aria-label="Fechar pílula" onClick={fechar} className="absolute inset-0 h-full w-full bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />
             <motion.section
               initial={{ y: '100%' }}
@@ -584,8 +587,8 @@ const Pilulas = () => {
                   </button>
                   <div className="mx-auto mt-2 max-w-[860px]">
                     <Gavel className="pilulas-brilho-icone h-7 w-7 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
-                    <h2 className="mt-1.5 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">Artigo 5º do Código Penal</h2>
-                    <p className="mt-1 text-[15px] font-bold text-white/85">Territorialidade</p>
+                    <h2 className="mt-1.5 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">{disponivel.artigo.replace('Art.', 'Artigo')} do Código Penal</h2>
+                    <p className="mt-1 text-[15px] font-bold text-white/85">{disponivel.titulo}</p>
 
                     <input
                       type="range"
@@ -637,7 +640,7 @@ const Pilulas = () => {
                   onTimeUpdate={(e) => setTempo(e.currentTarget.currentTime)}
                   onLoadedMetadata={(e) => setDuracao(e.currentTarget.duration || 135.821)}
                   onError={(e) => {
-                    const reserva = `${import.meta.env.BASE_URL}pilulas/codigo-penal/artigo-5.mp3`;
+                    const reserva = `${import.meta.env.BASE_URL}pilulas/codigo-penal/${disponivel.audioUrl?.split('/').pop() ?? 'artigo-5.mp3'}`;
                     if (!e.currentTarget.src.endsWith(reserva)) e.currentTarget.src = reserva;
                   }}
                 />
@@ -649,7 +652,7 @@ const Pilulas = () => {
                 className="relative bg-[#141416] px-5 pb-2 pt-5 sm:px-8 sm:pt-6 lg:px-10"
                 aria-labelledby="pilula-cornell-title"
               >
-                <h2 id="pilula-cornell-title" className="font-display text-[22px] font-black leading-tight text-white sm:text-[25px]">O artigo 5º em tabela</h2>
+                <h2 id="pilula-cornell-title" className="font-display text-[22px] font-black leading-tight text-white sm:text-[25px]">{`O ${disponivel.artigo.replace('Art.', 'artigo')} em tabela`}</h2>
                 <p className="mt-2 max-w-3xl text-[15px] font-medium leading-relaxed text-white/60">
                   No método Cornell, à esquerda ficam as perguntas e à direita as respostas curtas. Para revisar amanhã, cubra a coluna da direita e tente responder só olhando a pergunta.
                 </p>
@@ -666,7 +669,7 @@ const Pilulas = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {PILULA_CP5_CORNELL.map((linha) => (
+                      {(disponivel.cornell ?? PILULA_CP5_CORNELL).map((linha) => (
                         <tr key={linha.pergunta} className="border-t border-white/10 align-top">
                           <td className="border-r border-white/10 bg-white/[0.04] px-3 py-3.5 text-[13.5px] font-bold leading-relaxed text-white sm:px-4 sm:py-4 sm:text-[15px]">{linha.pergunta}</td>
                           <td className="px-3 py-3.5 text-[13.5px] leading-relaxed text-white/70 sm:px-4 sm:py-4 sm:text-[15px]">{linha.resposta}</td>
@@ -674,7 +677,7 @@ const Pilulas = () => {
                       ))}
                       <tr className="bg-amber-400 align-top text-amber-950">
                         <td colSpan={2} className="px-4 py-4 text-[14px] font-bold leading-relaxed sm:text-[15px]">
-                          Resumo em uma frase: dentro da casa, regra da casa. Cômodo brasileiro passeando continua sendo casa. Visita estrangeira dentro da casa segue a regra da casa.
+                          {disponivel.resumo ?? 'Resumo em uma frase: dentro da casa, regra da casa.'}
                         </td>
                       </tr>
                     </tbody>
