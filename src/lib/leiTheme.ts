@@ -1,5 +1,8 @@
 // Central theme (accent color + hero cover) per legislation.
 // Reused by CategoriaLegislacao header and ArtigoCard badge.
+// Regra das capas desktop: a cor do painel, os traços de luz da imagem e o
+// ícone da lei no Dia a Dia usam a mesma cor. Ao criar capa nova, gerar a
+// cena já com reflexos nessa cor, nunca reaproveitar tonalidade de outra lei.
 
 import { COVERS, getR2CoverUrl, getDesktopCoverAsset, getCoverAsset800 } from './coverLoader';
 import areaPenalDesktop from '@/assets/lei-area-penal-desktop.webp';
@@ -32,7 +35,7 @@ import cdcDesktop1200 from '@/assets/lei-cover-cdc-desktop-1200.webp';
 import cdcDesktop800 from '@/assets/lei-cover-cdc-desktop-800.webp';
 
 const COLOR_MAP: Record<string, string> = {
-  'cf88': '#059669',
+  'cf88': '#10B981',
   'cf1969': '#D97706',
   'cf1967': '#D97706',
   'cf1946': '#B45309',
@@ -41,11 +44,11 @@ const COLOR_MAP: Record<string, string> = {
   'cf1891': '#92400E',
   'cf1824': '#78350F',
   'cp': '#DC2626',
-  'cc': '#2563EB',
-  'cpc': '#0284C7',
-  'cpp': '#EA580C',
+  'cc': '#3B82F6',
+  'cpc': '#2563EB',
+  'cpp': '#E11D48',
   'ctn': '#D97706',
-  'cdc': '#E11D48',
+  'cdc': '#0284C7',
   'clt': '#0D9488',
   'ctb': '#0EA5E9',
   'ce': '#16A34A',
