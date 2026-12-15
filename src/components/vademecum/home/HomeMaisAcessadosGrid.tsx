@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { shade } from '@/lib/leiTheme';
 import { MAIS_ACESSADOS_ITEMS } from './homeConstants';
+import { LeiLidaTag, useLeisLidas } from '../LeiLidaTag';
 
 export interface HomeMaisAcessadosGridProps {
   shouldAnimate: boolean;
@@ -15,6 +16,7 @@ const SPARKLES = [
 
 const HomeMaisAcessadosGrid = ({ shouldAnimate }: HomeMaisAcessadosGridProps) => {
   const navigate = useNavigate();
+  const leisLidas = useLeisLidas();
 
   return (
     <section aria-labelledby="home-mais-acessados-heading">
@@ -92,6 +94,7 @@ const HomeMaisAcessadosGrid = ({ shouldAnimate }: HomeMaisAcessadosGridProps) =>
               <span className="text-[11.5px] sm:text-xs font-medium text-white/80 truncate w-full text-center">
                 {item.area}
               </span>
+              <LeiLidaTag leiId={item.leiId} lidas={leisLidas} compact />
             </button>
           );
         })}

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { leiPath } from '@/lib/legislacaoSlugs';
+import { LeiLidaTag, useLeisLidas } from '../LeiLidaTag';
 
 interface AreaItem {
   id: string;
@@ -57,6 +58,7 @@ const AREAS_DO_DIREITO: readonly AreaItem[] = [
 ];
 
 const HomeAreasDireitoSection = () => {
+  const leisLidas = useLeisLidas();
   const navigate = useNavigate();
   const [selectedArea, setSelectedArea] = useState<AreaItem | null>(null);
   const [search, setSearch] = useState('');
@@ -264,7 +266,10 @@ const HomeAreasDireitoSection = () => {
                               </p>
                             </div>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
+                          <span className="flex items-center gap-2 shrink-0">
+                            <LeiLidaTag leiId={lei.id} lidas={leisLidas} compact />
+                            <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
+                          </span>
                         </button>
                       ))}
                       {areaLeis.length === 0 && (

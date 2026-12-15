@@ -51,6 +51,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { LEIS_CATALOG, type LeiCatalogItem } from '@/data/leisCatalog';
 import { getLeiColor, shade } from '@/lib/leiTheme';
+import { LeiLidaTag, useLeisLidas } from './LeiLidaTag';
 
 import cdcGirlImg from '@/assets/leis-figures/cdc-girl.webp';
 import cdcWorkerImg from '@/assets/leis-figures/cdc-worker.webp';
@@ -164,6 +165,7 @@ interface Props {
 }
 
 function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
+  const leisLidas = useLeisLidas();
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -583,6 +585,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                         className="w-4 h-4 sm:w-5 sm:h-5 text-white shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] group-hover:scale-110 transition-transform duration-200"
                         strokeWidth={1.8}
                       />
+                      <LeiLidaTag leiId={lei.id} lidas={leisLidas} compact />
                     </div>
                     
                     <div className="flex justify-between items-end mt-auto">

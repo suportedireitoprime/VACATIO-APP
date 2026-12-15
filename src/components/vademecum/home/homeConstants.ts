@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 export interface MaisAcessadoItem {
+  leiId: string;
   sigla: string;
   area: string;
   cor: string;
@@ -28,14 +29,14 @@ export interface CatalogoItem {
 }
 
 export const MAIS_ACESSADOS_ITEMS: readonly MaisAcessadoItem[] = [
-  { sigla: 'CF/88', area: 'Constituição', cor: '#10B981', to: '/legislacao/constituicao/constituicao-federal' },
-  { sigla: 'CPC', area: 'Proc. Civil', cor: '#2563EB', to: '/legislacao/codigo/codigo-de-processo-civil' },
-  { sigla: 'CC', area: 'Civil', cor: '#3B82F6', to: '/legislacao/codigo/codigo-civil' },
-  { sigla: 'CLT', area: 'Trabalho', cor: '#0D9488', to: '/legislacao/codigo/clt' },
-  { sigla: 'CP', area: 'Penal', cor: '#DC2626', to: '/legislacao/codigo/codigo-penal' },
-  { sigla: 'CPP', area: 'Proc. Penal', cor: '#E11D48', to: '/legislacao/codigo/codigo-de-processo-penal' },
-  { sigla: 'CTN', area: 'Tributário', cor: '#D97706', to: '/legislacao/codigo/codigo-tributario-nacional' },
-  { sigla: 'CDC', area: 'Consumidor', cor: '#0284C7', to: '/legislacao/codigo/codigo-de-defesa-do-consumidor' },
+  { leiId: 'cf88', sigla: 'CF/88', area: 'Constituição', cor: '#10B981', to: '/legislacao/constituicao/constituicao-federal' },
+  { leiId: 'cpc', sigla: 'CPC', area: 'Proc. Civil', cor: '#2563EB', to: '/legislacao/codigo/codigo-de-processo-civil' },
+  { leiId: 'cc', sigla: 'CC', area: 'Civil', cor: '#3B82F6', to: '/legislacao/codigo/codigo-civil' },
+  { leiId: 'clt', sigla: 'CLT', area: 'Trabalho', cor: '#0D9488', to: '/legislacao/codigo/clt' },
+  { leiId: 'cp', sigla: 'CP', area: 'Penal', cor: '#DC2626', to: '/legislacao/codigo/codigo-penal' },
+  { leiId: 'cpp', sigla: 'CPP', area: 'Proc. Penal', cor: '#E11D48', to: '/legislacao/codigo/codigo-de-processo-penal' },
+  { leiId: 'ctn', sigla: 'CTN', area: 'Tributário', cor: '#D97706', to: '/legislacao/codigo/codigo-tributario-nacional' },
+  { leiId: 'cdc', sigla: 'CDC', area: 'Consumidor', cor: '#0284C7', to: '/legislacao/codigo/codigo-de-defesa-do-consumidor' },
 ] as const;
 
 export const CATALOGO_ITEMS: readonly CatalogoItem[] = [
