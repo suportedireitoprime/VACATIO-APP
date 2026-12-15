@@ -1869,7 +1869,7 @@ const CategoriaLegislacao = () => {
         {isDesktop && expandedTitulo && (
           <button
             onClick={() => setExpandedTitulo(null)}
-            className="w-full text-left px-3 py-2 rounded-lg text-xs font-body text-primary hover:bg-secondary transition-colors font-semibold"
+            className="w-full text-left px-3 py-2 rounded-lg text-xs font-body text-primary hover:bg-secondary transition-colors font-semibold border-b border-border/30"
           >
             ← Todos os artigos
           </button>
@@ -1899,12 +1899,11 @@ const CategoriaLegislacao = () => {
                       }
                     }
                   }}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-body transition-colors ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-body transition-colors border-b border-border/30 last:border-b-0 ${
                     isExpanded ? 'bg-primary/15 text-primary font-semibold' : 'text-foreground/70 hover:bg-secondary'
                   }`}
                 >
                   <span className="line-clamp-2">{displayCap}</span>
-                  <span className="text-muted-foreground text-[10px]"> ({capGroup.artigos.length})</span>
                 </button>
               );
             })}
@@ -2027,7 +2026,7 @@ const CategoriaLegislacao = () => {
                       ) : null}
                       <p className="font-body text-base md:text-xl font-bold text-foreground leading-snug mt-0.5 tracking-normal">{f.title}</p>
                       <p className="text-muted-foreground text-xs md:text-sm mt-1 font-body">
-                        {capGroup.artigos.length} artigos{fA && lA ? ` (${fA} – ${lA})` : ''}
+                        {fA && lA ? `Artigos ${fA} – ${lA}` : 'Artigos'}
                       </p>
                     </div>
                     <div className="flex items-center pr-4">
@@ -2055,7 +2054,6 @@ const CategoriaLegislacao = () => {
               const dupRe = new RegExp(`^${titHead.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\s*[-–—:]?\\s*`, 'i');
               titSub = titSub.replace(dupRe, '').trim();
             }
-            const totalArts = tGroup.capitulos.reduce((s, c) => s + c.artigos.length, 0);
             const allArts = tGroup.capitulos.flatMap(c => c.artigos);
             const firstArt = allArts[0]?.numero || '';
             const lastArt = allArts[allArts.length - 1]?.numero || '';
@@ -2084,7 +2082,7 @@ const CategoriaLegislacao = () => {
                       </p>
                     )}
                     <p className="text-muted-foreground text-xs md:text-sm mt-1.5 font-body">
-                      {totalArts} artigos{firstArt && lastArt ? ` (${firstArt} – ${lastArt})` : ''}
+                      {firstArt && lastArt ? `Artigos ${firstArt} – ${lastArt}` : 'Artigos'}
                     </p>
                   </div>
                   <div className="flex items-center pr-4">
@@ -2121,7 +2119,7 @@ const CategoriaLegislacao = () => {
                                 ) : (
                                   <p className="font-body text-sm md:text-lg font-bold text-foreground leading-snug tracking-normal">{f.title}</p>
                                 )}
-                                <p className="text-muted-foreground text-[11px] md:text-xs mt-1 font-body">{capGroup.artigos.length} artigos ({fA} – {lA})</p>
+                                <p className="text-muted-foreground text-[11px] md:text-xs mt-1 font-body">Artigos {fA} – {lA}</p>
                               </div>
                               <div className="flex items-center pr-3">
                                 <ChevronRight
