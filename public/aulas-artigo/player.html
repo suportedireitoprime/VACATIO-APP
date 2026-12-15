@@ -52,7 +52,13 @@ background-image:radial-gradient(720px 420px at 85% -60px,rgba(225,29,72,.14),tr
 padding:6px 14px;font-weight:700;font-size:13.5px;min-height:38px;height:38px;white-space:nowrap}
 .l-head .code-label{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.07em;font-size:14px;color:var(--mut);white-space:nowrap}
 .l-head .sp{flex:1}
-.board{position:relative;flex:1;min-height:0;overflow:hidden}
+.board{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.board.arrastando{cursor:grabbing}
+.voltar-aula{position:absolute;right:16px;bottom:16px;z-index:45;display:none;align-items:center;gap:7px;
+background:rgba(18,18,22,.88);color:#fff;border:1px solid rgba(250,204,21,.65);border-radius:999px;
+padding:9px 16px;font-weight:700;font-size:13.5px;min-height:42px;backdrop-filter:blur(8px);
+box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.voltar-aula.show{display:inline-flex}
 .grid-layer{position:absolute;inset:-84px;pointer-events:none;will-change:transform;
 background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
 linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:42px 42px}
@@ -277,6 +283,7 @@ border-radius:14px;padding:12px 14px;margin:8px 0;color:#fff;text-align:left;fon
     <div class="tool" id="pencil" aria-hidden="true"></div>
     <div class="tool" id="brush" aria-hidden="true"></div>
     <button class="tap-play" id="tapPlay" aria-label="Assistir aula"><span>▶</span></button>
+    <button class="voltar-aula" id="voltarAula" aria-label="Voltar para a cena atual da aula">◎ Voltar pra aula</button>
   </div>
   <div class="controls">
     <button class="ctl" id="back10" aria-label="Voltar dez segundos">−10</button>
@@ -305,6 +312,7 @@ pencilEl=$("pencil"),brushEl=$("brush"),gridLayer=$("gridLayer"),
 audio=$("lessonAudio"),playBtn=$("playBtn"),clockEl=$("clock"),tapPlay=$("tapPlay");
 var cur=null,blocks=[],arrows=[],linkSvg=null,morphPath=null;
 var cam={x:0,y:0,vx:0,vy:0},camInit=false,rafId=0,speedI=0;
+var panX=0,panY=0,arrastoSuprimirClique=0;
 var SPEEDS=[1,1.25,1.5],SPEED_LABELS=["1,01x","1,26x","1,52x"];
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
 var lastLawKey="",lastUnit=-1,lastT=-1,soundState={},audioCtx=null,seeking=false,jumpFlag=true;
@@ -1877,7 +1885,7 @@ function paint(t,now){
       if(ag.y<cam.y)cam.y=Math.max(0,ag.y-14);
     }
   }
-  var qx=Math.round(cam.x*2)/2,qy=Math.round(cam.y*2)/2;
+  var qx=Math.round((cam.x+panX)*2)/2,qy=Math.round((cam.y+panY)*2)/2;
   world.style.transform="translate3d("+(-qx)+"px,"+(-qy)+"px,0)";
   gridLayer.style.transform="translate3d("+(-(qx%42))+"px,"+(-(qy%42))+"px,0)";
   /* corta o que esta longe da tela: menos pintura por quadro.
@@ -1923,6 +1931,7 @@ function tick(now){
   }
 }
 function seek(t,play){
+  panX=0;panY=0;$("voltarAula").classList.remove("show");
   t=Math.max(0,Math.min(cur.dur-0.05,t));
   audio.currentTime=t;camInit=false;jumpFlag=true;
   Object.keys(soundState).forEach(function(k){
@@ -2014,9 +2023,45 @@ prog.addEventListener("keydown",function(e){
   if(e.key==="ArrowLeft")seek(audio.currentTime-10,!audio.paused);
 });
 board.addEventListener("click",function(e){
+  if(Date.now()-arrastoSuprimirClique<350)return;
   if(e.target===tapPlay||tapPlay.contains(e.target))return;
+  if(e.target===$("voltarAula"))return;
   if(audio.paused)playMain();else audio.pause();
 });
+/* arrastar a lousa para rever: narracao e animacao seguem, camera ganha
+   um deslocamento manual e o botao realinha na cena atual */
+(function(){
+  var arrastando=false,ultimoX=0,ultimoY=0,moveu=0;
+  board.addEventListener("pointerdown",function(e){
+    if(e.target===tapPlay||tapPlay.contains(e.target))return;
+    if(e.target===$("voltarAula"))return;
+    arrastando=true;moveu=0;ultimoX=e.clientX;ultimoY=e.clientY;
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener("pointermove",function(e){
+    if(!arrastando)return;
+    var dx=e.clientX-ultimoX,dy=e.clientY-ultimoY;
+    ultimoX=e.clientX;ultimoY=e.clientY;
+    moveu+=Math.abs(dx)+Math.abs(dy);
+    if(moveu>4){
+      panX-=dx;panY-=dy;
+      board.classList.add("arrastando");
+      $("voltarAula").classList.add("show");
+    }
+  });
+  function fimArrasto(){
+    if(!arrastando)return;
+    arrastando=false;board.classList.remove("arrastando");
+    if(moveu>6)arrastoSuprimirClique=Date.now();
+  }
+  board.addEventListener("pointerup",fimArrasto);
+  board.addEventListener("pointercancel",fimArrasto);
+  $("voltarAula").addEventListener("click",function(e){
+    e.stopPropagation();
+    panX=0;panY=0;
+    $("voltarAula").classList.remove("show");
+  });
+})();
 audio.addEventListener("ended",function(){paint(cur.dur,performance.now());});
 var resizeTimer=0;
 window.addEventListener("resize",function(){

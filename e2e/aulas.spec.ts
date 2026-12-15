@@ -32,6 +32,19 @@ test('Aulas abre recentes, áreas e player do art. 3º do Código Civil', async 
   await frame.locator('#board').click({ position: { x: 30, y: 30 } });
   await expect(frame.locator('#chaptersSheet')).not.toHaveClass(/open/);
 
+  // Arrastar a lousa mostra Voltar pra aula; clicar realinha e some.
+  const board = frame.locator('#board');
+  const caixa = await board.boundingBox();
+  if (caixa) {
+    await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(caixa.x + caixa.width / 2 - 120, caixa.y + caixa.height / 2 - 60, { steps: 8 });
+    await page.mouse.up();
+  }
+  await expect(frame.locator('#voltarAula')).toHaveClass(/show/);
+  await frame.locator('#voltarAula').click();
+  await expect(frame.locator('#voltarAula')).not.toHaveClass(/show/);
+
   await frame.locator('#backBtn').click();
   await expect(player).toHaveCount(0);
 });
