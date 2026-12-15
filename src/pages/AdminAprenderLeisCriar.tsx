@@ -158,7 +158,7 @@ const AdminAprenderLeisCriar = () => {
 
       const mapaAulas: Record<string, number> = {};
       if (!errAulas && aulasData) {
-        aulasData.forEach(item => {
+        (aulasData as any[]).forEach(item => {
           if (item.lei_id) {
             mapaAulas[item.lei_id] = (mapaAulas[item.lei_id] || 0) + 1;
           }
@@ -229,7 +229,7 @@ const AdminAprenderLeisCriar = () => {
 
       const aulasPorNumero: Record<string, any> = {};
       if (!errAulas && aulasData) {
-        aulasData.forEach(aula => {
+        (aulasData as any[]).forEach(aula => {
           if (aula.artigo_numero) {
             aulasPorNumero[aula.artigo_numero.trim().toLowerCase()] = aula;
           }

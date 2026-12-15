@@ -361,7 +361,7 @@ function ProtectedRoute({ children, requireOnboarding = true }: { children: Reac
         let done = false;
         let ok = false;
         for (let i = 0; i < 3; i++) {
-          const [{ data: prof, error: errProf }, { data: triagem, error: errTriagem }] = await Promise.all([
+          const [{ data: profRaw, error: errProf }, { data: triagemRaw, error: errTriagem }] = await Promise.all([
             supabase
               .from('profiles' as any)
               .select('status_perfil, categoria_perfil, desktop_onboarding_done_at')
@@ -375,6 +375,8 @@ function ProtectedRoute({ children, requireOnboarding = true }: { children: Reac
               .maybeSingle(),
           ]);
           if (cancelled) return;
+          const prof = profRaw as any;
+          const triagem = triagemRaw as any;
           if (errProf && errTriagem) break;
           ok = true;
           const temPerfil = !!(

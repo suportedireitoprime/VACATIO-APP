@@ -250,7 +250,6 @@ const Jurisprudencia = () => {
                   aria-hidden
                   loading="eager"
                   decoding="async"
-                  // @ts-expect-error non-standard yet-widely-supported hint
                   fetchPriority="high"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 0.92 }}

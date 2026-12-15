@@ -588,7 +588,7 @@ export async function executeAiTask(options: {
   }
 
   // 4. Chat & Resumo Jurídico (Texto)
-  const messages: Array<{ role: string; content: string | any[] }> = [];
+  const messages: Array<{ role: string; content: string | any[]; tool_call_id?: string; name?: string }> = [];
   if (systemPrompt) {
     messages.push({ role: 'system', content: systemPrompt });
   }

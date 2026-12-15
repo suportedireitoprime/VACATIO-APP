@@ -1,5 +1,6 @@
 // Simple localStorage-backed "leis favoritas" (favorited laws)
 
+export type Favorito = LeiFavorita;
 export type LeiFavorita = {
   tipo: string;
   leiId: string;

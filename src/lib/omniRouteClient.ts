@@ -144,9 +144,11 @@ export async function generateOmniText({
   systemPrompt,
   temperature = 0.7,
   modelOverride,
-  complexity
+  complexity,
+  responseFormat
 }: {
   prompt: string;
+  responseFormat?: 'json' | 'text';
   systemPrompt?: string;
   temperature?: number;
   modelOverride?: string;
@@ -158,7 +160,7 @@ export async function generateOmniText({
     // Fallback: Se o OmniRoute não estiver configurado/habilitado, usa o Supabase/Gemini original
     console.log('OmniRoute desativado, usando Edge Function original...');
     const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-      body: { prompt, systemPrompt, temperature }
+      body: { prompt, systemPrompt, temperature, responseFormat }
     });
     if (error) throw error;
     return data.text || data.response;

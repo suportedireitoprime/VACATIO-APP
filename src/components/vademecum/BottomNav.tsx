@@ -266,7 +266,6 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
       desc: "Tribunais, cartórios, delegacias e museus perto de você",
       icon: Scale,
       action: () => navigate("/ferramentas/locais"),
-      prefetch: "locais",
     },
     {
       id: "assistente",

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Layers, BookMarked, Search, Scale, Mic } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 
-export type BibliotecaAtalhoTab = 'leitura' | 'favoritos' | 'recentes' | 'offline' | 'trilhas';
+export type BibliotecaAtalhoTab = 'leitura' | 'favoritos' | 'recentes' | 'offline' | 'trilhas' | 'personalizado';
 
 /** Abre um dos painéis da BibliotecaAtalhosBar (Leitura, Favoritos, Recentes, Offline). */
 export function abrirAtalhoBiblioteca(tab: BibliotecaAtalhoTab) {

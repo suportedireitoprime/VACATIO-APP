@@ -403,7 +403,6 @@ export function PrimeImageBase({
           aria-hidden={decorative ? "true" : undefined}
           loading={priority ? "eager" : "lazy"}
           decoding={priority ? "sync" : "async"}
-          // @ts-expect-error React 18 / 19 fetchpriority compatibility
           fetchPriority={priority ? "high" : "low"}
           onLoad={handleLoad}
           onError={handleError}
