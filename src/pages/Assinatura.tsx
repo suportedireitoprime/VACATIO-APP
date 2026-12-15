@@ -389,7 +389,7 @@ export default function Assinatura() {
         />
         <AppHeader title="Assinatura Premium" onBack={() => navigate(-1)} />
 
-        <div className="max-w-2xl mx-auto pt-6 space-y-7">
+        <div className="max-w-2xl mx-auto pt-6 space-y-7 lg:max-w-5xl lg:px-6">
           {/* Clean hero */}
           <motion.section
             initial={{ opacity: 0, y: 10 }}
@@ -532,7 +532,7 @@ export default function Assinatura() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="mx-4 rounded-2xl p-5 bg-card/60 border border-border"
+            className="mx-4 lg:mx-0 rounded-2xl p-5 lg:p-7 bg-card/60 border border-border"
           >
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="w-4 h-4 text-primary" />
@@ -540,7 +540,7 @@ export default function Assinatura() {
                 Tudo que você desbloqueia
               </h3>
             </div>
-            <ul className="space-y-3">
+            <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
               {PRO_FEATURES.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-start gap-3">
                   <div className="mt-0.5 shrink-0 w-6 h-6 rounded-lg bg-muted flex items-center justify-center">
@@ -553,7 +553,7 @@ export default function Assinatura() {
           </motion.div>
 
           {/* FAQ */}
-          <div className="mx-4 rounded-2xl p-5 bg-card/60 border border-border">
+          <div className="mx-4 lg:mx-0 rounded-2xl p-5 lg:p-7 bg-card/60 border border-border">
             <div className="flex items-center gap-2 mb-3">
               <MessageCircle className="w-4 h-4 text-primary" />
               <h3 className="font-display text-sm font-bold text-foreground uppercase tracking-wider">
@@ -687,7 +687,7 @@ export default function Assinatura() {
       />
 
 
-      <div className="px-4 py-6 max-w-lg mx-auto space-y-5">
+      <div className="px-4 py-6 max-w-lg mx-auto space-y-5 lg:max-w-2xl lg:py-10">
         {/* PIX confirmed */}
         {pixConfirmed && (
           <div className="text-center space-y-4 py-8">

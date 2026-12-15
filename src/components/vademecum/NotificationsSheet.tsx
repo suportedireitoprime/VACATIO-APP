@@ -357,7 +357,7 @@ export default function NotificationsSheet({ open, onClose }: Props) {
         onClick={onClose}
       />
       <aside
-        className="fixed top-0 right-0 bottom-0 z-[1401] w-full max-w-md bg-background border-l border-border/50 shadow-2xl flex flex-col will-change-transform overflow-hidden"
+        className="fixed top-0 right-0 bottom-0 z-[1401] w-full max-w-md lg:max-w-xl bg-background border-l border-border/50 shadow-2xl flex flex-col will-change-transform overflow-hidden"
         style={{
           paddingTop: 'var(--sai-top,var(--sai-top))',
           paddingBottom: 'var(--sai-bottom,var(--sai-bottom))',

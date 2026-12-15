@@ -323,7 +323,7 @@ const Jurisprudencia = () => {
       </div>
 
       {/* Categorias divididas em Súmulas e Jurisprudências prontas */}
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6 lg:max-w-6xl lg:px-6">
         {(() => {
           const sumulas = CATEGORIAS.filter(
             (c) => !c.id.startsWith('PRONTAS_') && !c.id.startsWith('INFORMATIVOS_') && !c.id.startsWith('TESES_'),
@@ -370,27 +370,27 @@ const Jurisprudencia = () => {
           };
           return (
             <>
-              <section className="space-y-3">
-                <p className="px-1 text-[13px] uppercase tracking-widest text-muted-foreground font-body font-semibold">
+              <section className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+                <p className="px-1 text-[13px] uppercase tracking-widest text-muted-foreground font-body font-semibold lg:col-span-2">
                   Súmulas
                 </p>
                 {sumulas.map(renderCard)}
               </section>
-              <div className="-mx-4"><JurisBlogCarousel /></div>
-              <section className="space-y-3">
-                <p className="px-1 text-[13px] uppercase tracking-widest text-muted-foreground font-body font-semibold">
+              <div className="-mx-4 lg:mx-0"><JurisBlogCarousel /></div>
+              <section className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+                <p className="px-1 text-[13px] uppercase tracking-widest text-muted-foreground font-body font-semibold lg:col-span-2">
                   Jurisprudências prontas
                 </p>
                 {prontas.map(renderCard)}
               </section>
-              <section className="space-y-3">
-                <p className="px-1 text-[13px] uppercase tracking-widest text-muted-foreground font-body font-semibold">
+              <section className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+                <p className="px-1 text-[13px] uppercase tracking-widest text-muted-foreground font-body font-semibold lg:col-span-2">
                   Informativos
                 </p>
                 {informativos.map(renderCard)}
               </section>
-              <section className="space-y-3">
-                <p className="px-1 text-[13px] uppercase tracking-widest text-muted-foreground font-body font-semibold">
+              <section className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+                <p className="px-1 text-[13px] uppercase tracking-widest text-muted-foreground font-body font-semibold lg:col-span-2">
                   Jurisprudência em Teses
                 </p>
                 {teses.map(renderCard)}

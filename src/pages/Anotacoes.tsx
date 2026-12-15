@@ -91,7 +91,7 @@ const Anotacoes = () => {
   return (
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:pb-8">
       <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-3xl mx-auto lg:max-w-6xl">
           <PageHeader
             title="Minhas Anotações"
             subtitle={`${notes.length} ${notes.length === 1 ? 'item' : 'itens'}`}
@@ -100,7 +100,7 @@ const Anotacoes = () => {
         </div>
       </header>
 
-      <main className="p-4 max-w-2xl mx-auto space-y-3 mt-2">
+      <main className="p-4 max-w-2xl mx-auto space-y-3 mt-2 lg:max-w-6xl lg:px-6">
         <button
           onClick={() => setSheetOpen(true)}
           className="w-full h-14 rounded-2xl border-2 border-dashed border-primary/50 bg-primary/5 text-primary hover:bg-primary/10 font-body font-semibold flex items-center justify-center gap-2 transition"
@@ -119,7 +119,7 @@ const Anotacoes = () => {
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3 lg:space-y-0 lg:items-start">
             {filteredNotes.map((n, i) => (
               <motion.div
                 key={n.id}
@@ -170,7 +170,7 @@ const Anotacoes = () => {
 
       {/* Fixed Bottom Menu */}
       <div className="fixed bottom-0 inset-x-0 z-40 bg-background/80 backdrop-blur-lg border-t border-border/50 pb-safe">
-        <div className="max-w-3xl mx-auto px-2">
+        <div className="max-w-3xl mx-auto px-2 lg:max-w-6xl">
           <div className="flex items-center overflow-x-auto hide-scrollbar gap-2 py-2 snap-x">
             {CATEGORIES.map(cat => {
               const Icon = cat.icon;

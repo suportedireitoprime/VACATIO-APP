@@ -66,8 +66,8 @@ const Perfil = () => {
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
       <AppHeader title="Meu Perfil" />
 
-      <div className="px-4 pt-2 pb-4 space-y-5 max-w-lg mx-auto">
-        <PerfilHero
+      <div className="px-4 pt-2 pb-4 space-y-5 max-w-lg mx-auto lg:max-w-5xl lg:px-6 lg:py-6 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:items-start">
+        <div className="lg:col-span-2"><PerfilHero
           userId={user.id}
           displayName={displayName}
           avatarUrl={avatarUrl}
@@ -76,7 +76,7 @@ const Perfil = () => {
           emailConfirmed={emailConfirmed}
           contexto={profile?.perfil_contexto}
           onNameChange={setDisplayName}
-        />
+        /></div>
 
         <PlanoCard
           isPremium={sub.isPremium}
@@ -93,7 +93,7 @@ const Perfil = () => {
           onChange={(next, contexto) => setProfile((prev) => ({ ...(prev ?? {}), perfil_tipos: next, perfil_contexto: contexto }))}
         />
 
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-2.5 lg:space-y-0">
           <InfoRow icon={Mail} label="E-mail" value={email} badge={emailConfirmed ? 'Verificado' : undefined} />
           {phone && <InfoRow icon={Phone} label="Telefone" value={phone} />}
           <InfoRow icon={Calendar} label="Membro desde" value={createdAt} />
@@ -102,12 +102,12 @@ const Perfil = () => {
         </div>
 
         {provider === 'google' && !phone && (
-          <p className="text-[11px] text-muted-foreground/80 font-body text-center px-4 leading-relaxed">
+          <p className="text-[11px] text-muted-foreground/80 font-body text-center px-4 leading-relaxed lg:col-span-2">
             O login do Google compartilha apenas nome, e-mail e foto de perfil. Telefone e outras informações precisam ser preenchidas manualmente.
           </p>
         )}
 
-        <div className="pt-4">
+        <div className="pt-4 lg:col-span-2 lg:max-w-md">
           <ExcluirContaButton />
         </div>
       </div>

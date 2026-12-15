@@ -15,10 +15,10 @@ const Configuracoes = () => {
       />
 
 
-      <div className="px-4 py-6 max-w-lg mx-auto">
+      <div className="px-4 py-6 max-w-lg mx-auto lg:max-w-4xl lg:px-6 lg:py-8">
         {/* Seções adicionais */}
-        <div className="space-y-2">
-          <h2 className="font-display text-base text-foreground mb-2">Conta e app</h2>
+        <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+          <h2 className="font-display text-base text-foreground mb-2 lg:col-span-2">Conta e app</h2>
 
           {[
             { to: '/ajustes/horus', icon: MessageCircle, label: 'Horus no WhatsApp', desc: 'Receber alertas e tirar dúvidas' },

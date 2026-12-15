@@ -87,7 +87,7 @@ const FavoritosPage = ({ onClose }: { onClose?: () => void }) => {
         }
       />
 
-      <div className="max-w-2xl mx-auto px-4 py-4 pb-12">
+      <div className="max-w-2xl mx-auto px-4 py-4 pb-12 lg:max-w-5xl lg:px-6">
         {loading ? (
           <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         ) : favoritos.length === 0 ? (
@@ -101,8 +101,8 @@ const FavoritosPage = ({ onClose }: { onClose?: () => void }) => {
             {Object.entries(grupos).map(([tabela, itens]) => {
               const lei = getLeiByTabela(tabela);
               return (
-                <div key={tabela} className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
+                <div key={tabela} className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+                  <div className="flex items-center gap-2 px-1 lg:col-span-2">
                     <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
                       {lei?.sigla || tabela}
                     </span>

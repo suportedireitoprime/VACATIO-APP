@@ -52,9 +52,9 @@ export default function PessoalListLayout({
           )
         }
       />
-      <div className="max-w-2xl mx-auto px-4 pt-4 pb-12">
+      <div className="max-w-2xl mx-auto px-4 pt-4 pb-12 lg:max-w-5xl lg:px-6">
         {loading && !children ? (
-          <div className="space-y-3">
+          <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="h-20 rounded-2xl bg-secondary/40 animate-pulse" />
             ))}

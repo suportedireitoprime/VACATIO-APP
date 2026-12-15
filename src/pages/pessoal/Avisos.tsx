@@ -79,7 +79,7 @@ const AvisosPage = () => {
       />
 
 
-      <div className="max-w-2xl mx-auto px-4 py-4 pb-12">
+      <div className="max-w-2xl mx-auto px-4 py-4 pb-12 lg:max-w-5xl lg:px-6">
         {loading ? (
           <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         ) : avisos.length === 0 ? (
@@ -89,7 +89,7 @@ const AvisosPage = () => {
             <p className="text-xs text-muted-foreground">Crie lembretes para provas, tarefas e prazos.</p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:items-start">
             {avisos.map((a) => {
               const d = new Date(a.avisar_em);
               return (
