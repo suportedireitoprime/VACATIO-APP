@@ -53,7 +53,7 @@
     "@capacitor/device": "^9.0.2",
     "@capacitor/dialog": "^9.0.2",
     "@capacitor/filesystem": "^9.0.0",
-    "@capacitor/geolocation": "^9.0.0",
+    "@capacitor/geolocation": "8.2.6",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/ios": "^9.2.0",
     "@capacitor/keyboard": "^9.0.0",

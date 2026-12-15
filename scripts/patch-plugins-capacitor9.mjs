@@ -1,6 +1,10 @@
 // Ajustes de compatibilidade com AGP 9 para plugins mantidos na linha 8
 // por ainda não terem versão 9: file-opener, in-app-review, safe-area e
-// secure-storage. O AGP 9 removeu proguard-android.txt, embutiu o Kotlin
+// secure-storage e geolocation. O geolocation 9 instala o
+// NativeIslandsContainer em tela cheia sobre a WebView e a build 290
+// abriu vermelha no emulador e no aparelho, com DOM pronto por baixo.
+// A linha 8.2.6 nao tem Native Islands e mantem a API usada pelo app.
+// O AGP 9 removeu proguard-android.txt, embutiu o Kotlin
 // e a linha core-ktx antiga duplica classes com androidx.core 1.19.
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,6 +15,7 @@ const alvos = [
   '@capacitor-community/in-app-review',
   '@capacitor-community/safe-area',
   '@aparajita/capacitor-secure-storage',
+  '@capacitor/geolocation',
 ];
 
 let pendentes = 0;
