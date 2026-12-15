@@ -112,7 +112,11 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   const [edicao, setEdicao] = useState<PdfEdicaoTema>(
     hasBoth ? initialEdicao : urlClaro ? 'claro' : 'escuro',
   );
-  const [modo, setModo] = useState<PdfNavegacaoModo>(initialModo);
+  // Regra de Mason em 2026-12-15: no mobile e em tela estreita o PDF
+  // só rola, sem opção de folhear. Folhear fica só no desktop largo.
+  const [modo, setModo] = useState<PdfNavegacaoModo>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 1024 ? 'scrollar' : initialModo,
+  );
   const url = edicao === 'claro' ? urlClaro || urlEscuro : urlEscuro || urlClaro;
 
   const [pdf, setPdf] = useState<any>(null);
@@ -206,6 +210,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   };
   const changeModo = (m: PdfNavegacaoModo) => {
     if (m === modo) return;
+    if (m === 'folhear' && dims.w > 0 && dims.w < 1024) return;
     haptic.selection();
     setModo(m);
     persistPrefs(edicao, m);
@@ -217,6 +222,10 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   // Celular: página de ponta a ponta, sem respiro lateral, enchendo a
   // largura da tela na proporção real do PDF. Desktop mantém respiro.
   const telaEstreita = dims.w > 0 && dims.w < 1024;
+  // Se a janela encolher para mobile com o livro aberto, cai para rolar.
+  useEffect(() => {
+    if (telaEstreita && modo !== 'scrollar') setModo('scrollar');
+  }, [telaEstreita, modo]);
   const androidEstreito = telaEstreita && Capacitor.isNativePlatform();
   const pad = telaEstreita ? 0 : 12;
   const maxW = Math.max(1, dims.w - pad * 2);
@@ -300,14 +309,16 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
             </button>
           </div>
         )}
-        <div className="flex gap-1 shrink-0">
-          <button aria-label="Folhear" onClick={() => changeModo('folhear')} className={chip(modo === 'folhear')}>
-            <BookOpenCheck className="w-4 h-4" />
-          </button>
-          <button aria-label="Scrollar" onClick={() => changeModo('scrollar')} className={chip(modo === 'scrollar')}>
-            <ScrollText className="w-4 h-4" />
-          </button>
-        </div>
+        {!telaEstreita && (
+          <div className="flex gap-1 shrink-0">
+            <button aria-label="Folhear" onClick={() => changeModo('folhear')} className={chip(modo === 'folhear')}>
+              <BookOpenCheck className="w-4 h-4" />
+            </button>
+            <button aria-label="Scrollar" onClick={() => changeModo('scrollar')} className={chip(modo === 'scrollar')}>
+              <ScrollText className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </header>
 
       <div ref={areaRef} className={`${telaEstreita ? 'absolute inset-0' : 'flex-1 min-h-0 relative'} overflow-hidden`}>

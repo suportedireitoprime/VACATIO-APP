@@ -122,9 +122,12 @@ const LerAgoraDialog = ({
     savePdfPrefs(next);
   };
 
+  // Mobile e tela estreita: PDF só rola, sem opção de folhear.
+  // A preferência salva do desktop não é apagada, só não vale aqui.
+  const telaEstreita = typeof window !== 'undefined' && window.innerWidth < 1024;
   const effectiveOpts: PdfLeituraOpcoes = {
     edicao: hasDualEdition ? prefs.edicao : 'claro',
-    navegacao: prefs.navegacao,
+    navegacao: telaEstreita ? 'scrollar' : prefs.navegacao,
   };
 
   const handleSelect = (modo: LerModo) => {
@@ -235,15 +238,17 @@ const LerAgoraDialog = ({
                           ]}
                         />
                       )}
-                      <Segmented
-                        label="Navegação"
-                        value={prefs.navegacao}
-                        onChange={(v) => updateNavegacao(v as PdfNavegacaoModo)}
-                        options={[
-                          { value: 'folhear', label: 'Folhear' },
-                          { value: 'scrollar', label: 'Rolar' },
-                        ]}
-                      />
+                      {!telaEstreita && (
+                        <Segmented
+                          label="Navegação"
+                          value={prefs.navegacao}
+                          onChange={(v) => updateNavegacao(v as PdfNavegacaoModo)}
+                          options={[
+                            { value: 'folhear', label: 'Folhear' },
+                            { value: 'scrollar', label: 'Rolar' },
+                          ]}
+                        />
+                      )}
                     </div>
 
                     {/* Extras discretos */}
