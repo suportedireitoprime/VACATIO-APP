@@ -15,7 +15,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { type AulaAudio, audioIdOf, useAudioaulasPlayer } from '@/contexts/AudioaulasPlayerContext';
 import { capaDaArea } from '@/lib/audioaulasHelper';
 import { CapaOtimizada } from '@/components/audioaulas/home/CapaOtimizada';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
 import { getAreaTheme } from '@/lib/audioaulasThemes';
 import { useAudioaulasProgresso, calcularProgressoMateria } from '@/lib/audioaulasProgresso';
@@ -141,19 +140,6 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
       <div
         className="flex-1 flex flex-col min-h-0 bg-[#070b14] relative overflow-hidden"
       >
-        {/* Fundo de Quadrados Animados com cor sutil da capa */}
-        <div className="absolute inset-0 z-0 opacity-45 pointer-events-none">
-          <ShapeGrid
-            speed={0.5}
-            squareSize={40}
-            direction="diagonal"
-            borderColor="rgba(255, 255, 255, 0.05)"
-            hoverFillColor={theme.primaryAlpha25}
-            shape="square"
-            hoverTrailAmount={5}
-          />
-        </div>
-
         {/* Topbar com Glassmorphism, Safe Area e Acentos da Capa */}
         <header
           className="relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 backdrop-blur-xl shadow-lg"
@@ -413,19 +399,6 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
           <div
             className="fixed inset-0 z-50 bg-[#070b14] text-white flex flex-col overflow-hidden"
           >
-            {/* Fundo de Quadrados Animados com cor sutil da capa */}
-            <div className="absolute inset-0 z-0 opacity-45 pointer-events-none">
-              <ShapeGrid
-                speed={0.5}
-                squareSize={40}
-                direction="diagonal"
-                borderColor="rgba(255, 255, 255, 0.05)"
-                hoverFillColor={theme.primaryAlpha25}
-                shape="square"
-                hoverTrailAmount={5}
-              />
-            </div>
-
             {/* Topbar da Matéria com Glassmorphism e Acentos da Capa */}
             <header
               className="relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 backdrop-blur-xl shadow-lg"

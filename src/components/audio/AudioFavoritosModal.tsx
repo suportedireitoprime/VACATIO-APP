@@ -17,7 +17,6 @@ import { useSpotifyAudioStore, type SpotifyTrack } from '@/stores/useSpotifyAudi
 import { type AulaAudio } from '@/contexts/AudioaulasPlayerContext';
 import { capaDaArea } from '@/lib/audioaulasHelper';
 import { CapaOtimizada } from '@/components/audioaulas/home/CapaOtimizada';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
 import { useOverlayRegistration, Z_LAYERS } from '@/lib/overlayStack';
 
@@ -105,19 +104,6 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="flex-1 flex flex-col min-h-0 relative overflow-hidden bg-[#070b14] text-white"
         >
-          {/* Fundo com ShapeGrid animado sutil */}
-          <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-            <ShapeGrid
-              speed={0.4}
-              squareSize={42}
-              direction="diagonal"
-              borderColor="rgba(255, 255, 255, 0.04)"
-              hoverFillColor={isPurple ? 'rgba(168, 85, 247, 0.15)' : 'rgba(59, 130, 246, 0.15)'}
-              shape="square"
-              hoverTrailAmount={5}
-            />
-          </div>
-
           {/* Topbar com Glassmorphism e Safe Area */}
           <header
             className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] backdrop-blur-xl shadow-lg ${

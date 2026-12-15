@@ -8,3 +8,5 @@
 - **Cabeçalho fixo global:** Todo cabeçalho de página com botão de voltar deve permanecer fixo (`sticky top-0 z-40`) quando o usuário rolar a tela; nunca use `overflow-x-hidden` em containers raiz (`<main>`, `body`, `#root`) — use `overflow-x-clip` para não quebrar `position: sticky`.
 
 - **Arrastar para rolar no desktop, regra global:** toda fileira ou carrossel horizontal rolavel, chips, abas, incisos e capas, arrasta com o mouse no desktop, inclusive comecando em cima de botao ou link. Isso vive em `src/lib/enableMouseDragScroll.ts`, instalado no `App.tsx`. Nao voltar a ignorar botao e link no seletor, era a causa de a fileira de incisos nao arrastar. Clique simples continua pelo limiar de movimento e o clique depois do arrastar e suprimido. Campo de texto, slider e `data-no-drag` ficam fora.
+
+- **Sem fundo quadriculado animado, regra global (2026-12-15):** nunca usar ShapeGrid nem fundo de quadrados animado em nenhuma tela ou função do aplicativo. Fundo de painel é cor sólida, igual Biblioteca. Artigo do blog aberto sem rodapé, funções no trilho do lado direito igual artigo de lei aberto.

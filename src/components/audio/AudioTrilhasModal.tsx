@@ -13,7 +13,6 @@ import {
   ChevronRight,
   GraduationCap,
 } from 'lucide-react';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
 
 interface AudioTrilhasModalProps {
@@ -148,19 +147,6 @@ export const AudioTrilhasModal: React.FC<AudioTrilhasModalProps> = ({
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="flex-1 flex flex-col min-h-0 relative overflow-hidden bg-[#070b14]"
         >
-          {/* Fundo com ShapeGrid animado */}
-          <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-            <ShapeGrid
-              speed={0.4}
-              squareSize={42}
-              direction="diagonal"
-              borderColor="rgba(255, 255, 255, 0.04)"
-              hoverFillColor={isPurple ? 'rgba(168, 85, 247, 0.15)' : 'rgba(59, 130, 246, 0.15)'}
-              shape="square"
-              hoverTrailAmount={5}
-            />
-          </div>
-
           {/* Top Bar Fixa com botão Voltar circular */}
           <div
             className="relative z-10 shrink-0 px-4 sm:px-6 pt-[calc(env(safe-area-inset-top,12px)+16px)] pb-4 border-b border-white/[0.08]"

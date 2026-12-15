@@ -23,7 +23,6 @@ import AudioaulasAreaView from '@/components/audioaulas/area/AudioaulasAreaView'
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
 // Componentes secundários carregados com retry resiliente
-const ShapeGrid = lazyWithRetry(() => import('@/components/ui/ShapeGrid'));
 const AudioaulasPlaylistsView = lazyWithRetry(() => import('@/components/audioaulas/home/AudioaulasPlaylistsView').then(m => ({ default: m.AudioaulasPlaylistsView || m.default })));
 const AudioaulasPlayerModal = lazyWithRetry(() => import('@/components/audioaulas/home/AudioaulasPlayerModal').then(m => ({ default: m.AudioaulasPlayerModal || m.default })));
 
@@ -41,17 +40,6 @@ const Audioaulas = () => {
   // Filtro de alternância superior (Todos, Em alta, Recentes, Mais Ouvidas, Favoritas)
   const [filtroHome, setFiltroHome] = useState<AudioaulasFiltroMenu>('todos');
 
-  // Adia o ShapeGrid animado para não competir com o primeiro paint da tela
-  const [mountedGrid, setMountedGrid] = useState(false);
-  useEffect(() => {
-    const ric = (window as any).requestIdleCallback;
-    if (typeof ric === 'function') {
-      const id = ric(() => setMountedGrid(true), { timeout: 1000 });
-      return () => (window as any).cancelIdleCallback?.(id);
-    }
-    const t = setTimeout(() => setMountedGrid(true), 400);
-    return () => clearTimeout(t);
-  }, []);
 
   // Listas computadas para as opções do menu de alternância
   const aulasEmAlta = useMemo(() => {
@@ -116,22 +104,6 @@ const Audioaulas = () => {
           : 'calc(11rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)))',
       }}
     >
-      <div className="absolute inset-0 z-0 opacity-60">
-        {mountedGrid && (
-          <React.Suspense fallback={null}>
-            <ShapeGrid 
-              speed={0.5} 
-              squareSize={40}
-              direction='diagonal'
-              borderColor='rgba(255, 255, 255, 0.05)'
-              hoverFillColor='rgba(255, 255, 255, 0.1)'
-              shape='square'
-              hoverTrailAmount={5}
-            />
-          </React.Suspense>
-        )}
-      </div>
-
       <div className="relative z-10">
         {state.gateNodes}
 

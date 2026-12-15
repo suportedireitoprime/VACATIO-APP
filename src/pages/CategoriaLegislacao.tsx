@@ -84,7 +84,6 @@ function faixaArtigosLabel(artigos: ArtigoLei[]): string {
   return primeiro === ultimo ? `Art. ${primeiro}` : `Art. ${primeiro} a ${ultimo}`;
 }
 
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { slugToTipo, tipoToSlug, leiToSlug, leiPath, findLeiBySlug, CATEGORIAS_FIXAS } from '@/lib/legislacaoSlugs';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { isLeiRemovida } from '@/lib/leisRemovidas';

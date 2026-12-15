@@ -10,7 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { PremiumMarkdown } from '@/components/ui/PremiumMarkdown';
-import { ShapeGrid } from '@/components/ui/ShapeGrid';
 import { toast } from 'sonner';
 import {
   Sparkles,
@@ -748,10 +747,6 @@ export default function AdminOmniRoute() {
 
   return (
     <div className="relative min-h-screen bg-[#0D0D0D] text-white flex flex-col antialiased overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <ShapeGrid />
-      </div>
-      
       <div className="relative z-10 flex flex-col min-h-screen w-full">
         <PageHeader
           title={

@@ -8,7 +8,6 @@ import heroEstudanteImg from '@/assets/covers/hero-justice.webp';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import HomeCard from '@/components/vademecum/HomeCard';
 import HomeActionShortcuts from '@/components/vademecum/HomeActionShortcuts';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import NotificationsSheet, { useUnreadNotifCount } from '@/components/vademecum/NotificationsSheet';
 import { pushRecente } from '@/lib/leisRecentes';
 import { leiPath, slugToTipo } from '@/lib/legislacaoSlugs';
@@ -91,19 +90,6 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
 
   return (
     <div className="min-h-dvh bg-[#050505] text-foreground pb-nav-safe relative overflow-x-clip">
-      {/* Background Animated ShapeGrid */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <ShapeGrid
-          speed={0.5}
-          squareSize={40}
-          direction="diagonal"
-          borderColor="rgba(255, 255, 255, 0.05)"
-          hoverFillColor="rgba(255, 255, 255, 0.1)"
-          shape="square"
-          hoverTrailAmount={5}
-        />
-      </div>
-
       <div className="relative z-10">
         {/* HERO AMARELO — Idêntico ao início do aplicativo */}
         <div

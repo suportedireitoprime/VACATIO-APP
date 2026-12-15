@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 import { PageHeader } from '@/components/vademecum/PageHeader';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import {
   BLOG_CATEGORIAS,
   getTemaColor,
@@ -358,24 +357,11 @@ const Blog = () => {
   }, [activeTab, tabsList]);
 
   return (
-    <div className="min-h-dvh bg-background pb-nav-safe text-foreground relative overflow-x-clip">
-      {/* Fundo animado de quadrados */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <ShapeGrid 
-          speed={0.5} 
-          squareSize={40}
-          direction="diagonal"
-          borderColor="rgba(255, 255, 255, 0.05)"
-          hoverFillColor="rgba(255, 255, 255, 0.1)"
-          shape="square"
-          hoverTrailAmount={5}
-        />
-      </div>
-
-      <div className="relative z-10">
+    <div className="min-h-dvh bg-[#0B0B0D] pb-nav-safe text-foreground relative overflow-x-clip">
+      <div className="relative z-10 lg:max-w-[1360px] lg:mx-auto w-full px-4 lg:px-8">
         {/* Top Header */}
         <header className="relative z-30">
-          <div className="max-w-4xl mx-auto px-4">
+          <div>
             <PageHeader
               title="Blog Jurídico"
               subtitle="Artigos, conceitos e bastidores do Direito"
@@ -398,6 +384,20 @@ const Blog = () => {
           </div>
         </header>
 
+        {/* Painel de uma cor, igual Biblioteca */}
+        <section className="mt-2 rounded-3xl border border-border/50 bg-card p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+          <div className="min-w-0">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-primary/90 font-bold">Blog Jurídico</p>
+            <h1 className="font-display text-2xl lg:text-3xl leading-tight mt-2 text-foreground">Artigos, conceitos e bastidores do Direito.</h1>
+            <p className="text-sm text-muted-foreground mt-2 leading-relaxed max-w-2xl">Trilhas em ordem cronológica, do primeiro artigo ao mais recente, com narração em cada texto.</p>
+          </div>
+          <div className="grid grid-cols-3 gap-3 shrink-0">
+            <div className="rounded-xl bg-secondary/40 px-3 py-2 min-w-[84px]"><div className="text-xl font-bold text-foreground">{BLOG_CATEGORIAS.length}</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">trilhas</div></div>
+            <div className="rounded-xl bg-secondary/40 px-3 py-2 min-w-[84px]"><div className="text-xl font-bold text-foreground">{safePosts.length}</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">artigos</div></div>
+            <div className="rounded-xl bg-secondary/40 px-3 py-2 min-w-[84px]"><div className="text-xl font-bold text-foreground">Áudio</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">narração</div></div>
+          </div>
+        </section>
+
         {/* Info Drawer Panel */}
         <AnimatePresence initial={false}>
           {infoOpen && (
@@ -407,7 +407,7 @@ const Blog = () => {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-              className="overflow-hidden max-w-4xl mx-auto px-4"
+              className="overflow-hidden"
             >
               <div className="mt-3 mb-2 rounded-2xl border border-primary/30 bg-card/70 backdrop-blur-md p-4 space-y-2 shadow-lg">
                 <div className="flex items-center gap-2">
@@ -423,7 +423,7 @@ const Blog = () => {
           )}
         </AnimatePresence>
 
-        <main className="max-w-4xl mx-auto px-4 py-5 space-y-7">
+        <main className="py-5 space-y-7">
           {/* 1. SEÇÃO EM ALTA (CARROSSEL HORIZONTAL) */}
           <section className="space-y-3.5">
             <div className="flex items-center justify-between px-1">
@@ -452,7 +452,7 @@ const Blog = () => {
             </div>
 
             {/* Carrossel Horizontal com Snap */}
-            <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 snap-x snap-mandatory">
+            <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 lg:mx-0 lg:px-0 snap-x snap-mandatory">
               {trendingPosts.map((post) => {
                 const themeColor = getTemaColor(post.tema);
                 const isRead = isPostRead(post.id);
@@ -465,7 +465,7 @@ const Blog = () => {
                   <div
                     key={post.id}
                     onClick={() => openPost(post)}
-                    className="snap-start shrink-0 w-[270px] sm:w-[300px] rounded-2xl border border-border/50 bg-card/70 backdrop-blur-md overflow-hidden hover:border-primary/40 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-between"
+                    className="snap-start shrink-0 w-[270px] sm:w-[300px] lg:w-[340px] rounded-2xl border border-border/50 bg-card/70 backdrop-blur-md overflow-hidden hover:border-primary/40 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-between"
                   >
                     <div className="aspect-[16/9] w-full relative overflow-hidden bg-black/50">
                       <BlogCoverImage
@@ -541,7 +541,7 @@ const Blog = () => {
                 Categorias
               </h2>
             </div>
-            <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 snap-x">
+            <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 lg:mx-0 lg:px-0 snap-x">
               {BLOG_CATEGORIAS.map((cat) => {
                 const cover = firstImageByCategory.get(cat.id) || '';
                 const count = countsByCategory.get(cat.id) || 0;
@@ -550,7 +550,7 @@ const Blog = () => {
                     key={cat.id}
                     type="button"
                     onClick={() => handleTabChange(cat.id)}
-                    className={`snap-start shrink-0 w-[132px] sm:w-[148px] aspect-[3/4] rounded-2xl overflow-hidden relative text-left border transition-all active:scale-95 cursor-pointer group ${activeTab === cat.id ? 'border-primary ring-2 ring-primary/40' : 'border-border/50 hover:border-primary/40'}`}
+                    className={`snap-start shrink-0 w-[132px] sm:w-[148px] lg:w-[168px] aspect-[3/4] rounded-2xl overflow-hidden relative text-left border transition-all active:scale-95 cursor-pointer group ${activeTab === cat.id ? 'border-primary ring-2 ring-primary/40' : 'border-border/50 hover:border-primary/40'}`}
                   >
                     {cover ? (
                       <BlogCoverImage
@@ -579,7 +579,7 @@ const Blog = () => {
           {/* 2. SEÇÃO DE MATÉRIAS: TÍTULO + MENU DE ALTERNÂNCIA (IGUAL INÍCIO DO APP) + LISTA */}
           <section className="space-y-4 pt-1">
             {/* Menu de Alternância (Exatamente como o do Início do App) */}
-            <div className="flex gap-2 overflow-x-auto scrollbar-none px-4 -mx-4 pb-1 pt-1 snap-x">
+            <div className="flex gap-2 overflow-x-auto scrollbar-none px-4 -mx-4 lg:px-0 lg:mx-0 pb-1 pt-1 snap-x">
               {tabsList.map((tab) => {
                 const isSelected = activeTab === tab.id;
                 return (
@@ -639,7 +639,7 @@ const Blog = () => {
             </div>
 
             {/* Lista no estilo Notícia Jurídica: Capa à Esquerda | Detalhes à Direita com Tipografia Legível */}
-            <div className="space-y-3.5 pt-1">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 pt-1 items-stretch">
               {displayedPosts.length > 0 ? (
                 displayedPosts.map((post, idx) => {
                   const themeColor = getTemaColor(post.tema);

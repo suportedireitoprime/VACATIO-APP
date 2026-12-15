@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { DESKTOP_TOOLS_FLAT, type DesktopTool } from '@/config/desktopTools';
 import TematicaCarrossel from '@/components/ferramentas/TematicaCarrossel';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 
 // Tela única de Ferramentas, mesmo estilo e mesmas funções no mobile e no
 // desktop. No desktop a grade só ganha colunas e largura confortável.
@@ -84,19 +83,6 @@ const Ferramentas = () => {
 
   return (
     <div className="min-h-dvh bg-background">
-      {/* Fundo dinâmico com quadrados mágicos ShapeGrid idêntico ao início do app */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <ShapeGrid
-          speed={0.5}
-          squareSize={40}
-          direction="diagonal"
-          borderColor="rgba(255, 255, 255, 0.05)"
-          hoverFillColor="rgba(255, 255, 255, 0.1)"
-          shape="square"
-          hoverTrailAmount={5}
-        />
-      </div>
-
       <div className="relative z-10 mx-auto w-full max-w-6xl">
         <PageHeader
           title="Ferramentas"

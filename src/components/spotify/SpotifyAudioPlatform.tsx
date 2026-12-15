@@ -16,7 +16,6 @@ import { SpotifyDownloadsTab } from './SpotifyDownloadsTab';
 import { SpotifyLeiAlbumView } from './SpotifyLeiAlbumView';
 import { AudioLeisHero } from './AudioLeisHero';
 import { fetchLeisDisponiveisComAudio } from '@/services/narracaoArtigosSyncService';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 
 interface SpotifyAudioPlatformProps {
   initialMode?: 'leis' | 'aulas';
@@ -113,19 +112,6 @@ export const SpotifyAudioPlatform: React.FC<SpotifyAudioPlatformProps> = ({
 
   return (
     <div className="min-h-screen bg-zinc-950 text-foreground pb-40 relative select-none overflow-hidden">
-      {/* Textura Geométrica Dinâmica idêntica ao Áudio Aulas */}
-      <div className="absolute inset-0 z-0 opacity-60 pointer-events-none">
-        <ShapeGrid
-          speed={0.5}
-          squareSize={40}
-          direction="diagonal"
-          borderColor="rgba(255, 255, 255, 0.05)"
-          hoverFillColor="rgba(255, 255, 255, 0.1)"
-          shape="square"
-          hoverTrailAmount={5}
-        />
-      </div>
-
       {/* Elemento de Áudio Invisível Gerenciado pelo Store */}
       <audio
         ref={audioRef}
