@@ -105,7 +105,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   const [current, setCurrent] = useState(1);
   const currentRef = useRef(1);
   const areaRef = useRef<HTMLDivElement>(null);
-  const [dims, setDims] = useState({ w: 0, h: 0 });
+  const [dims, setDims] = useState(() => ({ w: typeof window !== 'undefined' ? window.innerWidth : 0, h: typeof window !== 'undefined' ? window.innerHeight : 0 }));
   const flipRef = useRef<any>(null);
   const bg = edicao === 'escuro' ? '#121215' : '#FFFFFF';
 
@@ -195,7 +195,10 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   // Dimensões da página. Desktop largo folheia como livro aberto, duas
   // páginas lado a lado, capa sozinha e pares seguintes. Tela estreita e
   // celular continuam em página única.
-  const pad = 12;
+  // Celular: página de ponta a ponta, sem respiro lateral, enchendo a
+  // largura da tela na proporção real do PDF. Desktop mantém respiro.
+  const telaEstreita = dims.w > 0 && dims.w < 1024;
+  const pad = telaEstreita ? 0 : 12;
   const maxW = Math.max(1, dims.w - pad * 2);
   const maxH = Math.max(1, dims.h - pad * 2);
   const twoPage = modo === 'folhear' && dims.w >= 1024;
@@ -260,7 +263,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   const reader = (
     <div className="fixed inset-0 z-[1300] h-[100dvh] flex flex-col" style={{ background: edicao === 'escuro' ? '#0B0B0D' : '#E7E4DC' }}>
       <header
-        className="shrink-0 bg-neutral-950/95 backdrop-blur border-b border-white/10 px-3 flex items-center gap-2"
+        className={`shrink-0 bg-neutral-950/95 border-b border-white/10 px-3 flex items-center gap-2 ${telaEstreita ? 'absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/85 to-black/40 border-b-0' : 'backdrop-blur'}`}
         style={{ paddingTop: 'calc(var(--sai-top, 0px) + 6px)', paddingBottom: 6, minHeight: 56 }}
       >
         <button onClick={onClose} aria-label="Voltar" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
@@ -287,7 +290,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
         </div>
       </header>
 
-      <div ref={areaRef} className="flex-1 min-h-0 relative overflow-hidden">
+      <div ref={areaRef} className={`${telaEstreita ? 'absolute inset-0' : 'flex-1 min-h-0 relative'} overflow-hidden`}>
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70">
             <Loader2 className="w-8 h-8 animate-spin" />
@@ -299,12 +302,12 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
         )}
 
         {!loading && !error && pdf && modo === 'scrollar' && (
-          <div ref={scrollRef} className="absolute inset-0 overflow-y-auto overscroll-contain py-3" style={{ touchAction: 'pan-y pinch-zoom' }}>
+          <div ref={scrollRef} className={`absolute inset-0 overflow-y-auto overscroll-contain ${telaEstreita ? '' : 'py-3'}`} style={{ touchAction: 'pan-y pinch-zoom', paddingBottom: telaEstreita ? 'calc(76px + var(--sai-bottom, 0px))' : undefined, paddingTop: telaEstreita ? 'calc(60px + var(--sai-top, 0px))' : undefined }}>
             {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
               <div
                 key={`${edicao}-${n}`}
                 data-page={n}
-                className="relative mx-auto mb-3 shadow-lg"
+                className={`relative mx-auto shadow-lg ${telaEstreita ? 'mb-1.5' : 'mb-3'}`}
                 style={{ width: scrollW, height: scrollH, background: bg }}
               >
                 <PageCanvas
@@ -375,7 +378,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
 
       {!loading && !error && total > 0 && (
         <footer
-          className="shrink-0 bg-neutral-950/95 border-t border-white/10 px-4 flex items-center gap-3 text-white"
+          className={`shrink-0 border-t border-white/10 px-4 flex items-center gap-3 text-white ${telaEstreita ? 'absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 to-black/45 border-t-0' : 'bg-neutral-950/95'}`}
           style={{ paddingBottom: 'calc(var(--sai-bottom, 0px) + 8px)', paddingTop: 8 }}
         >
           <button aria-label={twoPage ? 'Páginas anteriores' : 'Página anterior'} onClick={() => go(-1)} disabled={leftPage <= 1} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center disabled:opacity-30">

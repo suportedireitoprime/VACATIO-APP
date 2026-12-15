@@ -9,7 +9,6 @@ import { formatarSobreLivro, estimarMinutosLeitura, formatarDuracao } from '@/li
 import { useLivroPageCount } from '@/hooks/useLivroPageCount';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
-import { directImg } from '@/lib/cdnImg';
 import { findColecao, normalizeLivro, type LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import { openPdfNative } from '@/lib/fileOpener';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
@@ -47,6 +46,10 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
   const [readerMode, setReaderMode] = useState<null | 'pdf' | 'nativa' | 'online'>(null);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [lerDialog, setLerDialog] = useState(false);
+  // Conteúdo pesado (markdown das abas) só monta depois que a subida
+  // termina, para a animação não travar renderizando texto junto.
+  const [subidaPronta, setSubidaPronta] = useState(false);
+  useEffect(() => { if (open) setSubidaPronta(false); }, [open, livro?.id]);
 
   const [pdfCached, setPdfCached] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState<null | number>(null);
@@ -104,7 +107,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         .eq('publicada', true)
         .maybeSingle();
       if (!cancel) setApresentacaoId(data?.id ?? null);
-    })(); }, 700);
+    })(); }, 1100);
     return () => { cancel = true; clearTimeout(timer); };
   }, [open, livro?.id, livro?.colecaoId]);
   const minutosLeitura = estimarMinutosLeitura(numPages);
@@ -128,7 +131,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         const norm = normalizeLivro({ ...data, id: livro.id }, colecao);
         setDetalheExtra({ sobre: norm.sobre, curiosidades: norm.curiosidades, analiseDetalhada: norm.analiseDetalhada });
       }
-    })().catch(() => {}); }, 400);
+    })().catch(() => {}); }, 900);
     return () => { cancel = true; clearTimeout(timer); };
   }, [open, livro?.id, livro?.colecaoId]);
   const sobreEfetivo = detalheExtra?.sobre ?? livro?.sobre;
@@ -315,7 +318,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+            transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+            onAnimationComplete={() => setSubidaPronta(true)}
             className="fixed inset-x-0 bottom-0 z-[1201] mx-auto w-full max-w-2xl h-[90dvh] bg-background flex flex-col overflow-hidden rounded-t-3xl border-t border-border/60 shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.5)] sm:border-x will-change-transform"
           >
 
@@ -325,7 +329,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
               <button
                 onClick={onClose}
                 aria-label="Fechar"
-                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xl backdrop-saturate-150 transition-colors flex items-center justify-center border border-white/25 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.25)]"
+                className="w-11 h-11 rounded-full bg-black/35 hover:bg-black/45 transition-colors flex items-center justify-center border border-white/25 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.25)]"
               >
                 <ChevronDown className="w-5 h-5 text-white" />
               </button>
@@ -334,7 +338,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
               <button
                 onClick={() => setLembreteOpen(true)}
                 aria-label="Criar lembrete de leitura"
-                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xl backdrop-saturate-150 transition-colors flex items-center justify-center border border-white/25 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.25)]"
+                className="w-11 h-11 rounded-full bg-black/35 hover:bg-black/45 transition-colors flex items-center justify-center border border-white/25 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.25)]"
               >
                 <Bell className="w-5 h-5 text-white" />
               </button>
@@ -345,7 +349,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                   toast.success(now ? 'Adicionado aos favoritos' : 'Removido dos favoritos');
                 }}
                 aria-label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-                className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xl backdrop-saturate-150 transition-colors flex items-center justify-center border border-white/25 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.25)]"
+                className="w-11 h-11 rounded-full bg-black/35 hover:bg-black/45 transition-colors flex items-center justify-center border border-white/25 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.25)]"
               >
                 <Heart className={`w-5 h-5 ${fav ? 'fill-rose-500 text-rose-500' : 'text-white'}`} />
               </button>
@@ -362,7 +366,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                     aria-hidden
                     loading="eager"
                     decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60"
+                    className="absolute inset-0 w-full h-full object-cover opacity-35"
                   />
                 )}
                 {/* Palette-tinted gradients (uses theme primary/wine) to blend, not black-hollow */}
@@ -373,16 +377,6 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                 {/* Capa vertical sobreposta */}
                 {capaUrl && (
                   <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 w-28 h-40">
-                    {livro.capa && (
-                      <img
-                        src={directImg(livro.capa, 300)}
-                        alt=""
-                        aria-hidden
-                        loading="eager"
-                        decoding="async"
-                        className="absolute inset-0 w-full h-full rounded-lg object-cover blur-[2px] scale-[1.02]"
-                      />
-                    )}
                     <img
                       src={capaUrl}
                       alt={livro.titulo}
@@ -481,7 +475,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                   </div>
                 )}
 
-                {/* Tabs Sobre / Análise técnica — rounded */}
+                {/* Tabs Sobre / Análise técnica, montam após a subida */}
+                {subidaPronta && (
                 <Tabs defaultValue="sobre" className="w-full">
                   <TabsList className="w-full grid grid-cols-2 bg-secondary/60 h-11 rounded-full p-1">
                     <TabsTrigger
@@ -564,6 +559,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                     )}
                   </TabsContent>
                 </Tabs>
+                )}
               </div>
             </div>
             </motion.div>

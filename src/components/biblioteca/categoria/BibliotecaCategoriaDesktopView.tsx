@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { directImg } from '@/lib/cdnImg';
@@ -25,6 +25,8 @@ interface BibliotecaCategoriaDesktopViewProps {
   objetivos?: ObjetivoSecao[];
   tituloLivros?: string;
   descricaoLivros?: string;
+  concursoAreas?: AreaItem[];
+  areaConcursoAtiva?: string | null;
   mostrarAreas: boolean;
   isLoading: boolean;
   query: string;
@@ -46,6 +48,8 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
   objetivos = [],
   tituloLivros,
   descricaoLivros,
+  concursoAreas,
+  areaConcursoAtiva,
   mostrarAreas,
   isLoading,
   query,
@@ -59,12 +63,14 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
   norm,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const mostrarAreasConcurso = !!concursoAreas && !areaConcursoAtiva && !mostrarAreas;
 
   return (
     <div className="h-[calc(100dvh-104px)] bg-background flex flex-col">
       <div className="flex flex-1 min-h-0">
         <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden relative contain-content overscroll-contain">
-          <div className="px-8 py-6 2xl:px-14">
+          <div className="px-8 pt-6 pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] 2xl:px-14">
             {/* Top row: Search + Última Leitura */}
             <div className="flex items-center justify-between gap-6 mb-6">
               {/* Search */}
@@ -260,6 +266,22 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                   </div>
                 );
               })()
+            ) : mostrarAreasConcurso ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
+                {(concursoAreas ?? [])
+                  .filter((a) => !query || norm(a.name).includes(norm(query)))
+                  .map((a) => (
+                    <BibliotecaCategoriaAreaCard
+                      key={a.name}
+                      area={a}
+                      variant="desktop"
+                      destaque
+                      onClick={() =>
+                        navigate(`${location.pathname}?area=${encodeURIComponent(a.name)}`)
+                      }
+                    />
+                  ))}
+              </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
                 {livrosVisiveis.map((l, i) => (

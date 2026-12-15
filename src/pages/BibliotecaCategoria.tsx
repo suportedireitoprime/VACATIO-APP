@@ -47,6 +47,7 @@ const BibliotecaCategoria = () => {
   const [livroAberto, setLivroAberto] = useState<LivroNormalizado | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const livroIdParam = searchParams.get('livro');
+  const areaConcursoParam = searchParams.get('area');
 
   useEffect(() => {
     if (!livroIdParam || livros.length === 0) return;
@@ -148,9 +149,27 @@ const BibliotecaCategoria = () => {
       ? decodeURIComponent(areaSlug)
       : null;
 
+  // Tela do concurso: primeiro as áreas daquela prova com contagem real,
+  // o clique numa área abre os livros dela (?area=Nome da Área).
+  const concursoAreas = useMemo(() => {
+    if (!concursoAtivo) return undefined;
+    return concursoAtivo.areas
+      .map((name) => ({
+        name,
+        count: livros.filter((l) => (l.area || 'Outros') === name).length,
+      }))
+      .filter((a) => a.count > 0);
+  }, [concursoAtivo, livros]);
+  const areaConcursoAtiva =
+    concursoAtivo && areaConcursoParam && concursoAtivo.areas.includes(areaConcursoParam)
+      ? areaConcursoParam
+      : null;
+
   const livrosVisiveis = useMemo(() => {
     let list = livros;
-    if (concursoAtivo) {
+    if (concursoAtivo && areaConcursoAtiva) {
+      list = list.filter((l) => (l.area || 'Outros') === areaConcursoAtiva);
+    } else if (concursoAtivo) {
       list = list.filter((l) => concursoAtivo.areas.includes(l.area || 'Outros'));
     } else if (areaAtiva) {
       list = list.filter((l) => (l.area || 'Outros') === areaAtiva);
@@ -160,7 +179,7 @@ const BibliotecaCategoria = () => {
       list = list.filter((l) => norm(`${l.titulo} ${l.autor || ''} ${l.area || ''}`).includes(q));
     }
     return list;
-  }, [livros, areaAtiva, concursoAtivo, query]);
+  }, [livros, areaAtiva, concursoAtivo, areaConcursoAtiva, query]);
 
   if (!colecao) {
     return (
@@ -180,8 +199,10 @@ const BibliotecaCategoria = () => {
         livrosVisiveis={livrosVisiveis}
         areas={areas}
         objetivos={objetivos}
-        tituloLivros={concursoAtivo?.nome}
-        descricaoLivros={concursoAtivo ? `Livros de ${concursoAtivo.areas.join(', ')}.` : undefined}
+        tituloLivros={areaConcursoAtiva ?? concursoAtivo?.nome}
+        descricaoLivros={concursoAtivo ? (areaConcursoAtiva ? `Livros de ${areaConcursoAtiva} para ${concursoAtivo.nome}.` : 'Escolha uma área da prova para ver os livros dela.') : undefined}
+        concursoAreas={concursoAreas}
+        areaConcursoAtiva={areaConcursoAtiva}
         mostrarAreas={mostrarAreas}
         isLoading={isLoading}
         query={query}
@@ -205,8 +226,10 @@ const BibliotecaCategoria = () => {
       livrosVisiveis={livrosVisiveis}
       areas={areas}
       objetivos={objetivos}
-      tituloLivros={concursoAtivo?.nome}
-      descricaoLivros={concursoAtivo ? `Livros de ${concursoAtivo.areas.join(', ')}.` : undefined}
+      tituloLivros={areaConcursoAtiva ?? concursoAtivo?.nome}
+      descricaoLivros={concursoAtivo ? (areaConcursoAtiva ? `Livros de ${areaConcursoAtiva} para ${concursoAtivo.nome}.` : 'Escolha uma área da prova para ver os livros dela.') : undefined}
+      concursoAreas={concursoAreas}
+      areaConcursoAtiva={areaConcursoAtiva}
       mostrarAreas={mostrarAreas}
       isLoading={isLoading}
       query={query}
