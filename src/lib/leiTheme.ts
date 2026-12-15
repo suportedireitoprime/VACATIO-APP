@@ -6,6 +6,9 @@ import areaPenalDesktop from '@/assets/lei-area-penal-desktop.webp';
 import areaAdministrativoDesktop from '@/assets/lei-area-administrativo-desktop.webp';
 import areaDigitalDesktop from '@/assets/lei-area-digital-desktop.webp';
 import areaPrevidenciarioDesktop from '@/assets/lei-area-previdenciario-desktop.webp';
+import cpDesktop from '@/assets/lei-cover-cp-desktop.webp';
+import cpDesktop1200 from '@/assets/lei-cover-cp-desktop-1200.webp';
+import cpDesktop800 from '@/assets/lei-cover-cp-desktop-800.webp';
 
 const COLOR_MAP: Record<string, string> = {
   'cf88': '#059669',
@@ -440,8 +443,15 @@ const AREA_COVER: Record<string, string> = {
   'lei-oscip': COVERS.cc, 'lei-sinase': COVERS.eca,
 };
 
+const DESKTOP_PILOT_KEYS = new Set(['cp', 'codigo-penal', 'codigo_penal', 'cp_codigo_penal']);
+
+export function isLeiDesktopPilot(id?: string | null): boolean {
+  return DESKTOP_PILOT_KEYS.has((id || '').toLowerCase().trim());
+}
+
 export function getLeiDesktopImage(id?: string | null, tipo?: string | null): string {
   const key = (id || '').toLowerCase().trim();
+  if (DESKTOP_PILOT_KEYS.has(key)) return cpDesktop;
   const own = COVER_MAP[key];
   if (own && own !== COVERS.default) return own;
   if (AREA_COVER[key]) return AREA_COVER[key];
@@ -475,6 +485,7 @@ export function getLeiCoverSrcSet(id?: string | null, tipo?: string | null): str
 
 /** srcSet da imagem do painel desktop, so quando ela e a capa propria da lei. */
 export function getLeiDesktopImageSrcSet(id?: string | null, tipo?: string | null): string | undefined {
+  if (isLeiDesktopPilot(id)) return `${cpDesktop800} 800w, ${cpDesktop1200} 1200w, ${cpDesktop} 1920w`;
   const img = getLeiDesktopImage(id, tipo);
   const key = COVER_KEY_BY_URL[img];
   if (!key) return undefined;

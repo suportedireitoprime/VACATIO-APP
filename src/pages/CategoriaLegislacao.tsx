@@ -43,7 +43,7 @@ import brasaoImgAsset from '@/assets/brasao-republica.webp';
 const brasaoImg = brasaoImgAsset;
 import { useIsDesktop } from '@/hooks/use-desktop';
 import RadarLegislacaoContent, { prefetchRadarData } from '@/components/vademecum/RadarLegislacaoContent';
-import { getLeiColor, getLeiCover, getLeiCoverSrcSet, getLeiDesktopImage, getLeiDesktopImageSrcSet, shade } from '@/lib/leiTheme';
+import { getLeiColor, getLeiCover, getLeiCoverSrcSet, getLeiDesktopImage, getLeiDesktopImageSrcSet, isLeiDesktopPilot, shade } from '@/lib/leiTheme';
 import { pushRecente, getRecentes, registrarArtigoRecente, getArtigosRecentesDaLei } from '@/lib/leisRecentes';
 import { warmCoverCache } from '@/lib/coverLoader';
 
@@ -2942,7 +2942,7 @@ const CategoriaLegislacao = () => {
               {/* Desktop: mesma linguagem do painel do inicio, imagem da lei ofuscada e integrada ao fundo na cor da lei */}
               <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden lg:block" aria-hidden="true">
                 <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${shade(baseColor, -0.82)} 0%, ${shade(baseColor, -0.66)} 46%, ${shade(baseColor, -0.5)} 100%)` }} />
-                <img src={getLeiDesktopImage(selectedLeiId, tipo)} srcSet={getLeiDesktopImageSrcSet(selectedLeiId, tipo)} sizes="(min-width: 1600px) 1600px, 100vw" alt="" loading="eager" decoding="async" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-center select-none opacity-[0.55]" />
+                <img src={getLeiDesktopImage(selectedLeiId, tipo)} srcSet={getLeiDesktopImageSrcSet(selectedLeiId, tipo)} sizes="(min-width: 1600px) 1600px, 100vw" alt="" loading="eager" decoding="async" fetchPriority="high" style={isLeiDesktopPilot(selectedLeiId) ? { objectPosition: '72% 42%' } : undefined} className={`absolute inset-0 h-full w-full object-cover object-center select-none ${isLeiDesktopPilot(selectedLeiId) ? 'opacity-[0.82]' : 'opacity-[0.55]'}`} />
                 <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${shade(baseColor, -0.82)}F5 0%, ${shade(baseColor, -0.72)}E0 38%, ${shade(baseColor, -0.58)}80 72%, ${shade(baseColor, -0.75)}A6 100%)` }} />
               </div>
 
