@@ -12,6 +12,7 @@ const EXCLUDED_EXACT = new Set<string>([
   '/bibliotecas',
   '/blog',
   '/pilulas',
+  '/aulas',
   '/feed',
   '/auth',
   '/landing',

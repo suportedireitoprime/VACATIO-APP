@@ -507,30 +507,30 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             </span>
           </button>
 
-          {/* 5. Ferramentas (inclui Áudio Leis e Audioaulas) */}
+          {/* 5. Aulas (substitui Ferramentas no rodapé mobile, pedido de Mason) */}
           {(() => {
-            const active = path.startsWith("/ferramentas") || path.startsWith("/audio") || path.startsWith("/pilulas");
+            const active = path.startsWith("/aulas");
             return (
               <button
                 onClick={() => {
                   haptic.selection();
-                  navigate("/ferramentas");
+                  navigate("/aulas");
                 }}
                 data-track="bottom_nav_click"
-                data-track-destino="ferramentas"
+                data-track-destino="aulas"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-white/75 hover:text-white"
                 }`}
-                aria-label="Ferramentas"
+                aria-label="Aulas"
               >
-                <Gavel
+                <GraduationCap
                   className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
                   strokeWidth={active ? 2.2 : 1.7}
                 />
                 <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
-                  Ferramentas
+                  Aulas
                 </span>
               </button>
             );

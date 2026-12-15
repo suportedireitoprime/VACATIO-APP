@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Pill, ScrollText } from 'lucide-react';
+import { ChevronRight, GraduationCap, Pill, ScrollText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { DESKTOP_TOOLS_FLAT, type DesktopTool } from '@/config/desktopTools';
@@ -27,9 +27,18 @@ const itemPilulas: DesktopTool = {
   icon: Pill,
 };
 
-const TODAS_FERRAMENTAS: DesktopTool[] = [itemPilulas, ...DESKTOP_TOOLS_FLAT, itemBlog];
+const itemAulas: DesktopTool = {
+  id: 'aulas',
+  label: 'Aulas',
+  desc: 'Um exemplo prático e o artigo destrinchado',
+  route: '/aulas',
+  color: '#E11D48',
+  icon: GraduationCap,
+};
 
-const DESTAQUE_IDS = ['pilulas', 'dicionario', 'boletins', 'offline', 'audioaulas', 'blog'];
+const TODAS_FERRAMENTAS: DesktopTool[] = [itemAulas, itemPilulas, ...DESKTOP_TOOLS_FLAT, itemBlog];
+
+const DESTAQUE_IDS = ['aulas', 'pilulas', 'dicionario', 'boletins', 'offline', 'audioaulas', 'blog'];
 
 const destaques = DESTAQUE_IDS
   .map((id) => TODAS_FERRAMENTAS.find((t) => t.id === id))

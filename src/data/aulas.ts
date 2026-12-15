@@ -1,0 +1,72 @@
+/**
+ * Aulas guiadas por artigo. As cinco primeiras nasceram no protótipo
+ * aprovado por Mason em 2026-12-15; o motor, os dados e as mídias vivem em
+ * public/aulas-artigo/ e só carregam ao abrir a aula. Para publicar uma
+ * aula nova: gerar data/<id>.json e media/<id>/ no mesmo formato e
+ * acrescentar a entrada aqui com disponivel: true.
+ */
+export interface AulaArtigo {
+  id: string;
+  /** Área de PILULAS_AREAS a que a aula pertence. */
+  areaId: string;
+  /** Lei do catálogo (LEIS_CATALOG). */
+  leiId: string;
+  codigo: string;
+  artigo: string;
+  nome: string;
+  exemplo: string;
+  duracaoSeg: number;
+  /** Capa relativa a aulas-artigo/. */
+  capa: string;
+  capaAlt: string;
+  cor: string;
+  disponivel: boolean;
+}
+
+export const AULAS: AulaArtigo[] = [
+  {
+    id: 'cc2', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 2º', artigo: 'Art. 2º',
+    nome: 'Personalidade e nascituro',
+    exemplo: 'Theo ainda está na barriga, e a doação do avô já fica guardada para ele.',
+    duracaoSeg: 410.605, capa: 'media/cc2/poster-04.webp',
+    capaAlt: 'Ana grávida assinando a doação do avô Jorge para o bebê Theo',
+    cor: '#3B82F6', disponivel: true,
+  },
+  {
+    id: 'cc3', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 3º', artigo: 'Art. 3º',
+    nome: 'Incapacidade absoluta',
+    exemplo: 'Miguel tem catorze anos e quer assinar sozinho o contrato do celular.',
+    duracaoSeg: 379.343, capa: 'media/cc3/poster-04.webp',
+    capaAlt: 'Miguel com a mãe na loja de celulares, contrato no balcão',
+    cor: '#3B82F6', disponivel: true,
+  },
+  {
+    id: 'cc186', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 186', artigo: 'Art. 186',
+    nome: 'Ato ilícito',
+    exemplo: 'Marina pedala mexendo no celular e arranha o carro de Paulo.',
+    duracaoSeg: 418.212, capa: 'media/cc186/poster-04.webp',
+    capaAlt: 'Marina de bicicleta olhando o celular perto do carro azul arranhado de Paulo',
+    cor: '#3B82F6', disponivel: true,
+  },
+  {
+    id: 'cp5', areaId: 'penal', leiId: 'cp', codigo: 'CP · ART. 5º', artigo: 'Art. 5º',
+    nome: 'Territorialidade',
+    exemplo: 'Lucas furta o celular de uma passageira num navio brasileiro em alto-mar.',
+    duracaoSeg: 463.946, capa: 'media/cp5/poster-04.webp',
+    capaAlt: 'Passageira no convés de navio mercante brasileiro em alto-mar, bandeira do Brasil',
+    cor: '#FF2E55', disponivel: true,
+  },
+  {
+    id: 'cp7', areaId: 'penal', leiId: 'cp', codigo: 'CP · ART. 7º', artigo: 'Art. 7º',
+    nome: 'Extraterritorialidade',
+    exemplo: 'Rafael, brasileiro, furta uma bolsa em Lisboa e depois volta ao Brasil.',
+    duracaoSeg: 486.759, capa: 'media/cp7/poster-04.webp',
+    capaAlt: 'Rafael furtando a bolsa de uma mulher numa rua de Lisboa',
+    cor: '#FF2E55', disponivel: true,
+  },
+];
+
+export const AULAS_RECENTES: AulaArtigo[] = [...AULAS].filter((a) => a.disponivel).reverse();
+
+export const aulasDaArea = (areaId: string): AulaArtigo[] =>
+  AULAS.filter((a) => a.areaId === areaId && a.disponivel);

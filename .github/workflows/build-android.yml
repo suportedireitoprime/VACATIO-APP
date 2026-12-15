@@ -106,6 +106,8 @@ jobs:
           fi
           # Narrações do blog são servidas online, não embutidas no APK.
           rm -rf dist/blog-historia/audios
+          # Aulas do artigo são servidas online, não embutidas no APK.
+          rm -rf dist/aulas-artigo
 
       - name: Export laws bundle (native offline data)
         env:
