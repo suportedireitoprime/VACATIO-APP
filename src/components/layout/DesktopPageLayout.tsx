@@ -18,6 +18,7 @@ interface DesktopPageLayoutProps {
   title: string;
   subtitle?: string;
   mobileHeader?: React.ReactNode;
+  hideHero?: boolean;
 }
 
 const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader }: DesktopPageLayoutProps) => {
@@ -40,7 +41,7 @@ const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader }
   return (
     <div className="min-h-dvh bg-background flex flex-col">
       {/* Cabeçalho amarelo e breadcrumb agora vêm do GlobalDesktopHeader */}
-      <DesktopHeroBanner />
+      {!hideHero && <DesktopHeroBanner />}
 
 
 

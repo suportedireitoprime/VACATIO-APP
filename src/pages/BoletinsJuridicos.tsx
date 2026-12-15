@@ -83,7 +83,8 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
   const [items, setItems] = useState<Boletim[]>([]);
   const [loading, setLoading] = useState(true);
   const [ativo, setAtivo] = useState<Boletim | null>(null);
-  const [view, setView] = useState<'cover' | 'lista'>(id ? 'lista' : 'cover');
+  const [erro, setErro] = useState<string | null>(null);
+  const [view, setView] = useState<'cover' | 'lista'>('lista');
 
   const isNoticias = tipo === 'noticias';
   const titulo = isNoticias ? 'Boletins de Notícias' : 'Boletins Jurídicos';
@@ -112,14 +113,14 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
         setLoading(false);
         return;
       }
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('boletins_juridicos')
         .select('id,data_ref,titulo,subtitulo,status,duracao_s,roteiro_json,youtube_url,thumbnail_url,created_at')
         .in('status', ['pronto', 'sem_leis'])
         .eq('tipo', tipo)
         .order('data_ref', { ascending: false })
         .limit(30);
-      setItems((data || []) as any);
+      if (error) setErro(error.message); else setItems((data || []) as any);
       setLoading(false);
       // 3) Persiste snapshot para próximas aberturas offline.
       try {
@@ -143,7 +144,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
   );
 
   return (
-    <DesktopPageLayout activeId="ferramentas" title={titulo} subtitle={subtitulo} mobileHeader={header}>
+    <DesktopPageLayout hideHero activeId="boletins" title={titulo} subtitle={subtitulo} mobileHeader={header}>
       <div className="px-4 sm:px-6 py-4 lg:px-0 space-y-4">
         {/* Toggle Jurídico / Notícias — estilo Radares */}
         <div className="relative grid grid-cols-2 bg-secondary/60 rounded-full p-1 border border-border">
@@ -253,7 +254,8 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
           </div>
         )}
 
-        {!loading && items.length === 0 && (
+        {erro && <p className="text-sm text-destructive text-center py-8">Nao foi possivel carregar os boletins: {erro}</p>}
+        {!loading && !erro && items.length === 0 && (
           <div className="text-center py-16 opacity-70">
             <Sparkles className="w-10 h-10 mx-auto mb-3 text-primary" />
             <p className="font-display font-bold text-lg">Sem boletins ainda</p>
@@ -261,7 +263,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
           </div>
         )}
 
-        {items.map((b, i) => {
+        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">{items.map((b, i) => {
           const semLeis = b.status === 'sem_leis';
           if (semLeis) {
             return (
@@ -270,7 +272,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="w-full relative overflow-hidden rounded-2xl bg-card/40 border border-dashed border-border text-left opacity-60"
+                className="snap-start shrink-0 w-[85%] sm:w-[420px] relative overflow-hidden rounded-2xl bg-card/40 border border-dashed border-border text-left opacity-60"
               >
                 <div className="flex items-stretch gap-0">
                   <div className="relative w-32 shrink-0 aspect-square bg-muted/30">
@@ -302,7 +304,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               onClick={() => setAtivo(b)}
-              className="w-full relative overflow-hidden rounded-2xl bg-card border border-border text-left group"
+              className="snap-start shrink-0 w-[85%] sm:w-[420px] relative overflow-hidden rounded-2xl bg-card border border-border text-left group"
             >
               <div className="flex items-stretch gap-0">
                 <div className="relative w-32 shrink-0 aspect-square">
@@ -330,7 +332,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
               </div>
             </motion.button>
           );
-        })}
+        })}</div>
         </>)}
       </div>
 
