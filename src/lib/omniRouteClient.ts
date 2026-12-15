@@ -23,6 +23,58 @@ export const OMNI_MODELS: Record<OmniModelComplexity, string> = {
 export const DEFAULT_OMNIROUTE_URL = 'http://147.224.236.150:20128/v1';
 export const DEFAULT_OMNIROUTE_MODEL = 'antigravity/gemini-3-flash';
 
+// Plano B de cota: provedor Gemini (Google AI Studio) cadastrado no
+// OmniRoute da VPS com o nome Vacatio Reserva e a chave colada la pelo
+// Mason. O nome no painel e so identificacao, quem chama e este modelo.
+// A chave nunca vem para o cliente, a chamada segue pela funcao segura.
+export const OMNI_RESERVA_NOME = 'Vacatio Reserva';
+export const OMNI_MODELO_RESERVA = 'gemini/gemini-2.5-flash';
+
+function ehErroDeCota(detalhe: unknown): boolean {
+  const texto = typeof detalhe === 'string' ? detalhe : JSON.stringify(detalhe ?? '');
+  return /\b429\b|quota|rate.?limit|resource[_ ]exhausted|too many requests|exhausted/i.test(texto);
+}
+
+function erroDeCota(detalhe: unknown): Error {
+  const err = new Error(`Cota esgotada no provedor principal: ${typeof detalhe === 'string' ? detalhe : JSON.stringify(detalhe)}`);
+  (err as any).quota = true;
+  return err;
+}
+
+async function invocarOmniChat(url: string, messages: any[], model: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke('assistente-juridica', {
+    body: { mode: 'omniroute_proxy', url, payload: { model, messages } }
+  });
+  if (error) {
+    if (ehErroDeCota(error.message || error)) throw erroDeCota(error.message || error);
+    throw new Error(`OmniRoute Proxy: ${error.message || JSON.stringify(error)}`);
+  }
+  let parsedData = data;
+  if (typeof data === 'string') {
+    try { parsedData = JSON.parse(data); } catch { parsedData = null; }
+  }
+  if (parsedData?.error) {
+    if (ehErroDeCota(parsedData.error)) throw erroDeCota(parsedData.error);
+    throw new Error(`OmniRoute HTTP Error: ${JSON.stringify(parsedData.error)}`);
+  }
+  return parsedData?.choices?.[0]?.message?.content || (typeof data === 'string' ? data : '');
+}
+
+async function invocarComReserva(url: string, messages: any[], model: string): Promise<string> {
+  try {
+    return await invocarOmniChat(url, messages, model);
+  } catch (err: any) {
+    if (!err?.quota || model === OMNI_MODELO_RESERVA) throw err;
+    console.warn('[OmniRoute] Cota do principal esgotada, tentando a reserva Vacatio Reserva');
+    try {
+      return await invocarOmniChat(url, messages, OMNI_MODELO_RESERVA);
+    } catch (errReserva: any) {
+      console.error('[OmniRoute] Reserva tambem falhou:', errReserva);
+      throw new Error(CHAT_ERRO_AMIGAVEL);
+    }
+  }
+}
+
 export function getOmniRouteConfig(): OmniRouteConfig {
   try {
     const raw = localStorage.getItem('omniroute_config');
@@ -99,46 +151,10 @@ export async function generateOmniText({
     ? DEFAULT_OMNIROUTE_MODEL
     : candidateModel;
 
-  const payload = {
-    model: finalModel,
-    messages
-  };
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 90000); // 90s timeout
-
   try {
-    const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-      body: { 
-        mode: 'omniroute_proxy',
-        url,
-        payload 
-      }
-    });
-    clearTimeout(timeoutId);
-    
-    if (error) {
-      console.error(`OmniRoute Proxy Error:`, error);
-      throw new Error(`OmniRoute Proxy: ${error.message || JSON.stringify(error)}`);
-    }
-
-    let parsedData = data;
-    if (typeof data === 'string') {
-      try {
-        parsedData = JSON.parse(data);
-      } catch {
-        parsedData = null;
-      }
-    }
-
-    if (parsedData?.error) {
-       throw new Error(`OmniRoute HTTP Error: ${JSON.stringify(parsedData.error)}`);
-    }
-
-    return parsedData?.choices?.[0]?.message?.content || (typeof data === 'string' ? data : '');
+    return await invocarComReserva(url, messages, finalModel);
   } catch (err: any) {
-    clearTimeout(timeoutId);
-    console.error(`[OmniRoute] Falhou ou deu timeout:`, err);
+    console.error('[OmniRoute] Falhou:', err);
     throw err;
   }
 }
@@ -177,46 +193,10 @@ export async function generateOmniChat({
     ? DEFAULT_OMNIROUTE_MODEL
     : candidateModel;
 
-  const payload = {
-    model: finalModel,
-    messages
-  };
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 90000);
-
   try {
-    const { data, error } = await supabase.functions.invoke('assistente-juridica', {
-      body: { 
-        mode: 'omniroute_proxy',
-        url,
-        payload 
-      }
-    });
-    clearTimeout(timeoutId);
-    
-    if (error) {
-      console.error(`OmniRoute Chat Proxy Error:`, error);
-      throw new Error(`OmniRoute Chat Proxy: ${error.message || JSON.stringify(error)}`);
-    }
-
-    let parsedData = data;
-    if (typeof data === 'string') {
-      try {
-        parsedData = JSON.parse(data);
-      } catch {
-        parsedData = null;
-      }
-    }
-
-    if (parsedData?.error) {
-       throw new Error(`OmniRoute Chat HTTP Error: ${JSON.stringify(parsedData.error)}`);
-    }
-
-    return parsedData?.choices?.[0]?.message?.content || (typeof data === 'string' ? data : '');
+    return await invocarComReserva(url, messages, finalModel);
   } catch (err: any) {
-    clearTimeout(timeoutId);
-    console.error(`[OmniRoute Chat] Falhou ou deu timeout:`, err);
+    console.error('[OmniRoute] Falhou:', err);
     throw err;
   }
 }
@@ -225,7 +205,30 @@ export async function generateOmniChat({
  * Função para Chat com streaming em tempo real (Estilo ChatGPT)
  * Transmite tokens diretamente para callback conforme são gerados
  */
-export async function generateOmniChatStream({
+export async function generateOmniChatStream(args: {
+  messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
+  temperature?: number;
+  modelOverride?: string;
+  complexity?: OmniModelComplexity;
+  onDelta: (textChunk: string, accumulated: string) => void;
+  signal?: AbortSignal;
+}): Promise<string> {
+  try {
+    return await generateOmniChatStreamOnce(args);
+  } catch (err: any) {
+    if (!err?.quota || args.modelOverride === OMNI_MODELO_RESERVA) throw err;
+    console.warn('[Chat] Cota do principal esgotada, tentando a reserva Vacatio Reserva');
+    try {
+      return await generateOmniChatStreamOnce({ ...args, modelOverride: OMNI_MODELO_RESERVA });
+    } catch (errReserva: any) {
+      if (args.signal?.aborted) throw errReserva;
+      console.error('[Chat] Reserva tambem falhou:', errReserva);
+      throw new Error(CHAT_ERRO_AMIGAVEL);
+    }
+  }
+}
+
+async function generateOmniChatStreamOnce({
   messages,
   temperature = 0.7,
   modelOverride,
@@ -287,6 +290,7 @@ export async function generateOmniChatStream({
   if (!res.ok) {
     const errorText = await res.text().catch(() => '');
     console.error(`[Chat] Streaming respondeu ${res.status}:`, errorText.slice(0, 500));
+    if (res.status === 429 || ehErroDeCota(errorText)) throw erroDeCota(errorText.slice(0, 500));
     throw new Error(CHAT_ERRO_AMIGAVEL);
   }
 
@@ -323,6 +327,7 @@ export async function generateOmniChatStream({
           }
           if (parsed?.error && !accumulated) {
             console.error('[Chat] Erro do provedor no streaming:', parsed.error);
+            if (ehErroDeCota(parsed.error)) throw erroDeCota(parsed.error);
             throw new Error(CHAT_ERRO_AMIGAVEL);
           }
           const delta = parsed.choices?.[0]?.delta?.content;
@@ -349,6 +354,7 @@ export async function generateOmniChatStream({
     }
   } catch (err: any) {
     if (signal?.aborted) return accumulated;
+    if ((err as any)?.quota && !accumulated) throw err;
     console.warn('[Stream] Erro durante leitura dos chunks:', err);
     if (!accumulated) throw new Error(CHAT_ERRO_AMIGAVEL);
   }
@@ -357,7 +363,7 @@ export async function generateOmniChatStream({
   if (!accumulated) {
     console.warn('[Stream] Stream vazio, acionando fallback síncrono');
     try {
-      const fallbackText = await generateOmniChat({ messages, temperature, modelOverride, complexity });
+      const fallbackText = await generateOmniChat({ messages, temperature, modelOverride: finalModel });
       if (!fallbackText) throw new Error(CHAT_ERRO_AMIGAVEL);
       accumulated = fallbackText;
       onDelta(fallbackText, fallbackText);
