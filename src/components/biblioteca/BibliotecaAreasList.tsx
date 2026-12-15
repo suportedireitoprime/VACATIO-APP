@@ -76,7 +76,7 @@ const BibliotecaAreasList = ({ materias, onSelectArea }: BibliotecaAreasListProp
   );
 
   return (
-    <section className="px-5 sm:px-7 lg:px-10 pt-2 pb-4">
+    <section className="px-6 sm:px-8 lg:px-14 pt-2 pb-4">
       {concursos.length > 0 && (
         <div className="mb-7">
           <Cabecalho titulo="Concursos" subtitulo="livros de cada prova" />

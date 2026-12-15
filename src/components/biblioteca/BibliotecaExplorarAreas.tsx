@@ -27,7 +27,7 @@ const BibliotecaExplorarAreas = (_props: BibliotecaExplorarAreasProps) => {
   const navigate = useNavigate();
 
   return (
-    <section className="px-5 sm:px-7 lg:px-10 pt-4 pb-2">
+    <section className="px-6 sm:px-8 lg:px-14 pt-4 pb-2">
       <div className="flex items-center gap-2.5 mb-3">
         <span className="w-[3px] h-5 rounded-full bg-primary shrink-0" aria-hidden="true" />
         <h2 className="font-display text-lg sm:text-xl font-black uppercase tracking-wide text-white leading-none">

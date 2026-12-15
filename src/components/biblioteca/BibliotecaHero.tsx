@@ -67,7 +67,7 @@ const BibliotecaHero = ({ children }: Props) => {
 
       {/* Conteúdo idêntico à altura da Home (Textos animando) */}
       <div className="relative z-10 pt-8 sm:pt-10 flex-1 flex flex-col justify-start min-h-[100px]">
-        <div className="flex flex-col items-center text-center gap-1 z-[10] relative w-[52%] max-w-[220px] ml-2 sm:ml-4">
+        <div className="flex flex-col items-center text-center gap-1 z-[10] relative w-[52%] max-w-[220px] ml-6 sm:ml-8 lg:ml-14">
           <div className="h-[65px] mb-1 w-full" />
           
           <div className="h-[90px] w-full flex flex-col items-center">
@@ -97,7 +97,7 @@ const BibliotecaHero = ({ children }: Props) => {
       </div>
 
       {/* 3 funções circulares no canto inferior direito do painel, igual ao início do app */}
-      <div className="absolute bottom-3.5 right-3.5 z-20 flex items-center gap-2">
+      <div className="absolute bottom-3.5 right-6 lg:right-14 z-20 flex items-center gap-2">
         {[
           { id: 'leitura', label: 'Leitura', Icon: BookOpen },
           { id: 'favoritos', label: 'Favoritos', Icon: Heart },
@@ -120,7 +120,7 @@ const BibliotecaHero = ({ children }: Props) => {
       </div>
 
       {children && (
-        <div className="relative z-10 px-5 sm:px-7 lg:px-10 w-full pb-5">
+        <div className="relative z-10 px-6 sm:px-8 lg:px-14 w-full pb-5">
           {children}
         </div>
       )}
