@@ -5,7 +5,7 @@ import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import LawToolsGrid from '@/components/vademecum/LawToolsGrid';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import { Search, BookOpen, ChevronRight, ChevronDown, Scale, ArrowLeft, Landmark, Shield, FileText, ScrollText, Loader2, Star, Heart, Gavel, Building2, Briefcase, ShieldCheck, DollarSign, Car, Vote, Droplets, Plane, Bus, ListMusic, Sparkles, StickyNote, Calendar, ExternalLink, ArrowUp, BadgeCheck, Ban, Play, Pause, CheckCircle2, Radar, GitBranch, Info, BookMarked, HeartPulse, History, Mic, MicOff, Volume2, Camera, LayoutGrid, Maximize2, Minimize2, GraduationCap, Layers, Target, Pencil, X as XIcon, Brain, Headphones, Newspaper, MessageCircle, Wrench } from 'lucide-react';
+import { Search, BookOpen, ChevronRight, ChevronDown, Scale, ArrowLeft, Landmark, Shield, FileText, ScrollText, Loader2, Star, Heart, Gavel, Building2, Briefcase, ShieldCheck, DollarSign, Car, Vote, Droplets, Plane, Bus, ListMusic, Sparkles, StickyNote, Calendar, ExternalLink, ArrowUp, BadgeCheck, Ban, Play, Pause, CheckCircle2, Radar, GitBranch, Info, BookMarked, HeartPulse, History, Mic, MicOff, Volume2, Camera, LayoutGrid, Maximize2, Minimize2, GraduationCap, Layers, Target, Pencil, X as XIcon, Brain, Headphones, Home } from 'lucide-react';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { supabase } from '@/integrations/supabase/client';
 import { LEIS_SUPABASE_URL, leisAuthHeaders } from '@/lib/legislacaoBackend';
@@ -1939,10 +1939,10 @@ const CategoriaLegislacao = () => {
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-[0.98] cursor-pointer"
+            className="btn-shine-loop flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-[0.98] cursor-pointer"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
-            Voltar às leis
+            <Home className="relative z-10 h-4 w-4" strokeWidth={2.4} />
+            <span className="relative z-10">Voltar para o início</span>
           </button>
         </div>
       </div>
@@ -2847,37 +2847,12 @@ const CategoriaLegislacao = () => {
   );
 
   return (
-      <div className={`min-h-dvh bg-background lg:pb-0 ${focusMode ? 'pb-8' : 'pb-8 lg:pl-[388px]'}`}>
-        {/* Desktop dentro da lei: faixa fina de icones e capitulos ocupando
-            a esquerda inteira ate a base, no lugar do menu padrao */}
+      <div className={`min-h-dvh bg-background lg:pb-0 ${focusMode ? 'pb-8' : 'pb-8 lg:pl-[320px]'}`}>
+        {/* Desktop dentro da lei: capitulos ocupando a esquerda inteira
+            ate a base, sem faixa de icones e sem o menu padrao */}
         {!focusMode && createPortal(
-          <aside aria-label="Capítulos da lei" className="fixed inset-y-0 left-0 z-40 hidden w-[388px] lg:flex">
-            <nav aria-label="Navegação" className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 border-r border-white/[0.07] bg-[#0D0D10] px-2 py-4">
-              {[
-                { label: 'Leis', icon: Scale, path: '/', color: '#E61942', active: true },
-                { label: 'Feed', icon: Newspaper, path: '/feed', color: '#F59E0B', active: false },
-                { label: 'Biblioteca', icon: BookOpen, path: '/biblioteca', color: '#3B82F6', active: false },
-                { label: 'Chat IA', icon: MessageCircle, path: '/chat-juridico', color: '#A855F7', active: false },
-                { label: 'Ferramentas', icon: Wrench, path: '/ferramentas', color: '#10B981', active: false },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    title={item.label}
-                    aria-label={item.label}
-                    onClick={() => navigate(item.path)}
-                    className={`grid h-11 w-11 place-items-center rounded-xl transition-colors cursor-pointer ${item.active ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'}`}
-                  >
-                    <Icon className="h-[19px] w-[19px]" strokeWidth={item.active ? 2.1 : 1.75} style={{ color: item.color }} />
-                  </button>
-                );
-              })}
-            </nav>
-            <div className="min-w-0 flex-1 border-r border-border bg-card">
-              {chaptersPanel}
-            </div>
+          <aside aria-label="Capítulos da lei" className="fixed inset-y-0 left-0 z-40 hidden w-[320px] border-r border-border bg-card lg:block">
+            {chaptersPanel}
           </aside>,
           document.body,
         )}
@@ -3199,7 +3174,7 @@ const CategoriaLegislacao = () => {
           {createPortal(
             <div
               aria-hidden={!stickySearch}
-              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[412px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
+              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[344px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
             >
               <button
                 type="button"
