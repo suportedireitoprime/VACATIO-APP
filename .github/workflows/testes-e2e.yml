@@ -1,0 +1,44 @@
+name: Testes E2E Playwright
+
+# Roda separado do deploy, sem travar publicacao.
+# Manual pelo botao Run workflow, e sozinho quando os testes mudam.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Endereco para testar'
+        required: false
+        default: 'https://vacatio.com.br'
+  push:
+    paths:
+      - 'e2e/**'
+      - 'playwright.config.ts'
+      - '.github/workflows/testes-e2e.yml'
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts || npm install --ignore-scripts
+      - name: Instalar navegador do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Rodar testes clicando no site
+        env:
+          E2E_BASE_URL: ${{ inputs.base_url || 'https://vacatio.com.br' }}
+        run: npx playwright test
+      - name: Guardar relatorio, prints e traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
