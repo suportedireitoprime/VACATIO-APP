@@ -77,7 +77,7 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
         type="button"
         onClick={onClick}
         aria-label={`Abrir ${area.name}, ${area.count} ${area.count === 1 ? 'livro' : 'livros'}`}
-        className={`group relative flex h-full min-h-[304px] w-full flex-col justify-between overflow-hidden rounded-3xl p-5 pl-6 text-left transition-transform duration-200 hover:-translate-y-1 active:scale-[0.99] ${
+        className={`group relative flex h-full min-h-[224px] w-full flex-col justify-between overflow-hidden rounded-2xl p-4 pl-5 text-left transition-transform duration-200 hover:-translate-y-1 active:scale-[0.99] ${
           destaque ? '' : 'bg-zinc-800/70 hover:bg-zinc-800'
         }`}
         style={
@@ -90,7 +90,7 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
         <span aria-hidden="true" className="absolute inset-y-0 left-[7px] w-px bg-white/15" />
         <span className="flex w-full items-start justify-between gap-2">
           <Icon
-            className={`h-12 w-12 ${destaque ? 'text-white' : ''}`}
+            className={`h-9 w-9 ${destaque ? 'text-white' : ''}`}
             style={destaque ? undefined : { color: corIcone }}
             strokeWidth={1.3}
           />
@@ -102,9 +102,9 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
             {capa.sigla}
           </span>
         </span>
-        <span className="mt-10 block">
+        <span className="mt-6 block">
           <span
-            className={`block text-[19px] font-bold leading-snug tracking-tight line-clamp-3 ${
+            className={`block text-[16px] font-bold leading-snug tracking-tight line-clamp-3 ${
               destaque ? 'text-white' : 'text-zinc-50'
             }`}
           >

@@ -61,8 +61,8 @@ const SecaoCarrosselAreas: React.FC<{
   };
   if (lista.length === 0) return null;
   return (
-    <section className="mt-9 first:mt-0">
-      <div className="mb-4 flex items-end justify-between gap-4">
+    <section className="mt-7 first:mt-0">
+      <div className="mb-3 flex items-end justify-between gap-4">
         <div className="flex items-baseline gap-2 min-w-0">
           <Icone className="h-4 w-4 translate-y-0.5 shrink-0 text-primary" strokeWidth={1.8} />
           <h3 className="text-[16px] font-bold tracking-tight text-foreground">{titulo}</h3>
@@ -89,10 +89,10 @@ const SecaoCarrosselAreas: React.FC<{
       </div>
       <div
         ref={trilho}
-        className="no-scrollbar -mx-1 flex snap-x snap-proximity gap-4 overflow-x-auto scroll-smooth px-1 pb-2 pt-1"
+        className="no-scrollbar -mx-1 flex snap-x snap-proximity gap-3 overflow-x-auto scroll-smooth px-1 pb-2 pt-1"
       >
         {lista.map((a) => (
-          <div key={`${a.colecaoId ?? ''}-${a.name}`} className="w-[228px] shrink-0 snap-start 2xl:w-[248px]">
+          <div key={`${a.colecaoId ?? ''}-${a.name}`} className="w-[168px] shrink-0 snap-start 2xl:w-[184px]">
             <BibliotecaCategoriaAreaCard
               area={a}
               variant="desktop"
