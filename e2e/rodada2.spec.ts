@@ -7,7 +7,9 @@ import { test, expect, esperarTela, irPara } from './fixtures';
 test('Radar abre sem erro e mostra conteudo ou portao', async ({ page }) => {
   await irPara(page, '/radar-360');
   await esperarTela(page);
-  await expect(page.locator('body')).toContainText(/radar|premium|assinar/i);
+  // A tela atual do Radar 360 se apresenta como Novidades, resenha
+  // diaria do Planalto. No mobile nao ha menu lateral com a palavra Radar.
+  await expect(page.locator('body')).toContainText(/novidades|resenha diária do planalto|radar|premium|assinar/i);
 });
 
 test('Boletins abre sem erro e mostra titulo', async ({ page }) => {
@@ -58,7 +60,16 @@ test('cabecalho mobile tem 64px e voltar de 48px', async ({ page }, testInfo) =>
   await irPara(page, '/feed');
   await esperarTela(page);
   const medida = await page.evaluate(() => {
-    const voltar = document.querySelector('button[aria-label*="oltar" i], button[aria-label*="back" i]');
+    // A tela inicial persistente fica montada atras, com o proprio voltar.
+    // Medir o voltar visivel da tela aberta, nao o primeiro do documento.
+    const candidatos = Array.from(
+      document.querySelectorAll('button[aria-label*="oltar" i], button[aria-label*="back" i]'),
+    ).filter((el) => {
+      const caixa = el.getBoundingClientRect();
+      const estilo = getComputedStyle(el);
+      return caixa.width > 0 && caixa.height > 0 && estilo.visibility !== 'hidden' && estilo.display !== 'none';
+    });
+    const voltar = candidatos.find((el) => el.closest('header')) ?? candidatos[0] ?? null;
     let header: Element | null = voltar;
     while (header && header.tagName !== 'HEADER' && !/sticky|fixed/.test(getComputedStyle(header).position)) {
       header = header.parentElement;

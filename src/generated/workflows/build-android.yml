@@ -104,6 +104,8 @@ jobs:
             removed=$(find dist \( -name '*.gz' -o -name '*.br' \) -type f -print -delete | wc -l)
             echo "Removed $removed precompressed files from dist/"
           fi
+          # Narrações do blog são servidas online, não embutidas no APK.
+          rm -rf dist/blog-historia/audios
 
       - name: Export laws bundle (native offline data)
         env:

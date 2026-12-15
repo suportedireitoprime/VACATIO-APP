@@ -49,7 +49,8 @@ export type RegistroErros = {
 
 async function prepararPagina(page: Page, registro: RegistroErros) {
   page.on('pageerror', (erro) => {
-    registro.errosPagina.push(String(erro?.message || erro));
+    // Mensagem e pilha, para a falha apontar o arquivo que quebrou.
+    registro.errosPagina.push(erro?.stack || String(erro?.message || erro));
   });
   page.on('console', (msg) => {
     if (msg.type() === 'error') registro.errosConsole.push(msg.text());
@@ -79,11 +80,20 @@ async function prepararPagina(page: Page, registro: RegistroErros) {
 
   await page.addInitScript(
     ({ sessao, userId }) => {
-      const bruto = JSON.stringify(sessao);
-      // Chaves padrao do Supabase para vacatio.com.br e api.vacatio.com.br
-      localStorage.setItem('sb-vacatio-auth-token', bruto);
-      localStorage.setItem('sb-api-auth-token', bruto);
-      localStorage.setItem(`onboarding_completed:${userId}`, '1');
+      // Este script roda em todo quadro da pagina, inclusive quadros
+      // isolados de terceiros, onde ler localStorage lanca SecurityError.
+      // Sem protecao, o erro do proprio teste reprova a tela, como
+      // aconteceu no chat juridico.
+      try {
+        if (!/^https?:$/.test(window.location.protocol)) return;
+        const bruto = JSON.stringify(sessao);
+        // Chaves padrao do Supabase para vacatio.com.br e api.vacatio.com.br
+        localStorage.setItem('sb-vacatio-auth-token', bruto);
+        localStorage.setItem('sb-api-auth-token', bruto);
+        localStorage.setItem(`onboarding_completed:${userId}`, '1');
+      } catch {
+        // Quadro sem acesso a armazenamento: sessao nao se aplica ali.
+      }
     },
     { sessao: SESSAO, userId: USUARIO_TESTE.id },
   );

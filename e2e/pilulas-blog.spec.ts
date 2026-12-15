@@ -15,7 +15,7 @@ test('Pílulas abre categorias, títulos e player do art. 5º com Cornell', asyn
   await esperarTela(page);
 
   await expect(page.getByRole('heading', { name: 'Títulos', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Título I/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Título I Da aplicação da lei/ })).toBeVisible();
   const artigoQuinto = page.getByRole('button', { name: /Art\. 5º · Territorialidade/ });
   await expect(artigoQuinto).toBeVisible();
   await artigoQuinto.click();

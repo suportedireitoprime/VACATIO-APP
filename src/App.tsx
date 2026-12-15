@@ -921,6 +921,15 @@ function AnimatedRoutes() {
   );
 }
 
+// Metricas da Vercel so existem servidas pela propria Vercel. Fora dela,
+// preview local, GitHub Pages e aplicativo instalado, o script em
+// /_vercel/insights/script.js responde 404 em toda tela.
+const mostrarMetricasVercel =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "vacatio.com.br" ||
+    window.location.hostname.endsWith(".vacatio.com.br") ||
+    window.location.hostname.endsWith(".vercel.app"));
+
 const App = () => (
   <ErrorBoundary>
     <PersistQueryClientProvider
@@ -957,8 +966,12 @@ const App = () => (
               <SkipToContent />
               <Sonner />
 
-              <Analytics />
-              <SpeedInsights />
+              {mostrarMetricasVercel && (
+                <>
+                  <Analytics />
+                  <SpeedInsights />
+                </>
+              )}
               <OfflineStatusBadge />
               <OfflineWatcher />
               
