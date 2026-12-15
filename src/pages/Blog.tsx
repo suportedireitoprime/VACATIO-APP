@@ -10,7 +10,6 @@ import {
   Search,
   BookOpen,
   ChevronRight,
-  Check,
   X,
   Share2,
   Copy,
@@ -18,7 +17,6 @@ import {
 import { haptic } from '@/lib/nativeHaptics';
 import {
   BLOG_CATEGORIAS,
-  getTemaColor,
   type BlogPost,
 } from '@/data/blogPosts';
 import BlogPostSheet from '@/components/vademecum/BlogPostSheet';
@@ -28,6 +26,8 @@ import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import { ArrowLeft } from 'lucide-react';
 import { blogThumb } from '@/lib/blogImg';
 import { useBlogPostsCache } from '@/hooks/useBlogPostsCache';
+import { useBlogLidos } from '@/hooks/useBlogLidos';
+import { NoticiaLidaTag } from '@/components/vademecum/NoticiaLidaTag';
 import { useFeatureLimit } from '@/hooks/useFeatureLimit';
 import { useSubscription } from '@/hooks/useSubscription';
 import PremiumGate from '@/components/PremiumGate';
@@ -159,43 +159,8 @@ const Blog = () => {
     };
   }, []);
 
-  // Controle de artigos lidos/concluídos
-  const [readPostIds, setReadPostIds] = useState<Set<string>>(() => {
-    const set = new Set<string>();
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('blog_concluido_') && localStorage.getItem(key) === '1') {
-          set.add(key.replace('blog_concluido_', ''));
-        }
-      }
-    } catch {}
-    return set;
-  });
-
-  useEffect(() => {
-    const handleStatusSync = () => {
-      const set = new Set<string>();
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith('blog_concluido_') && localStorage.getItem(key) === '1') {
-            set.add(key.replace('blog_concluido_', ''));
-          }
-        }
-      } catch {}
-      setReadPostIds(set);
-    };
-
-    window.addEventListener('blog_status_updated', handleStatusSync);
-    window.addEventListener('storage', handleStatusSync);
-    return () => {
-      window.removeEventListener('blog_status_updated', handleStatusSync);
-      window.removeEventListener('storage', handleStatusSync);
-    };
-  }, []);
-
-  const isPostRead = (id: string) => readPostIds.has(id);
+  // Tag Lido / Não lido por pessoa, igual notícias, marcada ao abrir
+  const { isRead: isPostRead, markRead: markPostRead } = useBlogLidos();
 
   const { isPremium } = useSubscription();
   const { register } = useFeatureLimit('blog_read');
@@ -347,6 +312,7 @@ const Blog = () => {
       return;
     }
     setSelectedPost(post);
+    markPostRead(post.id);
     register(post.id);
     recordActivity({ path: `/blog?post=${post.id}`, label: post.titulo, kind: 'blog' });
   };
@@ -462,12 +428,10 @@ const Blog = () => {
             {/* Carrossel Horizontal com Snap */}
             <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 lg:mx-0 lg:px-0 snap-x snap-mandatory">
               {trendingPosts.map((post, rank) => {
-                const themeColor = getTemaColor(post.tema);
                 const isRead = isPostRead(post.id);
                 const fallbackImg = firstImageByCategory.get(post.tema) || '';
                 const cover = post.imagem_url || fallbackImg;
                 const cleanTitle = formatTitleReadable(post.titulo);
-                const cleanTema = post.tema.replace(/^[0-9]{2}\s*-\s*/, '');
 
                 return (
                   <div
@@ -485,15 +449,6 @@ const Blog = () => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
-                      {/* Badge de categoria no topo */}
-                      <div className="absolute top-2.5 left-2.5 z-10">
-                        <span
-                          className="px-2 py-0.5 rounded-md text-[10px] font-card font-bold tracking-wide uppercase shadow-md backdrop-blur-md"
-                          style={{ background: themeColor.chip, color: themeColor.chipText }}
-                        >
-                          {cleanTema}
-                        </span>
-                      </div>
 
                       {/* Selo Blog */}
                       <div className="absolute top-2.5 right-2.5 z-10">
@@ -503,18 +458,9 @@ const Blog = () => {
                       </div>
 
                       <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10"><span className="font-display text-white/95 text-lg font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">#{rank + 1}</span></div>
-                      {/* Tag Lido / Não lido */}
+                      {/* Tag Lido / Não lido visível */}
                       <div className="absolute bottom-2.5 left-2.5 z-10">
-                        {isRead ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-card font-bold text-white bg-emerald-600/95 backdrop-blur-md px-2 py-0.5 rounded-md shadow-md">
-                            <Check className="w-3 h-3 stroke-[3]" />
-                            Lido
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-card font-medium text-zinc-300 bg-zinc-900/85 border border-white/10 backdrop-blur-md px-2 py-0.5 rounded-md shadow-sm">
-                            Não lido
-                          </span>
-                        )}
+                        <NoticiaLidaTag lida={isRead} />
                       </div>
 
                       {/* Tempo de leitura */}
@@ -627,12 +573,10 @@ const Blog = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 pt-1 items-stretch">
               {displayedPosts.length > 0 ? (
                 displayedPosts.map((post, idx) => {
-                  const themeColor = getTemaColor(post.tema);
                   const isRead = isPostRead(post.id);
                   const fallbackCatImg = firstImageByCategory.get(post.tema) || '';
                   const coverUrl = post.imagem_url || fallbackCatImg;
                   const cleanTitle = formatTitleReadable(post.titulo);
-                  const cleanTema = post.tema.replace(/^[0-9]{2}\s*-\s*/, '');
 
                   const cardItem = (
                     <motion.div
@@ -655,33 +599,15 @@ const Blog = () => {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
-                        {/* Tag Lido / Não lido */}
+                        {/* Tag Lido / Não lido visível */}
                         <div className="absolute bottom-1.5 left-1.5 z-10">
-                          {isRead ? (
-                            <span className="inline-flex items-center gap-0.5 text-[9px] font-card font-bold text-white bg-emerald-600/90 backdrop-blur-md px-1.5 py-0.5 rounded-md shadow-sm">
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                              Lido
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center text-[9px] font-card font-medium text-zinc-300 bg-zinc-950/80 backdrop-blur-md px-1.5 py-0.5 rounded-md border border-white/10 shadow-sm">
-                              Não lido
-                            </span>
-                          )}
+                          <NoticiaLidaTag lida={isRead} />
                         </div>
                       </div>
 
                       {/* Conteúdo do lado direito com tipografia font-card altamente legível */}
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5 p-3.5 sm:p-4">
                         <div>
-                          {/* Badge da matéria */}
-                          <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                            <span
-                              className="text-[10px] font-card font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
-                              style={{ background: themeColor.chip, color: themeColor.chipText }}
-                            >
-                              {cleanTema}
-                            </span>
-                          </div>
 
                           {/* Título com tipografia font-card (Plus Jakarta Sans) de leitura fluida */}
                           <h3 className="font-card text-[15px] sm:text-[16px] font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors tracking-tight">

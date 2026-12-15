@@ -62,6 +62,9 @@ function campoDePesquisaDaTela(): HTMLInputElement | null {
 export default function ListasFlutuantesGlobais() {
   const { pathname } = useLocation();
   const ativa = ehRotaDeLista(pathname);
+  // Blog e a unica lista sem pesquisa flutuante ao rolar, pedido de Mason
+  // em 2026-12-15. O botao de voltar ao topo continua valendo nele.
+  const semBuscaFlutuante = pathname === '/blog';
   const [mostrarTopo, setMostrarTopo] = useState(false);
   const [mostrarBusca, setMostrarBusca] = useState(false);
   const roladorRef = useRef<HTMLElement | null>(null);
@@ -88,7 +91,7 @@ export default function ListasFlutuantesGlobais() {
         roladorRef.current = null;
       }
       setMostrarTopo(y > 240);
-      setMostrarBusca(y > 260);
+      setMostrarBusca(!semBuscaFlutuante && y > 260);
     };
     const aoRolar = (e: Event) => {
       const alvo = e.target;
@@ -104,7 +107,7 @@ export default function ListasFlutuantesGlobais() {
       window.removeEventListener('scroll', aoRolar);
       document.removeEventListener('scroll', aoRolar, { capture: true });
     };
-  }, [ativa, pathname]);
+  }, [ativa, pathname, semBuscaFlutuante]);
 
   if (!ativa) return null;
 
@@ -136,6 +139,7 @@ export default function ListasFlutuantesGlobais() {
 
   return (
     <>
+      {!semBuscaFlutuante && (
       <div
         aria-hidden={!mostrarBusca}
         className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] lg:top-[62px] z-40 px-4 pointer-events-none lg:left-[var(--desktop-sidebar-w,0px)] lg:right-0 transition-[opacity,transform] duration-150 ease-out ${
@@ -155,6 +159,7 @@ export default function ListasFlutuantesGlobais() {
           <span className="text-sm text-white/60">{rotuloBusca}</span>
         </button>
       </div>
+      )}
 
       <button
         type="button"
