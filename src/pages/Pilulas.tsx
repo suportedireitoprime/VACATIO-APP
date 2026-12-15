@@ -170,7 +170,7 @@ const Pilulas = () => {
               ))}
             </nav>
 
-            <div className="grid items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)_280px]">
+            <div className="grid items-start gap-5 lg:grid-cols-[200px_minmax(0,1fr)_250px]">
               <aside className="sticky top-[72px] hidden max-h-[calc(96dvh-110px)] overflow-y-auto rounded-[24px] border border-white/10 bg-white/[0.035] p-3 lg:block" aria-label="Áreas das Pílulas">
                 <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Áreas</p>
                 <div className="grid gap-1.5">
@@ -187,20 +187,20 @@ const Pilulas = () => {
               <div className="min-w-0">
               {disponivel?.audioUrl ? (
               <>
-            <div className="overflow-hidden rounded-[28px] border border-violet-400/25 bg-[#17142A] shadow-2xl shadow-black/50 xl:grid xl:grid-cols-[1fr_1.15fr]">
-              <div className="relative overflow-hidden bg-gradient-to-br from-[#241a5e] to-[#5b3df0] p-6 text-white sm:p-8 lg:flex lg:flex-col lg:justify-center lg:p-10">
+            <div className="overflow-hidden mx-auto max-w-[860px] rounded-[24px] border border-violet-400/25 bg-[#17142A] shadow-2xl shadow-black/50">
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#241a5e] to-[#5b3df0] p-5 text-white sm:p-6">
                 <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" />
                 <span className="relative inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]">Pílula</span>
-                <h2 className="relative mt-5 font-display text-[30px] font-black leading-[1.05] sm:text-[38px]">Artigo 5º do Código Penal</h2>
-                <p className="relative mt-2 text-lg font-bold text-violet-200">Territorialidade</p>
-                <div className="relative mt-5 flex flex-wrap gap-2 text-[12.5px] font-bold">
+                <h2 className="relative mt-3 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">Artigo 5º do Código Penal</h2>
+                <p className="relative mt-1 text-[15px] font-bold text-violet-200">Territorialidade</p>
+                <div className="relative mt-3 flex flex-wrap gap-2 text-[11.5px] font-bold">
                   <span className="rounded-full bg-amber-400 px-3 py-1.5 text-amber-950">Entender em 24 horas</span>
                   <span className="rounded-full border border-white/25 bg-black/25 px-3 py-1.5">2 min 16 s</span>
                   <span className="rounded-full border border-white/25 bg-black/25 px-3 py-1.5">Só escutar</span>
                 </div>
               </div>
 
-              <div className="p-6 sm:p-8 lg:flex lg:flex-col lg:justify-center">
+              <div className="p-5 sm:p-6">
                 <input
                   type="range"
                   min={0}
@@ -216,33 +216,33 @@ const Pilulas = () => {
                   <span>{fmt(duracao)}</span>
                 </div>
 
-                <div className="mt-5 flex items-center justify-center gap-4">
-                  <button type="button" onClick={() => pular(-10)} aria-label="Voltar 10 segundos" className="flex h-14 w-14 flex-col items-center justify-center rounded-full border border-white/15 text-[10px] font-bold text-white/65">
+                <div className="mt-3 flex items-center justify-center gap-3">
+                  <button type="button" onClick={() => pular(-10)} aria-label="Voltar 10 segundos" className="flex h-11 w-11 flex-col items-center justify-center rounded-full border border-white/15 text-[10px] font-bold text-white/65">
                     <RotateCcw className="h-5 w-5 text-white" />10 s
                   </button>
-                  <button type="button" onClick={alternar} aria-label={tocando ? 'Pausar pílula' : 'Ouvir pílula'} className="grid h-[78px] w-[78px] place-items-center rounded-full bg-violet-600 text-white shadow-xl shadow-violet-950/60 transition active:scale-95">
+                  <button type="button" onClick={alternar} aria-label={tocando ? 'Pausar pílula' : 'Ouvir pílula'} className="grid h-[62px] w-[62px] place-items-center rounded-full bg-violet-600 text-white shadow-xl shadow-violet-950/60 transition active:scale-95">
                     {tocando ? <Pause className="h-8 w-8 fill-white" /> : <Play className="ml-1 h-8 w-8 fill-white" />}
                   </button>
-                  <button type="button" onClick={() => pular(10)} aria-label="Avançar 10 segundos" className="flex h-14 w-14 flex-col items-center justify-center rounded-full border border-white/15 text-[10px] font-bold text-white/65">
+                  <button type="button" onClick={() => pular(10)} aria-label="Avançar 10 segundos" className="flex h-11 w-11 flex-col items-center justify-center rounded-full border border-white/15 text-[10px] font-bold text-white/65">
                     <RotateCw className="h-5 w-5 text-white" />10 s
                   </button>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between gap-3">
+                <div className="mt-3 flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => setVelocidade((v) => (v === 1 ? 1.25 : v === 1.25 ? 1.5 : v === 1.5 ? 2 : 1))}
                     aria-label="Velocidade de reprodução"
-                    className="min-h-[44px] min-w-[76px] rounded-full border border-white/15 px-4 font-mono text-sm font-semibold text-white"
+                    className="min-h-[40px] min-w-[68px] rounded-full border border-white/15 px-4 font-mono text-sm font-semibold text-white"
                   >
                     {velocidade.toFixed(2).replace('.', ',').replace(/0$/, '')}x
                   </button>
                   <span className="text-right text-[12.5px] font-semibold leading-snug text-white/55">Entender hoje,<br />lembrar amanhã</span>
                 </div>
 
-                <nav className="mt-5 flex flex-wrap gap-2" aria-label="Partes da pílula">
+                <nav className="mt-3 flex flex-wrap gap-1.5" aria-label="Partes da pílula">
                   {PILULA_CP5_CAPITULOS.map((capitulo) => (
-                    <button key={capitulo.titulo} type="button" onClick={() => irPara(capitulo.tempo)} className="min-h-[42px] rounded-full border border-white/15 px-3.5 text-[13px] font-bold text-white/65 transition hover:border-violet-400 hover:text-violet-300">
+                    <button key={capitulo.titulo} type="button" onClick={() => irPara(capitulo.tempo)} className="min-h-[36px] rounded-full border border-white/10 px-3 text-[12px] text-white/55 font-bold text-white/65 transition hover:border-violet-400 hover:text-violet-300">
                       {capitulo.titulo}
                     </button>
                   ))}
@@ -265,14 +265,14 @@ const Pilulas = () => {
               </div>
             </div>
 
-            <section className="mt-5 rounded-[28px] border border-violet-400/25 bg-[#17142A] p-6 shadow-2xl shadow-black/40 sm:p-8 lg:p-10" aria-labelledby="pilula-cornell-title">
+            <section className="mx-auto mt-4 max-w-[860px] rounded-[24px] border border-violet-400/25 bg-[#17142A] p-5 shadow-2xl shadow-black/40 sm:p-6" aria-labelledby="pilula-cornell-title">
               <span className="inline-block rounded-full bg-violet-600 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">Método Cornell</span>
-              <h2 id="pilula-cornell-title" className="mt-4 font-display text-[26px] font-black leading-tight text-white sm:text-[32px]">O artigo 5º em tabela</h2>
+              <h2 id="pilula-cornell-title" className="mt-3 font-display text-[22px] font-black leading-tight text-white sm:text-[25px]">O artigo 5º em tabela</h2>
               <p className="mt-2 max-w-3xl text-[15px] font-medium leading-relaxed text-white/60">
                 À esquerda ficam as perguntas, à direita as respostas curtas. Para revisar amanhã, cubra a coluna da direita e tente responder só olhando a pergunta.
               </p>
 
-              <div className="mt-6 overflow-hidden rounded-2xl border border-violet-400/25">
+              <div className="mt-4 overflow-hidden rounded-2xl border border-violet-400/25">
                 <table className="w-full table-fixed border-collapse">
                   <thead>
                     <tr className="bg-gradient-to-r from-[#241a5e] to-[#5b3df0] text-left text-[12px] font-bold uppercase tracking-[0.1em] text-white">
