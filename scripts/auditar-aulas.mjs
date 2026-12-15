@@ -12,7 +12,7 @@ let erros = 0, avisos = 0;
 const erro = (m) => { erros++; console.log(`ERRO ${m}`); };
 const aviso = (m) => { avisos++; console.log(`AVISO ${m}`); };
 
-for (const id of ['cc2','cc3','cc186','cp5','cp7']) {
+for (const id of ['cc2','cc3','cc186','cp5','cp7','cp17']) {
   const d = JSON.parse(readFileSync(path.join(base, 'data', `${id}.json`), 'utf8'));
   console.log(`\n${id} ${d.code} ${d.name} dur=${d.dur}s blocos=${d.blocks.length} capitulos=${d.chapters.length}`);
   if (!existsSync(path.join(base, d.audio))) erro(`${id} audio sumiu ${d.audio}`);

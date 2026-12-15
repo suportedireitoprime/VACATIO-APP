@@ -38,6 +38,14 @@ const Aulas = () => {
   const [capaAmpliada, setCapaAmpliada] = useState<AulaArtigo | null>(null);
   const [iniciada, setIniciada] = useState(false);
   const [pronta, setPronta] = useState(false);
+  const progressoAula = (id: string) => {
+    try {
+      return {
+        feita: localStorage.getItem(`aula-feita-${id}`) === '1',
+        pos: parseFloat(localStorage.getItem(`aula-pos-${id}`) ?? '0') || 0,
+      };
+    } catch { return { feita: false, pos: 0 }; }
+  };
   const playerRef = useRef<HTMLIFrameElement>(null);
   const [emblaRef] = useEmblaCarousel({ align: 'start', dragFree: true, containScroll: 'trimSnaps' });
 
@@ -242,6 +250,11 @@ const Aulas = () => {
                         <span className="mt-1 line-clamp-2 block text-[12.5px] font-medium leading-snug text-white/60">{aula.exemplo}</span>
                         <span className="mt-2.5 flex items-center gap-1.5 text-[12px] font-bold text-white/75">
                           <Clock3 className="h-3.5 w-3.5" /> Aula guiada · {fmt(aula.duracaoSeg)}
+                          {progressoAula(aula.id).feita
+                            ? <span className="ml-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-black text-emerald-300">Concluída</span>
+                            : progressoAula(aula.id).pos > 10
+                              ? <span className="ml-1 rounded-full bg-amber-400/20 px-2 py-0.5 text-[11px] font-black text-amber-300">Continuar de {fmt(progressoAula(aula.id).pos)}</span>
+                              : null}
                         </span>
                       </span>
                     </button>
@@ -389,7 +402,7 @@ const Aulas = () => {
       )}
 
       {aulaAberta && (
-        <div className={`fixed inset-0 z-[100] ${iniciada ? 'bg-black' : 'bg-black/35 backdrop-blur-md'}`} role="dialog" aria-modal="true" aria-label={`Aula ${aulaAberta.codigo} ${aulaAberta.nome}`}>
+        <div className={`fixed inset-0 z-[100] ${iniciada ? 'bg-black' : 'bg-black/30 backdrop-blur-[3px]'}`} role="dialog" aria-modal="true" aria-label={`Aula ${aulaAberta.codigo} ${aulaAberta.nome}`}>
           <iframe
             key={aulaAberta.id}
             ref={playerRef}
@@ -402,7 +415,7 @@ const Aulas = () => {
             <motion.div
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
-              transition={{ type: 'spring', damping: 30, stiffness: 260 }}
+              transition={{ type: 'spring', damping: 32, stiffness: 320, mass: 0.9 }} style={{ willChange: 'transform, opacity' }}
               className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#101013]/95 shadow-2xl shadow-black backdrop-blur-xl sm:bottom-[3dvh] sm:w-[min(680px,94vw)] sm:rounded-[28px]"
             >
               <div className="relative h-[30dvh] min-h-[180px] w-full shrink-0 overflow-hidden sm:h-[34dvh]">

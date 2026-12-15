@@ -27,6 +27,16 @@ export interface AulaArtigo {
 
 export const AULAS: AulaArtigo[] = [
   {
+    id: 'cp17', areaId: 'penal', leiId: 'cp', codigo: 'CP · ART. 17', artigo: 'Art. 17',
+    nome: 'Crime impossível',
+    exemplo: 'Caio aponta uma arma de brinquedo para um manequim achando que é uma pessoa.',
+    descricao: 'Quando a tentativa não é punida porque o crime era impossível desde o começo, por ineficácia absoluta do meio ou absoluta impropriedade do objeto.',
+    caputResumo: 'Art. 17. Não se pune a tentativa quando, por ineficácia absoluta do meio ou por absoluta impropriedade do objeto, é impossível consumar-se o crime. E tem mais na aula.',
+    duracaoSeg: 402.742, capa: 'media/cp17/poster-04.webp',
+    capaAlt: 'Caio apontando arma de brinquedo para o manequim da vitrine',
+    cor: '#E11D48', disponivel: true,
+  },
+  {
     id: 'cc2', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 2º', artigo: 'Art. 2º',
     nome: 'Personalidade e nascituro',
     exemplo: 'Theo ainda está na barriga, e a doação do avô já fica guardada para ele.',
