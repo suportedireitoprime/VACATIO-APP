@@ -35,6 +35,7 @@ const routerBasename = import.meta.env.VITE_BASE_URL || "/";
 
 import PageTransition from "@/components/PageTransition";
 import ScrollToTop from "@/components/layout/ScrollToTop";
+import ListasFlutuantesGlobais from "@/components/layout/ListasFlutuantesGlobais";
 import { resetGlobalScroll } from "@/lib/scrollUtils";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { routePrefetch } from "@/lib/routePrefetch";
@@ -907,6 +908,7 @@ const App = () => (
       <MotionConfig reducedMotion="user" transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}>
       <Router basename={routerBasename} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ScrollToTop />
+        <ListasFlutuantesGlobais />
         <AuthProvider>
           <ThemeProvider>
             <AppBootSplash />
