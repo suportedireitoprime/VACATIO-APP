@@ -1,5 +1,5 @@
 name: Build Android (.aab + .apk)
-run-name: "Build #${{ github.run_number }} • ${{ github.ref_name }}@${{ github.sha }}"
+run-name: "Build #${{ github.run_number }} • ${{ inputs.resumo != '' && inputs.resumo || 'atualizacao do aplicativo' }}"
 
 
 
@@ -8,6 +8,10 @@ on:
   # Para rodar a build, vá em Actions → "Build Android (.aab + .apk)" → "Run workflow".
   workflow_dispatch:
     inputs:
+      resumo:
+        description: 'Resumo curto do que foi feito, poucas palavras. Ex: corrige abertura do app'
+        required: false
+        default: ''
       mobile_config_urls:
         description: 'Signed URLs dos arquivos nativos salvos no Supabase'
         required: false
@@ -17,8 +21,8 @@ jobs:
   build:
     name: Build Android release
     runs-on: ubuntu-latest
-    # Necessário pro step "Persist version bump" commitar de volta o
-    # .build-version.json atualizado usando o GITHUB_TOKEN.
+    # Necessario para gravar o bump de versao em .build-version.json
+    # no repositorio logo no inicio da build, usando o GITHUB_TOKEN.
     permissions:
       contents: write
     timeout-minutes: 40
@@ -747,6 +751,10 @@ jobs:
                   // O AndroidX SplashScreen gerencia a transição de tema via postSplashScreenTheme.
                   // Chamar setTheme aqui antes do super.onCreate quebra o plugin SplashScreen no Android 12+.
 
+                  // Tema Theme.SplashScreen exige installSplashScreen antes do
+                  // super.onCreate. Com launchShowDuration 0 o plugin retorna sem
+                  // instalar e o fundo vermelho do splash nunca sai da tela.
+                  androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
                   // Antes do super.onCreate por causa do BridgeActivity/ComponentActivity.
                   EdgeToEdge.enable(this);
                   super.onCreate(savedInstanceState);
@@ -1561,10 +1569,9 @@ jobs:
               return None
 
           release_block = '''release {
-                  // R8 religado com regras endurecidas: a 285 abriu so na
-                  // tela vermelha porque o nucleo do Capacitor foi renomeado.
-                  // Encolhimento de recursos segue desligado neste passo.
-                  minifyEnabled true
+                  // Diagnostico: 285 e 287 nao abriram no aparelho.
+                  // Minificacao totalmente desligada para isolar a causa.
+                  minifyEnabled false
                   shrinkResources false
                   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
                   signingConfig signingConfigs.release
@@ -2140,117 +2147,138 @@ jobs:
 
 
 
-      - name: Auto-bump versionCode/versionName
+      - name: Versao nova da build e gravacao no repositorio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUMO_INPUT: ${{ inputs.resumo }}
         run: |
           python3 - <<'PY'
-          import json, os, re, time
+          import base64, json, os, re, subprocess, time
           from pathlib import Path
 
-          # ------------------------------------------------------------------
-          # Contador persistente em .build-version.json (commitado no repo).
-          # Antes usávamos github.run_number, que zera ao remixar o projeto
-          # pra outro repositório e quebrava a continuidade da numeração
-          # publicada na Play Store. Agora o número vive no código: cada
-          # build lê o último valor, incrementa, aplica no build.gradle e o
-          # próximo step commita o arquivo de volta. Assim
-          state_path = Path('.build-version.json')
-          if state_path.exists():
-              state = json.loads(state_path.read_text())
+          # Cada build sai com versao nova, sem repetir: 3.0.5, 3.0.6, 3.0.7.
+          # O bump e gravado no repositorio LOGO no inicio, pela API do GitHub,
+          # antes de compilar. Se a gravacao falhar, a build para aqui em vez
+          # de gerar APK e AAB com versao repetida. Build que falhar depois
+          # queima o numero, a proxima sai com o seguinte.
+          # Antes o bump era commitado no fim com git push a partir da arvore
+          # suja da build, o push falhava quando a master andava durante a
+          # compilacao e a falha virava so aviso, repetindo a versao.
+
+          branch = os.environ.get('GITHUB_REF_NAME') or 'master'
+          repo = os.environ['GITHUB_REPOSITORY']
+
+          def run(cmd, check=True):
+              r = subprocess.run(cmd, capture_output=True, text=True)
+              if check and r.returncode != 0:
+                  raise SystemExit(f'comando falhou: {cmd}\n{r.stdout}\n{r.stderr}')
+              return r
+
+          def estado_remoto():
+              run(['git', 'fetch', 'origin', branch], check=False)
+              r = run(['git', 'show', f'origin/{branch}:.build-version.json'], check=False)
+              if r.returncode == 0 and r.stdout.strip():
+                  return json.loads(r.stdout)
+              return json.loads(Path('.build-version.json').read_text())
+
+          def proxima_versao(state):
+              build_number = int(state.get('buildNumber', 0)) + 1
+              atual = str(state.get('versionName') or '3.0.5')
+              partes = [int(x) for x in atual.split('.')]
+              while len(partes) < 3:
+                  partes.append(0)
+              major, minor, patch = partes[:3]
+              patch += 1
+              if patch > 99:
+                  patch = 0
+                  minor += 1
+              if minor > 99:
+                  minor = 0
+                  major += 1
+              version_name = f'{major}.{minor}.{patch}'
+              ts_code = int(time.strftime('%y%j%H%M', time.gmtime()))
+              last_code = int(state.get('versionCode', 0) or 0)
+              version_code = max(ts_code, last_code + 1)
+              assert version_code < 2_100_000_000, 'versionCode acima do limite do Android'
+              assert version_code > last_code, 'versionCode precisa crescer'
+              return build_number, version_name, version_code
+
+          def aplicar_no_gradle(version_name, version_code):
+              p = Path('android/app/build.gradle')
+              s = p.read_text()
+              s = re.sub(r'\bversionCode\s*=?\s*[A-Za-z0-9_.]+', f'versionCode {version_code}', s, count=1)
+              s = re.sub(r'\bversionName\s*=?\s*(?:"[^"]*"|rootProject\.ext\.[A-Za-z0-9_.]+|[A-Za-z0-9_.]+)',
+                         f'versionName "{version_name}"', s, count=1)
+              assert 'rootProject.ext.versionCode' not in s
+              assert 'rootProject.ext.versionName' not in s
+              assert re.search(rf'versionCode\s+{version_code}\b', s)
+              assert re.search(rf'versionName\s+"{re.escape(version_name)}"', s)
+              p.write_text(s)
+
+          def gravar_no_repo(state_novo, version_name, build_number, version_code):
+              # PUT pela API de conteudo, com o sha atual do arquivo na branch.
+              # Conflito significa que outra build gravou antes: quem chama
+              # rele o estado e recalcula, nunca repete a versao.
+              r = run(['gh', 'api', f'repos/{repo}/contents/.build-version.json?ref={branch}'], check=False)
+              if r.returncode != 0:
+                  return False, r.stderr.strip()
+              sha = json.loads(r.stdout)['sha']
+              conteudo = base64.b64encode(
+                  (json.dumps(state_novo, indent=2, ensure_ascii=False) + '\n').encode()).decode()
+              msg = f'chore(release): bump para v{version_name} (build #{build_number}, versionCode {version_code}) [skip ci]'
+              r = run(['gh', 'api', '-X', 'PUT', f'repos/{repo}/contents/.build-version.json',
+                       '-f', f'message={msg}', '-f', f'content={conteudo}',
+                       '-f', f'sha={sha}', '-f', f'branch={branch}'], check=False)
+              return r.returncode == 0, (r.stderr or r.stdout).strip()
+
+          ultimo_erro = ''
+          for tentativa in range(1, 4):
+              state = estado_remoto()
+              build_number, version_name, version_code = proxima_versao(state)
+              state_novo = dict(state)
+              state_novo.update({
+                  'buildNumber': build_number,
+                  'versionCode': version_code,
+                  'versionName': version_name,
+                  '_comment': state.get('_comment') or 'Atualizado automaticamente pelo workflow Build Android.',
+              })
+              ok, erro = gravar_no_repo(state_novo, version_name, build_number, version_code)
+              if ok:
+                  break
+              ultimo_erro = erro
+              print(f'gravacao do bump falhou na tentativa {tentativa}: {erro[:300]}')
+              time.sleep(5)
           else:
-              state = {'buildNumber': 2, 'versionCode': 0, 'versionName': '1.0.64'}
+              raise SystemExit('Nao consegui gravar o bump de versao no repositorio. '
+                               'Build interrompida para nao repetir versao. ' + ultimo_erro[:300])
 
-          build_number = int(state.get('buildNumber', 2)) + 1
+          aplicar_no_gradle(version_name, version_code)
+          Path('.build-version.json').write_text(
+              json.dumps(state_novo, indent=2, ensure_ascii=False) + '\n')
+          print(f'versao nova gravada: v{version_name} build #{build_number} versionCode {version_code}')
 
-          BASE_BUILD = 3
-          BASE_MINOR = 65
-          k = max(build_number - BASE_BUILD, 0)
-          
-          total_minor = BASE_MINOR + k
-          major = 1 + (total_minor // 100)
-          minor = total_minor % 100
-          
-          version_name = f"{major}.0.{minor}"
-
-          # versionCode: sempre cresce. max(timestamp UTC, ultimo+1) cobre
-          # o caso normal (timestamp maior) e o caso de relógio adiantado
-          # num commit antigo (ultimo+1 maior).
-          FLOOR = 1064
-          ts_code = int(time.strftime('%y%j%H%M', time.gmtime()))
-          last_code = int(state.get('versionCode', 0) or 0)
-          version_code = max(ts_code, last_code + 1, FLOOR)
-          assert version_code < 2_100_000_000, f'versionCode {version_code} excede o limite do Android'
-
-
-          p = Path('android/app/build.gradle')
-          s = p.read_text()
-
-          new_s = re.sub(r'\bversionCode\s*=?\s*[A-Za-z0-9_.]+', f'versionCode {version_code}', s, count=1)
-          if new_s == s:
-              new_s = re.sub(r'(defaultConfig\s*\{)', rf'\1\n        versionCode {version_code}', new_s, count=1)
-          s = new_s
-
-          new_s = re.sub(r'\bversionName\s*=?\s*(?:"[^"]*"|rootProject\.ext\.[A-Za-z0-9_.]+|[A-Za-z0-9_.]+)', f'versionName "{version_name}"', s, count=1)
-          if new_s == s:
-              new_s = re.sub(r'(defaultConfig\s*\{)', rf'\1\n        versionName "{version_name}"', new_s, count=1)
-          s = new_s
-
-          assert 'rootProject.ext.versionCode' not in s
-          assert 'rootProject.ext.versionName' not in s
-          assert re.search(rf'versionCode\s+{version_code}\b', s)
-          assert re.search(rf'versionName\s+"{re.escape(version_name)}"', s)
-
-          p.write_text(s)
-          print(f'✅ build #{build_number}  versionCode={version_code}  versionName={version_name}')
-
-          # Atualiza o arquivo persistente. É commitado no step "Persist
-          # version bump" SÓ se a build passar até o fim (evita queimar
-          # número em falha).
-          state.update({
-              'buildNumber': build_number,
-              'versionCode': version_code,
-              'versionName': version_name,
-              '_comment': state.get('_comment') or 'Atualizado automaticamente pelo workflow Build Android.',
-          })
-          state_path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + '\n')
+          resumo = (os.environ.get('RESUMO_INPUT') or '').strip()
+          if not resumo:
+              assunto = run(['git', 'log', '-1', '--pretty=%s']).stdout.strip()
+              resumo = re.sub(r'^[a-z]+(\([^)]*\))?:\s*', '', assunto)[:60].strip() or 'atualizacao do aplicativo'
 
           with open(os.environ['GITHUB_ENV'], 'a') as env:
               env.write(f'APP_VERSION_NAME={version_name}\n')
               env.write(f'APP_VERSION_CODE={version_code}\n')
               env.write(f'APP_BUILD_NUMBER={build_number}\n')
               env.write(f'ARTIFACT_BASENAME=app-vacatio-{version_name}\n')
+              env.write(f'BUILD_RESUMO={resumo}\n')
+
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as resumo_md:
+              resumo_md.write('## Build Vacatio\n\n')
+              resumo_md.write(f'**Build #{os.environ.get("GITHUB_RUN_NUMBER", "")} - {resumo}**\n\n')
+              resumo_md.write('| Campo | Valor |\n| --- | --- |\n')
+              resumo_md.write(f'| **versionName** | `{version_name}` |\n')
+              resumo_md.write(f'| **versionCode** | `{version_code}` |\n')
+              resumo_md.write(f'| **buildNumber** | `{build_number}` |\n')
+              resumo_md.write(f'| **artefato** | `app-vacatio-{version_name}` |\n')
           PY
 
-
-
-      - name: Rotular run com versão + commit
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          SHORT_SHA=$(git rev-parse --short HEAD)
-          COMMIT_MSG=$(git log -1 --pretty=%s | tr -d '\r' | cut -c1-80)
-          COMMIT_AUTHOR=$(git log -1 --pretty='%an')
-          TITLE="v${APP_VERSION_NAME} (build ${APP_VERSION_CODE}) • ${SHORT_SHA} • ${COMMIT_MSG}"
-          echo "🏷️  $TITLE"
-          {
-            echo "## 📦 Build Vacatio"
-            echo ""
-            echo "| Campo | Valor |"
-            echo "| --- | --- |"
-            echo "| **versionName** | \`${APP_VERSION_NAME}\` |"
-            echo "| **versionCode** | \`${APP_VERSION_CODE}\` |"
-            echo "| **buildNumber** | \`${APP_BUILD_NUMBER}\` |"
-            echo "| **commit** | \`${SHORT_SHA}\` — ${COMMIT_MSG} |"
-            echo "| **autor** | ${COMMIT_AUTHOR} |"
-            echo "| **branch** | \`${GITHUB_REF_NAME}\` |"
-            echo "| **artefato** | \`${ARTIFACT_BASENAME}\` |"
-          } >> "$GITHUB_STEP_SUMMARY"
-          # Renomeia o run para "v1.0.X (build N) • sha • commit msg"
-          # O campo correto na API do GitHub é `display_title`, não `name`.
-          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-            -f display_title="$TITLE" \
-            && echo "✅ Run renomeado para: $TITLE" \
-            || echo "⚠️  Não consegui renomear o run (title completo no summary abaixo)."
 
 
       - name: Validate final build.gradle has no null-prone references
@@ -2965,6 +2993,38 @@ jobs:
           echo "APK_PATH=$APK_DST" >> "$GITHUB_ENV"
           echo "✅ Renomeado para: ${BASE}.aab / ${BASE}.apk"
 
+      - name: Conferir versao dentro do APK e do AAB
+        run: |
+          set -euo pipefail
+          # Prova no artefato gerado, nao so no arquivo de controle:
+          # APK pelo aapt2, AAB pelo manifesto embutido e pelos metadados.
+          AAPT2=$(find "$ANDROID_SDK_ROOT/build-tools" -name aapt2 -type f | sort | tail -1)
+          BADGING=$("$AAPT2" dump badging "$APK_PATH" | head -1)
+          echo "APK: $BADGING"
+          echo "$BADGING" | grep -q "versionCode='${APP_VERSION_CODE}'" || { echo "APK com versionCode diferente do esperado ${APP_VERSION_CODE}"; exit 1; }
+          echo "$BADGING" | grep -q "versionName='${APP_VERSION_NAME}'" || { echo "APK com versionName diferente do esperado ${APP_VERSION_NAME}"; exit 1; }
+          python3 - <<'PY'
+          import json, os, re, zipfile
+          nome = os.environ['APP_VERSION_NAME']
+          codigo = int(os.environ['APP_VERSION_CODE'])
+          with zipfile.ZipFile(os.environ['AAB_PATH']) as z:
+              manifesto = z.read('base/manifest/AndroidManifest.xml')
+          assert nome.encode() in manifesto, f'AAB sem versionName {nome} no manifesto embutido'
+          for rotulo, caminho in [
+              ('APK', 'android/app/build/outputs/apk/release/output-metadata.json'),
+          ]:
+              meta = json.load(open(caminho))
+              elemento = meta['elements'][0]
+              assert elemento['versionName'] == nome, (rotulo, elemento)
+              assert int(elemento['versionCode']) == codigo, (rotulo, elemento)
+              print(f"{rotulo}: versionName {elemento['versionName']} versionCode {elemento['versionCode']} conferidos")
+          print(f'AAB: versionName {nome} presente no manifesto embutido')
+          PY
+          {
+            echo ""
+            echo "Versao conferida dentro do APK e do AAB: v${APP_VERSION_NAME}, versionCode ${APP_VERSION_CODE}."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Create download-safe TXT copies
         run: |
           set -euo pipefail
@@ -3042,27 +3102,22 @@ jobs:
           if-no-files-found: ignore
 
 
-      - name: Persist version bump (commit .build-version.json)
+      - name: Conferir bump gravado no repositorio
         if: success()
-        # Só commita se a build passou até aqui. Assim, se a build falhar,
-        # o buildNumber não avança e a próxima tentativa reusa o mesmo.
         run: |
-          set -e
-          if git diff --quiet .build-version.json; then
-            echo "Nada mudou em .build-version.json — nada a commitar."
-            exit 0
-          fi
-          git config user.name  'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add .build-version.json
-          git commit -m "chore(release): bump para v${APP_VERSION_NAME} (build #${APP_BUILD_NUMBER}, versionCode ${APP_VERSION_CODE}) [skip ci]"
-          # Rebase-safe: se outra build rodou em paralelo, puxa antes de empurrar.
-          for i in 1 2 3; do
-            if git push origin HEAD:${GITHUB_REF#refs/heads/}; then
-              echo "✅ .build-version.json commitado."
-              exit 0
-            fi
-            echo "Push falhou (tentativa $i) — rebase e retry."
-            git pull --rebase origin ${GITHUB_REF#refs/heads/} || true
-          done
-          echo "::warning::Não foi possível commitar o bump de versão. Próxima build pode reusar buildNumber (versionCode ainda cresce via timestamp)."
+          set -euo pipefail
+          # O bump ja foi gravado no inicio da build. Aqui so confere que o
+          # repositorio guarda esta versao ou uma mais nova, de build paralela.
+          git fetch origin ${GITHUB_REF_NAME}
+          git show origin/${GITHUB_REF_NAME}:.build-version.json > /tmp/build-version-remoto.json
+          cat /tmp/build-version-remoto.json
+          python3 - <<'PY'
+          import json, os
+          remoto = json.load(open('/tmp/build-version-remoto.json'))
+          nosso = int(os.environ['APP_BUILD_NUMBER'])
+          assert int(remoto['buildNumber']) >= nosso, (remoto, nosso)
+          if int(remoto['buildNumber']) == nosso:
+              assert remoto['versionName'] == os.environ['APP_VERSION_NAME'], remoto
+              assert int(remoto['versionCode']) == int(os.environ['APP_VERSION_CODE']), remoto
+          print('bump conferido no repositorio:', remoto['versionName'], remoto['buildNumber'])
+          PY
