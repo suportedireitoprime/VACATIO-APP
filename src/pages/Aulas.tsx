@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, BookOpen, ChevronRight, Clock3, GraduationCap, Play, Scale, Search, Sparkles, X,
+  ArrowLeft, BookOpen, ChevronRight, Clock3, Flame, GraduationCap, Heart, Play, Scale, Search, Sparkles, X,
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import { PILULAS_AREAS } from '@/data/pilulas';
-import { AULAS_RECENTES, aulasDaArea, type AulaArtigo } from '@/data/aulas';
+import { AULAS_EM_ALTA, AULAS_RECENTES, aulaEhNova, aulasDaArea, type AulaArtigo } from '@/data/aulas';
 import { haptic } from '@/lib/nativeHaptics';
 import useEmblaCarousel from 'embla-carousel-react';
 import { motion } from 'motion/react';
@@ -30,6 +30,8 @@ const baseAulas = (): string => {
   return `${import.meta.env.BASE_URL}aulas-artigo/`;
 };
 
+type FiltroAulas = 'recentes' | 'alta' | 'favoritos' | 'novidades';
+
 const Aulas = () => {
   const navigate = useNavigate();
   const [areaId, setAreaId] = useState<string | null>(null);
@@ -38,6 +40,13 @@ const Aulas = () => {
   const [capaAmpliada, setCapaAmpliada] = useState<AulaArtigo | null>(null);
   const [iniciada, setIniciada] = useState(false);
   const [pronta, setPronta] = useState(false);
+  const [filtro, setFiltro] = useState<FiltroAulas>('recentes');
+  const [favoritos, setFavoritos] = useState<string[]>(() => {
+    try {
+      const salvos = JSON.parse(localStorage.getItem('aulas-favoritos-v1') ?? '[]');
+      return Array.isArray(salvos) ? salvos.filter((id): id is string => typeof id === 'string') : [];
+    } catch { return []; }
+  });
   const progressoAula = (id: string) => {
     try {
       return {
@@ -47,7 +56,7 @@ const Aulas = () => {
     } catch { return { feita: false, pos: 0 }; }
   };
   const playerRef = useRef<HTMLIFrameElement>(null);
-  const [emblaRef] = useEmblaCarousel({ align: 'start', dragFree: true, containScroll: 'trimSnaps' });
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', dragFree: true, containScroll: 'trimSnaps' });
 
   const area = useMemo(() => PILULAS_AREAS.find((a) => a.id === areaId) ?? null, [areaId]);
   const prontasDaArea = useMemo(() => (area ? aulasDaArea(area.id) : []), [area]);
@@ -62,11 +71,39 @@ const Aulas = () => {
     );
   }, [busca]);
 
-  const recentesVisiveis = useMemo(() => {
+  const alternarFavorito = (aula: AulaArtigo) => {
+    haptic.light();
+    setFavoritos((atuais) => {
+      const proximos = atuais.includes(aula.id)
+        ? atuais.filter((id) => id !== aula.id)
+        : [aula.id, ...atuais];
+      try { localStorage.setItem('aulas-favoritos-v1', JSON.stringify(proximos)); } catch { /* aparelho sem armazenamento */ }
+      return proximos;
+    });
+  };
+
+  const novas = useMemo(() => AULAS_RECENTES.filter((aula) => aulaEhNova(aula)), []);
+  const aulasDoFiltro = useMemo(() => {
+    if (filtro === 'alta') return AULAS_EM_ALTA;
+    if (filtro === 'favoritos') return AULAS_RECENTES.filter((aula) => favoritos.includes(aula.id));
+    if (filtro === 'novidades') return novas;
+    return AULAS_RECENTES;
+  }, [filtro, favoritos, novas]);
+
+  const aulasVisiveis = useMemo(() => {
     const termo = normalizar(busca);
-    if (!termo) return AULAS_RECENTES;
-    return AULAS_RECENTES.filter((a) => normalizar(`${a.codigo} ${a.nome} ${a.exemplo}`).includes(termo));
-  }, [busca]);
+    if (!termo) return aulasDoFiltro;
+    return aulasDoFiltro.filter((a) => normalizar(`${a.codigo} ${a.nome} ${a.exemplo}`).includes(termo));
+  }, [aulasDoFiltro, busca]);
+
+  const vitrine = {
+    recentes: { titulo: 'Recentes', descricao: 'As aulas que entraram por último.' },
+    alta: { titulo: 'Em alta', descricao: 'Os temas mais procurados para começar.' },
+    favoritos: { titulo: 'Favoritos', descricao: 'Suas aulas salvas neste aparelho.' },
+    novidades: { titulo: 'Novidades', descricao: 'Veja quais aulas novas entraram.' },
+  }[filtro];
+
+  useEffect(() => { emblaApi?.scrollTo(0, true); emblaApi?.reInit(); }, [emblaApi, filtro, busca, favoritos.length]);
 
   useEffect(() => {
     if (!aulaAberta) return;
@@ -128,10 +165,69 @@ const Aulas = () => {
     (art) => !prontasDaArea.some((aula) => aula.artigo.replace(/\D/g, '') === art.artigo.replace(/\D/g, '')),
   );
 
+  const renderCardAula = (aula: AulaArtigo, posicao?: number, compacto = true) => {
+    const favorito = favoritos.includes(aula.id);
+    const progresso = progressoAula(aula.id);
+    return (
+      <button
+        key={aula.id}
+        type="button"
+        onClick={() => abrirAula(aula)}
+        className={`group relative shrink-0 snap-start overflow-hidden rounded-[20px] border border-white/10 bg-[#141416] text-left shadow-lg shadow-black/40 transition active:scale-[0.98] ${compacto ? 'w-[218px] sm:w-[238px]' : 'w-full'}`}
+      >
+        <span className="relative block aspect-[16/9] overflow-hidden">
+          <img src={`${baseAulas()}${aula.capa}`} alt={aula.capaAlt} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" aria-hidden="true" />
+          <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
+            <span className="rounded-full px-2.5 py-1 text-[11px] font-black tracking-wide text-white" style={{ backgroundColor: aula.cor }}>{aula.codigo}</span>
+            {aulaEhNova(aula) && <span className="rounded-full bg-amber-300 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-neutral-950">Novo</span>}
+            {posicao !== undefined && <span className="rounded-full bg-black/65 px-2 py-1 text-[10px] font-black text-amber-200 backdrop-blur">#{posicao + 1}</span>}
+          </span>
+          <span
+            role="button"
+            aria-label={favorito ? `Remover ${aula.nome} dos favoritos` : `Favoritar ${aula.nome}`}
+            aria-pressed={favorito}
+            tabIndex={0}
+            onClick={(e) => { e.stopPropagation(); alternarFavorito(aula); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); alternarFavorito(aula); } }}
+            className={`absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full backdrop-blur transition active:scale-90 ${favorito ? 'bg-rose-600 text-white' : 'bg-black/55 text-white hover:bg-black/75'}`}
+          >
+            <Heart className={`h-4 w-4 ${favorito ? 'fill-current' : ''}`} />
+          </span>
+          <span className="absolute bottom-2.5 right-2.5 grid h-9 w-9 place-items-center rounded-full bg-white text-neutral-900 transition group-hover:scale-105">
+            <Play className="ml-0.5 h-[18px] w-[18px] fill-current" />
+          </span>
+          <span
+            role="button"
+            aria-label={`Ampliar capa de ${aula.nome}`}
+            tabIndex={0}
+            onClick={(e) => { e.stopPropagation(); setCapaAmpliada(aula); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); setCapaAmpliada(aula); } }}
+            className="absolute bottom-2.5 left-2.5 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
+          >
+            <Search className="h-3.5 w-3.5" />
+          </span>
+        </span>
+        <span className="block p-3">
+          <span className="block truncate font-display text-[15px] font-black leading-tight text-white">{aula.nome}</span>
+          <span className="mt-1 line-clamp-2 block min-h-[32px] text-[12px] font-medium leading-snug text-white/60">{aula.exemplo}</span>
+          <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold text-white/75">
+            <Clock3 className="h-3.5 w-3.5" /> Aula guiada · {fmt(aula.duracaoSeg)}
+            {progresso.feita
+              ? <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10.5px] font-black text-emerald-300">Concluída</span>
+              : progresso.pos > 10
+                ? <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10.5px] font-black text-amber-300">Continuar de {fmt(progresso.pos)}</span>
+                : null}
+          </span>
+        </span>
+      </button>
+    );
+  };
+
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-nav-safe text-foreground">
       {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel. */}
-      <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#2b0a12] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
+      <section className="relative z-20 flex min-h-[calc(218px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#2b0a12] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(232px+var(--sai-top,0px))] lg:min-h-[178px] lg:max-h-[196px]">
         <div
           className="absolute inset-0"
           style={{ background: `linear-gradient(120deg, ${corPainel} 0%, #17142A 86%)` }}
@@ -139,7 +235,7 @@ const Aulas = () => {
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border-[34px] border-white/10" aria-hidden="true" />
         <HeroAnimatedWave themeColor={corPainel} />
         <GraduationCap className="absolute right-8 top-7 hidden h-20 w-20 text-white/[0.07] sm:block" aria-hidden="true" />
-        <div className="relative z-10 flex flex-1 flex-col px-6 pb-10 pt-4 sm:px-8 lg:px-14">
+        <div className="relative z-10 flex flex-1 flex-col px-6 pb-7 pt-3 sm:px-8 lg:px-14">
           <button
             type="button"
             onClick={voltar}
@@ -148,14 +244,14 @@ const Aulas = () => {
           >
             <ArrowLeft className="h-4 w-4" /> {area ? 'Todas as áreas' : 'Voltar'}
           </button>
-          <div className="mt-auto pt-5">
-            <GraduationCap className="h-9 w-9 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
-            <h1 className="mt-2.5 font-serif text-[32px] font-bold italic leading-[1.05] text-white sm:text-[40px]">
+          <div className="mt-auto pt-3">
+            <GraduationCap className="h-7 w-7 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+            <h1 className="mt-1.5 font-serif text-[28px] font-bold italic leading-[1.05] text-white sm:text-[36px]">
               {area ? area.nome : 'Aulas'}
             </h1>
-            <div className="mt-3 flex max-w-xl items-stretch gap-2.5">
+            <div className="mt-2 flex max-w-xl items-stretch gap-2.5">
               <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
-              <p className="font-serif text-[14px] italic leading-relaxed text-white/85 sm:text-[15px]">
+              <p className="font-serif text-[13px] italic leading-relaxed text-white/85 sm:text-[14px]">
                 {area
                   ? `${area.lei} · Um exemplo prático, o artigo lido inteiro e cada parte destrinchada.`
                   : 'Um exemplo prático, o artigo lido inteiro e cada parte destrinchada em linguagem simples.'}
@@ -166,7 +262,7 @@ const Aulas = () => {
       </section>
 
       {/* Faixa clara de busca igual à do início, abaixo do painel. */}
-      <div className="relative z-10 -mt-8 overflow-hidden rounded-b-[2rem] bg-[#141416] px-6 pb-5 pt-11 shadow-lg sm:px-8 lg:px-14">
+      <div className="relative z-10 -mt-6 overflow-hidden rounded-b-[2rem] bg-[#141416] px-6 pb-4 pt-9 shadow-lg sm:px-8 lg:px-14">
         <HomeAmbientGlow variant="silver" className="z-0" />
         <div className="relative z-10 mx-auto flex w-full max-w-[1360px] flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
@@ -187,7 +283,7 @@ const Aulas = () => {
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Digite área, lei ou artigo…"
               aria-label="Buscar aula"
-              className="h-[54px] w-full rounded-full border border-white/15 bg-[#09090B] pl-[60px] pr-11 font-body text-sm text-white shadow-lg placeholder:text-white/65 focus:border-white/35 focus:outline-none"
+              className="h-[48px] w-full rounded-full border border-white/15 bg-[#09090B] pl-[60px] pr-11 font-body text-sm text-white shadow-lg placeholder:text-white/65 focus:border-white/35 focus:outline-none"
             />
             {busca && (
               <button type="button" onClick={() => setBusca('')} aria-label="Limpar pesquisa" className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-white/70 hover:text-white">
@@ -198,83 +294,86 @@ const Aulas = () => {
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-[1360px] px-6 py-6 sm:px-8 lg:px-14 lg:py-8">
+      <main className="mx-auto w-full max-w-[1360px] px-6 py-5 sm:px-8 lg:px-14 lg:py-6">
         {!area ? (
           <>
-            {recentesVisiveis.length > 0 && (
-              <section aria-labelledby="aulas-recentes">
-                <div className="flex items-center gap-2 px-1">
-                  <Sparkles className="h-5 w-5 text-amber-400" />
-                  <h2 id="aulas-recentes" className="font-display text-xl font-bold text-white">Recentes</h2>
-                </div>
-                {/* Carrossel sangrando até a borda direita, sem margem no fim. */}
-                <div ref={emblaRef} className="-mr-6 mt-3 overflow-hidden pb-2 sm:-mr-8 lg:-mr-14">
-                <div className="flex gap-3.5 pr-6 sm:pr-8 lg:pr-14">
-                  {recentesVisiveis.map((aula) => (
-                    <button
-                      key={aula.id}
-                      type="button"
-                      onClick={() => abrirAula(aula)}
-                      className="group relative w-[248px] shrink-0 snap-start overflow-hidden rounded-[22px] border border-white/10 bg-[#141416] text-left shadow-lg shadow-black/40 transition active:scale-[0.98] sm:w-[276px]"
-                    >
-                      <span className="relative block aspect-[16/9] overflow-hidden">
-                        <img
-                          src={`${baseAulas()}${aula.capa}`}
-                          alt={aula.capaAlt}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                        />
-                        <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" aria-hidden="true" />
-                        <span
-                          className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-black tracking-wide text-white"
-                          style={{ backgroundColor: aula.cor }}
-                        >
-                          {aula.codigo}
-                        </span>
-                        <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-neutral-900 transition group-hover:scale-105">
-                          <Play className="ml-0.5 h-5 w-5 fill-current" />
-                        </span>
-                        <span
-                          role="button"
-                          aria-label={`Ampliar capa de ${aula.nome}`}
-                          tabIndex={0}
-                          onClick={(e) => { e.stopPropagation(); setCapaAmpliada(aula); }}
-                          onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); setCapaAmpliada(aula); } }}
-                          className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
-                        >
-                          <Search className="h-4 w-4" />
-                        </span>
-                      </span>
-                      <span className="block p-4">
-                        <span className="block truncate font-display text-[16px] font-black leading-tight text-white">{aula.nome}</span>
-                        <span className="mt-1 line-clamp-2 block text-[12.5px] font-medium leading-snug text-white/60">{aula.exemplo}</span>
-                        <span className="mt-2.5 flex items-center gap-1.5 text-[12px] font-bold text-white/75">
-                          <Clock3 className="h-3.5 w-3.5" /> Aula guiada · {fmt(aula.duracaoSeg)}
-                          {progressoAula(aula.id).feita
-                            ? <span className="ml-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-black text-emerald-300">Concluída</span>
-                            : progressoAula(aula.id).pos > 10
-                              ? <span className="ml-1 rounded-full bg-amber-400/20 px-2 py-0.5 text-[11px] font-black text-amber-300">Continuar de {fmt(progressoAula(aula.id).pos)}</span>
-                              : null}
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                </div>
-              </section>
-            )}
+            <nav aria-label="Filtrar aulas" className="-mr-6 overflow-x-auto pb-1 sm:-mr-8 lg:-mr-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex w-max gap-2 pr-6 sm:pr-8 lg:pr-14">
+                {([
+                  { id: 'recentes', rotulo: 'Recentes', Icone: Clock3, contagem: AULAS_RECENTES.length },
+                  { id: 'alta', rotulo: 'Em alta', Icone: Flame, contagem: AULAS_EM_ALTA.length },
+                  { id: 'favoritos', rotulo: 'Favoritos', Icone: Heart, contagem: favoritos.length },
+                  { id: 'novidades', rotulo: 'Novidades', Icone: Sparkles, contagem: novas.length },
+                ] as const).map(({ id, rotulo, Icone, contagem }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={filtro === id}
+                    onClick={() => { haptic.light(); setFiltro(id); }}
+                    className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] font-black transition active:scale-95 ${filtro === id ? 'border-rose-400/70 bg-rose-600 text-white shadow-lg shadow-rose-950/40' : 'border-white/12 bg-white/[0.045] text-white/75 hover:border-white/25 hover:text-white'}`}
+                  >
+                    <Icone className={`h-4 w-4 ${id === 'favoritos' && filtro === id ? 'fill-current' : ''}`} />
+                    {rotulo}
+                    <span className={`rounded-full px-1.5 py-0.5 text-[10.5px] leading-none ${filtro === id ? 'bg-white/20 text-white' : 'bg-white/10 text-white/60'}`}>{contagem}</span>
+                    {id === 'novidades' && novas.length > 0 && <span className="h-2 w-2 rounded-full bg-amber-300" aria-label="Tem aula nova" />}
+                  </button>
+                ))}
+              </div>
+            </nav>
 
-            <section className="mt-9" aria-labelledby="aulas-areas">
+            <section className="mt-4" aria-labelledby="aulas-vitrine">
+              <div className="flex items-end justify-between gap-3 px-1">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    {filtro === 'alta' ? <Flame className="h-5 w-5 text-orange-400" /> : filtro === 'favoritos' ? <Heart className="h-5 w-5 fill-rose-500 text-rose-500" /> : <Sparkles className="h-5 w-5 text-amber-400" />}
+                    <h2 id="aulas-vitrine" className="font-display text-[19px] font-bold leading-tight text-white">{busca ? 'Resultados' : vitrine.titulo}</h2>
+                  </div>
+                  <p className="mt-0.5 text-[12.5px] font-medium text-white/50">{busca ? `${aulasVisiveis.length} ${aulasVisiveis.length === 1 ? 'aula encontrada' : 'aulas encontradas'}` : vitrine.descricao}</p>
+                </div>
+                {filtro === 'novidades' && novas.length > 0 && (
+                  <span className="shrink-0 rounded-full bg-amber-300/15 px-2.5 py-1 text-[11px] font-black text-amber-200">
+                    {novas.length} {novas.length === 1 ? 'aula nova' : 'aulas novas'}
+                  </span>
+                )}
+              </div>
+
+              {aulasVisiveis.length === 0 ? (
+                <div className="mt-3 rounded-[20px] border border-white/10 bg-white/[0.035] px-5 py-7 text-center">
+                  <Heart className="mx-auto h-8 w-8 text-rose-300" />
+                  <h3 className="mt-3 font-display text-[16px] font-black text-white">
+                    {filtro === 'favoritos' && !busca ? 'Nenhum favorito ainda' : 'Nenhuma aula encontrada'}
+                  </h3>
+                  <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/55">
+                    {filtro === 'favoritos' && !busca
+                      ? 'Toque no coração de uma aula para guardar aqui e achar rápido depois.'
+                      : 'Tente outro artigo, tema ou área.'}
+                  </p>
+                  {filtro === 'favoritos' && !busca && (
+                    <button type="button" onClick={() => setFiltro('alta')} className="mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-full bg-rose-600 px-4 text-[13px] font-black text-white active:scale-95">
+                      <Flame className="h-4 w-4" /> Ver em alta
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div ref={emblaRef} className="-mr-6 mt-3 overflow-hidden pb-2 sm:-mr-8 lg:-mr-14">
+                  <div className="flex gap-3 pr-6 sm:pr-8 lg:pr-14">
+                    {aulasVisiveis.map((aula, indice) => renderCardAula(aula, filtro === 'alta' ? indice : undefined))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="mt-7" aria-labelledby="aulas-areas">
               <div className="flex items-center gap-2 px-1">
                 <BookOpen className="h-5 w-5 text-rose-300" />
-                <h2 id="aulas-areas" className="font-display text-xl font-bold text-white">Áreas</h2>
+                <h2 id="aulas-areas" className="font-display text-[19px] font-bold text-white">Áreas</h2>
               </div>
               {areasVisiveis.length === 0 ? (
                 <p className="mt-4 rounded-2xl border border-white/10 bg-white/[0.035] p-5 text-sm text-white/60">
                   Nenhuma área encontrada. Tente o nome da lei ou do artigo.
                 </p>
               ) : (
-                <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                   {areasVisiveis.map((item) => {
                     const prontas = aulasDaArea(item.id).length;
                     return (
@@ -286,17 +385,17 @@ const Aulas = () => {
                         viewport={{ once: true, margin: '-40px' }}
                         transition={{ duration: 0.35, delay: Math.min(0.3, 0.04 * areasVisiveis.indexOf(item)) }}
                         onClick={() => abrirArea(item.id)}
-                        className="group relative flex aspect-square flex-col overflow-hidden rounded-[24px] border border-white/10 p-4 text-left transition hover:border-white/30 active:scale-[0.98]"
+                        className="group relative flex min-h-[136px] flex-col overflow-hidden rounded-[20px] border border-white/10 p-3.5 sm:min-h-[144px] lg:min-h-[138px] text-left transition hover:border-white/30 active:scale-[0.98]"
                         style={{ background: `linear-gradient(145deg, ${item.cor} 0%, #17142A 82%)` }}
                       >
-                        <Scale className="relative z-10 h-9 w-9 text-amber-200" strokeWidth={1.3} aria-hidden="true" />
+                        <Scale className="relative z-10 h-7 w-7 text-amber-200" strokeWidth={1.3} aria-hidden="true" />
                         {prontas > 0 && (
-                          <span className="absolute right-3.5 top-3.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-white text-neutral-900">
+                          <span className="absolute right-3 top-3 z-10 grid h-7 w-7 place-items-center rounded-full bg-white text-neutral-900">
                             <Play className="ml-0.5 h-4 w-4 fill-current" />
                           </span>
                         )}
-                        <span className="relative z-10 mt-auto block pt-3">
-                          <span className="block font-display text-[15px] font-black leading-tight text-white">{item.nome}</span>
+                        <span className="relative z-10 mt-auto block pt-2">
+                          <span className="block font-display text-[14px] font-black leading-tight text-white">{item.nome}</span>
                           <span className="mt-1 block text-[12px] font-semibold leading-snug text-white/70">{item.lei}</span>
                           <span className="mt-1.5 block text-[11px] font-bold uppercase tracking-wide text-white/60">
                             {prontas > 0 ? `${prontas} ${prontas === 1 ? 'aula pronta' : 'aulas prontas'}` : 'Em breve'}
@@ -331,33 +430,8 @@ const Aulas = () => {
                 </button>
               </div>
             ) : (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {prontasDaArea.map((aula) => (
-                  <button
-                    key={aula.id}
-                    type="button"
-                    onClick={() => abrirAula(aula)}
-                    className="group relative overflow-hidden rounded-[22px] border border-white/10 bg-[#141416] text-left shadow-lg shadow-black/40 transition active:scale-[0.99]"
-                  >
-                    <span className="relative block aspect-[16/9] overflow-hidden">
-                      <img src={`${baseAulas()}${aula.capa}`} alt={aula.capaAlt} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
-                      <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" aria-hidden="true" />
-                      <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-black tracking-wide text-white" style={{ backgroundColor: aula.cor }}>
-                        {aula.codigo}
-                      </span>
-                      <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white text-neutral-900">
-                        <Play className="ml-0.5 h-5 w-5 fill-current" />
-                      </span>
-                    </span>
-                    <span className="block p-4">
-                      <span className="block font-display text-[16px] font-black leading-tight text-white">{aula.artigo} · {aula.nome}</span>
-                      <span className="mt-1 line-clamp-2 block text-[12.5px] font-medium leading-snug text-white/60">{aula.exemplo}</span>
-                      <span className="mt-2.5 flex items-center gap-1.5 text-[12px] font-bold text-white/75">
-                        <Clock3 className="h-3.5 w-3.5" /> Aula guiada · {fmt(aula.duracaoSeg)}
-                      </span>
-                    </span>
-                  </button>
-                ))}
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {prontasDaArea.map((aula) => renderCardAula(aula, undefined, false))}
               </div>
             )}
 

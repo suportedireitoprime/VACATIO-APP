@@ -1,14 +1,29 @@
 import { test, expect, esperarTela, irPara } from './fixtures';
 
-test('Aulas abre recentes, áreas e player do art. 3º do Código Civil', async ({ page }) => {
+test('Aulas abre vitrines, favoritos, áreas e player do art. 3º do Código Civil', async ({ page }) => {
   await irPara(page, '/aulas');
   await esperarTela(page);
 
   await expect(page.getByRole('heading', { name: 'Aulas', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Recentes', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Áreas', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Direito Penal Código Penal 2 aulas prontas/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Direito Penal Código Penal 3 aulas prontas/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Direito Constitucional .* Em breve/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Em alta/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Novidades/ })).toBeVisible();
+  await page.getByRole('button', { name: /Novidades/ }).click();
+  await expect(page.getByRole('heading', { name: 'Novidades', exact: true })).toBeVisible();
+  await expect(page.getByText('Novo', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: /Em alta/ }).click();
+  await expect(page.getByRole('heading', { name: 'Em alta', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Favoritar Extraterritorialidade/ }).click();
+  await page.getByRole('button', { name: /Favoritos/ }).click();
+  await expect(page.getByRole('heading', { name: 'Favoritos', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Extraterritorialidade/ }).first()).toBeVisible();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await esperarTela(page);
+  await page.getByRole('button', { name: /Favoritos/ }).click();
+  await expect(page.getByRole('button', { name: /Extraterritorialidade/ }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /Direito Civil Código Civil 3 aulas prontas/ }).click();
   await esperarTela(page);

@@ -23,6 +23,10 @@ export interface AulaArtigo {
   capaAlt: string;
   cor: string;
   disponivel: boolean;
+  /** Data de entrada no catálogo, usada em Novidades e no selo Novo. */
+  publicadoEm: string;
+  /** Ordem curada da vitrine Em alta, sem inventar métrica de audiência. */
+  altaOrdem: number;
 }
 
 export const AULAS: AulaArtigo[] = [
@@ -35,6 +39,7 @@ export const AULAS: AulaArtigo[] = [
     duracaoSeg: 402.742, capa: 'media/cp17/poster-04.webp',
     capaAlt: 'Caio apontando arma de brinquedo para o manequim da vitrine',
     cor: '#E11D48', disponivel: true,
+    publicadoEm: '2026-12-15T12:23:00-03:00', altaOrdem: 4,
   },
   {
     id: 'cc2', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 2º', artigo: 'Art. 2º',
@@ -45,6 +50,7 @@ export const AULAS: AulaArtigo[] = [
     duracaoSeg: 410.605, capa: 'media/cc2/poster-04.webp',
     capaAlt: 'Ana grávida assinando a doação do avô Jorge para o bebê Theo',
     cor: '#3B82F6', disponivel: true,
+    publicadoEm: '2026-12-15T10:43:00-03:00', altaOrdem: 6,
   },
   {
     id: 'cc3', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 3º', artigo: 'Art. 3º',
@@ -55,6 +61,7 @@ export const AULAS: AulaArtigo[] = [
     duracaoSeg: 379.343, capa: 'media/cc3/poster-04.webp',
     capaAlt: 'Miguel com a mãe na loja de celulares, contrato no balcão',
     cor: '#3B82F6', disponivel: true,
+    publicadoEm: '2026-12-15T10:43:00-03:00', altaOrdem: 5,
   },
   {
     id: 'cc186', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 186', artigo: 'Art. 186',
@@ -65,6 +72,7 @@ export const AULAS: AulaArtigo[] = [
     duracaoSeg: 418.212, capa: 'media/cc186/poster-04.webp',
     capaAlt: 'Marina de bicicleta olhando o celular perto do carro azul arranhado de Paulo',
     cor: '#3B82F6', disponivel: true,
+    publicadoEm: '2026-12-15T10:43:00-03:00', altaOrdem: 3,
   },
   {
     id: 'cp5', areaId: 'penal', leiId: 'cp', codigo: 'CP · ART. 5º', artigo: 'Art. 5º',
@@ -75,6 +83,7 @@ export const AULAS: AulaArtigo[] = [
     duracaoSeg: 463.946, capa: 'media/cp5/poster-04.webp',
     capaAlt: 'Passageira no convés de navio mercante brasileiro em alto-mar, bandeira do Brasil',
     cor: '#FF2E55', disponivel: true,
+    publicadoEm: '2026-12-15T10:43:00-03:00', altaOrdem: 2,
   },
   {
     id: 'cp7', areaId: 'penal', leiId: 'cp', codigo: 'CP · ART. 7º', artigo: 'Art. 7º',
@@ -85,10 +94,20 @@ export const AULAS: AulaArtigo[] = [
     duracaoSeg: 486.759, capa: 'media/cp7/poster-04.webp',
     capaAlt: 'Rafael furtando a bolsa de uma mulher numa rua de Lisboa',
     cor: '#FF2E55', disponivel: true,
+    publicadoEm: '2026-12-15T10:43:00-03:00', altaOrdem: 1,
   },
 ];
 
-export const AULAS_RECENTES: AulaArtigo[] = [...AULAS].filter((a) => a.disponivel).reverse();
+export const AULAS_DISPONIVEIS: AulaArtigo[] = AULAS.filter((a) => a.disponivel);
+
+export const AULAS_RECENTES: AulaArtigo[] = [...AULAS_DISPONIVEIS]
+  .sort((a, b) => Date.parse(b.publicadoEm) - Date.parse(a.publicadoEm));
+
+export const AULAS_EM_ALTA: AulaArtigo[] = [...AULAS_DISPONIVEIS]
+  .sort((a, b) => a.altaOrdem - b.altaOrdem);
+
+export const aulaEhNova = (aula: AulaArtigo, agora = Date.now()): boolean =>
+  agora - Date.parse(aula.publicadoEm) <= 30 * 24 * 60 * 60 * 1000;
 
 export const aulasDaArea = (areaId: string): AulaArtigo[] =>
   AULAS.filter((a) => a.areaId === areaId && a.disponivel);
