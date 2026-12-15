@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { resetGlobalScroll } from '@/lib/scrollUtils';
 
@@ -10,8 +10,14 @@ import { resetGlobalScroll } from '@/lib/scrollUtils';
  */
 export default function ScrollToTop() {
   const { pathname, search } = useLocation();
+  const previousPathnameRef = useRef(pathname);
 
   useLayoutEffect(() => {
+    const previousPathname = previousPathnameRef.current;
+    previousPathnameRef.current = pathname;
+    const perfilDesktop = window.matchMedia('(min-width: 1024px)').matches
+      && (pathname === '/perfil' || previousPathname === '/perfil');
+    if (perfilDesktop) return;
     // 1. Executa imediatamente antes do paint
     resetGlobalScroll();
 

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useRef, useState, useCallback } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { CustomSplashScreen } from "@/components/CustomSplashScreen";
@@ -591,7 +591,26 @@ function AppBootSplash() {
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
+  const previousLocationRef = useRef(location.pathname !== '/perfil' ? location : null);
   const { user, loading } = useAuth();
+
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => setIsDesktop(mql.matches);
+    onChange();
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (location.pathname !== '/perfil') previousLocationRef.current = location;
+  }, [location]);
+
+  const perfilDesktop = isDesktop && location.pathname === '/perfil';
+  const backgroundLocation = perfilDesktop
+    ? (previousLocationRef.current ?? { ...location, pathname: '/', search: '', hash: '' })
+    : location;
   const { data: profile } = useProfileSummary();
 
   // Se não houver usuário após o término da verificação de auth, app está pronto para rotas públicas (Landing/Auth)
@@ -622,8 +641,8 @@ function AnimatedRoutes() {
     import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
       initUserPreferencesSync();
     }).catch(() => {});
-    resetGlobalScroll();
-  }, [location.pathname, location.search]);
+    if (!perfilDesktop) resetGlobalScroll();
+  }, [location.pathname, location.search, perfilDesktop]);
 
   // GA4/Meta: vincular user_id e propriedades quando autentica / desloga.
   useEffect(() => {
@@ -650,13 +669,13 @@ function AnimatedRoutes() {
   const { isOpen: isPaneOpen } = useDesktopPaneStore();
   // Chat Jurídico desktop no padrão ChatGPT: a lateral padrão do app some
   // e quem ocupa a esquerda é a lateral do próprio chat.
-  const isChatJuridico = location.pathname === '/chat-juridico';
+  const isChatJuridico = backgroundLocation.pathname === '/chat-juridico';
   // Dentro de uma lei no desktop, o menu padrao some e quem ocupa a
   // esquerda sao os capitulos da lei, igual ao padrao do Chat Juridico.
-  const isLeiDetalhe = /^\/legislacao\/[^/]+\/[^/]+/.test(location.pathname);
+  const isLeiDetalhe = /^\/legislacao\/[^/]+\/[^/]+/.test(backgroundLocation.pathname);
   // Dentro de uma área da biblioteca no desktop, o menu normal some e quem
   // ocupa a esquerda é a lateral das áreas, igual aos capítulos na lei.
-  const isBibliotecaArea = /^\/bibliotecas\/[^/]+\/[^/]+/.test(location.pathname);
+  const isBibliotecaArea = /^\/bibliotecas\/[^/]+\/[^/]+/.test(backgroundLocation.pathname);
   const hideAppChrome = focusMode || isChatJuridico || isLeiDetalhe || isBibliotecaArea;
 
   return (
@@ -675,7 +694,7 @@ function AnimatedRoutes() {
       {!isChatJuridico && !isLeiDetalhe && !isBibliotecaArea && <DesktopSupportingPane />}
       <PersistentHome />
       <Suspense fallback={<LazyFallback />}>
-        <Routes>
+        <Routes location={backgroundLocation}>
           <Route path="/auth" element={<Auth />} />
           <Route path="/landing" element={<Landing />} />
           <Route path="/ir/*" element={<SmartLink />} />
@@ -875,6 +894,11 @@ function AnimatedRoutes() {
 
         </Routes>
       </Suspense>
+      {perfilDesktop && (
+        <Suspense fallback={null}>
+          <ProtectedRoute><Perfil /></ProtectedRoute>
+        </Suspense>
+      )}
       <GlobalDesktopFooter />
     </div>
   );
