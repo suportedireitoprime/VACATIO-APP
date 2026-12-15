@@ -69,6 +69,21 @@ function findArtigoInList(artigos: ArtigoLei[], identifier: string): ArtigoLei |
 
   return undefined;
 }
+
+// Faixa real de artigos de um capitulo, por exemplo Art. 1o a 10, a partir
+// do primeiro e do ultimo artigo numerado do agrupamento.
+function faixaArtigosLabel(artigos: ArtigoLei[]): string {
+  const numerados = artigos.filter(a => /^\s*(?:Art\.?\s*)?\d/i.test(a.numero || ''));
+  if (numerados.length === 0) return '';
+  const fmt = (n: string) => {
+    const raw = (n || '').trim().replace(/^Art\.?\s*/i, '');
+    return /^[1-9]$/.test(raw) ? `${raw}\u00ba` : raw;
+  };
+  const primeiro = fmt(numerados[0].numero);
+  const ultimo = fmt(numerados[numerados.length - 1].numero);
+  return primeiro === ultimo ? `Art. ${primeiro}` : `Art. ${primeiro} a ${ultimo}`;
+}
+
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import { slugToTipo, tipoToSlug, leiToSlug, leiPath, findLeiBySlug, CATEGORIAS_FIXAS } from '@/lib/legislacaoSlugs';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
@@ -1884,6 +1899,7 @@ const CategoriaLegislacao = () => {
               const isExpanded = expandedTitulo === capKey;
               const f = formatCapituloDisplay(capGroup.capitulo, tGroup.titulo);
               const displayCap = f.tag ? `${f.tag} - ${f.title}` : f.title;
+              const faixa = faixaArtigosLabel(capGroup.artigos);
               return (
                 <button
                   key={ci}
@@ -1897,11 +1913,14 @@ const CategoriaLegislacao = () => {
                       }
                     }
                   }}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-body transition-colors border-b border-white/10 last:border-b-0 ${
+                  className={`flex h-[88px] w-full flex-col text-left px-3 py-2.5 rounded-lg text-xs font-body transition-colors border-b border-white/10 ${
                     isExpanded ? 'bg-primary/15 text-primary font-semibold' : 'text-foreground/70 hover:bg-secondary'
                   }`}
                 >
-                  <span className="line-clamp-2">{displayCap}</span>
+                  <span className="line-clamp-3 leading-snug">{displayCap}</span>
+                  {faixa && (
+                    <span className="mt-auto pt-1 text-[11px] font-bold tracking-wide text-red-400">{faixa}</span>
+                  )}
                 </button>
               );
             })}
@@ -2006,8 +2025,6 @@ const CategoriaLegislacao = () => {
             return tGroup.capitulos.map((capGroup, ci) => {
               const capKey = `flat__${capGroup.capitulo}`;
               const isCapExpanded = expandedTitulo === capKey;
-              const fA = capGroup.artigos[0]?.numero || '';
-              const lA = capGroup.artigos[capGroup.artigos.length - 1]?.numero || '';
               const f = formatCapituloDisplay(capGroup.capitulo, tGroup.titulo);
               return (
                 <div key={ci}>
@@ -2016,7 +2033,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: ci * 0.02 }}
                     onClick={() => setExpandedTitulo(isCapExpanded ? null : capKey)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden min-h-[104px] md:min-h-[112px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden h-[112px] md:h-[120px]"
                   >
                     <div className="w-2 rounded-l-2xl shrink-0" style={{ background: leiAccent }} />
                     <div className="p-4 md:p-5 flex-1 min-w-0 flex flex-col justify-center">
@@ -2024,8 +2041,8 @@ const CategoriaLegislacao = () => {
                         <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300/90 font-body">{f.tag}</p>
                       ) : null}
                       <p className="font-body text-base md:text-xl font-bold text-foreground leading-snug mt-0.5 tracking-normal">{f.title}</p>
-                      <p className="text-muted-foreground text-xs md:text-sm mt-1 font-body">
-                        {fA && lA ? `Artigos ${fA} – ${lA}` : 'Artigos'}
+                      <p className="text-red-400 text-xs md:text-sm mt-1 font-body font-bold tracking-wide">
+                        {faixaArtigosLabel(capGroup.artigos) || 'Artigos'}
                       </p>
                     </div>
                     <div className="flex items-center pr-4">
@@ -2054,8 +2071,6 @@ const CategoriaLegislacao = () => {
               titSub = titSub.replace(dupRe, '').trim();
             }
             const allArts = tGroup.capitulos.flatMap(c => c.artigos);
-            const firstArt = allArts[0]?.numero || '';
-            const lastArt = allArts[allArts.length - 1]?.numero || '';
             const hasRealCapitulos = tGroup.capitulos.some(c => c.capitulo !== tGroup.titulo && !/__(sem_capitulo|no_titulo)__/i.test(c.capitulo));
             const titKey = `titulo__${tGroup.titulo}`;
             const isTitExpanded = expandedTitulo === titKey || (expandedTitulo?.startsWith(`${tGroup.titulo}__`) ?? false);
@@ -2066,7 +2081,7 @@ const CategoriaLegislacao = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: ti * 0.02 }}
                   onClick={() => setExpandedTitulo(isTitExpanded ? null : titKey)}
-                  className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden min-h-[112px] md:min-h-[124px]"
+                  className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden h-[124px] md:h-[132px]"
                 >
                   <div className="w-2 rounded-l-2xl shrink-0" style={{ background: leiAccent }} />
                   <div className="p-4 md:p-5 flex-1 min-w-0 flex flex-col justify-center">
@@ -2080,8 +2095,8 @@ const CategoriaLegislacao = () => {
                         &nbsp;
                       </p>
                     )}
-                    <p className="text-muted-foreground text-xs md:text-sm mt-1.5 font-body">
-                      {firstArt && lastArt ? `Artigos ${firstArt} – ${lastArt}` : 'Artigos'}
+                    <p className="text-red-400 text-xs md:text-sm mt-1.5 font-body font-bold tracking-wide">
+                      {faixaArtigosLabel(allArts) || 'Artigos'}
                     </p>
                   </div>
                   <div className="flex items-center pr-4">
@@ -2098,14 +2113,12 @@ const CategoriaLegislacao = () => {
                       tGroup.capitulos.map((capGroup, ci) => {
                         const capKey = `${tGroup.titulo}__${capGroup.capitulo}`;
                         const isCapExpanded = expandedTitulo === capKey;
-                        const fA = capGroup.artigos[0]?.numero || '';
-                        const lA = capGroup.artigos[capGroup.artigos.length - 1]?.numero || '';
                         const f = formatCapituloDisplay(capGroup.capitulo, tGroup.titulo);
                         return (
                           <div key={ci}>
                             <button
                               onClick={() => setExpandedTitulo(isCapExpanded ? titKey : capKey)}
-                              className="w-full text-left rounded-xl bg-card/70 hover:bg-secondary/60 transition-all flex overflow-hidden border border-border/40"
+                              className="w-full text-left rounded-xl bg-card/70 hover:bg-secondary/60 transition-all flex overflow-hidden border border-border/40 h-[104px] md:h-[112px]"
                             >
                               <div className="p-3 md:p-4 flex-1 min-w-0">
                                 {f.tag ? (
@@ -2118,7 +2131,7 @@ const CategoriaLegislacao = () => {
                                 ) : (
                                   <p className="font-body text-sm md:text-lg font-bold text-foreground leading-snug tracking-normal">{f.title}</p>
                                 )}
-                                <p className="text-muted-foreground text-[11px] md:text-xs mt-1 font-body">Artigos {fA} – {lA}</p>
+                                <p className="text-red-400 text-[11px] md:text-xs mt-1 font-body font-bold tracking-wide">{faixaArtigosLabel(capGroup.artigos) || 'Artigos'}</p>
                               </div>
                               <div className="flex items-center pr-3">
                                 <ChevronRight
@@ -3127,23 +3140,23 @@ const CategoriaLegislacao = () => {
           <AnimatePresence>
             {stickySearch && !focusMode && (
               <motion.div
-                initial={{ y: -56, opacity: 0 }}
+                initial={{ y: -10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -56, opacity: 0 }}
-                transition={{ type: 'spring', damping: 28, stiffness: 320, mass: 0.7 }}
-                className="fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none lg:pl-[calc(var(--desktop-sidebar-w,0px)+1.5rem)] lg:pr-6"
+                exit={{ y: -10, opacity: 0 }}
+                transition={{ duration: 0.12, ease: 'easeOut' }}
+                className="fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none lg:left-[calc(var(--desktop-sidebar-w,0px)+368px)] lg:right-6 lg:px-0"
               >
                 <button
                   type="button"
                   onClick={() => setIsLocalSearchOpen(true)}
                   aria-label="Pesquisar artigo, inciso ou tema"
-                  className="pointer-events-auto mx-auto flex w-full max-w-xl items-center gap-3 rounded-full border border-white/15 bg-[#141416]/92 px-4 py-2.5 text-left shadow-[0_16px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-transform duration-200 hover:scale-[1.01] active:scale-[0.98] cursor-pointer will-change-transform"
+                  className="pointer-events-auto mx-auto flex w-full max-w-xl items-center gap-3 rounded-full border border-white/30 bg-black px-4 py-3 text-left shadow-[0_18px_44px_rgba(0,0,0,0.85)] ring-1 ring-white/10 transition-transform duration-150 hover:scale-[1.01] active:scale-[0.98] cursor-pointer will-change-transform"
                 >
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary shadow-sm">
                     <Search className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} />
                   </span>
-                  <span className="truncate font-body text-sm text-white/70">Pesquisar artigo, inciso ou tema...</span>
-                  <span className="ml-auto hidden shrink-0 rounded-md border border-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/45 lg:block">Ctrl+K</span>
+                  <span className="truncate font-body text-sm font-medium text-white/90">Pesquisar artigo, inciso ou tema...</span>
+                  <span className="ml-auto hidden shrink-0 rounded-md border border-white/30 px-1.5 py-0.5 text-[10px] font-semibold text-white/70 lg:block">Ctrl+K</span>
                 </button>
               </motion.div>
             )}
