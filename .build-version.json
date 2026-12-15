@@ -1,6 +1,6 @@
 {
   "_comment": "Contador persistente de builds Android. Atualizado automaticamente pelo workflow 'Build Android' após cada build bem-sucedida e commitado de volta ao repo. Ao remixar o projeto pra outro repositório, este arquivo garante continuidade da numeração — a próxima build parte de buildNumber+1.",
-  "buildNumber": 152,
-  "versionCode": 263490444,
-  "versionName": "3.0.14"
+  "buildNumber": 153,
+  "versionCode": 263490451,
+  "versionName": "3.0.15"
 }
