@@ -19,10 +19,21 @@ const MobileHomeSections = (_props: MobileHomeSectionsProps = {}) => {
   const { shouldAnimate, prefersReducedMotion, visitCount } = useHomeActive();
 
   useEffect(() => {
+    // Pré-carga da página da lei fora da janela de abertura, no ocioso
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
     const timer = setTimeout(() => {
-      void import('@/pages/CategoriaLegislacao').catch(() => {});
-    }, 400);
-    return () => clearTimeout(timer);
+      const load = () => { void import('@/pages/CategoriaLegislacao').catch(() => {}); };
+      if (win.requestIdleCallback) idleId = win.requestIdleCallback(load, { timeout: 4000 });
+      else load();
+    }, 3500);
+    return () => {
+      clearTimeout(timer);
+      if (idleId !== null && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+    };
   }, []);
 
   const handleOpenLei = useCallback(
@@ -45,7 +56,9 @@ const MobileHomeSections = (_props: MobileHomeSectionsProps = {}) => {
 
       <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
-      <HomeExplorarCatalogo />
+      <div className="cv-auto-lg" style={{ containIntrinsicSize: 'auto 340px' }}>
+        <HomeExplorarCatalogo />
+      </div>
 
       <div className="h-px bg-white/10 mx-1" aria-hidden="true" />
 
