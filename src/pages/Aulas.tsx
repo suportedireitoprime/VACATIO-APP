@@ -32,7 +32,10 @@ const capaReserva = (aula: AulaArtigo) => (e: React.SyntheticEvent<HTMLImageElem
 
 const baseAulas = (): string => {
   try {
-    if (Capacitor.isNativePlatform()) return 'https://vacatio.com.br/aulas-artigo/';
+    // Nativo abre do GitHub Pages, nunca de vacatio.com.br: esse domínio é
+    // servido pela Vercel e a proteção de robô dela joga o WebView do
+    // celular na tela "Estamos verificando seu navegador" ao reproduzir.
+    if (Capacitor.isNativePlatform()) return 'https://suportedireitoprime.github.io/VACATIO-APP/aulas-artigo/';
   } catch { /* web */ }
   return `${import.meta.env.BASE_URL}aulas-artigo/`;
 };
