@@ -143,7 +143,7 @@ const Pilulas = () => {
       </main>
 
       <AnimatePresence>
-        {aberta && disponivel?.audioUrl && (
+        {aberta && (
           <motion.div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label="Pílula do artigo 5º do Código Penal">
             <motion.button type="button" aria-label="Fechar pílula" onClick={fechar} className="absolute inset-0 h-full w-full bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />
             <motion.section
@@ -151,7 +151,7 @@ const Pilulas = () => {
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 260, mass: 0.9 }}
-              className="absolute inset-x-0 bottom-0 max-h-[94dvh] overflow-y-auto overscroll-contain rounded-t-[2rem] bg-[#100d22] px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-3 shadow-2xl shadow-black sm:px-6 lg:inset-x-6 lg:mx-auto lg:max-w-[1120px] lg:px-8"
+              className="absolute inset-x-0 bottom-0 h-[96dvh] overflow-y-auto overscroll-contain rounded-t-[2rem] bg-[#100d22] px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-3 shadow-2xl shadow-black sm:px-6 lg:inset-x-6 lg:mx-auto lg:max-w-[1500px] lg:px-8"
             >
               <div className="sticky top-0 z-20 -mx-1 mb-4 flex items-center justify-between bg-[#100d22]/95 px-1 py-2 backdrop-blur-md">
                 <span className="mx-auto h-1.5 w-12 rounded-full bg-white/25" aria-hidden="true" />
@@ -159,7 +159,35 @@ const Pilulas = () => {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-            <div className="overflow-hidden rounded-[28px] border border-violet-400/25 bg-[#17142A] shadow-2xl shadow-black/50 lg:grid lg:grid-cols-[1fr_1.15fr]">
+            <nav className="mb-3 flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:hidden" aria-label="Áreas das Pílulas">
+              {PILULAS_AREAS.map((item) => (
+                <button key={item.id} type="button" onClick={() => setAreaId(item.id)} className={`min-h-[44px] shrink-0 rounded-full border px-4 text-[13px] font-bold ${item.id === areaId ? 'border-violet-400 bg-violet-600 text-white' : 'border-white/10 bg-white/[0.05] text-white/65'}`}>{item.nome}</button>
+              ))}
+            </nav>
+            <nav className="mb-4 flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:hidden" aria-label="Pílulas desta área">
+              {area.artigos.map((artigo) => (
+                <button key={artigo.id} type="button" disabled={!artigo.disponivel} onClick={() => { if (audioRef.current) audioRef.current.currentTime = 0; void audioRef.current?.play().catch(() => setTocando(false)); }} className={`min-h-[44px] shrink-0 rounded-full border px-4 text-[13px] font-bold ${artigo.disponivel ? 'border-violet-400/60 bg-violet-600/20 text-white' : 'border-white/10 bg-white/[0.04] text-white/45'}`}>{artigo.artigo}{artigo.disponivel ? '' : ' · Em breve'}</button>
+              ))}
+            </nav>
+
+            <div className="grid items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)_280px]">
+              <aside className="sticky top-[72px] hidden max-h-[calc(96dvh-110px)] overflow-y-auto rounded-[24px] border border-white/10 bg-white/[0.035] p-3 lg:block" aria-label="Áreas das Pílulas">
+                <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Áreas</p>
+                <div className="grid gap-1.5">
+                  {PILULAS_AREAS.map((item) => (
+                    <button key={item.id} type="button" onClick={() => setAreaId(item.id)} className={`flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-left text-[13.5px] font-bold transition ${item.id === areaId ? 'bg-violet-600 text-white' : 'text-white/65 hover:bg-white/[0.06] hover:text-white'}`}>
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.cor }} />
+                      <span className="min-w-0 flex-1 truncate">{item.nome}</span>
+                      <span className="text-[11px] opacity-70">{item.artigos.filter((a) => a.disponivel).length || 'Em breve'}</span>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+
+              <div className="min-w-0">
+              {disponivel?.audioUrl ? (
+              <>
+            <div className="overflow-hidden rounded-[28px] border border-violet-400/25 bg-[#17142A] shadow-2xl shadow-black/50 xl:grid xl:grid-cols-[1fr_1.15fr]">
               <div className="relative overflow-hidden bg-gradient-to-br from-[#241a5e] to-[#5b3df0] p-6 text-white sm:p-8 lg:flex lg:flex-col lg:justify-center lg:p-10">
                 <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" />
                 <span className="relative inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]">Pílula</span>
@@ -271,6 +299,34 @@ const Pilulas = () => {
                 Revisão rápida: leia só as perguntas, responda de cabeça e confira nas respostas. Onde travar, volte naquele pedaço da pílula.
               </p>
             </section>
+              </>
+              ) : (
+                <section className="grid min-h-[420px] place-items-center rounded-[28px] border border-white/10 bg-[#17142A] p-8 text-center">
+                  <div>
+                    <Clock3 className="mx-auto h-10 w-10 text-violet-300" />
+                    <h2 className="mt-4 font-display text-2xl font-black text-white">{area.nome} em breve</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-white/60">As pílulas de {area.lei} estão em produção. Escolha Direito Penal para ouvir o artigo 5º do Código Penal.</p>
+                  </div>
+                </section>
+              )}
+              </div>
+
+              <aside className="sticky top-[72px] hidden max-h-[calc(96dvh-110px)] overflow-y-auto rounded-[24px] border border-white/10 bg-white/[0.035] p-3 lg:block" aria-label="Outras pílulas desta área">
+                <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Nesta área</p>
+                <p className="px-2 pb-3 text-[13px] font-semibold text-white/60">{area.nome} · {area.lei}</p>
+                <div className="grid gap-2">
+                  {area.artigos.map((artigo) => (
+                    <button key={artigo.id} type="button" disabled={!artigo.disponivel} onClick={() => { if (audioRef.current) audioRef.current.currentTime = 0; void audioRef.current?.play().catch(() => setTocando(false)); }} className={`flex min-h-[64px] items-center gap-3 rounded-2xl border p-3 text-left ${artigo.disponivel ? 'border-violet-400/50 bg-violet-600/15 text-white' : 'border-white/[0.08] bg-white/[0.03] text-white/50'}`}>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.07]">{artigo.disponivel ? <Play className="ml-0.5 h-4 w-4 fill-white" /> : <Clock3 className="h-4 w-4" />}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13.5px] font-bold">{artigo.artigo} · {artigo.titulo}</span>
+                        <span className="mt-0.5 block text-[12px] opacity-70">{artigo.disponivel ? artigo.duracao : 'Em breve'}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+            </div>
             </motion.section>
           </motion.div>
         )}
