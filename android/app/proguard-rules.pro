@@ -1,5 +1,6 @@
 # Capacitor core + plugin discovery (reflection)
 -keep class com.getcapacitor.** { *; }
+-keep @interface com.getcapacitor.** { *; }
 -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
 -keepclassmembers @com.getcapacitor.annotation.CapacitorPlugin class * {
     @com.getcapacitor.PluginMethod <methods>;
@@ -38,9 +39,8 @@
 -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
 -renamesourcefileattribute SourceFile
 
-# Aggressive optimizations
--allowaccessmodification
--repackageclasses ''
+# Sem repackage nem allowaccessmodification: na build 285 o R8
+# renomeou o núcleo do Capacitor e o app não saiu da tela vermelha.
 
 # Silence warnings from optional transitive deps
 -dontwarn org.slf4j.**

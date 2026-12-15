@@ -1561,8 +1561,11 @@ jobs:
               return None
 
           release_block = '''release {
-                  minifyEnabled true
-                  shrinkResources true
+                  # R8 desligado na build 286: a 285, primeira com Capacitor 9
+                  # e AGP 9, abriu so na tela vermelha no aparelho. Religar so
+                  # com regras provadas em aparelho, uma de cada vez.
+                  minifyEnabled false
+                  shrinkResources false
                   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
                   signingConfig signingConfigs.release
                   ndk {
@@ -1614,7 +1617,8 @@ jobs:
           # ProGuard/R8 rules — R8 full mode aggressive optimization + safe reflection keeps.
           cat > android/app/proguard-rules.pro <<'PRO'
           # Capacitor core + plugin discovery (reflection)
-          -keep,allowobfuscation,allowshrinking class com.getcapacitor.** { *; }
+          -keep class com.getcapacitor.** { *; }
+          -keep @interface com.getcapacitor.** { *; }
           -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
           -keepclassmembers @com.getcapacitor.annotation.CapacitorPlugin class * {
               @com.getcapacitor.PluginMethod <methods>;

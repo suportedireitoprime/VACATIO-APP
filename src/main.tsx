@@ -103,7 +103,9 @@ if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
 }
 
 
-// Register Service Worker for persistent image caching (production only)
+// Service Worker só na web. Dentro do aplicativo ele pode servir
+// arquivos com hash da versão anterior depois de atualizar o APK e
+// travar a abertura. No nativo, remove qualquer registro antigo.
 if ('serviceWorker' in navigator) {
   const isInIframe = (() => {
     try { return window.self !== window.top; } catch { return true; }
@@ -111,7 +113,7 @@ if ('serviceWorker' in navigator) {
   const isPreview = window.location.hostname.includes('id-preview--');
   const isProd = import.meta.env.PROD;
 
-  if (isProd && !isInIframe && !isPreview) {
+  if (isProd && !isInIframe && !isPreview && !Capacitor.isNativePlatform()) {
     navigator.serviceWorker.register('/sw-cache.js').catch(() => {});
   } else {
     // Cleanup any stale SW in dev/preview/iframe to prevent module caching issues

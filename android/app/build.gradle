@@ -24,8 +24,10 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled true
-            shrinkResources true
+            // R8 desligado: a build 285 abriu só na tela vermelha.
+            // Religar só com regras provadas em aparelho.
+            minifyEnabled false
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
