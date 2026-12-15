@@ -1,3 +1,5 @@
+import { splitArtigosEmbutidos } from '@/lib/artigosEmbutidos';
+
 export type TipoEstruturaLei = 'PARTE' | 'TITULO' | 'CAPITULO' | 'SECAO' | 'SUBSECAO';
 
 export type LinhaLeiPraticar = {
@@ -57,7 +59,7 @@ export function formatarFaixaArtigos(artigos: Pick<ArtigoTrilha, 'numero'>[]): s
 }
 
 export function montarBlocosDaLei(rows: LinhaLeiPraticar[]): BlocoLei[] {
-  const linhas = [...rows].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+  const linhas = splitArtigosEmbutidos([...rows].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0)));
   const tipoAlvo = escolherTipoAlvo(linhas);
 
   if (!tipoAlvo) {

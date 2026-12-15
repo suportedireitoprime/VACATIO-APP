@@ -117,7 +117,7 @@ const HIER_RE =
 
 // Aceita "Art. 1", "Art. 1º", "Art 1º", "Artigo 1", "ARTIGO 1", "Art. 1.368-C", etc.
 // Exige "Art" com A maiúsculo: referências internas em minúscula ("art. 5º") não viram artigo novo.
-const ART_RE = /^(?:Art(?:igo)?|ART(?:IGO)?)\.?\s*(\d+(?:\.\d+)*(?:-[A-Z0-9]+)?)/;
+const ART_RE = /^(?:Art(?:igo)?|ART(?:IGO)?)\.?\s*(\d+(?:\.\d+)*(?:[º°]\.?\s*-[A-Z0-9]+|-[A-Z0-9]+)?)/;
 
 // Início de §/parágrafo/inciso/alínea — usado para cortar o caput (suporta grafias históricas Paragrapho)
 const CAPUT_STOP_RE = /^(§|Par[áa]gra(?:fo|pho)\b|[IVXLCDM]+(?:\b|\s|$)|[a-zà-ÿ]\s*[\)\-–—.]|[a-zà-ÿ]\))/i;
@@ -253,6 +253,52 @@ function extractEmenta(html: string): string {
   return "";
 }
 
+
+// O Planalto as vezes traz cabecalho e artigo no mesmo paragrafo, caso da
+// Lei de Drogas: "TITULO I DISPOSICOES PRELIMINARES Art. 1o. Esta Lei...".
+// Sem dividir, a linha inteira vira cabecalho e o artigo some, com incisos
+// e paragrafos descartados. Referencia interna em minuscula, como
+// "art. 159 da Constituicao" em nome de titulo, nao corta.
+const EMBUTIDO_RE =
+  /((?:PARTE|LIVRO|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\s+(?:[IVXLCDM]+|[ÚU]NICO|[ÚU]NICA|PRELIMINAR|GERAL|ESPECIAL|\d+[ºª°]?)\b[\s\S]{0,160}?)\s+((?:Art(?:igo)?|ART(?:IGO)?)\.?\s*\d+(?:\.\d+)*[º°]?(?:-[A-Z0-9]+)?(?=[\s.:])[\s\S]*)$/;
+const MARCADOR_RE =
+  /(?:PARTE|LIVRO|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\s+(?:[IVXLCDM]+|[ÚU]NICO|[ÚU]NICA|PRELIMINAR|GERAL|ESPECIAL|\d+[ºª°]?)\b/g;
+
+function splitLinhaEmbutida(linha: string): string[] {
+  const m = linha.match(EMBUTIDO_RE);
+  if (m) {
+    const antes = linha.slice(0, m.index).trim();
+    const cabecalho = m[1].trim();
+    const artigo = m[2].trim();
+    // So corta se a linha comeca estrutural ou se o cabecalho vem depois
+    // de um artigo na mesma linha, caso art. 65-A, Titulo VI, art. 66.
+    if (!antes || ART_RE.test(antes)) {
+      return [...(antes ? [antes] : []), ...splitLinhaEmbutida(cabecalho), artigo];
+    }
+    return [linha];
+  }
+  // Cabecalhos fundidos sem artigo, Titulo mais Capitulo mais Secao na
+  // mesma linha curta, viram linhas proprias.
+  const marcadores = [...linha.matchAll(MARCADOR_RE)];
+  if (
+    marcadores.length >= 2 &&
+    marcadores[0].index === 0 &&
+    linha.length < 400 &&
+    !ART_RE.test(linha)
+  ) {
+    const partes: string[] = [];
+    for (let k = 0; k < marcadores.length; k++) {
+      const ini = marcadores[k].index!;
+      const fim = k + 1 < marcadores.length ? marcadores[k + 1].index! : linha.length;
+      const parte = linha.slice(ini, fim).trim();
+      if (parte.length > 200) return [linha];
+      partes.push(parte);
+    }
+    return partes;
+  }
+  return [linha];
+}
+
 function extractBlocos(html: string): Bloco[] {
   // Regra do compilado do Planalto: texto TACHADO (<s>, <strike>, <del> ou
   // style="text-decoration:line-through") representa a redação ANTIGA/revogada.
@@ -323,11 +369,13 @@ function extractBlocos(html: string): Bloco[] {
     linhas.push(atual);
   }
 
+  const linhasDivididas = linhas.flatMap(splitLinhaEmbutida);
+
   // achar início — pular preâmbulo até primeiro cabeçalho/art
-  const startIdx = linhas.findIndex(
+  const startIdx = linhasDivididas.findIndex(
     (l) => HIER_RE.test(l) || ART_RE.test(l),
   );
-  const uteis = startIdx > 0 ? linhas.slice(startIdx) : linhas;
+  const uteis = startIdx > 0 ? linhasDivididas.slice(startIdx) : linhasDivididas;
 
   // cortar "Este texto não substitui" — mas só se NÃO houver nenhum artigo depois dessa linha (evita cortar anexos de tratados)
   let endIdx = -1;
@@ -403,7 +451,7 @@ function extractBlocos(html: string): Bloco[] {
     // artigo
     const am = linha.match(ART_RE);
     if (am) {
-      const numero = am[1];
+      const numero = am[1].replace(/[º°]\.\s*-/, '-').replace(/[º°]-/, '-');
       const epigrafe = pendingEpigrafe;
       pendingEpigrafe = null;
 
@@ -437,9 +485,12 @@ function extractBlocos(html: string): Bloco[] {
 
       const rawCaput = caputParts.join(" ").replace(/\s+/g, " ").trim();
       const caputLinha = rawCaput.replace(
-        /^(?:Art(?:igo)?|ART(?:IGO)?)\.?\s*(\d+(?:\.\d+)*(?:-[A-Za-z0-9]+)?)[º°]?\s*[.:–—]*\s*/i,
-        (_, num) => {
+        /^(?:Art(?:igo)?|ART(?:IGO)?)\.?\s*(\d+(?:\.\d+)*(?:[º°]\.?\s*-[A-Za-z0-9]+|-[A-Za-z0-9]+)?)[º°]?\s*[.:–—]*\s*/i,
+        (_, numBruto) => {
+          const num = numBruto.replace(/[º°]\.\s*-/, '-').replace(/[º°]-/, '-');
           const isOrdinal = /^[1-9]$/.test(num);
+          const comSufixo = /^([1-9])-([A-Za-z0-9]+)$/.exec(num);
+          if (comSufixo) return `Art. ${comSufixo[1]}º-${comSufixo[2].toUpperCase()}. `;
           return `Art. ${num}${isOrdinal ? 'º' : ''}. `;
         }
       );
