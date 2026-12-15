@@ -127,6 +127,7 @@ const BibliotecaCategoria = () => {
           destino: `/bibliotecas/areas/concurso-${c.id}`,
           simbolo: c.simbolo,
           cor: c.cor,
+          capa: c.capa,
         })).filter((item) => item.count > 0),
       },
       {

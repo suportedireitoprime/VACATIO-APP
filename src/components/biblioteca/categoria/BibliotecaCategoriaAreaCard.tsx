@@ -68,6 +68,47 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
   const corIcone = area.cor ?? s.color;
   const desktop = variant === 'desktop';
 
+  // Categoria de concurso: capa de concurso da biblioteca como imagem do
+  // cartão, selo e cena visíveis no topo, nome e contagem sobre véu na base.
+  if ((formatoCapa || destaque) && area.simbolo && area.capa) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={`Abrir ${area.name}, ${area.count} ${area.count === 1 ? 'livro' : 'livros'}`}
+        className={`group relative flex w-full flex-col justify-end overflow-hidden text-left transition-transform duration-200 hover:-translate-y-1 active:scale-[0.99] ${
+          formatoCapa
+            ? 'h-full min-h-[224px] rounded-2xl'
+            : `rounded-3xl ${desktop ? 'min-h-[224px]' : 'min-h-[210px]'}`
+        }`}
+      >
+        <img
+          src={area.capa}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-top"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/90 via-black/55 to-transparent"
+        />
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[7px] bg-black/25" />
+        <span className="relative block p-4 pl-5">
+          <span className="block text-[16px] font-bold leading-snug tracking-tight text-white line-clamp-2">
+            {area.name}
+          </span>
+          <span className="mt-1.5 flex items-center gap-1.5 text-[12px] font-medium text-white/85">
+            <span className="rounded-full bg-white/20 px-1.5 py-px text-[11px] font-bold leading-tight text-white">
+              {area.count}
+            </span>
+            {area.count === 1 ? 'livro no acervo' : 'livros no acervo'}
+          </span>
+        </span>
+      </button>
+    );
+  }
+
   // Formato de capa: cartão alto de carrossel, lombada à esquerda, ícone e
   // sigla no topo, nome inteiro e contagem na base.
   if (formatoCapa) {
