@@ -47,14 +47,14 @@ background:var(--red);color:#fff;display:grid;place-items:center;font-size:19px;
 .choose-card .ex{color:var(--mut);font-size:14.5px;display:block;line-height:1.45}
 .choose-card .meta{color:var(--dim);font-size:13px;display:block;margin-top:8px;font-variant-numeric:tabular-nums}
 /* tela da aula */
-.lesson{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;overflow:hidden;
+.lesson{position:fixed;inset:0;z-index:50;overflow:hidden;
 background-image:radial-gradient(720px 420px at 85% -60px,rgba(225,29,72,.14),transparent 65%);background-size:auto}
-.l-head{flex:none;height:48px;display:flex;align-items:center;gap:10px;padding:6px var(--safe) 0;position:relative;z-index:56}
+.l-head{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:10px;padding:6px var(--safe) 0;z-index:56}
 .pill{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;
 padding:6px 14px;font-weight:700;font-size:13.5px;min-height:38px;height:38px;white-space:nowrap}
 .l-head .code-label{font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.07em;font-size:14px;color:var(--mut);white-space:nowrap}
 .l-head .sp{flex:1}
-.board{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;
+.board{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;
 user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .board:active{cursor:grabbing}
 .board img,.board video{-webkit-user-drag:none;user-drag:none;pointer-events:none}
@@ -69,7 +69,7 @@ box-shadow:0 12px 32px rgba(0,0,0,.5)}
 background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
 linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:42px 42px}
 .world{position:absolute;left:0;top:0;will-change:transform}
-.col{position:absolute;top:0;display:flex;flex-direction:column;gap:24px;padding:12px 0 80px;min-width:0}
+.col{position:absolute;top:0;display:flex;flex-direction:column;gap:24px;padding:72px 0 110px;min-width:0}
 .blk{position:relative;visibility:hidden;width:100%;min-width:0;max-width:100%}
 .blk.live{visibility:visible}
 .draw{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:6}
@@ -211,8 +211,10 @@ filter:drop-shadow(0 0 6px rgba(250,204,21,.45))}
 .tool{position:absolute;left:0;top:0;width:54px;height:54px;z-index:30;pointer-events:none;
 opacity:0;will-change:transform,opacity;transform-origin:12.2px 40px}
 .tool svg{width:100%;height:100%;display:block;overflow:visible}
-.controls{flex:none;display:flex;align-items:center;gap:8px;padding:9px var(--safe)
-calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));position:relative;z-index:56}
+.controls{position:absolute;left:var(--safe);right:var(--safe);bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(255,255,255,.1);
+border-radius:999px;background:rgba(18,18,22,.78);backdrop-filter:blur(10px);
+box-shadow:0 14px 40px rgba(0,0,0,.45);z-index:56}
 .ctl{width:48px;height:46px;flex:none;border-radius:999px;background:var(--card2);color:#fff;
 border:1px solid var(--line);font-size:14.5px;font-weight:700;white-space:nowrap;padding:0}
 .play-btn{width:54px;height:54px;flex:none;border-radius:50%;background:var(--red);color:#fff;border:0;
@@ -236,7 +238,7 @@ border-radius:14px;padding:12px 14px;margin:8px 0;color:#fff;text-align:left;fon
 .chapter.active{border-color:var(--yellow)}
 @media(min-width:821px){
  :root{--safe:32px}
- .controls{width:min(860px,100%);margin:0 auto}
+ .controls{width:min(860px,calc(100% - 64px));margin:0 auto;left:0;right:0}
  .l-head{width:min(1060px,100%);margin:0 auto}
  .sheet{left:auto;width:min(520px,92vw);border-radius:22px 0 0 0}
 }
@@ -246,7 +248,7 @@ border-radius:14px;padding:12px 14px;margin:8px 0;color:#fff;text-align:left;fon
  .l-head .pill{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);padding:8px 18px;font-size:14px;min-height:42px;height:42px}
  .l-head .pill:hover{border-color:rgba(250,204,21,.65);color:#facc15}
  .l-head .code-label{font-size:17px;color:#fff;letter-spacing:.1em}
- .controls{width:min(600px,48%);margin:0 48px 14px auto;padding:8px 14px;border:1px solid rgba(255,255,255,.1);
+ .controls{left:auto;right:48px;bottom:18px;width:min(600px,48%);padding:8px 14px;border:1px solid rgba(255,255,255,.1);
  border-radius:999px;background:rgba(18,18,22,.78);backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.45)}
  .controls .ctl{width:42px;height:40px}
  .controls .play-btn{width:48px;height:48px}
