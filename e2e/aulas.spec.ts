@@ -20,7 +20,8 @@ test('Aulas abre recentes, áreas e player do art. 3º do Código Civil', async 
   await expect(player).toBeVisible();
   const frame = page.frameLocator('iframe[title*="ART. 3º"]');
   await expect(frame.locator('#codeLabel')).toHaveText('CC · ART. 3º', { timeout: 20000 });
-  await expect(frame.locator('#lessonAudio')).toHaveAttribute('src', /media\/cc3\/audio-\d+\.mp3/);
+  await expect(frame.locator('#lessonAudio')).toHaveAttribute('src', /(r2\.dev|media\/cc3)\/.*audio-\d+\.mp3/);
+  await page.getByRole('button', { name: /Iniciar aula/ }).click();
 
   // Capítulos alterna abrir e fechar, e fecha clicando fora.
   await frame.locator('#chaptersBtn').click();
