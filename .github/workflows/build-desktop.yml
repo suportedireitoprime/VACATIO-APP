@@ -16,6 +16,9 @@ on:
 permissions:
   contents: write
 
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
 jobs:
   build:
     name: Build ${{ matrix.os }}

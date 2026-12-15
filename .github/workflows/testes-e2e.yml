@@ -17,6 +17,9 @@ on:
       - 'playwright.config.ts'
       - '.github/workflows/testes-e2e.yml'
 
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
 jobs:
   e2e:
     runs-on: ubuntu-24.04
