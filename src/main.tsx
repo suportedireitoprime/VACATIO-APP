@@ -70,6 +70,7 @@ if (Capacitor.isNativePlatform()) {
 }
 if (typeof window !== "undefined") {
   (window as any).__REACT_MOUNTED__ = true;
+  try { sessionStorage.removeItem('vacatio_boot_reload_at'); } catch { /* noop */ }
 }
 
 
