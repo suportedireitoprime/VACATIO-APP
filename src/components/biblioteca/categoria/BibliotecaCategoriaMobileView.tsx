@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Mic, MicOff, Flame, LayoutGrid } from 'lucide-react';
+import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Input } from '@/components/ui/input';
 import { Suspense } from 'react';
@@ -15,7 +15,7 @@ if (typeof window !== 'undefined') {
 import BibliotecaAtalhosBar from '@/components/biblioteca/BibliotecaAtalhosBar';
 import BibliotecaBottomNav from '@/components/biblioteca/BibliotecaBottomNav';
 import { BibliotecaCategoriaLivroCard } from './BibliotecaCategoriaLivroCard';
-import { BibliotecaCategoriaAreaCard, dividirAreas, type AreaItem } from './BibliotecaCategoriaAreaCard';
+import { BibliotecaCategoriaAreaCard, dividirAreas, type AreaItem, type ObjetivoSecao } from './BibliotecaCategoriaAreaCard';
 import type { ColecaoConfig, LivroNormalizado } from '@/lib/bibliotecaColecoes';
 
 interface BibliotecaCategoriaMobileViewProps {
@@ -24,6 +24,9 @@ interface BibliotecaCategoriaMobileViewProps {
   livros: LivroNormalizado[];
   livrosVisiveis: LivroNormalizado[];
   areas: AreaItem[];
+  objetivos?: ObjetivoSecao[];
+  tituloLivros?: string;
+  descricaoLivros?: string;
   mostrarAreas: boolean;
   isLoading: boolean;
   query: string;
@@ -42,6 +45,9 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
   livros,
   livrosVisiveis,
   areas,
+  objetivos = [],
+  tituloLivros,
+  descricaoLivros,
   mostrarAreas,
   isLoading,
   query,
@@ -130,7 +136,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
           <div className="flex items-center gap-2 mt-1">
             <span className="w-1 h-6 rounded-full bg-primary" />
             <h2 className="text-2xl sm:text-3xl font-bold text-foreground leading-tight">
-              {mostrarAreas ? 'Áreas do Direito' : 'Todos os livros'}
+              {mostrarAreas ? 'Áreas do Direito' : tituloLivros ?? 'Todos os livros'}
             </h2>
           </div>
           <p className="text-sm text-muted-foreground mt-1 ml-3">
@@ -161,9 +167,9 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
               (a) => !query || norm(a.name).includes(norm(query)),
             );
             const abrir = (a: AreaItem) =>
-              navigate(`/bibliotecas/${colecao.id}/${encodeURIComponent(a.name)}`);
+              navigate(a.destino ?? `/bibliotecas/${a.colecaoId ?? colecao.id}/${encodeURIComponent(a.name)}`);
             const lista = (itens: AreaItem[], destaque = false) => (
-              <div className="flex flex-col gap-2.5">
+              <div className={destaque ? 'grid grid-cols-2 gap-2.5' : 'flex flex-col gap-2.5'}>
                 {itens.map((a) => (
                   <BibliotecaCategoriaAreaCard
                     key={a.name}
@@ -182,14 +188,42 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
                 <span className="text-xs text-muted-foreground">{subtitulo}</span>
               </div>
             );
-            if (filtradas.length === 0) {
+            if (
+              filtradas.length === 0 &&
+              !objetivos.some((sec) =>
+                sec.itens.some((a) => norm(a.name).includes(norm(query))),
+              )
+            ) {
               return (
                 <p className="py-10 text-center text-sm text-muted-foreground">
                   Nenhuma área encontrada para essa busca.
                 </p>
               );
             }
-            if (query) return lista(filtradas);
+            if (query) {
+              const secoesBusca = objetivos
+                .map((sec) => ({
+                  ...sec,
+                  itens: sec.itens.filter((a) => norm(a.name).includes(norm(query))),
+                }))
+                .filter((sec) => sec.itens.length > 0);
+              return (
+                <div>
+                  {secoesBusca.map((sec) => (
+                    <div key={sec.titulo}>
+                      {cabecalho(Target, sec.titulo, sec.subtitulo)}
+                      {lista(sec.itens)}
+                    </div>
+                  ))}
+                  {filtradas.length > 0 && (
+                    <>
+                      {cabecalho(LayoutGrid, 'Áreas', `${filtradas.length} encontradas`)}
+                      {lista(filtradas)}
+                    </>
+                  )}
+                </div>
+              );
+            }
             const { emAlta, restantes } = dividirAreas(areas, 6);
             return (
               <div>
@@ -199,6 +233,20 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
                     {lista(emAlta, true)}
                   </>
                 )}
+                {objetivos.map((sec) => (
+                  <div key={sec.titulo}>
+                    {cabecalho(
+                      sec.titulo === 'Para OAB'
+                        ? GraduationCap
+                        : sec.titulo === 'Concursos'
+                          ? Target
+                          : Briefcase,
+                      sec.titulo,
+                      sec.subtitulo,
+                    )}
+                    {lista(sec.itens)}
+                  </div>
+                ))}
                 {cabecalho(
                   LayoutGrid,
                   emAlta.length > 0 ? 'Todas as áreas' : 'Áreas',

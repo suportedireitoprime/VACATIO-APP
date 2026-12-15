@@ -1,11 +1,24 @@
 import React, { memo } from 'react';
-import { ChevronRight } from 'lucide-react';
-import { styleForArea } from '@/lib/bibliotecaIcons';
+import { ChevronRight, PiggyBank, Building2, ShieldCheck, Landmark, Receipt, Gavel, type LucideIcon } from 'lucide-react';
+import { capaForArea, styleForArea } from '@/lib/bibliotecaIcons';
 
 export interface AreaItem {
   name: string;
   capa?: string;
   count: number;
+  /** Coleção de destino quando diferente da atual, exemplo área da coleção OAB. */
+  colecaoId?: string;
+  /** Rota de destino quando diferente da área, exemplo categoria de concurso. */
+  destino?: string;
+  /** Símbolo representativo da categoria de concurso. */
+  simbolo?: string;
+  cor?: string;
+}
+
+export interface ObjetivoSecao {
+  titulo: string;
+  subtitulo: string;
+  itens: AreaItem[];
 }
 
 /**
@@ -24,6 +37,15 @@ export function dividirAreas(areas: AreaItem[], limiteEmAlta = 8) {
   return { emAlta, restantes };
 }
 
+const SIMBOLOS: Record<string, LucideIcon> = {
+  caixa: PiggyBank,
+  inss: Building2,
+  delegado: ShieldCheck,
+  tjsp: Landmark,
+  fiscal: Receipt,
+  magistratura: Gavel,
+};
+
 interface BibliotecaCategoriaAreaCardProps {
   area: AreaItem;
   index?: number;
@@ -39,45 +61,75 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
   destaque = false,
 }: BibliotecaCategoriaAreaCardProps) {
   const s = styleForArea(area.name);
-  const Icon = s.icon;
+  const Icon = (area.simbolo && SIMBOLOS[area.simbolo]) || s.icon;
+  const corIcone = area.cor ?? s.color;
   const desktop = variant === 'desktop';
 
+  // Em alta: capa colorida grande, nas cores das principais do Dia a Dia,
+  // ícone grande direto na capa, sem caixinha atrás.
+  if (destaque) {
+    const capa = capaForArea(area.name);
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`group flex w-full flex-col justify-between rounded-3xl text-left transition-transform active:scale-[0.99] ${
+          desktop ? 'min-h-[172px] p-5' : 'min-h-[156px] p-4'
+        }`}
+        style={{
+          background: `linear-gradient(145deg, ${capa.cor} 0%, ${capa.corEscura} 100%)`,
+        }}
+      >
+        <span className="flex w-full items-start justify-between gap-2">
+          <Icon className="h-11 w-11 text-white" strokeWidth={1.4} />
+          <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-extrabold tracking-wide text-white">
+            {capa.sigla}
+          </span>
+        </span>
+        <span className="mt-6 block">
+          <span className="block text-[17px] font-bold leading-snug tracking-tight text-white line-clamp-2">
+            {area.name}
+          </span>
+          <span className="mt-1.5 flex items-center gap-1.5 text-[12px] font-medium text-white/85">
+            <span className="rounded-full bg-white/20 px-1.5 py-px text-[11px] font-bold leading-tight text-white">
+              {area.count}
+            </span>
+            {area.count === 1 ? 'livro no acervo' : 'livros no acervo'}
+          </span>
+        </span>
+      </button>
+    );
+  }
+
+  // Demais áreas: fundo cinza neutro, sem contorno vermelho e sem brilho,
+  // ícone grande colorido direto, sem fundo atrás dele.
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`group flex w-full items-center gap-3.5 rounded-2xl border text-left transition-colors active:scale-[0.99] ${
+      className={`group flex w-full items-center gap-3.5 rounded-2xl bg-zinc-800/70 text-left transition-colors hover:bg-zinc-800 active:scale-[0.99] ${
         desktop ? 'px-4 py-4' : 'px-4 py-3.5'
-      } ${
-        destaque
-          ? 'border-primary/25 bg-gradient-to-br from-primary/[0.10] via-zinc-900/80 to-zinc-900/60 hover:border-primary/45'
-          : 'border-white/[0.07] bg-zinc-900/60 hover:border-white/[0.16] hover:bg-zinc-900/90'
       }`}
     >
-      <span
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-        style={{ backgroundColor: `${s.color}14`, boxShadow: `inset 0 0 0 1px ${s.color}26` }}
-      >
-        <Icon className="h-[22px] w-[22px]" style={{ color: s.color }} strokeWidth={1.5} />
-      </span>
+      <Icon
+        className="h-8 w-8 shrink-0"
+        style={{ color: corIcone }}
+        strokeWidth={1.5}
+      />
 
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold leading-snug tracking-tight text-zinc-50 line-clamp-2 group-hover:text-primary transition-colors">
+        <span className="block text-[15px] font-semibold leading-snug tracking-tight text-zinc-50 line-clamp-2">
           {area.name}
         </span>
         <span className="mt-1 flex items-center gap-1.5 text-[12px] font-medium text-zinc-400">
-          <span
-            className={`rounded-full px-1.5 py-px text-[11px] font-bold leading-tight ${
-              destaque ? 'bg-primary/20 text-red-200' : 'bg-white/[0.06] text-zinc-300'
-            }`}
-          >
+          <span className="rounded-full bg-white/[0.07] px-1.5 py-px text-[11px] font-bold leading-tight text-zinc-200">
             {area.count}
           </span>
           {area.count === 1 ? 'livro no acervo' : 'livros no acervo'}
         </span>
       </span>
 
-      <ChevronRight className="h-4 w-4 shrink-0 text-zinc-600 transition-all group-hover:translate-x-0.5 group-hover:text-zinc-300" strokeWidth={1.8} />
+      <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 transition-all group-hover:translate-x-0.5 group-hover:text-zinc-300" strokeWidth={1.8} />
     </button>
   );
 });

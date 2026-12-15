@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Mic, MicOff, Flame, LayoutGrid } from 'lucide-react';
+import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { directImg } from '@/lib/cdnImg';
 import { Suspense } from 'react';
@@ -13,7 +13,7 @@ if (typeof window !== 'undefined') {
   if (ric) ric(prefetchLivroDetail, { timeout: 2500 }); else setTimeout(prefetchLivroDetail, 1500);
 }
 import { BibliotecaCategoriaLivroCard } from './BibliotecaCategoriaLivroCard';
-import { BibliotecaCategoriaAreaCard, dividirAreas, type AreaItem } from './BibliotecaCategoriaAreaCard';
+import { BibliotecaCategoriaAreaCard, dividirAreas, type AreaItem, type ObjetivoSecao } from './BibliotecaCategoriaAreaCard';
 import type { ColecaoConfig, LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import type { LivroSnapshot } from '@/lib/bibliotecaTracking';
 
@@ -22,6 +22,9 @@ interface BibliotecaCategoriaDesktopViewProps {
   livros: LivroNormalizado[];
   livrosVisiveis: LivroNormalizado[];
   areas: AreaItem[];
+  objetivos?: ObjetivoSecao[];
+  tituloLivros?: string;
+  descricaoLivros?: string;
   mostrarAreas: boolean;
   isLoading: boolean;
   query: string;
@@ -40,6 +43,9 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
   livros,
   livrosVisiveis,
   areas,
+  objetivos = [],
+  tituloLivros,
+  descricaoLivros,
   mostrarAreas,
   isLoading,
   query,
@@ -130,13 +136,13 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
               <div className="flex items-center gap-2">
                 <span className="w-1 h-6 rounded-full bg-primary" />
                 <h2 className="text-2xl font-bold text-foreground">
-                  {mostrarAreas ? 'Áreas do Direito' : 'Todos os livros'}
+                  {mostrarAreas ? 'Áreas do Direito' : tituloLivros ?? 'Todos os livros'}
                 </h2>
               </div>
               <p className="text-sm text-muted-foreground mt-1 ml-3">
                 {mostrarAreas
                   ? 'Escolha uma área para ver as obras daquele campo.'
-                  : 'Clique em um livro para abrir, favoritar ou começar a leitura.'}
+                  : descricaoLivros ?? 'Clique em um livro para abrir, favoritar ou começar a leitura.'}
               </p>
             </div>
 
@@ -161,7 +167,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                   (a) => !query || norm(a.name).includes(norm(query)),
                 );
                 const abrir = (a: AreaItem) =>
-                  navigate(`/bibliotecas/${colecao.id}/${encodeURIComponent(a.name)}`);
+                  navigate(a.destino ?? `/bibliotecas/${a.colecaoId ?? colecao.id}/${encodeURIComponent(a.name)}`);
                 const grade = (lista: AreaItem[], destaque = false) => (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
                     {lista.map((a) => (
@@ -186,14 +192,42 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                     <span className="text-xs text-muted-foreground">{subtitulo}</span>
                   </div>
                 );
-                if (filtradas.length === 0) {
+                if (
+                  filtradas.length === 0 &&
+                  !objetivos.some((sec) =>
+                    sec.itens.some((a) => norm(a.name).includes(norm(query))),
+                  )
+                ) {
                   return (
                     <p className="py-10 text-center text-sm text-muted-foreground">
                       Nenhuma área encontrada para essa busca.
                     </p>
                   );
                 }
-                if (query) return grade(filtradas);
+                if (query) {
+                  const secoesBusca = objetivos
+                    .map((sec) => ({
+                      ...sec,
+                      itens: sec.itens.filter((a) => norm(a.name).includes(norm(query))),
+                    }))
+                    .filter((sec) => sec.itens.length > 0);
+                  return (
+                    <div>
+                      {secoesBusca.map((sec) => (
+                        <div key={sec.titulo}>
+                          {cabecalho(Target, sec.titulo, sec.subtitulo)}
+                          {grade(sec.itens)}
+                        </div>
+                      ))}
+                      {filtradas.length > 0 && (
+                        <>
+                          {cabecalho(LayoutGrid, 'Áreas', `${filtradas.length} encontradas`)}
+                          {grade(filtradas)}
+                        </>
+                      )}
+                    </div>
+                  );
+                }
                 const { emAlta, restantes } = dividirAreas(areas, 8);
                 return (
                   <div>
@@ -203,6 +237,20 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                         {grade(emAlta, true)}
                       </>
                     )}
+                    {objetivos.map((sec) => (
+                      <div key={sec.titulo}>
+                        {cabecalho(
+                          sec.titulo === 'Para OAB'
+                            ? GraduationCap
+                            : sec.titulo === 'Concursos'
+                              ? Target
+                              : Briefcase,
+                          sec.titulo,
+                          sec.subtitulo,
+                        )}
+                        {grade(sec.itens)}
+                      </div>
+                    ))}
                     {cabecalho(
                       LayoutGrid,
                       emAlta.length > 0 ? 'Todas as áreas' : 'Áreas',

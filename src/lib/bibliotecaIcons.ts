@@ -84,3 +84,46 @@ export function styleForArea(area: string) {
 export function styleForPerformance(id: string) {
   return PERFORMANCE_STYLE[id] ?? { icon: BookOpen, color: '#e7c3c3' };
 }
+
+// Capa das áreas em alta: mesmas cores fortes dos blocos do Dia a Dia
+// (CF/88, CPC, CC, CLT, CP, CPP, CTN, CDC), com sigla clara.
+// A ordem importa: processual civil e penal antes de civil e penal.
+const CAPA_AREA: Array<[string, string, string, string]> = [
+  ['processual civil', 'CPC', '#2563EB', '#1E3A8A'],
+  ['processual penal', 'CPP', '#E11D48', '#881337'],
+  ['constitucional', 'CF/88', '#10B981', '#065F46'],
+  ['consumidor', 'CDC', '#0284C7', '#0C4A6E'],
+  ['tributario', 'CTN', '#D97706', '#92400E'],
+  ['trabalh', 'CLT', '#0D9488', '#134E4A'],
+  ['administrativo', 'ADM', '#0369A1', '#082F49'],
+  ['previdenciario', 'PREV', '#7C3AED', '#4C1D95'],
+  ['empresarial', 'EMP', '#9333EA', '#581C87'],
+  ['penal', 'CP', '#DC2626', '#7F1D1D'],
+  ['civil', 'CC', '#3B82F6', '#1E40AF'],
+];
+
+const CAPA_RESERVA: Array<[string, string]> = [
+  ['#0F766E', '#134E4A'],
+  ['#B45309', '#78350F'],
+  ['#6D28D9', '#4C1D95'],
+  ['#BE185D', '#831843'],
+  ['#15803D', '#14532D'],
+  ['#1D4ED8', '#1E3A8A'],
+];
+
+export function capaForArea(area: string) {
+  const n = normalize(area);
+  for (const [key, sigla, cor, corEscura] of CAPA_AREA) {
+    if (n.includes(key)) return { sigla, cor, corEscura };
+  }
+  const iniciais = area
+    .split(/\s+/)
+    .filter((p) => p.length > 2)
+    .slice(0, 3)
+    .map((p) => p[0].toUpperCase())
+    .join('');
+  let soma = 0;
+  for (const ch of n) soma += ch.charCodeAt(0);
+  const [cor, corEscura] = CAPA_RESERVA[soma % CAPA_RESERVA.length];
+  return { sigla: iniciais || 'DIR', cor, corEscura };
+}

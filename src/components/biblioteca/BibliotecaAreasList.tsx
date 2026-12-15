@@ -30,7 +30,7 @@ const BibliotecaAreasList = ({ materias, onSelectArea }: BibliotecaAreasListProp
         </h2>
       </div>
 
-      <div className="rounded-2xl bg-[#161618] border border-white/10 divide-y divide-white/10 overflow-hidden">
+      <div className="rounded-2xl bg-zinc-800/70 divide-y divide-white/[0.06] overflow-hidden">
         {materias.map((m) => {
           const { icon: Icon, color } = styleForArea(m.name);
           return (
@@ -43,9 +43,7 @@ const BibliotecaAreasList = ({ materias, onSelectArea }: BibliotecaAreasListProp
               }}
               className="w-full px-4 py-3.5 flex items-center gap-3.5 text-left hover:bg-white/[0.04] active:bg-white/[0.07] transition-colors cursor-pointer touch-manipulation"
             >
-              <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
-                <Icon className="w-5 h-5" style={{ color }} strokeWidth={1.5} />
-              </div>
+              <Icon className="w-8 h-8 shrink-0" style={{ color }} strokeWidth={1.5} />
               <div className="min-w-0 flex-1">
                 <p className="font-card font-bold text-[14px] sm:text-[15px] text-white leading-tight truncate">
                   {m.name}

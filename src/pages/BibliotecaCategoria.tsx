@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import type { ObjetivoSecao } from '@/components/biblioteca/categoria/BibliotecaCategoriaAreaCard';
+import { CONCURSOS, findConcursoPorSlug } from '@/lib/bibliotecaConcursos';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { findColecao, type LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import { useIsAdmin } from '@/hooks/useVisibleColecoes';
@@ -74,17 +78,89 @@ const BibliotecaCategoria = () => {
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
   }, [livros, colecao]);
 
-  const areaAtiva = areaSlug ? decodeURIComponent(areaSlug) : null;
+  // Seções por objetivo na tela de Áreas: Para OAB vem das áreas reais da
+  // coleção OAB, com contagem real dela. Concursos e prática agrupam áreas
+  // reais do acervo pelo nome da disciplina, sem inventar classificação de livro.
+  const { data: oabAreas = [] } = useQuery({
+    queryKey: ['biblioteca-oab-areas'],
+    enabled: colecao?.id === 'areas' && !areaSlug,
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('biblioteca_oab' as any)
+        .select('area')
+        .limit(2000);
+      if (error) throw error;
+      const map = new Map<string, number>();
+      for (const row of (data ?? []) as Array<{ area: string | null }>) {
+        const a = row.area || 'Outros';
+        map.set(a, (map.get(a) ?? 0) + 1);
+      }
+      return Array.from(map.entries())
+        .map(([name, count]) => ({ name, count, colecaoId: 'oab' }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    },
+  });
+
+  const objetivos = useMemo<ObjetivoSecao[]>(() => {
+    if (colecao?.id !== 'areas') return [];
+    const porPalavra = (palavras: string[]) =>
+      areas
+        .filter((a) => palavras.some((w) => norm(a.name).includes(w)))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+        .slice(0, 8);
+    const secoes: ObjetivoSecao[] = [
+      {
+        titulo: 'Para OAB',
+        subtitulo: 'áreas com livros na coleção OAB',
+        itens: oabAreas.slice(0, 8),
+      },
+      {
+        titulo: 'Concursos',
+        subtitulo: 'livros das disciplinas de cada prova no acervo',
+        itens: CONCURSOS.map((c) => ({
+          name: c.nome,
+          count: areas
+            .filter((a) => c.areas.includes(a.name))
+            .reduce((total, a) => total + a.count, 0),
+          destino: `/bibliotecas/areas/concurso-${c.id}`,
+          simbolo: c.simbolo,
+          cor: c.cor,
+        })).filter((item) => item.count > 0),
+      },
+      {
+        titulo: 'Para a prática',
+        subtitulo: 'áreas do dia a dia da advocacia no acervo',
+        itens: porPalavra([
+          'empresarial', 'tributario', 'trabalh', 'consumidor', 'familia',
+          'imobiliario', 'digital', 'previdenciario', 'bancario',
+          'registral', 'notarial', 'ambiental',
+        ]),
+      },
+    ];
+    return secoes.filter((sec) => sec.itens.length > 0);
+  }, [colecao, areas, oabAreas]);
+
+  const concursoAtivo = findConcursoPorSlug(areaSlug ? decodeURIComponent(areaSlug) : null);
+  const areaAtiva = concursoAtivo
+    ? concursoAtivo.nome
+    : areaSlug
+      ? decodeURIComponent(areaSlug)
+      : null;
 
   const livrosVisiveis = useMemo(() => {
     let list = livros;
-    if (areaAtiva) list = list.filter((l) => (l.area || 'Outros') === areaAtiva);
+    if (concursoAtivo) {
+      list = list.filter((l) => concursoAtivo.areas.includes(l.area || 'Outros'));
+    } else if (areaAtiva) {
+      list = list.filter((l) => (l.area || 'Outros') === areaAtiva);
+    }
     const q = norm(query.trim());
     if (q) {
       list = list.filter((l) => norm(`${l.titulo} ${l.autor || ''} ${l.area || ''}`).includes(q));
     }
     return list;
-  }, [livros, areaAtiva, query]);
+  }, [livros, areaAtiva, concursoAtivo, query]);
 
   if (!colecao) {
     return (
@@ -103,6 +179,9 @@ const BibliotecaCategoria = () => {
         livros={livros}
         livrosVisiveis={livrosVisiveis}
         areas={areas}
+        objetivos={objetivos}
+        tituloLivros={concursoAtivo?.nome}
+        descricaoLivros={concursoAtivo ? `Livros de ${concursoAtivo.areas.join(', ')}.` : undefined}
         mostrarAreas={mostrarAreas}
         isLoading={isLoading}
         query={query}
@@ -125,6 +204,9 @@ const BibliotecaCategoria = () => {
       livros={livros}
       livrosVisiveis={livrosVisiveis}
       areas={areas}
+      objetivos={objetivos}
+      tituloLivros={concursoAtivo?.nome}
+      descricaoLivros={concursoAtivo ? `Livros de ${concursoAtivo.areas.join(', ')}.` : undefined}
       mostrarAreas={mostrarAreas}
       isLoading={isLoading}
       query={query}
