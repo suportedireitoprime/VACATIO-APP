@@ -20,10 +20,10 @@
   --active-mini-player-offset: 0px;
   /* Padrao unico de cabecalho de navegacao mobile e desktop.
      Altura do conteudo sem safe area, titulo, subtitulo e alvo de toque. */
-  --app-header-height: 3.5rem;
+  --app-header-height: 4rem;
   --app-header-title-size: 1.0625rem;
   --app-header-subtitle-size: 0.75rem;
-  --app-header-action-size: 2.75rem;
+  --app-header-action-size: 3rem;
 }
 
 /* No Android WebView com edge-to-edge, env(safe-area-inset-*) NÃO é propagado

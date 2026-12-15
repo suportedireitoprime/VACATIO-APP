@@ -48,13 +48,13 @@ export function PageHeader({
           type="button"
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleBack(); }}
           aria-label="Voltar"
-          className={`w-11 h-11 rounded-full ${buttonBg} flex items-center justify-center shrink-0 active:scale-95 transition-transform touch-manipulation select-none`}
+          className={`h-[var(--app-header-action-size)] w-[var(--app-header-action-size)] rounded-full ${buttonBg} flex items-center justify-center shrink-0 active:scale-95 transition-transform touch-manipulation select-none`}
         >
           <ArrowLeft className={`w-[22px] h-[22px] ${textColor}`} />
         </button>
 
       ) : (
-        <div className="w-11 shrink-0" />
+        <div className="w-[var(--app-header-action-size)] shrink-0" />
       )}
 
       {leading && <div className="shrink-0">{leading}</div>}
@@ -74,9 +74,9 @@ export function PageHeader({
 
 
       {rightAction ? (
-        <div className="shrink-0 flex items-center justify-center min-w-11 min-h-11 [&>button]:min-w-11 [&>button]:min-h-11">{rightAction}</div>
+        <div className="flex min-h-[var(--app-header-action-size)] min-w-[var(--app-header-action-size)] shrink-0 items-center justify-center [&>button]:min-h-[var(--app-header-action-size)] [&>button]:min-w-[var(--app-header-action-size)]">{rightAction}</div>
       ) : (
-        <div className="w-11 shrink-0" />
+        <div className="w-[var(--app-header-action-size)] shrink-0" />
       )}
     </header>
   );
