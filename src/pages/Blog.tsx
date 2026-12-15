@@ -310,7 +310,11 @@ const Blog = () => {
     } else if (activeTab === 'em-alta') {
       list = trendingPosts;
     } else {
-      list = safePosts.filter((p) => p.tema === activeTab);
+      // Dentro da categoria, ordem cronológica, do primeiro ao mais recente
+      list = safePosts
+        .filter((p) => p.tema === activeTab)
+        .slice()
+        .sort((a, b) => new Date(a.data_publicacao).getTime() - new Date(b.data_publicacao).getTime());
     }
 
     if (searchQuery.trim()) {
@@ -411,7 +415,7 @@ const Blog = () => {
                   <h3 className="font-card text-sm font-bold text-foreground">Como funciona o Blog Jurídico</h3>
                 </div>
                 <p className="font-card text-xs leading-relaxed text-muted-foreground">
-                  Artigos profundos, didáticos e sem juridiquês, divididos em <strong className="text-foreground">10 trilhas fundamentais</strong>.
+                  Artigos profundos, didáticos e sem juridiquês, divididos em <strong className="text-foreground">11 trilhas fundamentais</strong>.
                   Cada trilha reúne dezenas de artigos com tabelas comparativas, exemplos práticos e análises dos bastidores do poder.
                 </p>
               </div>
@@ -483,6 +487,13 @@ const Blog = () => {
                         </span>
                       </div>
 
+                      {/* Selo Blog */}
+                      <div className="absolute top-2.5 right-2.5 z-10">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-card font-bold tracking-wide uppercase shadow-md backdrop-blur-md bg-primary text-white">
+                          Blog
+                        </span>
+                      </div>
+
                       {/* Tag Lido / Não lido */}
                       <div className="absolute bottom-2.5 left-2.5 z-10">
                         {isRead ? (
@@ -517,6 +528,49 @@ const Blog = () => {
                       </span>
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* CAPAS DAS CATEGORIAS, estilo biblioteca */}
+          <section className="space-y-3.5">
+            <div className="flex items-center gap-2 px-1">
+              <span className="w-1.5 h-5 rounded-full bg-primary shrink-0" />
+              <h2 className="font-card text-base sm:text-lg font-bold text-foreground leading-tight tracking-tight">
+                Categorias
+              </h2>
+            </div>
+            <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 snap-x">
+              {BLOG_CATEGORIAS.map((cat) => {
+                const cover = firstImageByCategory.get(cat.id) || '';
+                const count = countsByCategory.get(cat.id) || 0;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => handleTabChange(cat.id)}
+                    className={`snap-start shrink-0 w-[132px] sm:w-[148px] aspect-[3/4] rounded-2xl overflow-hidden relative text-left border transition-all active:scale-95 cursor-pointer group ${activeTab === cat.id ? 'border-primary ring-2 ring-primary/40' : 'border-border/50 hover:border-primary/40'}`}
+                  >
+                    {cover ? (
+                      <BlogCoverImage
+                        postId={cat.id}
+                        remoteUrl={blogThumb(cover)}
+                        alt={cat.titulo}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className={`absolute inset-0 bg-gradient-to-br ${cat.colorGradient}`} />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-3">
+                      <p className="font-card text-[13px] font-bold text-white leading-snug">{cat.titulo}</p>
+                      <p className="text-[11px] font-card text-white/75 mt-0.5">
+                        {count} {count === 1 ? 'artigo' : 'artigos'}
+                      </p>
+                    </div>
+                  </button>
                 );
               })}
             </div>
