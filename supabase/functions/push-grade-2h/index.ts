@@ -1,0 +1,64 @@
+// Grade push 2h 7h-21h BRT. Autossuficiente, sem _shared/esm.sh.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import PILULAS from "./pilulas.json" with { type: "json" };
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type"};
+const SLOTS:Record<number,{slot:string;type:string;title:string;url:string}> = {
+ 7:{slot:"07h",type:"lei_nova",title:"Leis novas de hoje",url:"/boletins"},
+ 9:{slot:"09h",type:"blog",title:"Artigo para você",url:"/blog"},
+ 11:{slot:"11h",type:"pilula",title:"Pílula para escutar",url:"/pilulas"},
+ 13:{slot:"13h",type:"boletim_noticias",title:"Boletim de notícias",url:"/boletins-noticias"},
+ 15:{slot:"15h",type:"livro",title:"Livro para ler",url:"/biblioteca"},
+ 17:{slot:"17h",type:"pilula",title:"Outra pílula para escutar",url:"/pilulas"},
+ 19:{slot:"19h",type:"blog",title:"Blog da noite",url:"/blog"},
+ 21:{slot:"21h",type:"boletim_noticias",title:"Fechamento do dia",url:"/boletins-noticias"},
+};
+type Item={id:string;title:string;url:string;image?:string};
+Deno.serve(async(req)=>{
+ if(req.method==="OPTIONS") return new Response(null,{headers:cors});
+ const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+ const log=async(x:any)=>{try{await db.from("push_delivery_log").insert(x)}catch{}};
+ try{
+  const body=await req.json().catch(()=>({}));
+  const hourBrt=Number(body.hour ?? new Intl.DateTimeFormat("en-US",{hour:"numeric",hour12:false,timeZone:"America/Sao_Paulo"}).format(new Date()));
+  const cfg=SLOTS[hourBrt]||SLOTS[11];
+  // pool
+  let pool:Item[]=[];
+  if(cfg.type==="pilula") pool=PILULAS as Item[];
+  else if(cfg.type==="blog"){
+    const {data}=await db.from("blog_edicao_posts").select("id,titulo,imagem_url").order("data_publicacao",{ascending:false}).limit(300);
+    pool=(data||[]).map((p:any)=>({id:String(p.id),title:p.titulo,url:"/blog",image:p.imagem_url||undefined}));
+  } else if(cfg.type==="lei_nova"){
+    const {data}=await db.from("resenha_diaria").select("id,tipo_ato,numero_ato,ementa").order("created_at",{ascending:false}).limit(100);
+    pool=(data||[]).map((p:any)=>({id:String(p.id),title:`${p.tipo_ato||"Norma"} ${p.numero_ato||""}`.trim(),url:"/boletins"}));
+  } else if(cfg.type==="livro"){
+    const {data}=await db.from("biblioteca_classicos").select("id,titulo,capa_url").limit(200);
+    pool=(data||[]).map((p:any)=>({id:String(p.id),title:p.titulo||"Livro da Biblioteca",url:"/biblioteca",image:p.capa_url||undefined}));
+  }
+  if(!pool.length) pool=[{id:`${cfg.type}-${new Date().toISOString().slice(0,10)}`,title:cfg.title,url:cfg.url}];
+  const {data:tokens}=await db.from("device_tokens").select("user_id").is("invalidated_at",null).limit(50000);
+  const users=[...new Set((tokens||[]).map((t:any)=>t.user_id).filter(Boolean))];
+  let sent=0,skipped=0,errors=0;
+  for(const uid of users){
+    const {data:hist}=await db.from("push_content_history").select("content_id").eq("user_id",uid).eq("content_type",cfg.type);
+    const seen=new Set((hist||[]).map((h:any)=>h.content_id));
+    const item=pool.find(p=>!seen.has(p.id));
+    if(!item){skipped++;await log({user_id:uid,content_type:cfg.type,slot:cfg.slot,status:"skipped",error_code:"catalogo_esgotado"});continue;}
+    const {data:camp}=await db.from("push_campaigns").insert({title:cfg.title,body:item.title,url:item.url,image_url:item.image||null,tipo:cfg.type,automation_key:`grade-2h-${cfg.slot}`,status:"sending",audience:{user_ids:[uid]}}).select("id").single();
+    const campaign_id=camp?.id||null;
+    const {error:histErr}=await db.from("push_content_history").insert({user_id:uid,content_type:cfg.type,content_id:item.id,content_title:item.title,slot:cfg.slot,campaign_id,status:"sent"});
+    if(histErr){skipped++;continue;}
+    const res=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-push`,{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`},
+      body:JSON.stringify({campaign_id,title:cfg.title,body:item.title,url:item.url,image:item.image,audience:{user_ids:[uid]},data:{content_type:cfg.type,content_id:item.id,slot:cfg.slot}})});
+    const out=await res.json().catch(()=>({}));
+    if(!res.ok||out.failed>0){errors++;
+      await db.from("push_content_history").update({status:"error",error_code:String(res.status),error_message:JSON.stringify(out).slice(0,500)}).eq("user_id",uid).eq("content_type",cfg.type).eq("content_id",item.id);
+      await log({user_id:uid,content_type:cfg.type,content_id:item.id,slot:cfg.slot,campaign_id,status:"error",error_code:String(res.status),error_message:JSON.stringify(out).slice(0,500)});
+    } else {sent++;await log({user_id:uid,content_type:cfg.type,content_id:item.id,slot:cfg.slot,campaign_id,status:"sent"});}
+  }
+  return new Response(JSON.stringify({ok:true,slot:cfg.slot,type:cfg.type,users:users.length,sent,skipped,errors}),{headers:{...cors,"Content-Type":"application/json"}});
+ }catch(e){
+  await log({status:"error",error_code:"grade_exception",error_message:String((e as Error).message).slice(0,500)});
+  return new Response(JSON.stringify({error:String((e as Error).message)}),{status:500,headers:{...cors,"Content-Type":"application/json"}});
+ }
+});

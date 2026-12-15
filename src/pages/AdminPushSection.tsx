@@ -19,6 +19,7 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import PushAutomacoesTab from "@/components/admin/PushAutomacoesTab";
 import PushDiagnosticoTab from "@/components/admin/PushDiagnosticoTab";
 import PushCronogramaTab from "@/components/admin/PushCronogramaTab";
+import PushMetricas14dTab from "@/components/admin/PushMetricas14dTab";
 
 type Section = "enviar" | "programadas" | "dashboard" | "diagnostico" | "historico";
 
@@ -677,7 +678,7 @@ export default function AdminPushSection() {
           </div>
         )}
 
-        {section === "dashboard" && (
+        {section === "dashboard" && (<div className="space-y-4"><PushMetricas14dTab />
           <DashboardSection
             campaigns={campaigns}
             loading={loading}
@@ -686,7 +687,7 @@ export default function AdminPushSection() {
             onRefresh={loadCampaigns}
             onOpenDetail={setDetailCampaign}
             onOpenOpensToday={() => setOpensTodayOpen(true)}
-          />
+          /></div>
         )}
 
         {section === "historico" && (
