@@ -74,14 +74,23 @@ test('Aulas abre vitrines, favoritos, áreas e player do art. 3º do Código Civ
   await frame.locator('#board').click({ position: { x: 30, y: 30 } });
   await expect(frame.locator('#chaptersSheet')).not.toHaveClass(/open/);
 
-  // Arrastar a lousa mostra Voltar pra aula; clicar realinha e some.
+  // Pausada, arrastar a lousa move video e imagem junto, sem dar play,
+  // mostra Voltar pra aula; clicar realinha e some.
+  await frame.locator('#playBtn').click();
   const board = frame.locator('#board');
   const caixa = await board.boundingBox();
+  const midia = frame.locator('.blk-covervid');
+  const midiaAntes = await midia.boundingBox();
   if (caixa) {
     await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
     await page.mouse.down();
     await page.mouse.move(caixa.x + caixa.width / 2 - 120, caixa.y + caixa.height / 2 - 60, { steps: 8 });
     await page.mouse.up();
+  }
+  const midiaDepois = await midia.boundingBox();
+  if (midiaAntes && midiaDepois) {
+    expect(Math.abs(midiaDepois.x - (midiaAntes.x - 120))).toBeLessThan(3);
+    expect(Math.abs(midiaDepois.y - (midiaAntes.y - 60))).toBeLessThan(3);
   }
   await expect(frame.locator('#voltarAula')).toHaveClass(/show/);
   await frame.locator('#voltarAula').click();

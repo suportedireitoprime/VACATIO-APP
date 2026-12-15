@@ -2047,14 +2047,14 @@ function paint(t,now){
   gridLayer.style.transform="translate3d("+(-(qx%42))+"px,"+(-(qy%42))+"px,0)";
   /* corta o que esta longe da tela: menos pintura por quadro.
      Bloco ativo, ultimo comecado e video nunca sao cortados. */
-  var visibleStarted=0;
+  var visibleStarted=0,viewX=cam.x+panX,viewY=cam.y+panY;
   for(var ci=0;ci<blocks.length;ci++){
     var cb=blocks[ci],g=cb.geom;
-    var inView=g.x+g.w>cam.x-520&&g.x<cam.x+boardW+520&&g.y+g.h>cam.y-520&&g.y<cam.y+boardH+520;
+    var inView=g.x+g.w>viewX-520&&g.x<viewX+boardW+520&&g.y+g.h>viewY-520&&g.y<viewY+boardH+520;
     var keep=cb===activeBlock||cb===lastStarted||cb===liveVideo;
     var vis=(cb._pNow>0||cb._forceLive)&&(inView||keep)?"visible":"hidden";
     if(cb._vis!==vis){cb._vis=vis;cb.el.style.visibility=vis;}
-    if(cb._pNow>0&&g.x+g.w>cam.x&&g.x<cam.x+boardW&&g.y+g.h>cam.y&&g.y<cam.y+boardH)visibleStarted++;
+    if(cb._pNow>0&&g.x+g.w>viewX&&g.x<viewX+boardW&&g.y+g.h>viewY&&g.y<viewY+boardH)visibleStarted++;
   }
   updateTools(tipInfo,now);
   var dur=cur.dur,sec=Math.floor(t);
@@ -2271,7 +2271,10 @@ $("backBtn").addEventListener("click",backToChooser);
 playBtn.addEventListener("click",function(){
   if(audio.paused)playMain();else audio.pause();
 });
-tapPlay.addEventListener("click",playMain);
+tapPlay.addEventListener("click",function(){
+  if(Date.now()-arrastoSuprimirClique<350)return;
+  playMain();
+});
 $("back10").addEventListener("click",function(){seek(audio.currentTime-10,!audio.paused);});
 $("fwd10").addEventListener("click",function(){seek(audio.currentTime+10,!audio.paused);});
 $("speedBtn").addEventListener("click",function(){
@@ -2320,7 +2323,10 @@ board.addEventListener("click",function(e){
 (function(){
   var arrastando=false,ultimoX=0,ultimoY=0,moveu=0;
   board.addEventListener("pointerdown",function(e){
-    if(e.target===tapPlay||tapPlay.contains(e.target))return;
+    /* com a aula pausada a camada de tocar cobre a lousa inteira:
+       arrastar comecando nela, inclusive sobre video e imagem, move
+       a lousa e a midia junto. Clique simples continua tocando,
+       porque o clique apos arrastar e suprimido. */
     if(e.target===$("voltarAula"))return;
     arrastando=true;moveu=0;ultimoX=e.clientX;ultimoY=e.clientY;
     board.setPointerCapture(e.pointerId);
