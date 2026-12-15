@@ -473,6 +473,16 @@ export function getLeiCoverSrcSet(id?: string | null, tipo?: string | null): str
   return `${small} 800w, ${cover} 1600w`;
 }
 
+/** srcSet da imagem do painel desktop, so quando ela e a capa propria da lei. */
+export function getLeiDesktopImageSrcSet(id?: string | null, tipo?: string | null): string | undefined {
+  const img = getLeiDesktopImage(id, tipo);
+  const key = COVER_KEY_BY_URL[img];
+  if (!key) return undefined;
+  const small = getCoverAsset800(key);
+  if (!small) return undefined;
+  return `${small} 800w, ${img} 1600w`;
+}
+
 export function getLeiCover(id?: string | null, tipo?: string | null): string {
   if (!id && !tipo) return COVERS.default;
   const key = (id || tipo || '').toLowerCase().trim();

@@ -1,4 +1,4 @@
-import { memo, useMemo, type CSSProperties } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { BookOpen, Feather, Gavel, Landmark, Scale, ScrollText, Shield, type LucideIcon } from 'lucide-react';
 
 export interface HomeAmbientGlowProps {
@@ -178,6 +178,22 @@ const HomeAmbientGlow = ({
     };
   }, [accentColor, compact]);
 
+  // Fora da tela, pausa: feixes, icones e brasas animando atras da lista
+  // de artigos competiam com a rolagem e com a entrada do painel.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '80px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const animating = active && inView;
+
   const isCrimson = variant === 'crimson';
   const icons = compact
     ? []
@@ -196,6 +212,7 @@ const HomeAmbientGlow = ({
 
   return (
     <div
+      ref={rootRef}
       aria-hidden="true"
       className={`gpu-contain absolute inset-0 pointer-events-none overflow-hidden ${className}`}
     >
@@ -229,7 +246,7 @@ const HomeAmbientGlow = ({
                 boxShadow: customPalette.lineShadow,
               }
             : {}),
-          ...(active
+          ...(animating
             ? {
                 animation: `vacatio-horizon-pulse ${isCrimson || customPalette ? '3.8s' : '4.2s'} ease-in-out infinite`,
               }
@@ -249,7 +266,7 @@ const HomeAmbientGlow = ({
       />
 
       {/* Feixes de luz diagonais (radial-gradient suave, sem Gaussian blur-xl) */}
-      {active && !compact && (
+      {animating && !compact && (
         <>
           <div
             style={
@@ -283,7 +300,7 @@ const HomeAmbientGlow = ({
       )}
 
       {/* Ícones jurídicos com traços finos (CSS GPU, sem filter: drop-shadow) */}
-      {active &&
+      {animating &&
         icons.map(({ Icon, left, drift, delay, dur, size, color }, idx) => (
           <div
             key={`ambient-icon-${idx}`}
@@ -301,7 +318,7 @@ const HomeAmbientGlow = ({
             <Icon style={{ width: size, height: size }} strokeWidth={1.2} />
           </div>
         ))}
-      {active &&
+      {animating &&
         isCrimson &&
         !customPalette &&
         CRIMSON_DESKTOP_EXTRA_ICONS.map(({ Icon, left, drift, delay, dur, size, color }, idx) => (
@@ -323,7 +340,7 @@ const HomeAmbientGlow = ({
         ))}
 
       {/* Partículas / brasas luminosas subindo (CSS GPU) */}
-      {active &&
+      {animating &&
         embers.map((p, idx) => (
           <span
             key={`ambient-ember-${idx}`}
