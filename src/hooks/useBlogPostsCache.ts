@@ -22,6 +22,7 @@ type RawPost = {
   resumo: string;
   conteudo_md?: string;
   imagem_url: string;
+  imagem_thumb_url?: string | null;
   categoria?: string;
   tema?: string;
   autor: string;
@@ -52,7 +53,7 @@ function map(rows: RawPost[]): BlogPost[] {
       titulo: p.titulo,
       resumo: p.resumo,
       conteudo_md: p.conteudo_md ?? '',
-      imagem_url: p.imagem_url,
+      imagem_url: p.imagem_thumb_url || p.imagem_url,
       tema: rawCategory as BlogTema,
       autor: p.autor || 'Redação Vadimeco',
       tempo_leitura_min: p.tempo_leitura_min || 7,
@@ -115,6 +116,10 @@ export function useBlogPostsCache() {
     let cancelled = false;
     (async () => {
       let rows: RawPost[] | null = null;
+      // Texto e capa pequena já dentro da build pintam antes da rede.
+      bundle.blogPosts<RawPost>().then((bundled) => {
+        if (!cancelled && bundled.length > 0) setPosts((prev) => mergeBundled([...map(bundled), ...prev.filter((x) => !bundled.some((b) => b.id === x.id))] as BlogPost[]));
+      }).catch(() => {});
       try {
         const { data } = await supabase
           .from('blog_edicao_posts')

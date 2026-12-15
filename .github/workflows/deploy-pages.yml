@@ -35,6 +35,12 @@ jobs:
       - name: Instalar pacotes
         run: npm install --legacy-peer-deps
 
+      - name: Conteúdo dentro da build (Biblioteca e Blog)
+        run: node scripts/export-offline-bundle.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://api.vacatio.com.br' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
       - name: Build do Projeto (Vite)
         run: npm run build
         env:

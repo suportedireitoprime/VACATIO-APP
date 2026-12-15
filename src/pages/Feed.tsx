@@ -183,7 +183,7 @@ const Feed = () => {
       <header className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(230px+var(--sai-top,0px))] sm:min-h-[calc(245px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px] bg-[#0B192C]">
         <div className="absolute inset-0 pointer-events-none z-0">
           <img
-            src={`${import.meta.env.BASE_URL}images/feed-hero-noticias.jpg`}
+            src={`${import.meta.env.BASE_URL}images/feed-hero-noticias.webp`}
             alt=""
             aria-hidden="true"
             width={1440}

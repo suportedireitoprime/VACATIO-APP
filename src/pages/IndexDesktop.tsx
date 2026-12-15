@@ -205,7 +205,7 @@ const IndexDesktop = () => {
         {/* Arte Themis à direita com máscara suave à esquerda para leitura cristalina */}
         <div className="absolute inset-0 pointer-events-none z-0">
           <img
-            src={`${import.meta.env.BASE_URL}images/hero-pillars-desktop.jpg`}
+            src={`${import.meta.env.BASE_URL}images/hero-pillars-desktop.webp`}
             alt=""
             aria-hidden="true"
             width={1440}

@@ -25,6 +25,7 @@ const FeedPosts = () => {
     titulo: string;
     subtitulo?: string;
     capa_url: string;
+    capa_thumb_url?: string;
   }>;
 
   useEffect(() => {
@@ -122,7 +123,7 @@ const FeedPosts = () => {
             >
               <div className="relative w-16 h-20 rounded-xl overflow-hidden bg-[#18181B] shrink-0 border border-white/10">
                 <img
-                  src={post.capa_url}
+                  src={post.capa_thumb_url ?? post.capa_url}
                   alt={post.titulo}
                   loading="lazy"
                   decoding="async"

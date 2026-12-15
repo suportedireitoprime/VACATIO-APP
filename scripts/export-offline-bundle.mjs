@@ -35,7 +35,7 @@ if (!URL || !KEY) {
 }
 
 const supabase = createClient(URL, KEY, { auth: { persistSession: false } });
-const OUT = path.resolve('public/offline-bundle');
+const OUT = path.resolve(process.env.OFFLINE_BUNDLE_OUT || 'public/offline-bundle');
 await mkdir(OUT, { recursive: true });
 
 async function fetchAll(table, select, orderCol = null) {
@@ -77,7 +77,7 @@ const TARGETS = [
       const { data } = await supabase
         .from('blog_edicao_posts')
         .select(
-          'id, titulo, resumo, conteudo_md, imagem_url, categoria, autor, tempo_leitura_min, data_publicacao, created_at',
+          'id, titulo, resumo, conteudo_md, imagem_url, imagem_thumb_url, categoria, autor, tempo_leitura_min, data_publicacao, created_at, audio_url, audio_duration_seconds, audio_voice',
         )
         .eq('publicado', true)
         .order('data_publicacao', { ascending: false })
@@ -90,7 +90,7 @@ const TARGETS = [
     fn: async () => {
       const { data } = await supabase
         .from('noticias_juridicas')
-        .select('*')
+        .select('id, titulo, resumo, conteudo, imagem_url, categoria, fonte, url, data_publicacao, created_at')
         .order('data_publicacao', { ascending: false })
         .limit(200);
       return data ?? [];
@@ -107,16 +107,13 @@ const TARGETS = [
       return data ?? [];
     },
   },
-  { name: 'biblioteca-classicos', fn: () => fetchAll('biblioteca_classicos', '*') },
-  { name: 'biblioteca-oab', fn: () => fetchAll('biblioteca_oab', '*') },
-  { name: 'biblioteca-estudos', fn: () => fetchAll('biblioteca_estudos', '*') },
-  { name: 'biblioteca-portugues', fn: () => fetchAll('biblioteca_portugues', '*') },
-  { name: 'biblioteca-lideranca', fn: () => fetchAll('biblioteca_lideranca', '*') },
-  { name: 'biblioteca-fora-da-toga', fn: () => fetchAll('biblioteca_fora_da_toga', '*') },
-  {
-    name: 'biblioteca-pesquisa-cientifica',
-    fn: () => fetchAll('biblioteca_pesquisa_cientifica', '*'),
-  },
+  // Catálogo leve da Biblioteca dentro da build: mesmos campos da lista,
+  // sem PDF, sem texto longo. Supabase atualiza por trás ao abrir.
+  { name: 'biblioteca-areas', fn: () => fetchAll('biblioteca_estudos', 'id, tema, area, capa_livro, link, download, ordem, capa_horizontal, ano_lancamento, editora', 'ordem') },
+  { name: 'biblioteca-classicos', fn: () => fetchAll('biblioteca_classicos', 'id, livro, autor, imagem, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora', 'livro') },
+  { name: 'biblioteca-lideranca', fn: () => fetchAll('biblioteca_lideranca', 'id, livro, autor, imagem, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora', 'livro') },
+  { name: 'biblioteca-oab', fn: () => fetchAll('biblioteca_oab', 'id, area, ordem, tema, capa_livro, link, download, capa_horizontal, ano_lancamento, editora', 'ordem') },
+  { name: 'biblioteca-oratoria', fn: () => fetchAll('biblioteca_oratoria', 'id, area, livro, autor, capa_livro, link, download, capa_horizontal, ano_lancamento, editora', 'id') },
 ];
 
 const manifest = { generated_at: new Date().toISOString(), files: {} };
@@ -125,7 +122,7 @@ for (const t of TARGETS) {
   try {
     const rows = await t.fn();
     await dump(t.name, rows);
-    manifest.files[t.name] = { count: rows.length, path: `/offline-bundle/${t.name}.json` };
+    manifest.files[t.name] = { count: rows.length, path: `offline-bundle/${t.name}.json` };
   } catch (e) {
     console.warn(`[offline-bundle] falha ${t.name}: ${e.message}`);
     manifest.files[t.name] = { count: 0, error: e.message };

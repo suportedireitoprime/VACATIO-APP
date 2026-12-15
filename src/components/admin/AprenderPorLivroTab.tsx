@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, BookOpen, Sparkles, CheckCircle2, ListTree, Play, Zap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
+import { directImg } from '@/lib/cdnImg';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { toast } from 'sonner';
 
@@ -368,7 +369,7 @@ export default function AprenderPorLivroTab({ area }: { area: string }) {
                     <div className="relative shrink-0">
                       {l.capa_livro ? (
                         <img
-                          src={l.capa_livro}
+                          src={directImg(l.capa_livro, 160)}
                           alt=""
                           loading="lazy"
                           className={`h-[72px] w-[52px] sm:h-20 sm:w-14 rounded-md object-cover bg-muted ${

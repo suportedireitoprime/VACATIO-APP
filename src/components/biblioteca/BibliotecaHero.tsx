@@ -33,7 +33,7 @@ const BibliotecaHero = ({ children }: Props) => {
       <AnimatePresence>
         <motion.img
           key="biblioteca-cover-mobile"
-          src={`${import.meta.env.BASE_URL}images/biblioteca-hero-philosopher.jpg`}
+          src={`${import.meta.env.BASE_URL}images/biblioteca-hero-philosopher.webp`}
           alt="Biblioteca Jurídica"
           initial={{ opacity: 0, scale: 1.03 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -44,7 +44,7 @@ const BibliotecaHero = ({ children }: Props) => {
       </AnimatePresence>
       {/* Imagem Panorâmica Desktop (Grécia + Livros) */}
       <img
-        src={`${import.meta.env.BASE_URL}images/biblioteca-greece-desktop.jpg`}
+        src={`${import.meta.env.BASE_URL}images/biblioteca-greece-desktop.webp`}
         alt="Biblioteca Jurídica"
         className="hidden lg:block absolute inset-0 w-full h-full object-cover object-top z-0 pointer-events-none select-none"
       />

@@ -1,4 +1,4 @@
-/* Fontes movidas para index.html (preconnect + preload async) para não bloquear render. */
+/* Fontes locais woff2 (latin) em public/fonts/fonts.css, ligadas no index.html. */
 
 @tailwind base;
 @tailwind components;
