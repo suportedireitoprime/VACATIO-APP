@@ -46,7 +46,7 @@ jobs:
         env:
           VITE_BASE_URL: /VACATIO-APP/
           # Adicione as variáveis de ambiente necessárias para o build do PWA aqui, caso necessário
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://api.vacatio.com.br' }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       # Para evitar erro 404 ao atualizar páginas em React Router (SPA) no GitHub Pages
