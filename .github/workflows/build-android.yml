@@ -1579,9 +1579,9 @@ jobs:
               return None
 
           release_block = '''release {
-                  // Diagnostico: 285 e 287 nao abriram no aparelho.
-                  // Minificacao totalmente desligada para isolar a causa.
-                  minifyEnabled false
+                  // R8 ligado para gerar mapping e embutir desofuscacao
+                  // e simbolos nativos no AAB (pedido do Play Console).
+                  minifyEnabled true
                   shrinkResources false
                   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
                   signingConfig signingConfigs.release
@@ -3076,12 +3076,29 @@ jobs:
           path: android-download-safe/*.txt
           if-no-files-found: error
 
+      - name: Conferir mapping e simbolos nativos dentro do AAB
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, zipfile
+          with zipfile.ZipFile(os.environ['AAB_PATH']) as z:
+              nomes = z.namelist()
+          mapping = [n for n in nomes if 'BUNDLE-METADATA' in n and 'obfuscation' in n]
+          simbolos = [n for n in nomes if 'BUNDLE-METADATA' in n and 'debugsymbols' in n]
+          print('mapping no AAB:', mapping)
+          print('simbolos nativos no AAB:', simbolos)
+          assert mapping, 'AAB sem arquivo de desofuscacao R8 embutido'
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(f"\nMapping R8 embutido no AAB: {mapping}\n")
+              f.write(f"Simbolos nativos embutidos no AAB: {simbolos or 'nenhum, libs de fornecedor ja stripadas'}\n")
+          PY
+
       - name: Upload mapping.txt (R8 deobfuscation)
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ARTIFACT_BASENAME }}-mapping
           path: android/app/build/outputs/mapping/release/mapping.txt
-          if-no-files-found: warn
+          if-no-files-found: error
 
 
       - name: Locate native debug symbols

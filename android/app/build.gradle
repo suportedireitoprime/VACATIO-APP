@@ -24,11 +24,17 @@ android {
     }
     buildTypes {
         release {
-            // Diagnostico: 285 e 287 nao abriram no aparelho. Minificacao
-            // totalmente desligada para isolar R8 de plugin e Capacitor 9.
-            minifyEnabled false
+            // R8 ligado: gera mapping.txt e o AGP embute o arquivo de
+            // desofuscacao no AAB (BUNDLE-METADATA obfuscation), que e o
+            // que o Play Console pede. shrinkResources segue false.
+            minifyEnabled true
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            ndk {
+                // Simbolos nativos embutidos no AAB (BUNDLE-METADATA
+                // debugsymbols) para o Play desofuscar crashes nativos.
+                debugSymbolLevel 'FULL'
+            }
         }
     }
     bundle {
