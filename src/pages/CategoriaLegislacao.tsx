@@ -415,6 +415,7 @@ const CategoriaLegislacao = () => {
     setTimeout(() => handleSearch(text), 0);
   });
   const [expandedTitulo, setExpandedTitulo] = useState<string | null>(null);
+  const [capituloFilter, setCapituloFilter] = useState('');
   // Playlist state
   const [playlistNarracoes, setPlaylistNarracoes] = useState<Record<string, string>>({});
   const [loadingPlaylist, setLoadingPlaylist] = useState(false);
@@ -1332,6 +1333,11 @@ const CategoriaLegislacao = () => {
     return capituloGroups.reduce((sum, g) => sum + g.capitulos.length, 0);
   }, [capituloGroups]);
 
+  // Trocar de lei limpa o filtro da lateral de capítulos.
+  useEffect(() => {
+    setCapituloFilter('');
+  }, [selectedLeiId]);
+
   useEffect(() => {
     if (!isDesktop || capituloGroups.length === 0) return;
 
@@ -1932,28 +1938,99 @@ const CategoriaLegislacao = () => {
     const leiAccent = getLeiColor(selectedLeiId, tipo);
 
     // Desktop: chapters sidebar + articles
+    // Filtro rápido da lateral: casa sem acento com título, capítulo e faixa
+    // de artigos. O capítulo ativo continua visível mesmo fora do filtro,
+    // para a pessoa nunca perder onde está na lei.
+    const normalizeCapFilter = (value: string) =>
+      value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const capituloFilterTerms = normalizeCapFilter(capituloFilter).split(/\s+/).filter(Boolean);
+    let capitulosFiltradosCount = 0;
+    const filteredCapituloGroups = capituloGroups
+      .map((tGroup) => ({
+        ...tGroup,
+        capitulos: tGroup.capitulos.filter((capGroup) => {
+          if (capituloFilterTerms.length === 0) return true;
+          const f = formatCapituloDisplay(capGroup.capitulo, tGroup.titulo);
+          const haystack = normalizeCapFilter(
+            `${tGroup.titulo} ${capGroup.capitulo} ${f.tag} ${f.title} ${faixaArtigosLabel(capGroup.artigos)}`,
+          );
+          const matches = capituloFilterTerms.every((term) => haystack.includes(term));
+          if (matches) capitulosFiltradosCount += 1;
+          return matches || expandedTitulo === `${tGroup.titulo}__${capGroup.capitulo}`;
+        }),
+      }))
+      .filter((tGroup) => tGroup.capitulos.length > 0);
+
     const chaptersPanel = (
       <div className="flex h-full min-h-0 flex-col">
-        <p className="shrink-0 px-4 pb-2 pt-3 text-[10px] font-body font-semibold text-muted-foreground uppercase tracking-wider">
-          Capítulos ({totalCapitulos})
-        </p>
+        <div className="shrink-0 space-y-3 border-b border-white/[0.07] px-4 pb-3 pt-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[11px] font-body font-bold text-muted-foreground uppercase tracking-[0.16em]">
+              Capítulos ({totalCapitulos})
+            </p>
+            {capituloFilterTerms.length > 0 && (
+              <p aria-live="polite" className="shrink-0 text-[11px] font-body text-muted-foreground">
+                {capitulosFiltradosCount} de {totalCapitulos}
+              </p>
+            )}
+          </div>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input
+              type="text"
+              value={capituloFilter}
+              onChange={(e) => setCapituloFilter(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setCapituloFilter('');
+              }}
+              placeholder="Filtrar título ou capítulo..."
+              aria-label="Filtrar capítulos da lei"
+              className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-9 pr-9 font-body text-[13px] text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-primary/25"
+            />
+            {capituloFilter && (
+              <button
+                type="button"
+                onClick={() => setCapituloFilter('')}
+                aria-label="Limpar filtro de capítulos"
+                className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <XIcon className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
         {loadingArtigos && (
           <p className="px-4 py-3 text-xs text-muted-foreground">Carregando capítulos...</p>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto scroll-smooth px-3 pb-3 [scrollbar-width:thin]">
-        {capituloGroups.map((tGroup, ti) => (
+        <div className="min-h-0 flex-1 overflow-y-auto scroll-smooth px-3 pb-3 pt-1 [scrollbar-width:thin]">
+        {capituloFilterTerms.length > 0 && capitulosFiltradosCount === 0 && !loadingArtigos && (
+          <div className="px-3 py-4 text-center">
+            <p className="font-body text-[13px] leading-snug text-muted-foreground">
+              Nenhum capítulo com esse filtro.
+              {filteredCapituloGroups.length > 0 && ' O capítulo atual continua visível abaixo.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setCapituloFilter('')}
+              className="mt-3 rounded-full bg-primary px-4 py-1.5 font-body text-xs font-semibold text-primary-foreground transition hover:brightness-110 cursor-pointer"
+            >
+              Limpar filtro
+            </button>
+          </div>
+        )}
+        {filteredCapituloGroups.map((tGroup, ti) => (
           <div key={ti}>
             {showTitulos && (
-              <div className="mb-1 mt-3 first:mt-0">
-                <span className="text-primary-light text-[9px] font-bold uppercase tracking-wider">{stripRedacaoFn(tGroup.titulo)}</span>
+              <div className="mb-1.5 mt-4 px-3 first:mt-2">
+                <span className="line-clamp-2 font-body text-[11px] font-extrabold uppercase leading-snug tracking-[0.12em] text-primary-light">{stripRedacaoFn(tGroup.titulo)}</span>
               </div>
             )}
             {tGroup.capitulos.map((capGroup, ci) => {
               const capKey = `${tGroup.titulo}__${capGroup.capitulo}`;
               const isExpanded = expandedTitulo === capKey;
               const f = formatCapituloDisplay(capGroup.capitulo, tGroup.titulo);
-              const displayCap = f.tag ? `${f.tag} - ${f.title}` : f.title;
               const faixa = faixaArtigosLabel(capGroup.artigos);
+              const tagParts = (f.tag || '').split(' \u2192 ').filter(Boolean);
               return (
                 <button
                   key={ci}
@@ -1967,14 +2044,37 @@ const CategoriaLegislacao = () => {
                       }
                     }
                   }}
-                  className={`flex h-[88px] w-full flex-col text-left px-3 py-2.5 rounded-lg text-xs font-body transition-colors border-b border-white/10 ${
-                    isExpanded ? 'bg-primary/15 text-primary font-semibold' : 'text-foreground/70 hover:bg-secondary'
+                  aria-current={isExpanded ? 'true' : undefined}
+                  style={isExpanded ? { boxShadow: `inset 3px 0 0 ${leiAccent}` } : undefined}
+                  className={`flex h-[96px] w-full flex-col text-left px-3.5 py-3 rounded-lg font-body transition-colors border-b border-white/10 ${
+                    isExpanded ? 'bg-primary/15' : 'hover:bg-secondary'
                   }`}
                 >
-                  <span className="line-clamp-3 leading-snug">{displayCap}</span>
-                  {faixa && (
-                    <span className="mt-auto pt-1 text-[11px] font-bold tracking-wide text-red-400">{faixa}</span>
+                  {tagParts.length > 0 && (
+                    <span className="block truncate text-[10px] font-extrabold uppercase leading-tight tracking-[0.14em] text-foreground">
+                      {tagParts.map((part, pi) => (
+                        <span key={pi}>
+                          {pi > 0 && <span className="mx-1 font-extrabold text-red-400" aria-hidden="true">{'\u2192'}</span>}
+                          {part}
+                        </span>
+                      ))}
+                    </span>
                   )}
+                  <span className={`mt-1 line-clamp-2 text-[13px] leading-snug ${isExpanded ? 'font-semibold text-white' : 'text-foreground/75'}`}>
+                    {f.title}
+                  </span>
+                  <span className="mt-auto flex items-center justify-between gap-2 pt-1.5">
+                    {faixa ? (
+                      <span className="text-[11px] font-bold tracking-wide text-red-400">{faixa}</span>
+                    ) : (
+                      <span />
+                    )}
+                    <ChevronRight
+                      className={`h-4 w-4 shrink-0 transition-transform ${isExpanded ? 'rotate-90 text-primary' : 'text-muted-foreground/60'}`}
+                      strokeWidth={2.6}
+                      aria-hidden="true"
+                    />
+                  </span>
                 </button>
               );
             })}
@@ -2883,11 +2983,11 @@ const CategoriaLegislacao = () => {
   );
 
   return (
-      <div className={`min-h-dvh bg-background lg:pb-0 ${focusMode ? 'pb-8' : 'pb-8 lg:pl-[320px]'}`}>
+      <div className={`min-h-dvh bg-background lg:pb-0 ${focusMode ? 'pb-8' : 'pb-8 lg:pl-[340px] xl:pl-[360px]'}`}>
         {/* Desktop dentro da lei: capitulos ocupando a esquerda inteira
             ate a base, sem faixa de icones e sem o menu padrao */}
         {!focusMode && createPortal(
-          <aside aria-label="Capítulos da lei" className="fixed inset-y-0 left-0 z-40 hidden w-[320px] border-r border-border bg-card lg:block">
+          <aside aria-label="Capítulos da lei" className="fixed inset-y-0 left-0 z-40 hidden w-[340px] xl:w-[360px] border-r border-border bg-card lg:block">
             {chaptersPanel}
           </aside>,
           document.body,
@@ -3256,7 +3356,7 @@ const CategoriaLegislacao = () => {
           {createPortal(
             <div
               aria-hidden={!stickySearch}
-              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] lg:top-[62px] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[344px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
+              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] lg:top-[62px] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[364px] xl:left-[384px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
             >
               <button
                 type="button"
