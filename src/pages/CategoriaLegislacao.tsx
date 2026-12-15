@@ -281,6 +281,43 @@ const CategoriaLegislacao = () => {
   
   const { focusMode, setFocusMode, fontSizeScale, setFontSizeScale } = useLeituraStore();
 
+  // Modo compactado preso a lei aberta: trocar de lei, sair para lista ou
+  // desmontar a tela desliga na hora, sem vazar para inicio nem outra lei.
+  const focusLeiRef = useRef<string | null>(selectedLeiId);
+  useEffect(() => {
+    if (focusLeiRef.current !== selectedLeiId) {
+      focusLeiRef.current = selectedLeiId;
+      setFocusMode(false);
+    }
+  }, [selectedLeiId, setFocusMode]);
+  useEffect(() => {
+    const leiAberta = /^\/legislacao\/[^/]+\/[^/]+/.test(location.pathname)
+      || location.pathname === '/legislacao/constituicao';
+    if (!leiAberta) setFocusMode(false);
+  }, [location.pathname, setFocusMode]);
+  useEffect(() => () => setFocusMode(false), [setFocusMode]);
+
+  // Reflexo dos controles de leitura pausa fora da tela ou com a aba oculta.
+  const controlesLeituraRef = useRef<HTMLDivElement | null>(null);
+  const [controlesVisiveis, setControlesVisiveis] = useState(true);
+  useEffect(() => {
+    const el = controlesLeituraRef.current;
+    if (!el) return;
+    let intersectando = true;
+    const atualizar = () => setControlesVisiveis(intersectando && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      intersectando = entry.isIntersecting;
+      atualizar();
+    });
+    observer.observe(el);
+    document.addEventListener('visibilitychange', atualizar);
+    atualizar();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', atualizar);
+    };
+  }, [isDesktop, selectedLeiId]);
+
   // Garante que o scroll do body/html esteja sempre liberado quando nenhum modal ou sheet estiver aberto
   useEffect(() => {
     const isAnyModalActive = Boolean(
@@ -3266,11 +3303,11 @@ const CategoriaLegislacao = () => {
         )}
 
         {isDesktop && (
-          <div className="fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-all">
+          <div ref={controlesLeituraRef} className={`fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-all ${controlesVisiveis ? '' : 'lei-controles-pausados'}`}>
             <div className="flex bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl rounded-full overflow-hidden">
               <button
                 onClick={() => setFontSizeScale(Math.max(0.8, (fontSizeScale || 1) - 0.1))}
-                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-xs cursor-pointer"
+                className="lei-controle-shine w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-xs cursor-pointer"
                 title="Diminuir Fonte"
               >
                 A-
@@ -3278,7 +3315,7 @@ const CategoriaLegislacao = () => {
               <div className="w-px bg-white/10" />
               <button
                 onClick={() => setFontSizeScale(Math.min(1.5, (fontSizeScale || 1) + 0.1))}
-                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-sm cursor-pointer"
+                className="lei-controle-shine lei-controle-shine-atraso-1 w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-sm cursor-pointer"
                 title="Aumentar Fonte"
               >
                 A+
@@ -3287,7 +3324,7 @@ const CategoriaLegislacao = () => {
             <button
               onClick={() => setFocusMode(!focusMode)}
               title={focusMode ? "Sair do Modo Compacto" : "Modo Compacto"}
-              className="w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl text-white hover:bg-white/15 transition-all cursor-pointer"
+              className="lei-controle-shine lei-controle-shine-atraso-2 w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl text-white hover:bg-white/15 transition-all cursor-pointer"
             >
               {focusMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
