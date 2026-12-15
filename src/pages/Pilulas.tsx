@@ -29,6 +29,7 @@ const Pilulas = () => {
   const [areaId, setAreaId] = useState('penal');
   const [aberta, setAberta] = useState(false);
   const [telaArea, setTelaArea] = useState(false);
+  const [tituloId, setTituloId] = useState('pg-i');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [tocando, setTocando] = useState(false);
   const [tempo, setTempo] = useState(0);
@@ -37,6 +38,8 @@ const Pilulas = () => {
 
   const area = useMemo(() => PILULAS_AREAS.find((a) => a.id === areaId) ?? PILULAS_AREAS[0], [areaId]);
   const disponivel = area.artigos.find((a) => a.disponivel);
+  const tituloAtual = area.titulos.find((t) => t.id === tituloId) ?? area.titulos[0];
+  const artigosTitulo = area.artigos.filter((a) => a.tituloId === tituloAtual.id);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = velocidade;
@@ -87,6 +90,7 @@ const Pilulas = () => {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-nav-safe text-foreground">
+      <style>{`@keyframes pilulas-icone-subindo { 0% { transform: translateY(18px); opacity: 0; } 18% { opacity: .55; } 72% { opacity: .28; } 100% { transform: translateY(-54px); opacity: 0; } } .pilulas-icone-subindo { animation: pilulas-icone-subindo 7s ease-in-out infinite; will-change: transform, opacity; } @media (prefers-reduced-motion: reduce) { .pilulas-icone-subindo { animation: none; opacity: .18; } }`}</style>
       <section className="relative flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
         <div className="absolute inset-0" style={{ background: telaArea ? `linear-gradient(120deg, ${area.cor} 0%, #17142A 82%)` : 'linear-gradient(135deg, #241a5e, #3d24b8 55%, #17102f)' }} />
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border-[34px] border-white/10" aria-hidden="true" />
@@ -95,6 +99,9 @@ const Pilulas = () => {
         <Gavel className="absolute right-[9%] top-20 hidden h-12 w-12 rotate-12 text-amber-300/20 lg:block" aria-hidden="true" />
         <BookOpen className="absolute right-[27%] bottom-10 hidden h-12 w-12 text-white/10 lg:block" aria-hidden="true" />
         <Landmark className="absolute right-8 top-7 hidden h-20 w-20 text-white/[0.07] sm:block" aria-hidden="true" />
+        <span className="pilulas-icone-subindo pointer-events-none absolute bottom-5 right-[34%] hidden text-amber-200/70 lg:block" aria-hidden="true"><Scale className="h-5 w-5" strokeWidth={1.2} /></span>
+        <span className="pilulas-icone-subindo pointer-events-none absolute bottom-4 right-[22%] text-white/70 [animation-delay:1.8s]" aria-hidden="true"><BookOpen className="h-5 w-5" strokeWidth={1.2} /></span>
+        <span className="pilulas-icone-subindo pointer-events-none absolute bottom-6 right-[12%] text-amber-200/70 [animation-delay:3.4s]" aria-hidden="true"><Gavel className="h-5 w-5" strokeWidth={1.2} /></span>
         <div className="relative z-10 flex flex-1 flex-col justify-center px-6 pb-10 pt-10 sm:px-8 lg:px-14 lg:pb-10">
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
             <Headphones className="h-4 w-4 text-amber-300" /> Só escutar
@@ -116,22 +123,22 @@ const Pilulas = () => {
             <Flame className="h-5 w-5 text-amber-400" />
             <h2 id="pilulas-em-alta" className="font-display text-xl font-bold text-white">Em alta</h2>
           </div>
-          <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            <button type="button" onClick={() => { setAreaId('penal'); setAberta(true); }} className="group relative min-h-[132px] overflow-hidden rounded-[24px] bg-gradient-to-br from-[#5b3df0] to-[#241a5e] p-5 text-left shadow-xl shadow-violet-950/40 sm:col-span-2">
-              <Scale className="absolute -right-4 -top-4 h-28 w-28 text-white/10" aria-hidden="true" />
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <button type="button" onClick={() => { setAreaId('penal'); setAberta(true); }} className="group relative min-h-[104px] overflow-hidden rounded-[20px] bg-gradient-to-br from-[#5b3df0] to-[#241a5e] p-4 text-left shadow-lg shadow-violet-950/40 sm:col-span-2">
+              <Scale className="absolute -right-3 -top-3 h-20 w-20 text-white/10" strokeWidth={1.1} aria-hidden="true" />
               <span className="relative inline-flex rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-950">Destaque</span>
-              <span className="relative mt-4 block font-display text-[22px] font-black leading-tight text-white">Art. 5º · Territorialidade</span>
+              <span className="relative mt-2.5 block font-display text-[19px] font-black leading-tight text-white">Art. 5º · Territorialidade</span>
               <span className="relative mt-1 block text-sm font-semibold text-violet-100/80">Código Penal · 2 min 16 s · Só escutar</span>
-              <span className="relative mt-4 inline-grid h-11 w-11 place-items-center rounded-full bg-white text-violet-700 transition group-hover:scale-105"><Play className="ml-0.5 h-5 w-5 fill-current" /></span>
+              <span className="relative mt-3 inline-grid h-9 w-9 place-items-center rounded-full bg-white text-violet-700 transition group-hover:scale-105"><Play className="ml-0.5 h-5 w-5 fill-current" /></span>
             </button>
             {[
               { area: 'Direito Civil', artigo: 'Art. 186º', cor: '#1d4ed8', Icone: Scale },
               { area: 'Constitucional', artigo: 'Art. 5º', cor: '#15803d', Icone: Landmark },
             ].map((item) => (
-              <div key={item.area} className="relative min-h-[120px] overflow-hidden rounded-[24px] p-5 opacity-90 sm:min-h-[132px]" style={{ background: `linear-gradient(135deg, ${item.cor}, #111827)` }}>
-                <item.Icone className="absolute -right-4 -top-4 h-24 w-24 text-white/10" aria-hidden="true" />
+              <div key={item.area} className="relative min-h-[96px] overflow-hidden rounded-[20px] p-4 opacity-90 sm:min-h-[104px]" style={{ background: `linear-gradient(135deg, ${item.cor}, #111827)` }}>
+                <item.Icone className="absolute -right-3 -top-3 h-[72px] w-[72px] text-white/10" strokeWidth={1.1} aria-hidden="true" />
                 <span className="relative inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Em breve</span>
-                <span className="relative mt-4 block font-display text-[19px] font-black leading-tight text-white">{item.artigo}</span>
+                <span className="relative mt-2.5 block font-display text-[17px] font-black leading-tight text-white">{item.artigo}</span>
                 <span className="relative mt-1 block text-sm font-semibold text-white/75">{item.area}</span>
               </div>
             ))}
@@ -152,14 +159,15 @@ const Pilulas = () => {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => { haptic.light(); setAreaId(item.id); setAberta(false); setTelaArea(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  onClick={() => { haptic.light(); setAreaId(item.id); setTituloId(item.titulos[0].id); setAberta(false); setTelaArea(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                   className={`group relative aspect-square overflow-hidden rounded-[24px] border p-4 text-left transition active:scale-[0.98] ${ativa ? 'border-white/70 ring-2 ring-violet-400/70' : 'border-white/10 hover:border-white/30'}`}
                   style={{ background: `linear-gradient(145deg, ${item.cor} 0%, #17142A 78%)` }}
                 >
-                  <span className="relative block text-white">
-                    <Icone className="h-9 w-9" strokeWidth={1.35} />
+                  <span className="pilulas-icone-subindo pointer-events-none absolute bottom-16 right-4 z-0 text-white/60" aria-hidden="true"><Scale className="h-5 w-5" strokeWidth={1.1} /></span>
+                  <span className="relative z-10 block bg-transparent text-white">
+                    <Icone className="h-9 w-9 bg-transparent" strokeWidth={1.15} />
                   </span>
-                  <span className="absolute inset-x-4 bottom-4">
+                  <span className="absolute inset-x-4 bottom-4 z-10">
                     <span className="block font-display text-[15px] font-black leading-tight text-white">{item.nome}</span>
                     <span className="mt-1 block truncate text-[12px] font-semibold text-white/70">{item.lei}</span>
                     <span className="mt-2 inline-flex rounded-full bg-black/30 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-white/85">{disponiveis ? `${disponiveis} disponível` : 'Em breve'}</span>
@@ -175,31 +183,50 @@ const Pilulas = () => {
           <button type="button" onClick={() => setTelaArea(false)} className="mb-5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-white">
             <ArrowLeft className="h-4 w-4" /> Todas as áreas
           </button>
-          <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
-            <aside className="rounded-[24px] border border-white/10 bg-white/[0.035] p-3 lg:sticky lg:top-6" aria-label="Capítulos e artigos da área">
-              <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Capítulos e artigos</p>
-              <p className="px-2 pb-3 text-[13px] font-semibold text-white/60">{area.lei}</p>
-              <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:grid lg:overflow-visible">
-                {area.artigos.map((artigo) => (
-                  <button key={artigo.id} type="button" disabled={!artigo.disponivel} onClick={() => setAberta(true)} className={`flex min-h-[52px] shrink-0 items-center gap-3 rounded-xl px-3 text-left text-[13.5px] font-bold lg:w-full ${artigo.disponivel ? 'bg-white text-neutral-950' : 'bg-white/[0.04] text-white/50'}`}>
-                    {artigo.disponivel ? <Play className="h-4 w-4 shrink-0 fill-current" /> : <Clock3 className="h-4 w-4 shrink-0" />}
-                    <span className="whitespace-nowrap lg:whitespace-normal">{artigo.artigo} · {artigo.titulo}</span>
-                  </button>
-                ))}
-              </div>
-            </aside>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-end justify-between gap-2 px-1">
-                <div>
-                  <h2 id="pilulas-area-titulo" className="font-display text-xl font-bold text-white">Pílulas de {area.nome}</h2>
-                  <p className="mt-1 text-sm text-white/55">Escolha um artigo para ouvir e revisar na tabela Cornell.</p>
-                </div>
-                <span className="text-xs font-semibold text-white/50">
-                  {area.artigos.filter((a) => a.disponivel).length} disponível · {area.artigos.filter((a) => !a.disponivel).length} em breve
-                </span>
-              </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h2 id="pilulas-area-titulo" className="font-display text-xl font-bold text-white">Pílulas de {area.nome}</h2>
+              <p className="mt-1 text-sm text-white/55">Escolha um título para ver os artigos daquela faixa.</p>
+            </div>
+            <span className="text-xs font-semibold text-white/50">
+              {area.artigos.filter((a) => a.disponivel).length} disponível · {area.artigos.filter((a) => !a.disponivel).length} em breve
+            </span>
+          </div>
+
+          <nav className="mt-4 flex gap-2.5 overflow-x-auto pb-2 scrollbar-none" aria-label={`Títulos de ${area.lei}`}>
+            {area.titulos.map((titulo) => {
+              const ativo = titulo.id === tituloAtual.id;
+              const total = area.artigos.filter((a) => a.tituloId === titulo.id).length;
+              return (
+                <button
+                  key={titulo.id}
+                  type="button"
+                  aria-pressed={ativo}
+                  onClick={() => { haptic.light(); setTituloId(titulo.id); }}
+                  className={`min-h-[88px] w-[220px] shrink-0 rounded-2xl border p-3.5 text-left transition active:scale-[0.98] sm:w-[240px] ${ativo ? 'border-white/70 text-white shadow-lg' : 'border-white/10 bg-white/[0.035] text-white/70 hover:border-white/30'}`}
+                  style={ativo ? { background: `linear-gradient(145deg, ${area.cor} 0%, #17142A 82%)` } : undefined}
+                >
+                  {titulo.parte ? <span className="block text-[10.5px] font-bold uppercase tracking-[0.13em] opacity-70">{titulo.parte}</span> : null}
+                  <span className="mt-0.5 block font-display text-[16px] font-black leading-tight">{titulo.rotulo}</span>
+                  <span className="mt-1 line-clamp-2 block min-h-[32px] text-[12.5px] font-semibold leading-snug opacity-80">{titulo.nome}</span>
+                  <span className="mt-2 flex items-center justify-between gap-2 text-[11.5px] font-bold opacity-75">
+                    <span>{titulo.faixa}</span>
+                    <span>{total ? `${total} ${total === 1 ? 'pílula' : 'pílulas'}` : 'Em breve'}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.13em] text-white/45">{tituloAtual.parte ? `${tituloAtual.parte} · ` : ''}{tituloAtual.rotulo}</p>
+            <h3 className="mt-1 font-display text-[17px] font-black leading-tight text-white">{tituloAtual.nome}</h3>
+            <p className="mt-1 text-[13px] font-semibold text-white/55">{tituloAtual.faixa} · {artigosTitulo.length ? 'Escolha um artigo para ouvir e revisar na tabela Cornell.' : 'Pílulas deste título em produção.'}</p>
+          </div>
+
           <div className="mt-4 grid grid-cols-1 gap-3.5">
-            {area.artigos.map((artigo) => (
+            {artigosTitulo.length ? artigosTitulo.map((artigo) => (
               <button
                 key={artigo.id}
                 type="button"
@@ -220,9 +247,15 @@ const Pilulas = () => {
                   <span className="rounded-full bg-white/[0.07] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white/55">Em breve</span>
                 )}
               </button>
-            ))}
-          </div>
-            </div>
+            )) : (
+              <div className="grid min-h-[132px] place-items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-6 text-center">
+                <div>
+                  <Clock3 className="mx-auto h-8 w-8 text-white/45" strokeWidth={1.3} />
+                  <p className="mt-3 font-display text-[16px] font-black text-white">Pílulas em produção</p>
+                  <p className="mt-1 text-[13px] font-medium text-white/55">{tituloAtual.rotulo}, {tituloAtual.faixa.toLowerCase()}.</p>
+                </div>
+              </div>
+            )}
           </div>
         </section>
         )}
