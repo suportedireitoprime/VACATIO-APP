@@ -631,9 +631,10 @@ const CategoriaLegislacao = () => {
   }, [playingUrl]);
 
   // Voltar ao topo e busca flutuante guiados so pela posicao de rolagem,
-  // iguais em toda lei. Antes a busca dependia de IntersectionObserver no
-  // bloco de pesquisa, que podia nao disparar conforme o ciclo de
-  // carregamento da lei, e sumia junto com o modo compacto.
+  // iguais em toda lei. O efeito rearma a cada troca de lei ou rota, sem
+  // recarregar a pagina: o componente continua montado entre leis, entao
+  // sem rearmar o estado ficava preso no valor da lei anterior e a busca
+  // aparecia numa lei e sumia na seguinte.
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -652,13 +653,22 @@ const CategoriaLegislacao = () => {
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    // Troca de lei: zera e remede ja, no proximo quadro e apos o reset de
+    // rolagem da navegacao, para nunca herdar o estado da lei anterior.
+    setIsScrolled(false);
+    setShowScrollTop(false);
+    setStickySearch(false);
     update();
+    const rafId = requestAnimationFrame(update);
+    const t = setTimeout(update, 80);
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      cancelAnimationFrame(rafId);
+      clearTimeout(t);
       window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('scroll', handleScroll, { capture: true });
     };
-  }, []);
+  }, [selectedLeiId, tipo, location.pathname]);
 
   const toggleFavorito = (id: string) => {
     if (!isPremium) {
@@ -3135,31 +3145,32 @@ const CategoriaLegislacao = () => {
           )}
 
           {/* Busca flutuante ao rolar, desktop e mobile, abre a pesquisa da lei.
-              Fora do bloco do modo compacto para nunca sumir com ele. */}
-          <AnimatePresence>
-            {stickySearch && (
-              <motion.div
-                initial={{ y: -10, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -10, opacity: 0 }}
-                transition={{ duration: 0.12, ease: 'easeOut' }}
-                className="fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none lg:left-[calc(var(--desktop-sidebar-w,0px)+368px)] lg:right-6 lg:px-0"
+              Sempre montada, animada so por transform e opacidade, sem
+              AnimatePresence: montar e desmontar a cada troca de lei podia
+              travar na saida e nao voltar na lei seguinte. Portal para o
+              body para o fixed nao ficar preso ao contenedor animado da
+              pagina, que vira referencia do posicionamento fixo. */}
+          {createPortal(
+            <div
+              aria-hidden={!stickySearch}
+              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none lg:left-[calc(var(--desktop-sidebar-w,0px)+368px)] lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
+            >
+              <button
+                type="button"
+                onClick={() => setIsLocalSearchOpen(true)}
+                aria-label="Pesquisar artigo, inciso ou tema"
+                tabIndex={stickySearch ? 0 : -1}
+                className={`${stickySearch ? 'pointer-events-auto' : 'pointer-events-none'} mx-auto flex w-full max-w-xl items-center gap-3 rounded-full border border-white/30 bg-black px-4 py-3 text-left shadow-[0_18px_44px_rgba(0,0,0,0.85)] ring-1 ring-white/10 transition-transform duration-150 hover:scale-[1.01] active:scale-[0.98] cursor-pointer will-change-transform`}
               >
-                <button
-                  type="button"
-                  onClick={() => setIsLocalSearchOpen(true)}
-                  aria-label="Pesquisar artigo, inciso ou tema"
-                  className="pointer-events-auto mx-auto flex w-full max-w-xl items-center gap-3 rounded-full border border-white/30 bg-black px-4 py-3 text-left shadow-[0_18px_44px_rgba(0,0,0,0.85)] ring-1 ring-white/10 transition-transform duration-150 hover:scale-[1.01] active:scale-[0.98] cursor-pointer will-change-transform"
-                >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary shadow-sm">
-                    <Search className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} />
-                  </span>
-                  <span className="truncate font-body text-sm font-medium text-white/90">Pesquisar artigo, inciso ou tema...</span>
-                  <span className="ml-auto hidden shrink-0 rounded-md border border-white/30 px-1.5 py-0.5 text-[10px] font-semibold text-white/70 lg:block">Ctrl+K</span>
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary shadow-sm">
+                  <Search className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} />
+                </span>
+                <span className="truncate font-body text-sm font-medium text-white/90">Pesquisar artigo, inciso ou tema...</span>
+                <span className="ml-auto hidden shrink-0 rounded-md border border-white/30 px-1.5 py-0.5 text-[10px] font-semibold text-white/70 lg:block">Ctrl+K</span>
+              </button>
+            </div>,
+            document.body,
+          )}
 
           {/* Lista entra junto com fade curto e sem atraso artificial */}
           <motion.div
@@ -3184,7 +3195,9 @@ const CategoriaLegislacao = () => {
           </motion.div>
         </div>
 
-        {/* Voltar ao topo, sempre montado e animado por transform e opacidade */}
+        {/* Voltar ao topo, sempre montado, portal para o body pelo mesmo
+            motivo da busca flutuante */}
+        {createPortal(
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -3195,7 +3208,9 @@ const CategoriaLegislacao = () => {
           className={`fixed bottom-[calc(6rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:bottom-20 right-[calc(1rem+var(--sai-right,0px))] lg:right-6 z-[90] grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-primary text-primary-foreground shadow-[0_12px_32px_rgba(0,0,0,0.55)] transition-[opacity,transform] duration-300 ease-out will-change-transform hover:scale-105 active:scale-95 ${showScrollTop ? 'translate-y-0 opacity-100 pointer-events-auto' : 'translate-y-3 opacity-0 pointer-events-none'}`}
         >
           <ArrowUp className="h-5 w-5" strokeWidth={2.4} />
-        </button>
+        </button>,
+        document.body,
+        )}
 
         {isDesktop && (
           <div className="fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-all">
