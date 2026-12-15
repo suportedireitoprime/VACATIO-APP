@@ -24,9 +24,9 @@ android {
     }
     buildTypes {
         release {
-            // R8 desligado: a build 285 abriu só na tela vermelha.
-            // Religar só com regras provadas em aparelho.
-            minifyEnabled false
+            // R8 religado com regras endurecidas sem renomear o núcleo
+            // do Capacitor. Encolhimento de recursos desligado neste passo.
+            minifyEnabled true
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

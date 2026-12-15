@@ -46,14 +46,16 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-37 build-tools;37.0.0'
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
 
       - name: Verify Java and Android tools
         run: |
           echo "JAVA_HOME=$JAVA_HOME"
           java -version
           javac -version
-          sdkmanager --list_installed | grep -E 'platforms;android-37|build-tools;37.0.0|platform-tools' || true
+          sdkmanager --list_installed | grep -E 'platforms;android-37.0|build-tools;37.0.0|platform-tools'
+          # A plataforma 37 instala como android-37.0 e o AGP procura android-37.
+          if [ -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$ANDROID_SDK_ROOT/platforms/android-37" ]; then ln -s android-37.0 "$ANDROID_SDK_ROOT/platforms/android-37"; fi || true
 
       - name: Install dependencies
         run: bun install
@@ -125,6 +127,9 @@ jobs:
 
       - name: Patch @capgo/background-geolocation getPackage() NPE
         run: node scripts/patch-capgo-background-geolocation.mjs
+
+      - name: Patch plugins linha 8 para AGP 9
+        run: node scripts/patch-plugins-capacitor9.mjs
 
       - name: Bump AGP + Gradle wrapper + force modern Android deps
         run: |
@@ -1556,8 +1561,11 @@ jobs:
               return None
 
           release_block = '''release {
+                  // R8 religado com regras endurecidas: a 285 abriu so na
+                  // tela vermelha porque o nucleo do Capacitor foi renomeado.
+                  // Encolhimento de recursos segue desligado neste passo.
                   minifyEnabled true
-                  shrinkResources true
+                  shrinkResources false
                   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
                   signingConfig signingConfigs.release
                   ndk {
@@ -1609,7 +1617,8 @@ jobs:
           # ProGuard/R8 rules — R8 full mode aggressive optimization + safe reflection keeps.
           cat > android/app/proguard-rules.pro <<'PRO'
           # Capacitor core + plugin discovery (reflection)
-          -keep,allowobfuscation,allowshrinking class com.getcapacitor.** { *; }
+          -keep class com.getcapacitor.** { *; }
+          -keep @interface com.getcapacitor.** { *; }
           -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
           -keepclassmembers @com.getcapacitor.annotation.CapacitorPlugin class * {
               @com.getcapacitor.PluginMethod <methods>;
@@ -1638,6 +1647,7 @@ jobs:
           -keep class com.aparajita.** { *; }
           -keep class com.google.mlkit.** { *; }
           -keep class ee.forgr.** { *; }
+          -keep class com.capacitorjs.** { *; }
           -keep class app.independo.** { *; }
           -keep class com.independo.** { *; }
           -keep class org.apache.cordova.** { *; }
@@ -1654,6 +1664,9 @@ jobs:
           # Symbolication attributes for Play Console / Crashlytics
           -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
           -renamesourcefileattribute SourceFile
+
+          # Sem repackage nem allowaccessmodification: na build 285 o R8
+          # renomeou o nucleo do Capacitor e o app nao saiu da tela vermelha.
 
           # Silence warnings from optional transitive deps
           -dontwarn org.slf4j.**
@@ -2617,7 +2630,7 @@ jobs:
               print('✅ profileinstaller:1.4.1 adicionado a app/build.gradle')
           PY
 
-      - name: Enable resource shrinking + AAB splits (delivery size optimization)
+      - name: Enable AAB splits (delivery size optimization)
         run: |
           # Play Feature Delivery / Asset Packs não se aplicam bem ao
           # laws-bundle: ele é servido pela WebView do Capacitor a partir de
@@ -2625,7 +2638,8 @@ jobs:
           # ficam num AssetPackManager separado, o que exigiria reescrever o
           # carregador do WebView. Alternativa equivalente em ganho de
           # tamanho de download:
-          #   • shrinkResources true  → R8 remove drawables/strings não usadas
+          #   • shrinkResources segue false neste passo: religar so depois
+          #     de a minificacao com regras endurecidas abrir no aparelho
           #   • bundle language/density/abi splits → Play entrega só a variante
           #     do dispositivo do usuário (~30% menor por instalação).
           python3 - <<'PY'
@@ -2634,21 +2648,11 @@ jobs:
           p = Path('android/app/build.gradle')
           s = p.read_text()
 
-          if 'shrinkResources true' not in s:
-              s2, n = re.subn(
-                  r'(release\s*\{[^}]*?minifyEnabled\s+true)',
-                  r"\1\n            shrinkResources true",
-                  s,
-                  count=1,
-                  flags=re.DOTALL,
-              )
-              if n:
-                  s = s2
-                  print('✅ shrinkResources true adicionado ao buildType release')
-              else:
-                  print('::warning::release{} com minifyEnabled não encontrado — shrinkResources pulado')
+          if 'shrinkResources true' in s:
+              s = s.replace('shrinkResources true', 'shrinkResources false')
+              print('shrinkResources mantido false neste passo')
           else:
-              print('shrinkResources já presente')
+              print('shrinkResources false confirmado')
 
           if 'enableSplit' not in s:
               bundle_block = (
@@ -2924,6 +2928,8 @@ jobs:
         run: |
           node scripts/patch-capgo-background-geolocation.mjs
           node scripts/patch-capgo-background-geolocation.mjs --check
+          node scripts/patch-plugins-capacitor9.mjs
+          node scripts/patch-plugins-capacitor9.mjs --check
 
       - name: Increase Gradle Memory
         working-directory: android

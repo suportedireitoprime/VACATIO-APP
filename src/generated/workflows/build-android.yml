@@ -1561,10 +1561,10 @@ jobs:
               return None
 
           release_block = '''release {
-                  # R8 desligado na build 286: a 285, primeira com Capacitor 9
-                  # e AGP 9, abriu só na tela vermelha no aparelho. Religar só
-                  # com regras provadas em aparelho, uma de cada vez.
-                  minifyEnabled false
+                  // R8 religado com regras endurecidas: a 285 abriu so na
+                  // tela vermelha porque o nucleo do Capacitor foi renomeado.
+                  // Encolhimento de recursos segue desligado neste passo.
+                  minifyEnabled true
                   shrinkResources false
                   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
                   signingConfig signingConfigs.release
@@ -1647,6 +1647,7 @@ jobs:
           -keep class com.aparajita.** { *; }
           -keep class com.google.mlkit.** { *; }
           -keep class ee.forgr.** { *; }
+          -keep class com.capacitorjs.** { *; }
           -keep class app.independo.** { *; }
           -keep class com.independo.** { *; }
           -keep class org.apache.cordova.** { *; }
@@ -1663,6 +1664,9 @@ jobs:
           # Symbolication attributes for Play Console / Crashlytics
           -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
           -renamesourcefileattribute SourceFile
+
+          # Sem repackage nem allowaccessmodification: na build 285 o R8
+          # renomeou o nucleo do Capacitor e o app nao saiu da tela vermelha.
 
           # Silence warnings from optional transitive deps
           -dontwarn org.slf4j.**
@@ -2626,7 +2630,7 @@ jobs:
               print('✅ profileinstaller:1.4.1 adicionado a app/build.gradle')
           PY
 
-      - name: Enable resource shrinking + AAB splits (delivery size optimization)
+      - name: Enable AAB splits (delivery size optimization)
         run: |
           # Play Feature Delivery / Asset Packs não se aplicam bem ao
           # laws-bundle: ele é servido pela WebView do Capacitor a partir de
@@ -2634,7 +2638,8 @@ jobs:
           # ficam num AssetPackManager separado, o que exigiria reescrever o
           # carregador do WebView. Alternativa equivalente em ganho de
           # tamanho de download:
-          #   • shrinkResources true  → R8 remove drawables/strings não usadas
+          #   • shrinkResources segue false neste passo: religar so depois
+          #     de a minificacao com regras endurecidas abrir no aparelho
           #   • bundle language/density/abi splits → Play entrega só a variante
           #     do dispositivo do usuário (~30% menor por instalação).
           python3 - <<'PY'
@@ -2643,21 +2648,11 @@ jobs:
           p = Path('android/app/build.gradle')
           s = p.read_text()
 
-          if 'shrinkResources true' not in s:
-              s2, n = re.subn(
-                  r'(release\s*\{[^}]*?minifyEnabled\s+true)',
-                  r"\1\n            shrinkResources true",
-                  s,
-                  count=1,
-                  flags=re.DOTALL,
-              )
-              if n:
-                  s = s2
-                  print('✅ shrinkResources true adicionado ao buildType release')
-              else:
-                  print('::warning::release{} com minifyEnabled não encontrado — shrinkResources pulado')
+          if 'shrinkResources true' in s:
+              s = s.replace('shrinkResources true', 'shrinkResources false')
+              print('shrinkResources mantido false neste passo')
           else:
-              print('shrinkResources já presente')
+              print('shrinkResources false confirmado')
 
           if 'enableSplit' not in s:
               bundle_block = (
