@@ -21,7 +21,7 @@ interface DesktopPageLayoutProps {
   hideHero?: boolean;
 }
 
-const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader }: DesktopPageLayoutProps) => {
+const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, hideHero = false }: DesktopPageLayoutProps) => {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const location = useLocation();
