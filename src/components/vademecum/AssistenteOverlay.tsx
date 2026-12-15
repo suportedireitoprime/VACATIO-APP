@@ -35,7 +35,7 @@ import { useFeatureLimit } from '@/hooks/useFeatureLimit';
 type ArtifactKind = 'flashcards' | 'questoes' | 'mapa' | 'termos';
 interface Artifact { id: string; kind: ArtifactKind; data: any; sourceId: string; createdAt: number; title: string }
 interface Attachment { mime: string; data: string; name: string; }
-interface Message { id: string; role: 'user' | 'assistant'; content: string; attachment?: Attachment; createdAt: number; sources?: ChatSource[]; webSearch?: boolean; }
+interface Message { id: string; role: 'user' | 'assistant'; content: string; attachment?: Attachment; createdAt: number; sources?: ChatSource[]; webSearch?: boolean; retryText?: string; }
 interface Session { id: string; date: string; title: string; messages: Message[]; artifacts?: Artifact[]; updatedAt: number; }
 
 const HIST_KEY = 'chat_juridico_hist_v2';
@@ -616,8 +616,8 @@ const AssistenteOverlay = ({ open, onClose, embedded = false, initialInput = '' 
     setWebSearch(w => !w);
   };
 
-  const sendMessage = async () => {
-    const text = input.trim();
+  const sendMessage = async (textoRetry?: string) => {
+    const text = (textoRetry ?? input).trim();
     if ((!text && !attachment) || loading || streamingId) return;
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -731,11 +731,12 @@ REGRAS DE ESTILO E FORMATO:
       setRevealed(r => ({ ...r, [asMsgId]: enrichedReply.length }));
     } catch (err: any) {
       console.error('Erro no Chat Jurídico:', err);
-      const errMsg = err?.message || 'Erro ao processar. Tente novamente.';
+      // So mensagem amigavel para a pessoa. Erro tecnico fica no console.
+      const errMsg = 'Não consegui responder agora. Tente de novo em instantes.';
       toast.error(errMsg);
       setMessages(prev => [
         ...prev.filter(m => m.id !== asMsgId),
-        { id: crypto.randomUUID(), role: 'assistant', content: `⚠️ ${errMsg}`, createdAt: Date.now() }
+        { id: crypto.randomUUID(), role: 'assistant', content: errMsg, createdAt: Date.now(), retryText: text || undefined }
       ]);
     } finally {
       setLoading(false);
@@ -1118,7 +1119,18 @@ REGRAS DE ESTILO E FORMATO:
                         {complete && msg.sources && msg.sources.length > 0 && (
                           <SourcesFooter sources={msg.sources} />
                         )}
-                        {complete && (
+                        {complete && msg.retryText && (
+                          <div className="mt-3 pt-3 border-t border-border/60">
+                            <button
+                              type="button"
+                              onClick={() => sendMessage(msg.retryText)}
+                              className="px-4 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition-colors"
+                            >
+                              Tentar de novo
+                            </button>
+                          </div>
+                        )}
+                        {complete && !msg.retryText && (
                           <motion.div
                             initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                             className="mt-3 pt-3 border-t border-border/60 flex flex-wrap items-center gap-1.5"

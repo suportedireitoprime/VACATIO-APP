@@ -1,4 +1,8 @@
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '@/integrations/supabase/client';
+
+// Mensagem que a pessoa le quando a IA nao responde. O detalhe tecnico
+// (status, corpo da resposta) vai so para o console, nunca para a conversa.
+export const CHAT_ERRO_AMIGAVEL = 'Não consegui responder agora. Tente de novo em instantes.';
 
 export interface OmniRouteConfig {
   baseUrl: string;
@@ -254,28 +258,36 @@ export async function generateOmniChatStream({
     temperature
   };
 
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-  const res = await fetch(`${supabaseUrl}/functions/v1/assistente-juridica`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': anonKey,
-      'Authorization': `Bearer ${anonKey}`,
-    },
-    body: JSON.stringify({
-      mode: 'omniroute_proxy',
-      url,
-      payload,
-      stream: true
-    }),
-    signal
-  });
+  // Mesma base do cliente Supabase, com reserva. Sem isso, build sem
+  // VITE_SUPABASE_URL (GitHub Pages) montava o endereco relativo
+  // undefined/functions/v1/... e o hospedeiro estatico devolvia 405.
+  let res: Response;
+  try {
+    res = await fetch(`${SUPABASE_URL}/functions/v1/assistente-juridica`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      },
+      body: JSON.stringify({
+        mode: 'omniroute_proxy',
+        url,
+        payload,
+        stream: true
+      }),
+      signal
+    });
+  } catch (err: any) {
+    if (signal?.aborted) throw err;
+    console.error('[Chat] Falha de rede no streaming:', err);
+    throw new Error(CHAT_ERRO_AMIGAVEL);
+  }
 
   if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`Erro no streaming da IA (${res.status}): ${errorText}`);
+    const errorText = await res.text().catch(() => '');
+    console.error(`[Chat] Streaming respondeu ${res.status}:`, errorText.slice(0, 500));
+    throw new Error(CHAT_ERRO_AMIGAVEL);
   }
 
   const reader = res.body?.getReader();
@@ -303,15 +315,20 @@ export async function generateOmniChatStream({
         if (line.startsWith('data: ')) {
           const jsonStr = line.slice(6).trim();
           if (!jsonStr) continue;
+          let parsed: any;
           try {
-            const parsed = JSON.parse(jsonStr);
-            const delta = parsed.choices?.[0]?.delta?.content;
-            if (delta) {
-              accumulated += delta;
-              onDelta(delta, accumulated);
-            }
+            parsed = JSON.parse(jsonStr);
           } catch {
-            // Ignora linhas parciais ou inválidas
+            continue; // Ignora linhas parciais ou inválidas
+          }
+          if (parsed?.error && !accumulated) {
+            console.error('[Chat] Erro do provedor no streaming:', parsed.error);
+            throw new Error(CHAT_ERRO_AMIGAVEL);
+          }
+          const delta = parsed.choices?.[0]?.delta?.content;
+          if (delta) {
+            accumulated += delta;
+            onDelta(delta, accumulated);
           }
         }
       }
@@ -333,15 +350,21 @@ export async function generateOmniChatStream({
   } catch (err: any) {
     if (signal?.aborted) return accumulated;
     console.warn('[Stream] Erro durante leitura dos chunks:', err);
-    if (!accumulated) throw err;
+    if (!accumulated) throw new Error(CHAT_ERRO_AMIGAVEL);
   }
 
   // Se por alguma anomalia o stream não gerou nenhum texto, faz fallback para generateOmniChat
   if (!accumulated) {
     console.warn('[Stream] Stream vazio, acionando fallback síncrono');
-    const fallbackText = await generateOmniChat({ messages, temperature, modelOverride, complexity });
-    accumulated = fallbackText;
-    onDelta(fallbackText, fallbackText);
+    try {
+      const fallbackText = await generateOmniChat({ messages, temperature, modelOverride, complexity });
+      if (!fallbackText) throw new Error(CHAT_ERRO_AMIGAVEL);
+      accumulated = fallbackText;
+      onDelta(fallbackText, fallbackText);
+    } catch (err: any) {
+      console.error('[Chat] Fallback síncrono falhou:', err);
+      throw new Error(CHAT_ERRO_AMIGAVEL);
+    }
   }
 
   return accumulated;
