@@ -62,7 +62,7 @@ interface SearchOverlayProps {
 }
 
 type SearchMode = 'todos' | 'constituicao' | 'codigo' | 'estatuto' | 'lei-especial' | 'previdenciario' | 'conteudo' | 'jurisprudencia' | 'favoritos';
-type InputMode = 'numero' | 'palavra';
+type InputMode = 'numero' | 'lei' | 'palavra';
 
 const DEFAULT_ORDER = ['cf88', 'cp', 'cc', 'cpc', 'cpp', 'ctn', 'cdc', 'clt', 'eca', 'ctb', 'ei', 'epd'];
 
@@ -206,7 +206,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     setQuery('');
     setNumericSubmitted(false);
     setMode('todos');
-    if (next === 'palavra') {
+    if (next !== 'numero') {
       // Foco seguro após renderização do campo de texto (evita resize jank)
       setTimeout(() => inputRef.current?.focus(), 160);
     }
@@ -223,7 +223,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
   const filteredByNumero = useFuzzySearch(
     leisParaFiltrar,
-    inputMode === 'palavra' && isLeisMode ? deferredQuery : '',
+    inputMode !== 'numero' && isLeisMode ? deferredQuery : '',
     {
       keys: ['descricao', 'sigla', 'nome', 'tags'],
       threshold: 0.35,
@@ -244,7 +244,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   }, [isLeisMode, deferredQuery, leisParaFiltrar]);
 
   const leiResults = useMemo(() => {
-    if (inputMode !== 'palavra' || !isLeisMode || !deferredQuery.trim()) return [] as typeof LEIS_CATALOG;
+    if (inputMode === 'numero' || !isLeisMode || !deferredQuery.trim()) return [] as typeof LEIS_CATALOG;
     const seen = new Set<string>();
     const merged: typeof LEIS_CATALOG = [];
     for (const l of [...leiNumericResults, ...filteredByNumero]) {
@@ -303,7 +303,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     if (!query.trim() && mode !== 'todos') setMode('todos');
   }, [query, mode]);
 
-  const showTopOrbit = inputMode === 'palavra' && isLeisMode && query.trim() === '' && mode === 'todos';
+  const showTopOrbit = inputMode !== 'numero' && isLeisMode && query.trim() === '' && mode === 'todos';
   const favoritos: LeiFavorita[] = useMemo(
     () => (mode === 'favoritos' ? (favVersion >= 0 ? getFavoritos() : []) : []),
     [mode, favVersion],
@@ -311,8 +311,10 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
   const placeholder = voice.listening
     ? 'Ouvindo…'
-    : isLeisMode
-      ? 'Digite o nome, tema ou palavra-chave…'
+    : inputMode === 'lei'
+      ? 'Digite o nome, a sigla ou o número da lei…'
+      : isLeisMode
+        ? 'Digite o nome, tema ou palavra-chave…'
       : mode === 'conteudo'
         ? 'Pesquise qualquer termo (ex.: princípios, dolo, boa-fé)…'
         : mode === 'jurisprudencia'
@@ -397,7 +399,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               backfaceVisibility: 'hidden',
               contain: 'layout style',
             }}
-            className="fixed z-[61] inset-0 bg-[#050507] flex flex-col lg:flex-row lg:top-[8%] lg:bottom-auto lg:h-[84vh] lg:max-w-[1040px] lg:mx-auto lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl"
+            className="fixed z-[61] inset-0 bg-[#050507] flex flex-col lg:flex-row lg:inset-x-0 lg:top-[3%] lg:bottom-0 lg:h-auto lg:max-w-[1040px] lg:mx-auto lg:rounded-t-3xl lg:rounded-b-none lg:overflow-hidden lg:shadow-2xl"
           >
             <div className="flex-1 flex flex-col min-w-0 min-h-0">
             {/* Header com instrução + alternância Número | Palavra-chave à direita */}
@@ -419,10 +421,10 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                   </button>
                   <div className="min-w-0">
                     <p className="font-body font-medium text-[14px] sm:text-[15px] text-white leading-tight truncate">
-                      {inputMode === 'numero' ? 'Digite um número' : 'Palavra-chave'}
+                      {inputMode === 'numero' ? 'Digite um número' : inputMode === 'lei' ? 'Pesquisar lei' : 'Palavra-chave'}
                     </p>
                     <p className="font-body text-[11px] text-white/65 truncate">
-                      {inputMode === 'numero' ? 'Artigo em qualquer lei' : 'Leis, temas e conteúdo'}
+                      {inputMode === 'numero' ? 'Artigo em qualquer lei' : inputMode === 'lei' ? 'A lei em si, por nome, sigla ou número' : 'Leis, temas e conteúdo'}
                     </p>
                   </div>
                 </div>
@@ -450,6 +452,20 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={inputMode === 'lei'}
+                    onClick={() => switchInputMode('lei')}
+                    className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide transition-colors cursor-pointer touch-manipulation ${
+                      inputMode === 'lei'
+                        ? 'bg-white text-black shadow-sm'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    <BookMarked className="w-3.5 h-3.5" />
+                    <span>Lei</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={inputMode === 'palavra'}
                     onClick={() => switchInputMode('palavra')}
                     className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide transition-colors cursor-pointer touch-manipulation ${
@@ -465,7 +481,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               </div>
 
               {/* Abas de categoria no modo Palavra-chave quando houver texto digitado */}
-              {inputMode === 'palavra' && hasQuery && (
+              {inputMode !== 'numero' && hasQuery && (
                 <div className="relative z-10 max-w-xl mx-auto w-full mt-2.5 flex items-center gap-1 p-1 rounded-full bg-black/25 border border-white/15 overflow-x-auto hide-scrollbar">
                   {[
                     { id: 'todos', label: 'Todos' },
@@ -500,21 +516,20 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
             {/* Palco Central: Buraco Negro Interestelar + Resultados */}
             <div className="relative flex-1 min-h-0 bg-[#050507] overflow-hidden">
-              <SearchBlackHoleVortex
-                active={vortexReady}
-                displayValue={inputMode === 'numero' ? formattedNumber : ''}
-                showDisplay={inputMode === 'numero'}
-                compact={
-                  (inputMode === 'numero' && hasQuery) ||
-                  (inputMode === 'palavra' && hasQuery)
-                }
-              />
+              {!(inputMode === 'numero' && numericSubmitted) && !(inputMode !== 'numero' && hasQuery) && (
+                <SearchBlackHoleVortex
+                  active={vortexReady}
+                  displayValue={inputMode === 'numero' ? formattedNumber : ''}
+                  showDisplay={inputMode === 'numero'}
+                  compact={inputMode === 'numero' && hasQuery}
+                />
+              )}
 
               {showTopOrbit && <SearchTopLeisOrbit leis={topOrbitLeis} onSelect={emitSelect} />}
 
               {/* Lista completa no modo Número após clicar em "Pesquisar" */}
               {inputMode === 'numero' && hasQuery && numericSubmitted && (
-                <div className="absolute inset-0 overflow-y-auto px-3 pb-4 pt-3 z-10 bg-[#050507]/92">
+                <div className="absolute inset-0 overflow-y-auto px-3 pb-4 pt-3 z-10 bg-[#050507]">
                   <div className="max-w-xl mx-auto w-full space-y-2.5">
                     <div className="flex items-center justify-between gap-2 px-1">
                       <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">
@@ -597,17 +612,17 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               )}
 
               {/* Resultados completos no modo Palavra-chave */}
-              {inputMode === 'palavra' && (
-                <div className="absolute inset-0 overflow-y-auto px-2.5 pb-4 pt-2 z-10">
+              {inputMode !== 'numero' && (
+                <div className={`absolute inset-0 overflow-y-auto px-2.5 pb-4 pt-2 z-10 ${hasQuery ? 'bg-[#050507]' : ''}`}>
                   {isLeisMode &&
                     (() => {
-                      const temTextoSemNumero = !artigoQueryDigits && deferredQuery.trim().length >= 1;
+                      const temTextoSemNumero = (inputMode === 'lei' || !artigoQueryDigits) && deferredQuery.trim().length >= 1;
                       const leisParaMostrar = temTextoSemNumero
                         ? leiResults
                         : deferredQuery.trim() === '' && mode !== 'todos'
                           ? leisParaFiltrar
                           : [];
-                      const hasArtigoLeis = artigoLeis.length > 0;
+                      const hasArtigoLeis = inputMode === 'palavra' && artigoLeis.length > 0;
                       return (
                         <div className="space-y-2 max-w-xl mx-auto w-full">
                           {(temTextoSemNumero || (deferredQuery.trim() === '' && mode !== 'todos')) && (
