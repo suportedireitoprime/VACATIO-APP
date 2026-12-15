@@ -29,7 +29,17 @@ for (const id of ['cc2','cc3','cc186','cp5','cp7','cp17']) {
     }
     if (b.text && /vamos lá/i.test(b.text)) vamosLa++;
   });
-  if (vamosLa > 1) erro(`${id} vamos la repetido ${vamosLa}x`);
+  if (vamosLa > 0) erro(`${id} vamos la na abertura, padrao e veja esse exemplo`);
+  // Abertura de Mason: titulo, numero do artigo e pergunta do conceito,
+  // so depois veja esse exemplo disparando o video pelo tempo da explicacao.
+  const veja = d.blocks.find((b) => b.text === 'Veja esse exemplo.');
+  const video = d.blocks.find((b) => b.type === 'covervid');
+  const pergunta = d.blocks[2];
+  const explicacao = d.blocks[4];
+  if (!veja) erro(`${id} sem veja esse exemplo na abertura`);
+  if (veja && video && Math.abs(video.start - veja.start) > 0.01) erro(`${id} video nao comeca no veja esse exemplo`);
+  if (veja && video && explicacao && Math.abs(video.dur - (veja.dur + explicacao.dur)) > 0.01) erro(`${id} video nao dura o tempo da explicacao do exemplo`);
+  if (pergunta && veja && pergunta.start + pergunta.dur > veja.start + 0.01) erro(`${id} pergunta do conceito depois do exemplo`);
   d.chapters.forEach((c, i) => {
     if (c.start < 0 || c.start > d.dur) erro(`${id} capitulo ${i} fora ${c.start}`);
     if (i && c.start <= d.chapters[i-1].start) erro(`${id} capitulo ${i} nao avanca`);

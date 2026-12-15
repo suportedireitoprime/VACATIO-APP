@@ -1796,16 +1796,14 @@ function paint(t,now){
     }
     if(live){
       var want=t-d.start,vd=vb.video.duration;
-      /* capa mais longa que o video: ultimo quadro vivo, sem volta seca nem tremida */
-      var coverEnded=d.type==="covervid"&&vd&&want>=vd-0.08;
-      if(coverEnded)want=Math.max(0,vd-0.08);
-      else if(vd&&want>=vd)want=want%vd;
+      /* video do exemplo toca o tempo inteiro da explicacao do exemplo,
+         em velocidade natural, voltando ao comeco sem esticar nem congelar */
+      if(vd&&want>=vd)want=want%vd;
       var diff=vb.video.currentTime-want;
       if(Math.abs(diff)>0.9&&vb.video.readyState>0&&!vb.video.seeking)vb.video.currentTime=want;
       vb.video.volume=d.vol||0.22;
       vb.video.playbackRate=SPEEDS[speedI]*(diff>0.18?0.94:(diff<-0.18?1.06:1));
-      if(coverEnded){if(!vb.video.paused)vb.video.pause();}
-      else if(!audio.paused&&vb.video.paused)vb.video.play().catch(function(){});
+      if(!audio.paused&&vb.video.paused)vb.video.play().catch(function(){});
       if(audio.paused&&!vb.video.paused)vb.video.pause();
     }else{
       if(!vb.video.paused)vb.video.pause();
