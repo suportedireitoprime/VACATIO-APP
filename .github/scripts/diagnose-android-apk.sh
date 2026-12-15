@@ -69,6 +69,17 @@ done
 
 adb shell uiautomator dump /sdcard/window_dump.xml > "$OUT/uiautomator.txt" 2>&1 || true
 adb pull /sdcard/window_dump.xml "$OUT/window-dump.xml" >> "$OUT/uiautomator.txt" 2>&1 || true
+adb shell dumpsys activity top > "$OUT/activity-top.txt" 2>&1 || true
+adb shell dumpsys window windows > "$OUT/window-windows.txt" 2>&1 || true
+PID="$(adb shell pidof "$PACKAGE" | tr -d '\r' | awk '{print $1}')"
+echo "pid_devtools=${PID}" >> "$OUT/resumo.txt"
+if [ -n "$PID" ]; then
+  adb forward tcp:9222 "localabstract:webview_devtools_remote_${PID}" > "$OUT/devtools-forward.txt" 2>&1 || true
+  curl -sS http://127.0.0.1:9222/json/list > "$OUT/devtools-targets.json" 2> "$OUT/devtools-curl.txt" || true
+  node .github/scripts/webview-dom.mjs "$OUT/webview-dom.json" > "$OUT/webview-dom-resumo.txt" 2>&1 || true
+  adb exec-out screencap -p > "$OUT/screenshot-apos-reload.png" || true
+  adb forward --remove tcp:9222 >> "$OUT/devtools-forward.txt" 2>&1 || true
+fi
 adb shell dumpsys activity processes > "$OUT/activity-processes.txt" 2>&1 || true
 adb shell dumpsys activity exit-info "$PACKAGE" > "$OUT/exit-info.txt" 2>&1 || true
 adb shell ps -A > "$OUT/ps.txt" 2>&1 || true
