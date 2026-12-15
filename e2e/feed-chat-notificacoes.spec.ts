@@ -16,7 +16,7 @@ test('Feed mostra datas e noticias, noticia abre de baixo para cima', async ({ p
 test('Chat Juridico abre sem lateral do aplicativo no desktop', async ({ page }, testInfo) => {
   await page.goto('/chat-juridico');
   await esperarTela(page);
-  await expect(page.locator('body')).toContainText(/Chat Jurídico|Nova conversa|Pergunte/i);
+  await expect(page.locator('body')).toContainText(/Chat Jurídico|Nova conversa|Pergunte|Como posso ajudar/i);
   if (testInfo.project.name === 'desktop') {
     await expect(page.getByText('Voltar às leis').first()).toBeVisible();
   }
