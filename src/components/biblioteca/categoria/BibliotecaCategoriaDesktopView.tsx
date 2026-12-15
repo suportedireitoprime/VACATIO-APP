@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase, ChevronLeft, ChevronRight, ArrowLeft, Home } from 'lucide-react';
+import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase, ChevronLeft, ChevronRight, ArrowLeft, Home, ArrowDownAZ, ListOrdered } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { directImg } from '@/lib/cdnImg';
 import { Suspense } from 'react';
@@ -137,9 +137,37 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
   // esquerda é a lateral das áreas, igual aos capítulos dentro da lei.
   const dentroArea = !mostrarAreas;
   const [filtroLateral, setFiltroLateral] = useState('');
-  const areasLateral = (concursoAreas ?? areas).filter(
-    (a) => !filtroLateral || norm(a.name).includes(norm(filtroLateral)),
-  );
+  const [ordemAreas, setOrdemAreas] = useState<'alfabetica' | 'quantidade'>(() => {
+    try {
+      return window.localStorage.getItem('vacatio:biblioteca:ordem-areas') === 'quantidade'
+        ? 'quantidade'
+        : 'alfabetica';
+    } catch {
+      return 'alfabetica';
+    }
+  });
+  const conteudoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    conteudoRef.current?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname, location.search, colecao.id, areaAtiva, areaConcursoAtiva, mostrarAreas]);
+  const trocarOrdemAreas = (ordem: 'alfabetica' | 'quantidade') => {
+    setOrdemAreas(ordem);
+    try {
+      window.localStorage.setItem('vacatio:biblioteca:ordem-areas', ordem);
+    } catch {
+      /* preferência opcional */
+    }
+  };
+  const areasFonte = concursoAreas ?? areas;
+  const areasLateral = areasFonte
+    .filter((a) => !filtroLateral || norm(a.name).includes(norm(filtroLateral)))
+    .slice()
+    .sort((a, b) =>
+      ordemAreas === 'quantidade'
+        ? b.count - a.count || a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true })
+        : a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true }),
+    );
   const nomeAtivo = areaConcursoAtiva ?? areaAtiva ?? tituloLivros ?? colecao.label;
   const abrirAreaLateral = (a: AreaItem) => {
     if (concursoAreas) {
@@ -160,11 +188,12 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                 onClick={() =>
                   navigate(colecao.modo === 'categorias' ? `/bibliotecas/${colecao.id}` : '/bibliotecas')
                 }
-                className="flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground transition hover:text-foreground"
+                className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-border/70 bg-white/[0.04] px-3.5 text-left text-sm font-bold text-foreground shadow-sm transition hover:border-primary/50 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 active:scale-[0.99]"
               >
-                <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+                <ArrowLeft className="h-4 w-4 shrink-0 text-primary" strokeWidth={2.4} />
                 Voltar para a biblioteca
               </button>
+              <div className="mt-4 border-b border-border/50" aria-hidden="true" />
               <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.22em] text-primary/90">
                 {colecao.label}
               </p>
@@ -174,7 +203,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
               <p className="mt-1 text-[12px] text-muted-foreground">
                 {livrosVisiveis.length} {livrosVisiveis.length === 1 ? 'livro' : 'livros'} nesta lista
               </p>
-              {areasLateral.length > 0 && (
+              {areasFonte.length > 0 && (
                 <div className="relative mt-4">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -183,6 +212,33 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                     placeholder="Buscar área…"
                     className="h-10 rounded-xl border-border/60 bg-background pl-9 pr-3 text-sm"
                   />
+                </div>
+              )}
+              {areasFonte.length > 0 && (
+                <div className="mt-3">
+                  <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                    Ordenar áreas
+                  </p>
+                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-border/60 bg-background p-1" role="group" aria-label="Ordenar áreas">
+                    <button
+                      type="button"
+                      onClick={() => trocarOrdemAreas('alfabetica')}
+                      aria-pressed={ordemAreas === 'alfabetica'}
+                      className={`flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-[12px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${ordemAreas === 'alfabetica' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'}`}
+                    >
+                      <ArrowDownAZ className="h-4 w-4" strokeWidth={2.2} />
+                      Alfabética
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => trocarOrdemAreas('quantidade')}
+                      aria-pressed={ordemAreas === 'quantidade'}
+                      className={`flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-[12px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${ordemAreas === 'quantidade' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'}`}
+                    >
+                      <ListOrdered className="h-4 w-4" strokeWidth={2.2} />
+                      Quantidade
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -233,7 +289,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
             </div>
           </aside>
         )}
-        <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden relative contain-content overscroll-contain">
+        <div ref={conteudoRef} className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden relative contain-content overscroll-contain">
           <div className="px-8 pt-6 pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] 2xl:px-14">
             {/* Top row: Search + Última Leitura */}
             <div className="flex items-center justify-between gap-6 mb-6">

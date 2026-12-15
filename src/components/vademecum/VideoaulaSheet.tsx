@@ -11,8 +11,12 @@ import logoAsset from '@/assets/logo-vacatio-v2.png.asset.json';
 /* ─── PDF fonts (same family the app uses) ─── */
 try {
   Font.register({
-    family: 'Bebas Neue',
-    src: 'https://cdn.jsdelivr.net/fontsource/fonts/bebas-neue@latest/latin-400-normal.ttf',
+    family: 'Plus Jakarta Sans',
+    fonts: [
+      { src: 'https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-600-normal.ttf', fontWeight: 600 },
+      { src: 'https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-700-normal.ttf', fontWeight: 700 },
+      { src: 'https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-800-normal.ttf', fontWeight: 800 },
+    ],
   });
   Font.register({
     family: 'Barlow',
@@ -98,7 +102,7 @@ const pdfStyles = StyleSheet.create({
   },
   header: {
     position: 'absolute', top: 30, left: 85, right: 57,
-    fontSize: 8, color: MUTED, fontFamily: 'Bebas Neue', letterSpacing: 1.5,
+    fontSize: 8, color: MUTED, fontFamily: 'Plus Jakarta Sans', fontWeight: 700, letterSpacing: 0.4,
     borderBottomWidth: 0.5, borderBottomColor: '#ddd', paddingBottom: 6,
     flexDirection: 'row', justifyContent: 'space-between',
   },
@@ -108,7 +112,7 @@ const pdfStyles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between',
   },
   pageTitle: {
-    fontFamily: 'Bebas Neue', fontSize: 24, color: WINE, letterSpacing: 2,
+    fontFamily: 'Plus Jakarta Sans', fontWeight: 700, fontSize: 24, color: WINE, letterSpacing: 0.4,
     marginBottom: 6,
   },
   pageTitleBar: {
@@ -119,7 +123,7 @@ const pdfStyles = StyleSheet.create({
     textIndent: 35, textAlign: 'justify', marginBottom: 6,
   },
   h2: {
-    fontFamily: 'Bebas Neue', fontSize: 15, color: WINE, letterSpacing: 1.2,
+    fontFamily: 'Plus Jakarta Sans', fontWeight: 700, fontSize: 15, color: WINE, letterSpacing: 0.2,
     marginTop: 14, marginBottom: 6,
   },
   h3: {
@@ -145,14 +149,14 @@ const pdfStyles = StyleSheet.create({
   coverBandBottom: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 12, backgroundColor: GOLD },
   coverLogo: { width: 90, height: 90, marginTop: 40, marginBottom: 30 },
   coverBrand: {
-    fontFamily: 'Bebas Neue', fontSize: 11, color: WINE, letterSpacing: 4, marginBottom: 8,
+    fontFamily: 'Plus Jakarta Sans', fontWeight: 700, fontSize: 11, color: WINE, letterSpacing: 1.6, marginBottom: 8,
   },
   coverKicker: {
-    fontFamily: 'Barlow', fontSize: 10, color: MUTED, letterSpacing: 2,
+    fontFamily: 'Barlow', fontSize: 10, color: MUTED, letterSpacing: 0.4,
     textTransform: 'uppercase', marginBottom: 40,
   },
   coverTitle: {
-    fontFamily: 'Bebas Neue', fontSize: 42, color: INK, letterSpacing: 1.5,
+    fontFamily: 'Plus Jakarta Sans', fontWeight: 700, fontSize: 42, color: INK, letterSpacing: 0.4,
     lineHeight: 1.05, marginBottom: 22,
   },
   coverDivider: { width: 70, height: 4, backgroundColor: GOLD, marginBottom: 22 },
@@ -166,21 +170,21 @@ const pdfStyles = StyleSheet.create({
   coverFooter: {
     position: 'absolute', bottom: 40, left: 50, right: 50,
     flexDirection: 'row', justifyContent: 'space-between',
-    fontFamily: 'Bebas Neue', fontSize: 9, color: MUTED, letterSpacing: 2,
+    fontFamily: 'Plus Jakarta Sans', fontWeight: 700, fontSize: 9, color: MUTED, letterSpacing: 0.4,
   },
   articleBox: {
     marginTop: 6, padding: 20, borderWidth: 0.8, borderColor: '#d8d1c4',
     backgroundColor: '#fbf9f4',
   },
   articleNumber: {
-    fontFamily: 'Bebas Neue', fontSize: 14, color: WINE, letterSpacing: 1.5, marginBottom: 8,
+    fontFamily: 'Plus Jakarta Sans', fontWeight: 700, fontSize: 14, color: WINE, letterSpacing: 0.4, marginBottom: 8,
   },
   articleText: {
     fontFamily: 'Barlow', fontSize: 12, color: INK, lineHeight: 1.6, textAlign: 'justify',
   },
   sourceRow: { marginBottom: 12 },
   sourceLabel: {
-    fontFamily: 'Bebas Neue', fontSize: 10, color: WINE, letterSpacing: 1.5, marginBottom: 2,
+    fontFamily: 'Plus Jakarta Sans', fontWeight: 700, fontSize: 10, color: WINE, letterSpacing: 0.4, marginBottom: 2,
   },
   sourceValue: {
     fontFamily: 'Barlow', fontSize: 11, color: INK,
