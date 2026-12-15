@@ -35,7 +35,7 @@ export const BibliotecaMobileContent: React.FC<BibliotecaMobileContentProps> = (
       {/* Bloco cinza com barra de pesquisa logo abaixo do painel */}
       <BibliotecaSearchSpotlight onOpenSearch={() => setSearchOpen(true)} />
 
-      <div className="max-w-3xl mx-auto w-full space-y-5 mt-2 pb-8">
+      <div className="max-w-3xl lg:max-w-none lg:px-2 mx-auto w-full space-y-5 mt-2 pb-8">
         {/* Carrossel Em Alta no lugar do antigo Dia a Dia */}
         <BibliotecaEmAltaCarousel onAbrirLivro={onAbrirLivro} />
 
