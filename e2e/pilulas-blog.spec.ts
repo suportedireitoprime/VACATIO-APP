@@ -1,16 +1,34 @@
 import { test, expect, esperarTela, irPara } from './fixtures';
 
-test('Pílulas abre áreas, art. 5º disponível e Cornell abaixo do player', async ({ page }) => {
+test('Pílulas abre categorias, títulos e player do art. 5º com Cornell', async ({ page }) => {
   await irPara(page, '/pilulas');
   await esperarTela(page);
-  await expect(page.getByRole('heading', { name: 'Pílulas' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Direito Penal' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Direito Civil' })).toBeVisible();
-  await expect(page.getByText('Art. 5º · Territorialidade')).toBeVisible();
-  await expect(page.getByText('Em breve').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ouvir pílula' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'O artigo 5º em tabela' })).toBeVisible();
-  await expect(page.locator('audio')).toHaveAttribute('src', /r2\.dev\/pilulas\/codigo-penal\/artigo-5\.mp3/);
+
+  await expect(page.getByRole('heading', { name: 'Pílulas', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Em alta', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Códigos', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Estatutos', exact: true })).toBeVisible();
+
+  const codigoPenal = page.getByRole('button', { name: /Código Penal/ }).first();
+  await expect(codigoPenal).toBeVisible();
+  await codigoPenal.click();
+  await esperarTela(page);
+
+  await expect(page.getByRole('heading', { name: 'Títulos', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Título I/ })).toBeVisible();
+  const artigoQuinto = page.getByRole('button', { name: /Art\. 5º · Territorialidade/ });
+  await expect(artigoQuinto).toBeVisible();
+  await artigoQuinto.click();
+
+  const player = page.getByRole('dialog', { name: 'Pílula do artigo 5º do Código Penal' });
+  await expect(player).toBeVisible();
+  await expect(player.getByRole('heading', { name: 'Artigo 5º do Código Penal' })).toBeVisible();
+  await expect(player.getByRole('button', { name: 'Ouvir pílula' })).toBeVisible();
+  await expect(player.getByRole('heading', { name: 'O artigo 5º em tabela' })).toBeVisible();
+  await expect(player.locator('audio')).toHaveAttribute(
+    'src',
+    /(?:r2\.dev\/pilulas\/codigo-penal\/artigo-5\.mp3|pilulas\/codigo-penal\/artigo-5\.mp3)$/,
+  );
 });
 
 test('Blog abre em História das Leis e troca Todos por Não lidos', async ({ page }) => {
