@@ -64,13 +64,26 @@ const PageCanvas = memo(function PageCanvas({ pdf, pageNumber, width, height, fi
   );
 });
 
-const FlipPage = forwardRef<HTMLDivElement, PageCanvasProps & { bg: string }>(function FlipPage(
-  { bg, ...p },
+const FlipPage = forwardRef<HTMLDivElement, PageCanvasProps & { bg: string; side?: 'left' | 'right' | null }>(function FlipPage(
+  { bg, side, ...p },
   ref,
 ) {
   return (
     <div ref={ref} className="relative flex items-center justify-center overflow-hidden" style={{ background: bg }}>
       <PageCanvas {...p} />
+      {side && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 w-10"
+          style={{
+            [side === 'left' ? 'right' : 'left']: 0,
+            background:
+              side === 'left'
+                ? 'linear-gradient(to right, transparent, rgba(0,0,0,0.22))'
+                : 'linear-gradient(to left, transparent, rgba(0,0,0,0.22))',
+          }}
+        />
+      )}
     </div>
   );
 });
@@ -179,12 +192,20 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
     persistPrefs(edicao, m);
   };
 
-  // Dimensões da página
+  // Dimensões da página. Desktop largo folheia como livro aberto, duas
+  // páginas lado a lado, capa sozinha e pares seguintes. Tela estreita e
+  // celular continuam em página única.
   const pad = 12;
   const maxW = Math.max(1, dims.w - pad * 2);
   const maxH = Math.max(1, dims.h - pad * 2);
-  const flipW = Math.floor(Math.min(maxW, maxH / aspect));
+  const twoPage = modo === 'folhear' && dims.w >= 1024;
+  const flipW = Math.floor(Math.min(twoPage ? maxW / 2 : maxW, maxH / aspect));
   const flipH = Math.floor(flipW * aspect);
+  // Par visível a partir da página atual: capa sozinha, depois pares
+  // par e ímpar, última página sozinha quando sobra.
+  const leftPage = twoPage && current > 1 && current % 2 === 1 ? current - 1 : current;
+  const rightPage = twoPage && leftPage > 1 && leftPage < total ? leftPage + 1 : null;
+  const lastVisible = rightPage ?? leftPage;
   const scrollW = Math.min(maxW, 900);
   const scrollH = Math.floor(scrollW * aspect);
 
@@ -302,7 +323,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
         {!loading && !error && pdf && modo === 'folhear' && dims.w > 0 && (
           <div className="absolute inset-0 flex items-center justify-center">
             <HTMLFlipBook
-              key={`${edicao}-${flipW}x${flipH}`}
+              key={`${edicao}-${twoPage ? 'par' : 'unica'}-${flipW}x${flipH}`}
               ref={flipRef}
               width={flipW}
               height={flipH}
@@ -311,9 +332,9 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
               maxWidth={flipW}
               minHeight={flipH}
               maxHeight={flipH}
-              usePortrait
-              showCover={false}
-              startPage={Math.max(0, current - 1)}
+              usePortrait={!twoPage}
+              showCover={twoPage}
+              startPage={Math.max(0, leftPage - 1)}
               drawShadow
               maxShadowOpacity={0.45}
               flippingTime={560}
@@ -337,13 +358,14 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
                 <FlipPage
                   key={n}
                   bg={bg}
+                  side={twoPage && n > 1 ? (n % 2 === 0 ? 'left' : 'right') : null}
                   pdf={pdf}
                   pageNumber={n}
                   width={flipW}
                   height={flipH}
                   fit="contain"
                   edicao={edicao}
-                  active={Math.abs(n - current) <= WINDOW}
+                  active={Math.abs(n - leftPage) <= (twoPage ? WINDOW + 1 : WINDOW)}
                 />
               ))}
             </HTMLFlipBook>
@@ -356,18 +378,18 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
           className="shrink-0 bg-neutral-950/95 border-t border-white/10 px-4 flex items-center gap-3 text-white"
           style={{ paddingBottom: 'calc(var(--sai-bottom, 0px) + 8px)', paddingTop: 8 }}
         >
-          <button aria-label="Página anterior" onClick={() => go(-1)} disabled={current <= 1} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center disabled:opacity-30">
+          <button aria-label={twoPage ? 'Páginas anteriores' : 'Página anterior'} onClick={() => go(-1)} disabled={leftPage <= 1} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center disabled:opacity-30">
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className="flex-1">
             <div className="h-1 rounded-full bg-white/10 overflow-hidden">
-              <div className="h-full bg-primary" style={{ width: `${(current / total) * 100}%` }} />
+              <div className="h-full bg-primary" style={{ width: `${(lastVisible / total) * 100}%` }} />
             </div>
             <p className="text-[11px] text-white/60 text-center mt-1 tabular-nums">
-              {current} / {total}
+              {rightPage ? `${leftPage}–${rightPage}` : leftPage} / {total}
             </p>
           </div>
-          <button aria-label="Próxima página" onClick={() => go(1)} disabled={current >= total} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center disabled:opacity-30">
+          <button aria-label={twoPage ? 'Próximas páginas' : 'Próxima página'} onClick={() => go(1)} disabled={lastVisible >= total} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center disabled:opacity-30">
             <ChevronRight className="w-5 h-5" />
           </button>
         </footer>
