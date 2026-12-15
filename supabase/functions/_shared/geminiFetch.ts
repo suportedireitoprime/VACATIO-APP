@@ -115,5 +115,77 @@ export async function geminiFetch(
     console.warn(`[geminiFetch] Chave #${i + 1} falhou (${exhausted ? "quota" : "chave inválida"}) — tentando próxima.`);
   }
 
+  // Plano B final: cota esgotada em todas as chaves diretas cai na
+  // Gemini Reserva pelo OmniRoute da VPS, modelo gemini/gemini-2.5-flash.
+  // A chave da reserva vive dentro do OmniRoute, nunca neste repositorio.
+  if (lastResponse) {
+    const reserva = await tentarGeminiReserva(init);
+    if (reserva) return reserva;
+  }
   return lastResponse ?? fetch(url, init);
+}
+
+const OMNIROUTE_URL =
+  Deno.env.get("OMNIROUTE_URL") || "http://147.224.236.150:20128/v1";
+const MODELO_RESERVA = "gemini/gemini-2.5-flash";
+
+// Traduz o corpo generateContent do Gemini para mensagens de chat,
+// chama a reserva e devolve a resposta no formato Gemini que os
+// chamadores ja leem. Ferramentas nao vao na reserva: em cota
+// esgotada o Mentor responde em texto, sem actions, em vez de falhar.
+async function tentarGeminiReserva(
+  init?: RequestInit,
+): Promise<Response | null> {
+  try {
+    const corpo = JSON.parse(String(init?.body || "{}"));
+    const mensagens: { role: string; content: string }[] = [];
+    const sistema = corpo?.systemInstruction?.parts
+      ?.map((p: { text?: string }) => p.text || "")
+      .join("\n")
+      .trim();
+    if (sistema) mensagens.push({ role: "system", content: sistema });
+    for (const item of corpo?.contents ?? []) {
+      const texto = (item?.parts ?? [])
+        .map((p: { text?: string }) => p.text || "")
+        .join("\n")
+        .trim();
+      if (texto) {
+        mensagens.push({
+          role: item?.role === "model" ? "assistant" : "user",
+          content: texto,
+        });
+      }
+    }
+    if (!mensagens.length) return null;
+    const cabecalhos: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    const chaveOmni = Deno.env.get("OMNIROUTE_API_KEY");
+    if (chaveOmni) cabecalhos.Authorization = `Bearer ${chaveOmni}`;
+    const resp = await fetch(
+      `${OMNIROUTE_URL.replace(/\/$/, "")}/chat/completions`,
+      {
+        method: "POST",
+        headers: cabecalhos,
+        body: JSON.stringify({ model: MODELO_RESERVA, messages: mensagens }),
+      },
+    );
+    if (!resp.ok) {
+      console.warn(`[geminiFetch] Gemini Reserva respondeu ${resp.status}`);
+      return null;
+    }
+    const dados = await resp.json();
+    const texto = (dados?.choices?.[0]?.message?.content || "").trim();
+    if (!texto) return null;
+    console.warn("[geminiFetch] Resposta veio da Gemini Reserva");
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { role: "model", parts: [{ text: texto }] } }],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  } catch (erro) {
+    console.warn("[geminiFetch] Gemini Reserva falhou:", erro);
+    return null;
+  }
 }
