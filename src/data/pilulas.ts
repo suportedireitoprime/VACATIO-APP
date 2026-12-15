@@ -1,3 +1,5 @@
+import { PILULAS_100 } from './pilulas100';
+
 export interface PilulaArtigo {
   id: string;
   artigo: string;
@@ -40,6 +42,16 @@ const emBreve = (lei: string, numeros: string[]): PilulaArtigo[] =>
 const titulosEmBreve: PilulaTitulo[] = [
   { id: 'em-breve', rotulo: 'Títulos', nome: 'Estrutura em breve', faixa: 'Artigos em produção', inicio: 1, fim: 1 },
 ];
+
+const comPilulas100 = (area: string, atuais: PilulaArtigo[], titulos: PilulaTitulo[]): PilulaArtigo[] => {
+  const mapa = new Map(atuais.map((a) => [a.artigo, a]));
+  for (const nova of PILULAS_100[area] ?? []) {
+    const numero = Number(nova.artigo.replace(/\D/g, ''));
+    const titulo = titulos.find((t) => numero >= t.inicio && numero <= t.fim);
+    mapa.set(nova.artigo, { ...nova, tituloId: titulo?.id ?? titulos[0]?.id });
+  }
+  return [...mapa.values()].sort((a,b)=>Number(a.artigo.replace(/\D/g,''))-Number(b.artigo.replace(/\D/g,'')));
+};
 
 const TITULOS_CODIGO_PENAL: PilulaTitulo[] = [
   { id: 'pg-i', rotulo: 'Título I', nome: 'Da aplicação da lei penal', faixa: 'Arts. 1º a 12' , inicio: 1, fim: 12 },
@@ -143,6 +155,13 @@ const tituloUnico = (id: string, nome: string, inicio: number, fim: number): Pil
   tituloFaixa(id, 'Título único', nome, inicio, fim),
 ];
 
+const TITULOS_ECA: PilulaTitulo[] = [
+  tituloFaixa('eca-i','Livro I, Título I','Disposições preliminares',1,6),
+  tituloFaixa('eca-ii','Livro I, Título II','Dos direitos fundamentais',7,69),
+  tituloFaixa('eca-iii','Livro I, Título III','Da prevenção',70,85),
+  tituloFaixa('eca-iv','Livro II','Parte especial',86,267),
+];
+
 export const PILULAS_AREAS: PilulaArea[] = [
   {
     id: 'penal',
@@ -229,6 +248,14 @@ export const PILULAS_AREAS: PilulaArea[] = [
   { id: 'ambiental', nome: 'Direito Ambiental', lei: 'Lei 6.938 e Lei 9.605', cor: '#4ADE80', artigos: emBreve('amb', ['3', '14', '29', '54']), titulos: tituloUnico('amb-todos','Lei 6.938, Política Nacional do Meio Ambiente',1,21) },
 ];
 
+for (const area of PILULAS_AREAS) {
+  if (PILULAS_100[area.id]) area.artigos = comPilulas100(area.id, area.artigos, area.titulos);
+}
+PILULAS_AREAS.push({
+  id: 'crianca-adolescente', nome: 'Criança e Adolescente', lei: 'Estatuto da Criança e do Adolescente', cor: '#F43F5E',
+  artigos: comPilulas100('crianca-adolescente', [], TITULOS_ECA), titulos: TITULOS_ECA,
+});
+
 /**
  * Leis do catálogo que já têm área de pílulas com títulos próprios.
  * As demais abrem a área dedicada em breve.
@@ -243,6 +270,7 @@ export const PILULAS_LEI_AREA: Record<string, string> = {
   clt: 'trabalho',
   ctn: 'tributario',
   cdc: 'consumidor',
+  eca: 'crianca-adolescente',
   lbps: 'previdenciario',
   'lei-meio-ambiente': 'ambiental',
 };

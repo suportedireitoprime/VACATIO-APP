@@ -640,7 +640,7 @@ const Pilulas = () => {
                   onTimeUpdate={(e) => setTempo(e.currentTarget.currentTime)}
                   onLoadedMetadata={(e) => setDuracao(e.currentTarget.duration || 135.821)}
                   onError={(e) => {
-                    const reserva = `${import.meta.env.BASE_URL}pilulas/codigo-penal/${disponivel.audioUrl?.split('/').pop() ?? 'artigo-5.mp3'}`;
+                    const caminho = disponivel.audioUrl?.split('/pilulas/')[1] ?? 'codigo-penal/artigo-5.mp3'; const reserva = `${import.meta.env.BASE_URL}pilulas/${caminho}`;
                     if (!e.currentTarget.src.endsWith(reserva)) e.currentTarget.src = reserva;
                   }}
                 />
