@@ -88,6 +88,21 @@ const FlipPage = forwardRef<HTMLDivElement, PageCanvasProps & { bg: string; side
   );
 });
 
+
+/** Fundo espacial do modo paginação: preenche o vão acima e abaixo da
+ * página com céu estrelado e estrelas cadentes discretas. Animação só
+ * em transform e opacity, pausada com movimento reduzido pelo CSS global. */
+const FundoEspaco = memo(function FundoEspaco() {
+  return (
+    <div aria-hidden className="leitor-espaco absolute inset-0 overflow-hidden pointer-events-none">
+      <span className="estrela-cadente" style={{ top: '12%', left: '78%', animationDelay: '0.6s' }} />
+      <span className="estrela-cadente" style={{ top: '30%', left: '92%', animationDelay: '3.4s' }} />
+      <span className="estrela-cadente" style={{ top: '68%', left: '84%', animationDelay: '5.8s' }} />
+      <span className="estrela-cadente" style={{ top: '86%', left: '66%', animationDelay: '8.2s' }} />
+    </div>
+  );
+});
+
 const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, progressKey, isPreview, onClose }: Props) => {
   const hasBoth = !!urlClaro && !!urlEscuro;
   const [edicao, setEdicao] = useState<PdfEdicaoTema>(
@@ -256,20 +271,20 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   }, [modo, total]);
 
   const chip = (active: boolean) =>
-    `h-9 px-3 rounded-full flex items-center gap-1.5 text-[12px] font-semibold transition-colors ${
+    `h-10 px-3.5 rounded-full flex items-center gap-1.5 text-[12px] font-semibold transition-colors ${
       active ? 'bg-white text-black' : 'bg-white/10 text-white/80'
     }`;
 
   const reader = (
-    <div className="fixed inset-0 z-[1300] h-[100dvh] flex flex-col" style={{ background: edicao === 'escuro' ? '#0B0B0D' : '#E7E4DC' }}>
+    <div className="fixed inset-0 z-[1300] h-[100dvh] flex flex-col" style={{ background: modo === 'folhear' ? '#05060F' : edicao === 'escuro' ? '#0B0B0D' : '#E7E4DC' }}>
       <header
         className={`shrink-0 bg-neutral-950/95 border-b border-white/10 px-3 flex items-center gap-2 ${telaEstreita ? 'absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/85 to-black/40 border-b-0' : 'backdrop-blur'}`}
-        style={{ paddingTop: 'calc(var(--sai-top, 0px) + 6px)', paddingBottom: 6, minHeight: 56 }}
+        style={{ paddingTop: 'calc(var(--sai-top, 0px) + 8px)', paddingBottom: 8, minHeight: 'calc(var(--sai-top, 0px) + 64px)' }}
       >
-        <button onClick={onClose} aria-label="Voltar" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+        <button onClick={onClose} aria-label="Voltar" className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0 active:scale-95 transition-transform">
           <ArrowLeft className="w-5 h-5 text-white" />
         </button>
-        <p className="flex-1 min-w-0 text-[13px] font-semibold text-white truncate">{titulo}</p>
+        <p className="flex-1 min-w-0 text-sm font-semibold text-white truncate">{titulo}</p>
         {hasBoth && (
           <div className="flex gap-1 shrink-0">
             <button aria-label="Versão clara" onClick={() => changeEdicao('claro')} className={chip(edicao === 'claro')}>
@@ -291,6 +306,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
       </header>
 
       <div ref={areaRef} className={`${telaEstreita ? 'absolute inset-0' : 'flex-1 min-h-0 relative'} overflow-hidden`}>
+        {modo === 'folhear' && <FundoEspaco />}
         {loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70">
             <Loader2 className="w-8 h-8 animate-spin" />
@@ -302,7 +318,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
         )}
 
         {!loading && !error && pdf && modo === 'scrollar' && (
-          <div ref={scrollRef} className={`absolute inset-0 overflow-y-auto overscroll-contain ${telaEstreita ? '' : 'py-3'}`} style={{ touchAction: 'pan-y pinch-zoom', paddingBottom: telaEstreita ? 'calc(76px + var(--sai-bottom, 0px))' : undefined, paddingTop: telaEstreita ? 'calc(60px + var(--sai-top, 0px))' : undefined }}>
+          <div ref={scrollRef} className={`absolute inset-0 overflow-y-auto overscroll-contain ${telaEstreita ? '' : 'py-3'}`} style={{ touchAction: 'pan-y pinch-zoom', paddingBottom: telaEstreita ? 'calc(76px + var(--sai-bottom, 0px))' : undefined, paddingTop: telaEstreita ? 'calc(76px + var(--sai-top, 0px))' : undefined }}>
             {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
               <div
                 key={`${edicao}-${n}`}
@@ -339,11 +355,11 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
               showCover={twoPage}
               startPage={Math.max(0, leftPage - 1)}
               drawShadow
-              maxShadowOpacity={0.45}
-              flippingTime={560}
+              maxShadowOpacity={0.6}
+              flippingTime={780}
               mobileScrollSupport={false}
-              swipeDistance={24}
-              showPageCorners={false}
+              swipeDistance={18}
+              showPageCorners
               clickEventForward
               useMouseEvents
               autoSize={false}
