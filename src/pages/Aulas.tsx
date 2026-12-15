@@ -227,7 +227,7 @@ const Aulas = () => {
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-nav-safe text-foreground">
       {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel. */}
-      <section className="relative z-20 flex min-h-[calc(218px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#2b0a12] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(232px+var(--sai-top,0px))] lg:min-h-[178px] lg:max-h-[196px]">
+      <section className="relative z-20 flex min-h-[calc(188px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#2b0a12] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(202px+var(--sai-top,0px))] lg:min-h-[158px] lg:max-h-[176px]">
         <div
           className="absolute inset-0"
           style={{ background: `linear-gradient(120deg, ${corPainel} 0%, #17142A 86%)` }}
@@ -249,14 +249,6 @@ const Aulas = () => {
             <h1 className="mt-1.5 font-serif text-[28px] font-bold italic leading-[1.05] text-white sm:text-[36px]">
               {area ? area.nome : 'Aulas'}
             </h1>
-            <div className="mt-2 flex max-w-xl items-stretch gap-2.5">
-              <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
-              <p className="font-serif text-[13px] italic leading-relaxed text-white/85 sm:text-[14px]">
-                {area
-                  ? `${area.lei} · Um exemplo prático, o artigo lido inteiro e cada parte destrinchada.`
-                  : 'Um exemplo prático, o artigo lido inteiro e cada parte destrinchada em linguagem simples.'}
-              </p>
-            </div>
           </div>
         </div>
       </section>
@@ -310,7 +302,7 @@ const Aulas = () => {
                     type="button"
                     aria-pressed={filtro === id}
                     onClick={() => { haptic.light(); setFiltro(id); }}
-                    className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] font-black transition active:scale-95 ${filtro === id ? 'border-rose-400/70 bg-rose-600 text-white shadow-lg shadow-rose-950/40' : 'border-white/12 bg-white/[0.045] text-white/75 hover:border-white/25 hover:text-white'}`}
+                    className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] font-normal transition active:scale-95 ${filtro === id ? 'border-rose-400/70 bg-rose-600 text-white shadow-lg shadow-rose-950/40' : 'border-white/12 bg-white/[0.045] text-white/75 hover:border-white/25 hover:text-white'}`}
                   >
                     <Icone className={`h-4 w-4 ${id === 'favoritos' && filtro === id ? 'fill-current' : ''}`} />
                     {rotulo}
