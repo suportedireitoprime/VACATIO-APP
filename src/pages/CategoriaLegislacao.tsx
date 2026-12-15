@@ -630,40 +630,35 @@ const CategoriaLegislacao = () => {
     setPlayingUrl(url);
   }, [playingUrl]);
 
-  // Scroll-to-top visibility + sticky search bar + detecção de scroll para o botão voltar flutuante
+  // Voltar ao topo e busca flutuante guiados so pela posicao de rolagem,
+  // iguais em toda lei. Antes a busca dependia de IntersectionObserver no
+  // bloco de pesquisa, que podia nao disparar conforme o ciclo de
+  // carregamento da lei, e sumia junto com o modo compacto.
   useEffect(() => {
-    let lastScrolled = false;
-    let lastShowTop = false;
     let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = Math.max(
+        window.scrollY || 0,
+        document.documentElement?.scrollTop || 0,
+        document.body?.scrollTop || 0,
+      );
+      setIsScrolled(y > 36);
+      setShowScrollTop(y > 240);
+      setStickySearch(y > 260);
+    };
     const handleScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = window.scrollY || document.documentElement.scrollTop;
-        const scrolled = y > 36;
-        const showTop = y > 240;
-        if (scrolled !== lastScrolled) { lastScrolled = scrolled; setIsScrolled(scrolled); }
-        if (showTop !== lastShowTop) { lastShowTop = showTop; setShowScrollTop(showTop); }
-      });
+      if (!raf) raf = requestAnimationFrame(update);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
-    handleScroll();
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setStickySearch(!entry.isIntersecting),
-      { threshold: 0, rootMargin: '-72px 0px 0px 0px' }
-    );
-    const el = searchBarRef.current;
-    if (el) observer.observe(el);
-
+    update();
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('scroll', handleScroll, { capture: true });
-      if (el) observer.unobserve(el);
     };
-  }, [selectedLeiId, loadingArtigos]);
+  }, []);
 
   const toggleFavorito = (id: string) => {
     if (!isPremium) {
@@ -3136,9 +3131,13 @@ const CategoriaLegislacao = () => {
               </div>
             )}
 
-            {/* Busca flutuante ao rolar, desktop e mobile, abre a pesquisa da lei */}
+          </div>
+          )}
+
+          {/* Busca flutuante ao rolar, desktop e mobile, abre a pesquisa da lei.
+              Fora do bloco do modo compacto para nunca sumir com ele. */}
           <AnimatePresence>
-            {stickySearch && !focusMode && (
+            {stickySearch && (
               <motion.div
                 initial={{ y: -10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -3161,8 +3160,6 @@ const CategoriaLegislacao = () => {
               </motion.div>
             )}
           </AnimatePresence>
-          </div>
-          )}
 
           {/* Lista entra junto com fade curto e sem atraso artificial */}
           <motion.div
