@@ -195,7 +195,7 @@ export const LocalSearchOverlay: React.FC<LocalSearchOverlayProps> = ({
               backfaceVisibility: 'hidden',
               contain: 'layout style',
             }}
-            className="fixed inset-0 z-[100] flex flex-col bg-[#050507] lg:top-[8%] lg:bottom-auto lg:h-[84vh] lg:max-w-[800px] lg:mx-auto lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl"
+            className="fixed inset-0 z-[100] flex flex-col bg-[#050507] lg:top-[8%] lg:bottom-auto lg:h-[84vh] lg:max-w-[1120px] lg:w-[calc(100vw-3rem)] lg:mx-auto lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl"
           >
             {/* Header com cor temática da lei + instrução + alternância Número | Palavra-chave */}
             <div
@@ -325,19 +325,23 @@ export const LocalSearchOverlay: React.FC<LocalSearchOverlayProps> = ({
                   (inputMode === 'numero' && hasQuery) ||
                   (inputMode === 'palavra' && (hasQuery || activeTab !== 'todos'))
                 }
+                className={inputMode === 'numero' && hasQuery ? 'lg:-translate-x-[215px]' : ''}
               />
 
               {/* Prévia instantânea dos artigos encontrados no modo Número */}
               {inputMode === 'numero' && hasQuery && (
-                <div className="absolute inset-x-0 bottom-0 z-10 px-3 pb-2.5 pt-6 bg-gradient-to-t from-[#050507] via-[#050507]/92 to-transparent">
-                  <div className="max-w-xl mx-auto w-full">
+                <div className="absolute inset-x-0 bottom-0 z-10 px-3 pb-2.5 pt-6 bg-gradient-to-t from-[#050507] via-[#050507]/92 to-transparent lg:inset-x-auto lg:right-4 lg:top-4 lg:bottom-4 lg:w-[384px] lg:p-4 lg:rounded-3xl lg:border lg:border-white/12 lg:bg-[#0D0D0F]/96 lg:bg-none lg:shadow-2xl lg:flex lg:flex-col">
+                  <div className="max-w-xl mx-auto w-full lg:max-w-none lg:mx-0 lg:flex lg:flex-col lg:min-h-0 lg:flex-1">
+                    <p className="hidden lg:block text-[11px] font-bold uppercase tracking-wider text-white/50 mb-2.5 px-1">
+                      Artigos encontrados{numericMatches.length > 0 ? ` (${numericMatches.length})` : ''}
+                    </p>
                     {numericMatches.length === 0 ? (
                       <p className="text-center text-xs text-white/55 py-2">
                         Artigo {formattedNumber} não encontrado em {leiNome}
                       </p>
                     ) : (
-                      <div className="space-y-1.5 max-h-[144px] overflow-y-auto no-scrollbar">
-                        {numericMatches.slice(0, 8).map((art, i) => {
+                      <div className="space-y-1.5 max-h-[144px] overflow-y-auto no-scrollbar lg:max-h-none lg:flex-1 lg:min-h-0 lg:pr-1">
+                        {numericMatches.slice(0, 12).map((art, i) => {
                           const label = String(art.numero || '').toLowerCase().includes('art')
                             ? art.numero
                             : `Art. ${art.numero}`;
@@ -350,12 +354,12 @@ export const LocalSearchOverlay: React.FC<LocalSearchOverlayProps> = ({
                             >
                               <div className="min-w-0 flex-1">
                                 <span
-                                  className="text-xs font-bold mr-2"
+                                  className="text-xs font-bold mr-2 lg:block lg:mr-0 lg:mb-1 lg:text-[13px]"
                                   style={{ color: accent }}
                                 >
                                   {label}
                                 </span>
-                                <span className="text-xs text-white/75 line-clamp-1">
+                                <span className="text-xs text-white/75 line-clamp-1 lg:text-[13px] lg:leading-relaxed lg:line-clamp-2">
                                   {art.caput}
                                 </span>
                               </div>
@@ -429,7 +433,7 @@ export const LocalSearchOverlay: React.FC<LocalSearchOverlayProps> = ({
             </div>
 
             {/* Rodapé dinâmico: Teclado Numérico 1–9/0 OU Input Palavra-chave */}
-            <div className="relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F] px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))]">
+            <div className={`relative z-20 shrink-0 border-t border-white/10 bg-[#0D0D0F] px-3 pt-3 pb-[calc(0.75rem+var(--sai-bottom,0px))] ${inputMode === 'numero' && hasQuery ? 'lg:pr-[420px]' : ''}`}>
               {inputMode === 'numero' ? (
                 <SearchNumericKeypad
                   value={query}

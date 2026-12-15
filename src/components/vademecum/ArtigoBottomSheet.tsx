@@ -3748,14 +3748,14 @@ Separe cada julgado com:
                             grifarItems.map((item, i, arr) => renderItem(item, i === arr.length - 1, i))
                           ) : (
                             <>
-                              {funcoesPrincipais.map((item, i, arr) => renderItem(item, i === arr.length - 1, 'fp-' + i))}
+                              {funcoesPrincipais.filter((item) => !isDesktop || item.label !== 'Videoaulas').map((item, i, arr) => renderItem(item, i === arr.length - 1, 'fp-' + i))}
                               <div className="pt-5 pb-2 px-5 flex items-center gap-3">
                                 <span className="text-[11px] font-extrabold tracking-wider text-muted-foreground/80 uppercase">
                                   Outras Funções
                                 </span>
                                 <div className="flex-1 h-px bg-border/60" />
                               </div>
-                              {outrasFuncoes.map((item, i, arr) => renderItem(item, i === arr.length - 1, 'of-' + i))}
+                              {outrasFuncoes.filter((item) => !isDesktop || item.label !== 'Copiar artigo').map((item, i, arr) => renderItem(item, i === arr.length - 1, 'of-' + i))}
                             </>
                           )}
                           {isGrifar && (
@@ -4630,6 +4630,26 @@ Separe cada julgado com:
           >
             <Feather className="w-5 h-5 shrink-0" />
             <span className="font-display text-[13px] font-bold tracking-wider whitespace-nowrap">Grifar</span>
+          </button>
+          <button
+            onClick={() => {
+              setActiveActionMenu(null);
+              if (!requireOnline('Videoaulas')) return;
+              strictGateFeature('videoaula', () => setShowVideoaulasListSheet(true));
+            }}
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            title="Videoaulas"
+          >
+            <Play className="w-5 h-5 shrink-0" />
+            <span className="font-display text-[13px] font-bold tracking-wider whitespace-nowrap">Videoaulas</span>
+          </button>
+          <button
+            onClick={() => { setActiveActionMenu(null); handleCopy(); }}
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            title="Copiar artigo"
+          >
+            <Copy className="w-5 h-5 shrink-0" />
+            <span className="font-display text-[13px] font-bold tracking-wider whitespace-nowrap">Copiar artigo</span>
           </button>
           <button
             onClick={() => setActiveActionMenu('funcoes')}

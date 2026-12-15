@@ -12,6 +12,7 @@ export interface SearchBlackHoleVortexProps {
   showDisplay?: boolean;
   /** Reduz suavemente o tamanho quando há lista de resultados visível */
   compact?: boolean;
+  className?: string;
 }
 
 interface ParticleSpec {
@@ -117,6 +118,7 @@ const SearchBlackHoleVortex = ({
   displayValue = '',
   showDisplay = false,
   compact = false,
+  className = '',
 }: SearchBlackHoleVortexProps) => {
   const palette = useMemo(() => {
     const base = accentColor && parseHexRgb(accentColor) ? accentColor : '#e61942';
@@ -148,7 +150,7 @@ const SearchBlackHoleVortex = ({
   return (
     <div
       aria-hidden={!showDisplay}
-      className="gpu-contain absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#050507] flex items-center justify-center"
+      className={`gpu-contain absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#050507] flex items-center justify-center transition-transform duration-300 ease-out ${className}`}
     >
       {/* Campo estelar leve (CSS opacity-only) */}
       {STARS.map((s, i) => (
