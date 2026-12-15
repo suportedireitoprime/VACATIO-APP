@@ -73,8 +73,8 @@ const Blog = () => {
   const location = useLocation();
   const isDesktop = useIsDesktop();
 
-  // Aba ativa do menu de alternância ('todos' | id da categoria | 'em-alta')
-  const [activeTab, setActiveTab] = useState<string>('todos');
+  // Blog abre em História das Leis. Não lidos substitui a antiga aba Todos.
+  const [activeTab, setActiveTab] = useState<string>(BLOG_CATEGORIAS[0]?.id || 'nao-lidos');
   const [searchQuery, setSearchQuery] = useState('');
   const [displayLimit, setDisplayLimit] = useState(25);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
@@ -238,42 +238,30 @@ const Blog = () => {
     return result;
   }, [safePosts, trendingPostIds]);
 
-  // Montagem das abas idênticas ao estilo do início do app:
-  // Todos, depois História das Leis, e depois as demais matérias
+  const naoLidosCount = useMemo(
+    () => safePosts.filter((post) => !isPostRead(post.id)).length,
+    [safePosts, isPostRead],
+  );
+
+  // Não lidos ocupa o lugar de Todos. História das Leis continua sendo
+  // a primeira categoria e a aba aberta ao entrar no blog.
   const tabsList = useMemo(() => {
-    const list: Array<{
-      id: string;
-      label: string;
-    }> = [
-      {
-        id: 'todos',
-        label: 'Todos',
-      },
+    const list: Array<{ id: string; label: string }> = [
+      { id: 'nao-lidos', label: `Não lidos (${naoLidosCount})` },
     ];
-
-    // Adiciona as categorias na ordem definida (História das Leis é a 1ª)
     for (const cat of BLOG_CATEGORIAS) {
-      list.push({
-        id: cat.id,
-        label: cat.titulo,
-      });
+      list.push({ id: cat.id, label: cat.titulo });
     }
-
-    // Adiciona também a opção Em Alta
-    list.push({
-      id: 'em-alta',
-      label: 'Em Alta',
-    });
-
+    list.push({ id: 'em-alta', label: 'Em Alta' });
     return list;
-  }, []);
+  }, [naoLidosCount]);
 
   // Filtragem dos artigos conforme a aba ativa e a busca por texto
   const filteredPosts = useMemo(() => {
     let list: BlogPost[] = [];
 
-    if (activeTab === 'todos') {
-      list = safePosts;
+    if (activeTab === 'nao-lidos') {
+      list = safePosts.filter((post) => !isPostRead(post.id));
     } else if (activeTab === 'em-alta') {
       list = trendingPosts;
     } else {
@@ -294,7 +282,7 @@ const Blog = () => {
     }
 
     return list;
-  }, [safePosts, activeTab, trendingPosts, searchQuery]);
+  }, [safePosts, activeTab, trendingPosts, searchQuery, isPostRead]);
 
   // Artigos paginados para rolagem 60 FPS
   const displayedPosts = useMemo(() => {
@@ -320,7 +308,7 @@ const Blog = () => {
 
   // Nome amigável da aba selecionada para o cabeçalho
   const activeTabLabel = useMemo(() => {
-    if (activeTab === 'todos') return 'Todas as Matérias';
+    if (activeTab === 'nao-lidos') return 'Artigos não lidos';
     if (activeTab === 'em-alta') return 'Artigos Em Alta';
     return tabsList.find((t) => t.id === activeTab)?.label || 'Matérias';
   }, [activeTab, tabsList]);
@@ -674,8 +662,8 @@ const Blog = () => {
                 })
               ) : (
                 <EmptyState
-                  title="Nenhum artigo encontrado"
-                  description="Não encontramos artigos correspondentes ao filtro ou busca selecionada."
+                  title={activeTab === 'nao-lidos' && !searchQuery.trim() ? 'Tudo lido por aqui' : 'Nenhum artigo encontrado'}
+                  description={activeTab === 'nao-lidos' && !searchQuery.trim() ? 'Você já leu todos os artigos do blog.' : 'Não encontramos artigos correspondentes ao filtro ou busca selecionada.'}
                 />
               )}
 

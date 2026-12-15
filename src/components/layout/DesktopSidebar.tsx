@@ -24,6 +24,7 @@ import {
   Gavel,
   Headphones,
   NotebookText,
+  Pill,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -159,6 +160,14 @@ export const DesktopSidebar = () => {
       color: "#FF2E55",
       path: "/blog",
       matchPrefixes: ["/blog"],
+    },
+    {
+      id: "pilulas",
+      label: "Pílulas",
+      icon: Pill,
+      color: "#FF2E55",
+      path: "/pilulas",
+      matchPrefixes: ["/pilulas"],
     },
     {
       id: "feed",

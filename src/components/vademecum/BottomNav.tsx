@@ -509,7 +509,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
 
           {/* 5. Ferramentas (inclui Áudio Leis e Audioaulas) */}
           {(() => {
-            const active = path.startsWith("/ferramentas") || path.startsWith("/audio");
+            const active = path.startsWith("/ferramentas") || path.startsWith("/audio") || path.startsWith("/pilulas");
             return (
               <button
                 onClick={() => {
