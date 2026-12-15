@@ -7,6 +7,62 @@ import { App as CapacitorApp } from '@capacitor/app';
 
 
 
+// Login Google nativo no Android pelo Credential Manager do sistema, com o
+// plugin mantido @capgo/capacitor-social-login na linha do Capacitor 9.
+// O Client ID abaixo é o OAuth do tipo Web, público por natureza, e é a
+// audiência do idToken que o Supabase valida. O cliente Android, com pacote
+// e SHA-1, fica só no Google Cloud e no google-services.json.
+const GOOGLE_WEB_CLIENT_ID = '833040915353-t4op5194chqh14kbig98h0pe8c0j8irq.apps.googleusercontent.com';
+
+let googleNativoInicializado: Promise<void> | null = null;
+
+async function inicializarGoogleNativo() {
+  if (!googleNativoInicializado) {
+    googleNativoInicializado = (async () => {
+      const { SocialLogin } = await import('@capgo/capacitor-social-login');
+      await SocialLogin.initialize({
+        google: {
+          webClientId: GOOGLE_WEB_CLIENT_ID,
+          mode: 'online',
+          // Só precisamos do idToken para a sessão do Supabase. Pular a
+          // autorização extra evita travar na BridgeActivity padrão.
+          skipAuthOnlyAuthorizationAfterSignIn: true,
+        },
+      });
+    })().catch((erro) => {
+      googleNativoInicializado = null;
+      throw erro;
+    });
+  }
+  return googleNativoInicializado;
+}
+
+// Nonce: o Google recebe o hash SHA-256 em hexadecimal e o Supabase recebe
+// o valor bruto, conferindo o hash contra o idToken.
+async function criarNonce() {
+  const bruto = Array.from(crypto.getRandomValues(new Uint8Array(32)))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(bruto));
+  const hash = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return { bruto, hash };
+}
+
+function erroGoogleNativo(erro: unknown): Error {
+  const mensagem = (erro as { message?: string })?.message || String(erro);
+  if (/cancel/i.test(mensagem)) {
+    return new Error('Login com o Google cancelado.');
+  }
+  if (/28444|developer console|DEVELOPER_ERROR/i.test(mensagem)) {
+    return new Error(
+      'O Google recusou o login nativo por configuração. Confira no Google Cloud o cliente Android do pacote br.com.vacatio.app com o SHA-1 da chave que assinou o aplicativo e o cliente Web no mesmo projeto.',
+    );
+  }
+  return new Error(mensagem || 'Não consegui entrar com o Google.');
+}
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
@@ -164,8 +220,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    // Login social agora é OAuth pelo navegador oficial. Encerrar a sessão
-    // do Supabase basta, sem plugin nativo de Google para deslogar.
+    // No Android, limpa também a sessão do Google nativo para a próxima
+    // entrada mostrar o seletor de conta. Falha aqui não bloqueia a saída.
+    if (Capacitor.getPlatform() === 'android') {
+      try {
+        await inicializarGoogleNativo();
+        const { SocialLogin } = await import('@capgo/capacitor-social-login');
+        await SocialLogin.logout({ provider: 'google' });
+      } catch {}
+    }
     await supabase.auth.signOut();
   }, []);
 
@@ -178,6 +241,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     const isNative = Capacitor.isNativePlatform();
+
+    if (Capacitor.getPlatform() === 'android') {
+      // Android: seletor de conta nativo do sistema, sem abrir navegador
+      // nem página do site. O idToken volta do Google e vira sessão do
+      // Supabase na hora.
+      try {
+        await inicializarGoogleNativo();
+        const { SocialLogin } = await import('@capgo/capacitor-social-login');
+        const nonce = await criarNonce();
+        const resultado = await SocialLogin.login({
+          provider: 'google',
+          options: { nonce: nonce.hash, style: 'standard' },
+        });
+        const idToken = resultado.result.responseType === 'online' ? resultado.result.idToken : null;
+        if (!idToken) {
+          return { error: new Error('O Google não retornou o token de login. Tente de novo.') };
+        }
+        const { error } = await supabase.auth.signInWithIdToken({
+          provider: 'google',
+          token: idToken,
+          nonce: nonce.bruto,
+        });
+        if (error) return { error: error as Error };
+        return { error: null };
+      } catch (e) {
+        console.error('[Google] login nativo falhou', e);
+        return { error: erroGoogleNativo(e) };
+      }
+    }
 
     if (isNative) {
       // Login Google pelo navegador oficial do sistema, mesmo fluxo já

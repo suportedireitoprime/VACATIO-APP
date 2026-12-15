@@ -70,6 +70,7 @@
     "@capawesome/capacitor-maps-launcher": "^0.2.0",
     "@capgo/background-geolocation": "^9.0.1",
     "@capgo/capacitor-downloader": "^9.0.2",
+    "@capgo/capacitor-social-login": "^9.0.3",
     "@capgo/capacitor-updater": "^9.1.2",
     "@capgo/native-purchases": "^9.0.1",
     "@dnd-kit/core": "^6.3.1",

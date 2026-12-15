@@ -88,10 +88,18 @@ const config: CapacitorConfig = {
       autoUpdate: 'off',
     },
 
-    // SocialLogin (Credential Manager) REMOVIDO: o bottom sheet do Credential
-    // Manager oferecia salvar a credencial com biometria e o dialog do sistema
-    // herdava o windowBackground amarelo do splash. Login social agora vai
-    // pelo fluxo OAuth via Browser oficial, Google e Apple, com deep link.
+    // Login Google nativo no Android pelo Credential Manager, pedido do
+    // Mason em 2026-12-14. Só o provedor Google entra no aplicativo, os
+    // demais ficam fora para não pesar nem abrir caminho que não usamos.
+    // Apple continua pelo fluxo atual e a web continua como está.
+    SocialLogin: {
+      providers: {
+        google: true,
+        facebook: false,
+        apple: false,
+        twitter: false,
+      },
+    },
 
 
   },

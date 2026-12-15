@@ -563,10 +563,10 @@ jobs:
 
           package_name = 'br.com.vacatio.app'
           config_path = Path('android-config/google-services.json')
-          cap_path = Path('capacitor.config.ts')
+          cap_path = Path('src/hooks/useAuth.tsx')
           if not config_path.exists():
-              print('::warning::android-config/google-services.json não encontrado. Native Google Sign-In and FCM will be skipped for this build.')
-              sys.exit(0)
+              print('::error::android-config/google-services.json não encontrado. O login Google nativo exige os clientes OAuth Web e Android.')
+              sys.exit(1)
 
           data = json.loads(config_path.read_text())
           oauth_clients = []
@@ -580,30 +580,33 @@ jobs:
           ]
 
           if not web_ids:
-              print('::warning::google-services.json sem OAuth Client ID Web. O login Google pelo navegador usa o cliente Web configurado no Supabase.')
+              print('::error::google-services.json sem OAuth Client ID Web, exigido pelo login Google nativo.')
+              sys.exit(1)
           if not android_clients:
-              print('::warning::google-services.json sem OAuth Client ID Android. Não é mais exigido, o login Google vai pelo navegador oficial.')
+              print('::error::google-services.json sem OAuth Client ID Android para o pacote, exigido pelo login Google nativo.')
+              sys.exit(1)
 
-          fallback_match = re.search(r"GOOGLE_WEB_CLIENT_ID\s*=\s*process\.env\.GOOGLE_WEB_CLIENT_ID\s*\|\|\s*'([^']+)'", cap_path.read_text())
+          fallback_match = re.search(r"const GOOGLE_WEB_CLIENT_ID = '([^']+)'", cap_path.read_text())
           fallback_web_id = fallback_match.group(1) if fallback_match else ''
           secret_web_id = os.environ.get('GOOGLE_WEB_CLIENT_ID', '').strip()
 
           if secret_web_id and secret_web_id not in web_ids:
               print('::warning::GOOGLE_WEB_CLIENT_ID do GitHub/Supabase está diferente do OAuth Web do google-services.json; usando o Web Client ID do google-services.json nesta build.')
               print('GOOGLE_WEB_CLIENT_ID efetivo: ***')
-          elif fallback_web_id and fallback_web_id not in web_ids:
-              print('::warning::Fallback do capacitor.config.ts está diferente do OAuth Web do google-services.json; usando o Web Client ID do google-services.json nesta build.')
+          if fallback_web_id not in web_ids:
+              print('::error::Client ID Web do código difere do google-services.json. Login Google nativo quebraria nesta build.')
+              sys.exit(1)
 
           effective_web_id = secret_web_id if secret_web_id in web_ids else fallback_web_id if fallback_web_id in web_ids else web_ids[0]
 
           with open(os.environ['GITHUB_ENV'], 'a') as env:
               env.write(f'GOOGLE_WEB_CLIENT_ID_EFFECTIVE={effective_web_id}\n')
 
-          print(f'✅ OAuth Web Client ID validado: {effective_web_id}')
+          print('✅ OAuth Web Client ID validado e igual ao do código.')
           print(f'✅ OAuth Android Client IDs para {package_name}:')
           for c in android_clients:
               info = c.get('android_info', {})
-              print(f"- {c.get('client_id')} | SHA-1 esperado: {info.get('certificate_hash')}")
+              print(f"- cliente Android presente | SHA-1 cadastrado: {info.get('certificate_hash')}")
           PY
 
       - name: Remove stale Android web assets
@@ -2969,7 +2972,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: ./gradlew clean bundleRelease --no-daemon --stacktrace
+        run: bash ../scripts/gradle-com-retry.sh ./gradlew clean bundleRelease --no-daemon --stacktrace
 
       - name: Build .apk (assembleRelease)
         working-directory: android
@@ -2977,7 +2980,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        run: bash ../scripts/gradle-com-retry.sh ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Rename outputs with version (app-vacatio-<versionName>)
         run: |

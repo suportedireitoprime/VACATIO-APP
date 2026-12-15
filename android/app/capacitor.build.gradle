@@ -44,6 +44,7 @@ dependencies {
     implementation project(':capawesome-capacitor-maps-launcher')
     implementation project(':capgo-background-geolocation')
     implementation project(':capgo-capacitor-downloader')
+    implementation project(':capgo-capacitor-social-login')
     implementation project(':capgo-capacitor-updater')
     implementation project(':capgo-native-purchases')
     implementation project(':independo-capacitor-voice-recorder')
