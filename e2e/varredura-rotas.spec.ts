@@ -184,10 +184,13 @@ for (let inicio = 0; inicio < ROTAS.length; inicio += TAMANHO_LOTE) {
 
     for (const rota of lote) {
       const falhasAntes = registro.falhasRede.length;
+      const errosAntes = registro.errosPagina.length;
       const comeco = Date.now();
       try {
         await irPara(page, rota);
-        await page.waitForTimeout(1_450);
+        // Splash dura 1,8s: esperar passar dela, senao mede a splash
+        // e nao ve tela vazia nem ALGO DEU ERRADO da rota.
+        await page.waitForTimeout(2_400);
         const estado = await page.evaluate(() => ({
           texto: (document.body?.innerText || '').trim(),
           interativos: document.querySelectorAll('button, a, input, select, textarea').length,
@@ -203,6 +206,9 @@ for (let inicio = 0; inicio < ROTAS.length; inicio += TAMANHO_LOTE) {
           /(^| )(5\d\d) /.test(f) || /\.js(\?| |$).*404|404 .*\.js/.test(f),
         );
         for (const grave of graves) problemas.push(`${rota}: rede grave ${grave}`);
+        for (const erroJs of registro.errosPagina.slice(errosAntes)) {
+          if (!/ResizeObserver loop/.test(erroJs)) problemas.push(`${rota}: erro JS ${erroJs.slice(0, 200)}`);
+        }
       } catch (erro) {
         problemas.push(`${rota}: ${String((erro as Error)?.message || erro).slice(0, 300)}`);
       }

@@ -45,8 +45,11 @@ test('Blog novo abre com categorias e Filosofia do Direito', async ({ page }) =>
   await irPara(page, '/blog');
   await esperarTela(page);
   await expect(page.locator('body')).toContainText(/blog jurídico/i);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await page.waitForTimeout(1_200);
+  // Categorias carregam ao rolar: descer em passos ate o fim.
+  for (let i = 0; i < 8; i++) {
+    await page.evaluate(() => window.scrollBy(0, 900));
+    await page.waitForTimeout(450);
+  }
   await expect(page.locator('body')).toContainText(/filosofia do direito/i);
 });
 
@@ -59,6 +62,8 @@ test('cabecalho mobile tem 64px e voltar de 48px', async ({ page }, testInfo) =>
     let header: Element | null = voltar;
     while (header && header.tagName !== 'HEADER' && !/sticky|fixed/.test(getComputedStyle(header).position)) {
       header = header.parentElement;
+      // Ancestral alto demais e a pagina, nao o cabecalho.
+      if (header && header.getBoundingClientRect().height > 160) { header = null; break; }
     }
     return {
       headerAltura: header ? Math.round(header.getBoundingClientRect().height) : 0,

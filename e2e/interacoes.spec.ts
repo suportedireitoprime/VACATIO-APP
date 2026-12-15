@@ -94,6 +94,10 @@ for (const tela of TELAS) {
     for (const candidato of candidatos) {
       const alvo = page.getByText(candidato.texto, { exact: false }).filter({ visible: true }).first();
       if (!(await alvo.isVisible().catch(() => false))) continue;
+      // getByText pode casar outro elemento com texto parecido:
+      // conferir o texto real do alvo antes de clicar.
+      const textoReal = ((await alvo.innerText().catch(() => '')) || '').trim();
+      if (!textoReal || PROIBIDO.test(textoReal)) continue;
       await alvo.scrollIntoViewIfNeeded({ timeout: 2_500 }).catch(() => {});
       const antes = page.url();
       const cliqueComeco = Date.now();

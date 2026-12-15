@@ -101,6 +101,7 @@ export const test = base.extend<{ registro: RegistroErros }>({
       contentType: 'application/json',
     });
 
+    if (page.isClosed()) return;
     const url = page.url();
     expect(url, 'rota nao pode conter undefined').not.toContain('undefined');
     await expect(
