@@ -154,6 +154,20 @@ const Pilulas = () => {
     [busca],
   );
 
+
+  // Secao fora da tela nao anima: 35 cards com icones subindo ao mesmo tempo
+  // competiam com a rolagem no mobile. Pausa sem mudar o visual de quem ve.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const secoes = document.querySelectorAll('[data-pilulas-secao]');
+    const io = new IntersectionObserver(
+      (entradas) => entradas.forEach((e) => e.target.classList.toggle('pilulas-fora-da-tela', !e.isIntersecting)),
+      { rootMargin: '120px' },
+    );
+    secoes.forEach((secao) => io.observe(secao));
+    return () => io.disconnect();
+  }, [categoriasVisiveis, lei]);
+
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = velocidade;
   }, [velocidade, aberta]);
@@ -242,8 +256,9 @@ const Pilulas = () => {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-nav-safe text-foreground">
-      <style>{`@keyframes pilulas-icone-subindo { 0% { transform: translateY(16px); opacity: 0; filter: drop-shadow(0 0 0 rgba(251,191,36,0)); } 18% { opacity: .8; } 55% { filter: drop-shadow(0 0 10px rgba(251,191,36,.85)); } 78% { opacity: .35; } 100% { transform: translateY(-62px); opacity: 0; filter: drop-shadow(0 0 14px rgba(251,191,36,0)); } } .pilulas-icone-subindo { animation: pilulas-icone-subindo 7s ease-in-out infinite; will-change: transform, opacity, filter; } @keyframes pilulas-brilho-icone { 0%, 100% { filter: drop-shadow(0 0 4px rgba(251,191,36,.45)); } 50% { filter: drop-shadow(0 0 14px rgba(251,191,36,.95)); } } .pilulas-brilho-icone { animation: pilulas-brilho-icone 3.2s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .pilulas-icone-subindo, .pilulas-brilho-icone { animation: none; opacity: .25; } }`}</style>
+      <style>{`@keyframes pilulas-icone-subindo { 0% { transform: translateY(16px); opacity: 0; } 18% { opacity: .8; } 78% { opacity: .35; } 100% { transform: translateY(-62px); opacity: 0; } } .pilulas-icone-subindo { animation: pilulas-icone-subindo 7s ease-in-out infinite; } @keyframes pilulas-brilho-icone { 0%, 100% { opacity: .82; } 50% { opacity: 1; } } .pilulas-brilho-icone { filter: drop-shadow(0 0 7px rgba(251,191,36,.65)); animation: pilulas-brilho-icone 3.2s ease-in-out infinite; } .pilulas-fora-da-tela .pilulas-icone-subindo, .pilulas-fora-da-tela .pilulas-brilho-icone { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { .pilulas-icone-subindo, .pilulas-brilho-icone { animation: none; opacity: .25; } }`}</style>
 
+      {/* Fluidez mobile: brilho e icones subindo animam so transform e opacity, compostos na GPU. Animar filter drop-shadow em cada card repintava a tela a cada quadro e travava a rolagem no Galaxy. O brilho fica estatico, pintado uma vez. */}
       {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel. */}
       <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
         <div
@@ -259,7 +274,7 @@ const Pilulas = () => {
             type="button"
             onClick={voltar}
             aria-label={lei ? 'Voltar para todas as leis' : 'Voltar'}
-            className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-white/30 bg-black/25 px-4 text-[13px] font-bold text-white backdrop-blur-md transition active:scale-95"
+            className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 text-[13px] font-bold text-white transition-transform active:scale-95"
           >
             <ArrowLeft className="h-4 w-4" /> {lei ? 'Todas as leis' : 'Voltar'}
           </button>
@@ -327,13 +342,13 @@ const Pilulas = () => {
                         key={`${item.leiId}-${item.artigo}`}
                         type="button"
                         onClick={() => (item.disponivel ? abrirPlayer() : leiDoItem && abrirLei(leiDoItem))}
-                        className="group relative h-[104px] w-[232px] shrink-0 snap-start overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition active:scale-[0.98] sm:w-[252px]"
+                        className="group relative h-[104px] w-[232px] shrink-0 snap-start overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98] sm:w-[252px]"
                         style={{ background: `linear-gradient(135deg, ${item.cor} 0%, #17142A 88%)` }}
                       >
                         <item.Icone className="pilulas-brilho-icone h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
                         <span className="mt-2 block truncate font-display text-[16px] font-black leading-tight text-white">{item.artigo}</span>
                         <span className="mt-1 block truncate pr-11 text-[12.5px] font-semibold text-white/75">{item.detalhe}</span>
-                        <span className="absolute bottom-3.5 right-3.5 grid h-9 w-9 place-items-center rounded-full bg-white text-neutral-900 transition group-hover:scale-105">
+                        <span className="absolute bottom-3.5 right-3.5 grid h-9 w-9 place-items-center rounded-full bg-white text-neutral-900 transition-transform group-hover:scale-105">
                           {item.disponivel ? <Play className="ml-0.5 h-5 w-5 fill-current" /> : <Clock3 className="h-5 w-5" />}
                         </span>
                       </button>
@@ -354,7 +369,7 @@ const Pilulas = () => {
               </section>
             ) : (
               categoriasVisiveis.map((categoria) => (
-                <section key={categoria.id} className="mt-8" aria-labelledby={`pilulas-cat-${categoria.id}`}>
+                <section key={categoria.id} data-pilulas-secao className="mt-8" aria-labelledby={`pilulas-cat-${categoria.id}`}>
                   <div className="flex items-center gap-2 px-1">
                     <categoria.Icone className="h-5 w-5 text-violet-300" />
                     <h2 id={`pilulas-cat-${categoria.id}`} className="font-display text-xl font-bold text-white">{categoria.rotulo}</h2>
@@ -369,7 +384,7 @@ const Pilulas = () => {
                             key={item.id}
                             type="button"
                             onClick={() => abrirLei(item)}
-                            className="group relative flex aspect-square flex-col overflow-hidden rounded-[24px] border border-white/10 p-4 text-left transition hover:border-white/30 active:scale-[0.98]"
+                            className="group relative flex aspect-square flex-col overflow-hidden rounded-[24px] border border-white/10 p-4 text-left transition-transform hover:border-white/30 active:scale-[0.98]"
                             style={{ background: `linear-gradient(145deg, ${item.iconColor ?? '#5B3DF0'} 0%, #17142A 80%)` }}
                           >
                             <BrilhoJuridico compacto />
@@ -398,7 +413,7 @@ const Pilulas = () => {
                             key={item.id}
                             type="button"
                             onClick={() => abrirLei(item)}
-                            className="relative flex h-[104px] flex-col overflow-hidden rounded-[20px] border border-white/10 p-3.5 text-left transition hover:border-white/30 active:scale-[0.98] sm:h-[112px]"
+                            className="relative flex h-[104px] flex-col overflow-hidden rounded-[20px] border border-white/10 p-3.5 text-left transition-transform hover:border-white/30 active:scale-[0.98] sm:h-[112px]"
                             style={{ background: `linear-gradient(145deg, ${item.iconColor ?? '#5B3DF0'} 0%, #17142A 82%)` }}
                           >
                             <BrilhoJuridico compacto />
@@ -423,7 +438,7 @@ const Pilulas = () => {
                             key={item.id}
                             type="button"
                             onClick={() => abrirLei(item)}
-                            className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-3.5 py-2.5 text-left transition hover:border-white/25 active:scale-[0.99]"
+                            className="flex min-h-[64px] items-center gap-3 rounded-2xl [content-visibility:auto] [contain-intrinsic-size:auto_64px] border border-white/[0.08] bg-white/[0.035] px-3.5 py-2.5 text-left transition-transform hover:border-white/25 active:scale-[0.99]"
                           >
                             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${cor}26` }}>
                               <Icone className="h-5 w-5" style={{ color: cor }} strokeWidth={1.6} aria-hidden="true" />
@@ -461,7 +476,7 @@ const Pilulas = () => {
                     type="button"
                     aria-pressed={ativo}
                     onClick={() => { haptic.light(); setTituloId(titulo.id); setBusca(''); setLimiteArtigos(60); }}
-                    className={`min-h-[64px] w-[148px] shrink-0 snap-start rounded-2xl border p-3 text-left transition active:scale-[0.98] sm:w-[168px] ${
+                    className={`min-h-[64px] w-[148px] shrink-0 snap-start rounded-2xl border p-3 text-left transition-transform active:scale-[0.98] sm:w-[168px] ${
                       ativo
                         ? 'border-white/70 text-white shadow-lg'
                         : indice % 2 === 0
@@ -493,7 +508,7 @@ const Pilulas = () => {
                     type="button"
                     disabled={!artigo.disponivel}
                     onClick={() => abrirPlayer(artigo)}
-                    className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
+                    className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left [content-visibility:auto] [contain-intrinsic-size:auto_56px] ${
                       artigo.disponivel
                         ? 'border-white/25 bg-white/[0.07] hover:border-white/45'
                         : indice % 2 === 0
@@ -544,10 +559,10 @@ const Pilulas = () => {
                 Enquanto isso, ouça o artigo 5º do Código Penal.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <button type="button" onClick={() => abrirPlayer()} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FF2E55] px-5 text-sm font-bold text-white transition active:scale-95">
+                <button type="button" onClick={() => abrirPlayer()} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FF2E55] px-5 text-sm font-bold text-white transition-transform active:scale-95">
                   <Play className="h-4 w-4 fill-white" /> Ouvir o art. 5º do Código Penal
                 </button>
-                <button type="button" onClick={voltar} className="min-h-[48px] rounded-full border border-white/20 px-5 text-sm font-bold text-white transition active:scale-95">
+                <button type="button" onClick={voltar} className="min-h-[48px] rounded-full border border-white/20 px-5 text-sm font-bold text-white transition-transform active:scale-95">
                   Todas as leis
                 </button>
               </div>
@@ -581,7 +596,7 @@ const Pilulas = () => {
                     type="button"
                     onClick={fechar}
                     aria-label="Fechar e voltar"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 bg-black/25 px-4 text-[13px] font-bold text-white backdrop-blur-md transition active:scale-95"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 text-[13px] font-bold text-white transition-transform active:scale-95"
                   >
                     <ArrowLeft className="h-4 w-4" /> Voltar
                   </button>
@@ -606,13 +621,13 @@ const Pilulas = () => {
                     </div>
 
                     <div className="mt-2 flex items-center justify-center gap-4">
-                      <button type="button" onClick={() => pular(-10)} aria-label="Voltar 10 segundos" className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-white/30 bg-black/20 text-[10px] font-bold text-white/80 transition active:scale-95">
+                      <button type="button" onClick={() => pular(-10)} aria-label="Voltar 10 segundos" className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-white/30 bg-black/20 text-[10px] font-bold text-white/80 transition-transform active:scale-95">
                         <RotateCcw className="h-5 w-5 text-white" />10 s
                       </button>
-                      <button type="button" onClick={alternar} aria-label={tocando ? 'Pausar pílula' : 'Ouvir pílula'} className="grid h-[60px] w-[60px] place-items-center rounded-full bg-white shadow-xl shadow-black/40 transition active:scale-95" style={{ color: area?.cor ?? '#FF2E55' }}>
+                      <button type="button" onClick={alternar} aria-label={tocando ? 'Pausar pílula' : 'Ouvir pílula'} className="grid h-[60px] w-[60px] place-items-center rounded-full bg-white shadow-xl shadow-black/40 transition-transform active:scale-95" style={{ color: area?.cor ?? '#FF2E55' }}>
                         {tocando ? <Pause className="h-8 w-8 fill-current" /> : <Play className="ml-1 h-8 w-8 fill-current" />}
                       </button>
-                      <button type="button" onClick={() => pular(10)} aria-label="Avançar 10 segundos" className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-white/30 bg-black/20 text-[10px] font-bold text-white/80 transition active:scale-95">
+                      <button type="button" onClick={() => pular(10)} aria-label="Avançar 10 segundos" className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-white/30 bg-black/20 text-[10px] font-bold text-white/80 transition-transform active:scale-95">
                         <RotateCw className="h-5 w-5 text-white" />10 s
                       </button>
                     </div>
