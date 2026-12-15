@@ -16,10 +16,11 @@
 # Important Capacitor Plugins Namespaces
 -keep class com.getcapacitor.community.** { *; }
 -keep class io.capawesome.** { *; }
--keep class com.codetrixstudio.** { *; }
 -keep class ee.forgr.audio.** { *; }
 -keep class com.capacitorjs.** { *; }
--keep class com.tchvu3.** { *; }
+-keep class app.independo.** { *; }
+-keep class br.com.vacatio.app.** { *; }
+-keep class com.google.mlkit.** { *; }
 -keep class com.aparajita.** { *; }
 -keep class com.capgo.** { *; }
 

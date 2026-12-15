@@ -1,8 +1,5 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-const GOOGLE_WEB_CLIENT_ID = process.env.GOOGLE_WEB_CLIENT_ID || '833040915353-t4op5194chqh14kbig98h0pe8c0j8irq.apps.googleusercontent.com';
-// OAuth Android atual no google-services.json:
-// 833040915353-gkvhq1b2f4d1aou1mkd1nshhlubgvrdk.apps.googleusercontent.com
 
 const config: CapacitorConfig = {
   appId: 'br.com.vacatio.app',
@@ -31,7 +28,6 @@ const config: CapacitorConfig = {
         swiftToolsVersion: '6.1',
         packageOptions: {
           // Evita colisão de identidade SwiftPM com @capacitor/app (ambos viram "app").
-          '@capacitor-firebase/app': { symlink: true },
           '@capacitor-firebase/crashlytics': { symlink: true },
           '@capacitor-firebase/analytics': { symlink: true },
         },
@@ -82,21 +78,17 @@ const config: CapacitorConfig = {
     // Prefetch nativo em background desativado: o prefetch em foreground
     // continua ativo via idle callback.
 
-    GoogleAuth: {
-      // Mantido como fallback caso o Credential Manager (SocialLogin) falhe.
-      // Supabase valida o idToken pelo Client ID Web — todos os campos usam o Web.
-      scopes: ['profile', 'email'],
-      clientId: GOOGLE_WEB_CLIENT_ID,
-      androidClientId: GOOGLE_WEB_CLIENT_ID,
-      serverClientId: GOOGLE_WEB_CLIENT_ID,
-      // forceCodeForRefreshToken removido: causava o prompt "fazendo login
-      // novamente" a cada login e às vezes suprimia o idToken.
+    // Atualização OTA Capgo instalada, porém desativada: sem backend
+    // próprio aprovado, nada é baixado nem aplicado. O notifyAppReady no
+    // boot mantém a volta atrás automática pronta para quando ligar.
+    CapacitorUpdater: {
+      autoUpdate: 'off',
     },
 
     // SocialLogin (Credential Manager) REMOVIDO: o bottom sheet do Credential
     // Manager oferecia salvar a credencial com biometria e o dialog do sistema
-    // herdava o windowBackground amarelo do splash. Login social agora vai só
-    // pelo GoogleAuth (Android) e pelo fluxo OAuth via Browser (iOS/Apple).
+    // herdava o windowBackground amarelo do splash. Login social agora vai
+    // pelo fluxo OAuth via Browser oficial, Google e Apple, com deep link.
 
 
   },

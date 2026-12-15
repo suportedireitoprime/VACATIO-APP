@@ -5,34 +5,6 @@ import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { App as CapacitorApp } from '@capacitor/app';
 
-let nativeGoogleAuthInit: Promise<void> | null = null;
-
-// Client ID Web — mesmo valor de capacitor.config.ts. Serve como audience
-// do idToken para o Supabase (signInWithIdToken).
-const GOOGLE_WEB_CLIENT_ID =
-  '833040915353-t4op5194chqh14kbig98h0pe8c0j8irq.apps.googleusercontent.com';
-
-
-const getNativeGoogleError = (error: unknown) => {
-  const err = error as { message?: string; code?: string; status?: string | number; statusCode?: string | number };
-  const code = String(err?.code ?? err?.status ?? err?.statusCode ?? '');
-  const message = err?.message || String(error);
-  const raw = `${code} ${message}`.trim();
-
-  if (code === '12501' || raw.includes('12501') || message.toLowerCase().includes('canceled the sign-in flow')) {
-    return new Error(
-      'O Google recusou o login nativo no Android (código 12501). Isso quase sempre indica OAuth/SHA-1 incompatível: confira se o Client ID Android do pacote br.com.vacatio.app usa o SHA-1 da chave que assinou este APK/AAB e se, no Supabase, o Google tem o Client ID Web primeiro e o Android depois.',
-    );
-  }
-
-  if (code === '10' || raw.includes('DEVELOPER_ERROR') || raw.includes('code: 10') || raw.includes('10')) {
-    return new Error(
-      'Erro de configuração do Google Sign-In (DEVELOPER_ERROR 10). Verifique package br.com.vacatio.app, SHA-1 da chave de assinatura e Client IDs Web/Android no Google Cloud e no Supabase.',
-    );
-  }
-
-  return new Error(message || 'Não consegui entrar com o Google.');
-};
 
 
 interface AuthContextType {
@@ -192,35 +164,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    try {
-      const isNative = Capacitor.isNativePlatform();
-      if (isNative) {
-        // Verifica se o usuário atual realmente utilizou o provedor Google.
-        // Usuários logados por email/senha, Apple ou sem sessão ativa NÃO chamam GoogleAuth.signOut(),
-        // evitando o crash fatal de NullPointerException em GoogleSignInClient.signOut() no Android.
-        const provider = (user as any)?.app_metadata?.provider;
-        const hasGoogleIdentity = (user as any)?.identities?.some((id: any) => id.provider === 'google');
-        const isGoogleUser = provider === 'google' || hasGoogleIdentity;
-
-        if (isGoogleUser) {
-          try {
-            const { GoogleAuth } = await import('@codetrix-studio/capacitor-google-auth');
-            // Garante inicialização prévia para que o googleSignInClient nativo não seja nulo
-            await GoogleAuth.initialize({
-              scopes: ['profile', 'email'],
-              grantOfflineAccess: false,
-            }).catch(() => {});
-            await GoogleAuth.signOut().catch(() => {});
-          } catch (e) {
-            console.warn('[useAuth] Falha no signout nativo Google ignorada:', e);
-          }
-        }
-      }
-    } catch (e) {
-      console.error('Erro ao fazer signout nativo', e);
-    }
+    // Login social agora é OAuth pelo navegador oficial. Encerrar a sessão
+    // do Supabase basta, sem plugin nativo de Google para deslogar.
     await supabase.auth.signOut();
-  }, [user]);
+  }, []);
 
   const resetPassword = useCallback(async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -233,48 +180,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isNative = Capacitor.isNativePlatform();
 
     if (isNative) {
-      // Login Google nativo via GoogleAuth (sem Credential Manager).
-      // O Credential Manager foi removido porque disparava o prompt de
-      // "Ativar login por biometria" e o dialog herdava o windowBackground
-      // amarelo do splash.
+      // Login Google pelo navegador oficial do sistema, mesmo fluxo já
+      // usado no Apple: Supabase gera a URL, o Custom Tab ou Safari View
+      // Controller abre, e o retorno volta pelo deep link
+      // br.com.vacatio.app://auth-callback, tratado no listener appUrlOpen.
+      // Requer esse redirect liberado no Supabase em Authentication,
+      // URL Configuration, Redirect URLs.
       try {
-        const { GoogleAuth } = await import('@codetrix-studio/capacitor-google-auth');
-
-        if (!nativeGoogleAuthInit) {
-          nativeGoogleAuthInit = GoogleAuth.initialize({
-            scopes: ['profile', 'email'],
-            grantOfflineAccess: false,
-          }).then(() => undefined).catch((error) => {
-            nativeGoogleAuthInit = null;
-            throw error;
-          });
-        }
-        await nativeGoogleAuthInit;
-
-        const result = await GoogleAuth.signIn();
-        const idToken = (result as any)?.authentication?.idToken;
-
-        if (!idToken) {
-          return { error: new Error('Google não retornou idToken. Verifique o SHA-1 no Google Cloud Console.') };
-        }
-
-        const { error } = await supabase.auth.signInWithIdToken({
+        const { data, error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
-          token: idToken,
+          options: {
+            redirectTo: 'br.com.vacatio.app://auth-callback',
+            skipBrowserRedirect: true,
+            queryParams: { prompt: 'select_account' },
+          },
         });
-
-        if (error) {
-          console.error('[GoogleAuth] Supabase rejeitou idToken', error);
-          return { error: new Error(error.message) };
-        }
-
+        if (error) return { error: error as Error };
+        if (!data?.url) return { error: new Error('Supabase não retornou URL do OAuth Google.') };
+        await Browser.open({
+          url: data.url,
+          presentationStyle: 'popover',
+          windowName: '_self',
+        });
         return { error: null };
       } catch (e: any) {
-        console.error('[GoogleAuth] Exceção no login nativo', e);
-        return { error: getNativeGoogleError(e) };
+        console.error('[Google] OAuth pelo navegador falhou', e);
+        return { error: new Error(e?.message || 'Não consegui abrir o login com o Google.') };
       }
     }
-
 
     // Web fallback (OAuth redirect padrão)
     const { error } = await supabase.auth.signInWithOAuth({

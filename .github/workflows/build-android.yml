@@ -32,6 +32,11 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
@@ -41,14 +46,14 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37 build-tools;37.0.0'
 
       - name: Verify Java and Android tools
         run: |
           echo "JAVA_HOME=$JAVA_HOME"
           java -version
           javac -version
-          sdkmanager --list_installed | grep -E 'platforms;android-36|build-tools;36.0.0|platform-tools' || true
+          sdkmanager --list_installed | grep -E 'platforms;android-37|build-tools;37.0.0|platform-tools' || true
 
       - name: Install dependencies
         run: bun install
@@ -118,65 +123,15 @@ jobs:
           bunx cap add android
           chmod +x android/gradlew
 
-      - name: Disable R8 minification + add ProGuard keep rules
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          # --- 1. Desabilitar minifyEnabled no build.gradle do app ---
-          # O Capacitor gera com minifyEnabled true por padrão para release.
-          # O R8 remove informações de pacote das classes, fazendo
-          # Class.getPackage() retornar null → NullPointerException fatal.
-          app_gradle = Path('android/app/build.gradle')
-          if app_gradle.exists():
-              s = app_gradle.read_text()
-              s = s.replace('minifyEnabled true', 'minifyEnabled false')
-              # Também desabilitar shrinkResources se estiver habilitado
-              s = s.replace('shrinkResources true', 'shrinkResources false')
-              app_gradle.write_text(s)
-              print('✅ minifyEnabled e shrinkResources desabilitados no app/build.gradle')
-          else:
-              print('⚠️ android/app/build.gradle não encontrado')
-
-          # --- 2. Adicionar regras ProGuard como safety net ---
-          proguard = Path('android/app/proguard-rules.pro')
-          rules = """
-          # Keep @capgo/background-geolocation classes to prevent R8 from
-          # stripping package info (getPackage() returns null otherwise)
-          -keep class com.capgo.capacitor_background_geolocation.** { *; }
-          -keepnames class com.capgo.capacitor_background_geolocation.** { *; }
-          """
-          if proguard.exists():
-              existing = proguard.read_text()
-              if 'capgo' not in existing:
-                  proguard.write_text(existing + '\n' + rules)
-                  print('✅ ProGuard keep rules adicionadas')
-              else:
-                  print('ProGuard rules para capgo já presentes')
-          else:
-              proguard.write_text(rules)
-              print('✅ proguard-rules.pro criado com keep rules')
-          PY
-
       - name: Patch @capgo/background-geolocation getPackage() NPE
         run: node scripts/patch-capgo-background-geolocation.mjs
 
-      - name: Patch @codetrix-studio/capacitor-google-auth signOut NPE
-        run: node scripts/patch-capacitor-google-auth.mjs
-
       - name: Bump AGP + Gradle wrapper + force modern Android deps
         run: |
-          # ----------------------------------------------------------------
-          # Play Console recomendação #3: "Atualize o Plug-in do Android para
-          # Gradle para a versão 9.0 ou mais recente".
-          # AGP 8.13 é a última linha 8.x estável em nov/2025 e casa com
-          # Gradle 8.14 + JDK 21. AGP 9.0 é experimental e ainda quebra
-          # plugins Capacitor 8 comuns — subimos AGP para o maior 8.x
-          # estável (elimina múltiplos warnings de APIs deprecadas mesmo
-          # que o alerta específico "AGP 9.0" só limpe no bump seguinte).
-          # ----------------------------------------------------------------
-          AGP_VERSION='8.13.0'
-          GRADLE_DIST='gradle-8.14-bin.zip'
+          # Capacitor 9 pede AGP 9.4.1 e Gradle 9.8.2, conforme o guia
+          # oficial de atualização para a versão 9.
+          AGP_VERSION='9.4.1'
+          GRADLE_DIST='gradle-9.8.2-all.zip'
 
           sed -i "s|classpath 'com.android.tools.build:gradle:[^']*'|classpath 'com.android.tools.build:gradle:${AGP_VERSION}'|" android/build.gradle
           echo "AGP forçado para ${AGP_VERSION}:"
@@ -186,44 +141,8 @@ jobs:
           echo "Gradle wrapper:"
           grep distributionUrl android/gradle/wrapper/gradle-wrapper.properties
 
-          # ----------------------------------------------------------------
-          # Play Console recomendação #2: "O app usa APIs ou parâmetros
-          # descontinuados para exibição de ponta a ponta".
-          # Origens apontadas: Material BottomSheetDialog, ML Kit code
-          # scanner + vision barcode, CameraX ImageCapture, Play Services
-          # internos. Forçamos as versões mais recentes via resolutionStrategy
-          # em allprojects — pega bibliotecas transitivas dos plugins Capacitor.
-          # ----------------------------------------------------------------
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('android/build.gradle')
-          s = p.read_text()
-          block = """
-          allprojects {
-              configurations.all {
-                  resolutionStrategy {
-                      // Material Components 1.13.x migrou BottomSheetDialog para
-                      // APIs de WindowInsets não deprecadas (Play alert #2).
-                      force 'com.google.android.material:material:1.13.0'
-                      // CameraX 1.5.x removeu chamadas a Window.setStatusBarColor
-                      // no ImageCapture$Defaults.
-                      force 'androidx.camera:camera-core:1.5.0'
-                      force 'androidx.camera:camera-camera2:1.5.0'
-                      force 'androidx.camera:camera-lifecycle:1.5.0'
-                      force 'androidx.camera:camera-view:1.5.0'
-                      force 'com.google.mlkit:barcode-scanning:17.3.0'
-                      force 'com.google.android.gms:play-services-code-scanner:16.1.0'
-                  }
-              }
-          }
-          """
-          if 'resolutionStrategy' not in s:
-              s = s.rstrip() + '\n' + block + '\n'
-              p.write_text(s)
-              print('✅ resolutionStrategy adicionado ao build.gradle root')
-          else:
-              print('resolutionStrategy já presente — mantendo')
-          PY
+          # Sem forçar versões antigas de Material, CameraX e ML Kit:
+          # os plugins Capacitor 9 já trazem as versões atuais.
 
 
 
@@ -652,11 +571,9 @@ jobs:
           ]
 
           if not web_ids:
-              print('::error::google-services.json não contém OAuth Client ID Web (client_type 3). Crie um cliente Web no Google Cloud/Firebase.')
-              sys.exit(1)
+              print('::warning::google-services.json sem OAuth Client ID Web. O login Google pelo navegador usa o cliente Web configurado no Supabase.')
           if not android_clients:
-              print(f'::error::google-services.json não contém OAuth Client ID Android para package {package_name}. Crie um cliente Android com package e SHA-1 corretos.')
-              sys.exit(1)
+              print('::warning::google-services.json sem OAuth Client ID Android. Não é mais exigido, o login Google vai pelo navegador oficial.')
 
           fallback_match = re.search(r"GOOGLE_WEB_CLIENT_ID\s*=\s*process\.env\.GOOGLE_WEB_CLIENT_ID\s*\|\|\s*'([^']+)'", cap_path.read_text())
           fallback_web_id = fallback_match.group(1) if fallback_match else ''
@@ -678,34 +595,6 @@ jobs:
           for c in android_clients:
               info = c.get('android_info', {})
               print(f"- {c.get('client_id')} | SHA-1 esperado: {info.get('certificate_hash')}")
-          PY
-
-      - name: Inject GOOGLE_WEB_CLIENT_ID into capacitor.config.ts
-        env:
-          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-        run: |
-          if [ -z "${GOOGLE_WEB_CLIENT_ID_EFFECTIVE:-}" ]; then
-            echo "::warning::GOOGLE_WEB_CLIENT_ID_EFFECTIVE is empty — falling back to GOOGLE_WEB_CLIENT_ID secret."
-          fi
-          python3 - <<'PY'
-          import os, re
-          from pathlib import Path
-          cid = os.environ.get('GOOGLE_WEB_CLIENT_ID_EFFECTIVE') or os.environ.get('GOOGLE_WEB_CLIENT_ID', '')
-          p = Path('capacitor.config.ts')
-          s = p.read_text()
-          if cid:
-              # Substitui o fallback local pelo Client ID Web configurado no GitHub.
-              # Esse mesmo ID precisa alimentar clientId/androidClientId/serverClientId
-              # para o idToken nativo vir com o audience aceito pelo Supabase.
-              s = re.sub(
-                  r"const GOOGLE_WEB_CLIENT_ID = process\.env\.GOOGLE_WEB_CLIENT_ID \|\| '[^']*';",
-                  f"const GOOGLE_WEB_CLIENT_ID = '{cid}';",
-                  s,
-              )
-          else:
-              print('Keeping capacitor.config.ts Google Web Client ID fallback')
-          p.write_text(s)
-          print(f'serverClientId injected (len={len(cid)})')
           PY
 
       - name: Remove stale Android web assets
@@ -1550,22 +1439,19 @@ jobs:
               android/gradle.properties || true; } > /tmp/gradle.properties.tmp
           mv /tmp/gradle.properties.tmp android/gradle.properties
           printf '\norg.gradle.java.home=%s\n' "$JAVA_HOME" >> android/gradle.properties
-          # R8 full mode + otimização/redução agressiva de recursos.
-          # Recomendação Play #4: "A redução otimizada de recursos não está ativada".
-          printf 'android.enableR8.fullMode=true\n' >> android/gradle.properties
-          printf 'android.enableResourceOptimizations=true\n' >> android/gradle.properties
-          printf 'android.nonTransitiveRClass=true\n' >> android/gradle.properties
-          printf 'android.enableAppCompileTimeRClass=true\n' >> android/gradle.properties
+          # AGP 9 já usa R8 em modo completo e otimização de recursos por
+          # padrão. As flags antigas foram removidas seguindo o guia do
+          # Capacitor 9, que manda limpar o bloco de compatibilidade.
 
 
 
           # Root Gradle: keep google-services classpath available for FCM.
           if ! grep -q "com.google.gms:google-services" android/build.gradle; then
-            sed -i "/classpath 'com.android.tools.build:gradle/a\        classpath 'com.google.gms:google-services:4.4.2'" android/build.gradle
+            sed -i "/classpath 'com.android.tools.build:gradle/a\        classpath 'com.google.gms:google-services:4.5.0'" android/build.gradle
           fi
           # Root Gradle: Firebase Crashlytics gradle plugin (needed for NDK symbol upload).
           if ! grep -q "firebase-crashlytics-gradle" android/build.gradle; then
-            sed -i "/classpath 'com.google.gms:google-services/a\        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.2'" android/build.gradle
+            sed -i "/classpath 'com.google.gms:google-services/a\        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'" android/build.gradle
           fi
 
           python3 - <<'PY'
@@ -1706,41 +1592,8 @@ jobs:
           # (google-services + crashlytics plugins já foram aplicados no topo
           # do arquivo pelo bloco no início deste patch — não repetir aqui.)
 
-          # Ensure Firebase BOM + firebase-common-ktx are present so R8 does not
-          # fail with "Missing class com.google.firebase.ktx.Firebase" pulled
-          # transitively by firebase-installations-ktx (google-services plugin).
-          if 'firebase-bom' not in s:
-              deps_match = re.search(r'(dependencies\s*\{)', s)
-              if deps_match:
-                  inject = (
-                      "\n    implementation platform('com.google.firebase:firebase-bom:33.5.1')"
-                      "\n    implementation 'com.google.firebase:firebase-common-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-messaging-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-installations-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-crashlytics-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-crashlytics-ndk'"
-                  )
-                  s = s[:deps_match.end()] + inject + s[deps_match.end():]
-              else:
-                  s += (
-                      "\ndependencies {"
-                      "\n    implementation platform('com.google.firebase:firebase-bom:33.5.1')"
-                      "\n    implementation 'com.google.firebase:firebase-common-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-messaging-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-installations-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-crashlytics-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-crashlytics-ndk'"
-                      "\n}\n"
-                  )
-          elif 'firebase-crashlytics' not in s:
-              # BOM já existe (build anterior), só adiciona Crashlytics.
-              deps_match = re.search(r'(dependencies\s*\{)', s)
-              if deps_match:
-                  inject = (
-                      "\n    implementation 'com.google.firebase:firebase-crashlytics-ktx'"
-                      "\n    implementation 'com.google.firebase:firebase-crashlytics-ndk'"
-                  )
-                  s = s[:deps_match.end()] + inject + s[deps_match.end():]
+          # Os plugins Firebase 9 trazem as próprias dependências.
+          # Nada de BOM antigo nem artefatos ktx injetados aqui.
 
           # Baseline Profiles — ProfileInstaller lê baseline-prof.txt de assets/dexopt
           # e aplica AOT compilation nas classes/métodos listados no primeiro boot,
@@ -1776,6 +1629,20 @@ jobs:
           -keep class com.google.firebase.installations.ktx.** { *; }
           -keep class com.google.firebase.messaging.ktx.** { *; }
           -keep class com.google.firebase.common.ktx.** { *; }
+
+          # Plugins Capacitor chamados por reflexão e classes do app
+          -keep class br.com.vacatio.app.** { *; }
+          -keep class com.getcapacitor.community.** { *; }
+          -keep class io.capawesome.** { *; }
+          -keep class com.capgo.** { *; }
+          -keep class com.aparajita.** { *; }
+          -keep class com.google.mlkit.** { *; }
+          -keep class ee.forgr.** { *; }
+          -keep class app.independo.** { *; }
+          -keep class com.independo.** { *; }
+          -keep class org.apache.cordova.** { *; }
+          -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+          -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
 
           # Facebook SDK
           -keep class com.facebook.** { *; }
@@ -2072,7 +1939,7 @@ jobs:
             echo "::warning::⚠️ SHA-1 do keystore de release NÃO bate com o cadastrado no Google Cloud OAuth Android."
             echo "::warning::Atual (keystore): $release_sha1_formatted"
             echo "::warning::Cadastrado (Google Cloud): 59:96:8B:B9:5A:98:68:C9:8C:CC:83:88:DE:0D:56:8D:F5:76:B4:B6"
-            echo "::warning::AÇÃO: Vá em Google Cloud → APIs & Services → Credentials → 'Vacatio Android' e substitua o SHA-1 pelo valor atual acima. O login Google vai falhar até corrigir."
+            echo "::warning::AÇÃO: Vá em Google Cloud → APIs & Services → Credentials → 'Vacatio Android' e substitua o SHA-1 pelo valor atual acima. O login Google pelo navegador não depende desse SHA-1."
           fi
 
           # ────────────────────────────────────────────────────────────────
@@ -2119,7 +1986,7 @@ jobs:
           )
 
           if ! printf '%s\n' "$expected_sha1" | grep -qx "$release_sha1"; then
-            echo "::warning::O SHA-1 da chave que assinou este APK/AAB não está no google-services.json. O build vai continuar, mas o login Google nativo vai falhar com 12501/10 até corrigir o OAuth Android."
+            echo "::warning::O SHA-1 da chave que assinou este APK/AAB não está no google-services.json. O login Google pelo navegador não depende desse SHA-1."
             echo "SHA-1 da chave de release atual: $release_sha1"
             echo "SHA-1 cadastrados no google-services.json para br.com.vacatio.app:"
             printf '%s\n' "$expected_sha1" | sed 's/^/- /'
@@ -2127,7 +1994,7 @@ jobs:
             {
               echo "### ⚠️ Google Sign-In Android — SHA-1 diferente"
               echo ""
-              echo "O APK/AAB será gerado, mas o login Google nativo vai falhar até o OAuth Android aceitar a chave de assinatura atual."
+              echo "O APK/AAB será gerado. O login Google pelo navegador não depende do SHA-1, ele segue pelo cliente Web do Supabase."
               echo ""
               echo "- SHA-1 da chave que assinou este build: \`$release_sha1_formatted\`"
               echo "- SHA-1 no google-services.json:"
@@ -2163,15 +2030,15 @@ jobs:
               s = re.sub(r'(defaultConfig\s*\{)', r'\1\n        minSdkVersion 30', s, count=1)
           assert 'rootProject.ext.minSdkVersion' not in s, 'minSdkVersion patch falhou (referência a rootProject.ext.* ainda presente)'
 
-          # 1b) targetSdkVersion — força para 36 (Android 16). Play Store exige API 34+ em 2025.
-          s = re.sub(r'\btargetSdkVersion\s+rootProject\.ext\.[A-Za-z0-9_.]+', 'targetSdkVersion 36', s)
-          s = re.sub(r'\btargetSdk\b\s*=?\s*rootProject\.ext\.[A-Za-z0-9_.]+', 'targetSdkVersion 36', s)
-          s = re.sub(r'\btargetSdkVersion\s+\d+', 'targetSdkVersion 36', s)
+          # 1b) targetSdkVersion 37, exigido pelo Capacitor 9.
+          s = re.sub(r'\btargetSdkVersion\s+rootProject\.ext\.[A-Za-z0-9_.]+', 'targetSdkVersion 37', s)
+          s = re.sub(r'\btargetSdk\b\s*=?\s*rootProject\.ext\.[A-Za-z0-9_.]+', 'targetSdkVersion 37', s)
+          s = re.sub(r'\btargetSdkVersion\s+\d+', 'targetSdkVersion 37', s)
 
-          # 1c) compileSdkVersion — força para 36 (alguns AARs do Capacitor exigem 36).
-          s = re.sub(r'\bcompileSdkVersion\s+rootProject\.ext\.[A-Za-z0-9_.]+', 'compileSdkVersion 36', s)
-          s = re.sub(r'\bcompileSdk\b\s*=?\s*rootProject\.ext\.[A-Za-z0-9_.]+', 'compileSdkVersion 36', s)
-          s = re.sub(r'\bcompileSdkVersion\s+\d+', 'compileSdkVersion 36', s)
+          # 1c) compileSdkVersion 37, exigido pelo Capacitor 9.
+          s = re.sub(r'\bcompileSdkVersion\s+rootProject\.ext\.[A-Za-z0-9_.]+', 'compileSdkVersion 37', s)
+          s = re.sub(r'\bcompileSdk\b\s*=?\s*rootProject\.ext\.[A-Za-z0-9_.]+', 'compileSdkVersion 37', s)
+          s = re.sub(r'\bcompileSdkVersion\s+\d+', 'compileSdkVersion 37', s)
 
           # 2) abiFilters com todas as 4 ABIs.
           if 'abiFilters' not in s:
@@ -2207,7 +2074,7 @@ jobs:
               )
 
           p.write_text(s)
-          print('✅ minSdk=30, targetSdk=36, compileSdk=36, abiFilters=all4, bundle splits ajustados')
+          print('✅ minSdk=30, targetSdk=37, compileSdk=37, abiFilters=all4, bundle splits ajustados')
 
           # 4) variables.gradle — força valores mínimos consistentes.
           v = Path('android/variables.gradle')
@@ -2215,11 +2082,11 @@ jobs:
               vs = v.read_text()
               new_vs = vs
               new_vs = re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 30', new_vs)
-              new_vs = re.sub(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 36', new_vs)
-              new_vs = re.sub(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 36', new_vs)
+              new_vs = re.sub(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 37', new_vs)
+              new_vs = re.sub(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 37', new_vs)
               if new_vs != vs:
                   v.write_text(new_vs)
-                  print('✅ variables.gradle alinhado (min=30, target=36, compile=36)')
+                  print('✅ variables.gradle alinhado (min=30, target=37, compile=37)')
               else:
                   print('ℹ️  variables.gradle sem literais para patchar')
           PY
@@ -3057,8 +2924,6 @@ jobs:
         run: |
           node scripts/patch-capgo-background-geolocation.mjs
           node scripts/patch-capgo-background-geolocation.mjs --check
-          node scripts/patch-capacitor-google-auth.mjs
-          node scripts/patch-capacitor-google-auth.mjs --check
 
       - name: Increase Gradle Memory
         working-directory: android

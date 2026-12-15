@@ -2,11 +2,8 @@ import { Capacitor } from '@capacitor/core';
 
 /**
  * Abre uma URL externa mantendo o usuário dentro do app.
- *
- * Ordem de preferência:
- *  1. @capacitor/inappbrowser (v2, WebView interna com barra de retorno customizada)
- *  2. @capacitor/browser (clássico, Custom Tabs / SFSafariViewController)
- *  3. window.open (fallback web)
+ * Navegador único: @capacitor/browser (Custom Tabs no Android,
+ * Safari View Controller no iOS), com window.open como reserva web.
  */
 export async function openExternal(
   url: string,
@@ -15,22 +12,7 @@ export async function openExternal(
   if (!url) return;
 
   if (Capacitor.isNativePlatform()) {
-    // 1) InAppBrowser moderno (recomendado — Browser clássico está em manutenção)
-    try {
-      const { InAppBrowser } = await import('@capacitor/inappbrowser');
-      await InAppBrowser.openInSystemBrowser?.({
-        url,
-        options: {
-          // Compat cross-platform: opções default modernas.
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } as any,
-      });
-      return;
-    } catch {
-      /* segue para browser clássico */
-    }
-
-    // 2) Browser clássico (fallback)
+    // Browser oficial do sistema
     try {
       const { Browser } = await import('@capacitor/browser');
       await Browser.open({

@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 
 /**
- * Wrapper de gravação de áudio nativa (capacitor-voice-recorder).
+ * Wrapper de gravação de áudio nativa (@independo/capacitor-voice-recorder, fork mantido para Capacitor 9).
  * Retorna um base64 (mime audio/aac no Android, audio/m4a no iOS).
  *
  * Uso típico:
@@ -10,7 +10,7 @@ import { Capacitor } from '@capacitor/core';
  *   const { base64, mimeType, duration } = await voiceRecorder.stop();
  */
 async function loadModule() {
-  const mod: any = await import('capacitor-voice-recorder');
+  const mod: any = await import('@independo/capacitor-voice-recorder');
   return mod.VoiceRecorder as any;
 }
 

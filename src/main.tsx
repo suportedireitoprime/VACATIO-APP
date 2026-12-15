@@ -50,6 +50,15 @@ window.addEventListener('vite:preloadError', (event) => {
 
 const rootElement = document.getElementById("root")!;
 createRoot(rootElement).render(<App />);
+
+// OTA Capgo: confirma que o pacote atual abriu bem. Sem essa chamada o
+// plugin volta atrás sozinho para o pacote anterior. A atualização em si
+// segue desativada na configuração até existir backend próprio aprovado.
+if (Capacitor.isNativePlatform()) {
+  void import("@capgo/capacitor-updater")
+    .then(({ CapacitorUpdater }) => CapacitorUpdater.notifyAppReady())
+    .catch(() => {});
+}
 if (typeof window !== "undefined") {
   (window as any).__REACT_MOUNTED__ = true;
 }

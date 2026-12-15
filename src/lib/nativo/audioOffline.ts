@@ -129,13 +129,24 @@ export async function baixarAudioOffline(opts: BaixarAudioOpts): Promise<AudioOf
     } catch {
       /* pasta já existe */
     }
-    const res = await Filesystem.downloadFile({
-      url: opts.url,
-      path,
-      directory: Directory.Data,
-      recursive: true,
-    });
-    const uri = res.path ?? (await Filesystem.getUri({ path, directory: Directory.Data })).uri;
+    let uri: string;
+    try {
+      const { baixarRetomavel } = await import('./downloadRetomavel');
+      uri = await baixarRetomavel({
+        id: `audio-${opts.id}`,
+        url: opts.url,
+        path,
+        titulo: opts.titulo,
+      });
+    } catch {
+      const res = await Filesystem.downloadFile({
+        url: opts.url,
+        path,
+        directory: Directory.Data,
+        recursive: true,
+      });
+      uri = res.path ?? (await Filesystem.getUri({ path, directory: Directory.Data })).uri;
+    }
     let bytes = 0;
     try {
       const stat = await Filesystem.stat({ path, directory: Directory.Data });

@@ -58,6 +58,18 @@ export async function downloadPdf(
   try {
     await Filesystem.mkdir({ path: DIR, directory: Directory.Data, recursive: true });
   } catch { /* ok */ }
+  try {
+    const { baixarRetomavel } = await import('@/lib/nativo/downloadRetomavel');
+    const uri = await baixarRetomavel({
+      id: `livro-${pdfFileName(url)}`,
+      url,
+      path: `${DIR}/${pdfFileName(url)}`,
+      onProgress,
+    });
+    return Capacitor.convertFileSrc(uri);
+  } catch {
+    /* reserva: caminho antigo por fetch abaixo */
+  }
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const contentLength = Number(res.headers.get('content-length') || 0);
