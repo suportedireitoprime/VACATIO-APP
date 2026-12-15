@@ -38,7 +38,7 @@ import {
   Heart,
   Feather,
   Headphones,
-  Wrench,
+  Pill,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 const MentorOverlay = lazy(() => import("./MentorOverlay"));
@@ -491,7 +491,36 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             );
           })()}
 
-          {/* 4. Chat */}
+          {/* 4. Pílulas */}
+          {(() => {
+            const active = path.startsWith("/pilulas");
+            return (
+              <button
+                onClick={() => {
+                  haptic.selection();
+                  navigate("/pilulas");
+                }}
+                data-track="bottom_nav_click"
+                data-track-destino="pilulas"
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
+                  active
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-white/75 hover:text-white"
+                }`}
+                aria-label="Pílulas"
+              >
+                <Pill
+                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
+                  strokeWidth={active ? 2.2 : 1.7}
+                />
+                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                  Pílulas
+                </span>
+              </button>
+            );
+          })()}
+
+          {/* 5. Chat */}
           <button
             onClick={() => {
               haptic.selection();
@@ -507,35 +536,6 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
               Chat
             </span>
           </button>
-
-          {/* 5. Ferramentas (Aulas só no admin enquanto ajusta, pedido de Mason) */}
-          {(() => {
-            const active = path.startsWith("/ferramentas");
-            return (
-              <button
-                onClick={() => {
-                  haptic.selection();
-                  navigate("/ferramentas");
-                }}
-                data-track="bottom_nav_click"
-                data-track-destino="ferramentas"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
-                  active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-white/75 hover:text-white"
-                }`}
-                aria-label="Ferramentas"
-              >
-                <Wrench
-                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
-                  strokeWidth={active ? 2.2 : 1.7}
-                />
-                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
-                  Ferramentas
-                </span>
-              </button>
-            );
-          })()}
         </div>
       </nav>
 
