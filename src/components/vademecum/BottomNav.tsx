@@ -443,10 +443,10 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="leis"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-white/75 hover:text-white"
+                    : "bg-[#FF2E55]/15 text-white"
                 }`}
                 aria-label="Leis"
               >
@@ -454,7 +454,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                   className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
                   strokeWidth={active ? 2.2 : 1.7}
                 />
-                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                <span className="font-body text-[11px] leading-none truncate font-semibold">
                   Leis
                 </span>
               </button>

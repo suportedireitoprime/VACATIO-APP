@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Clock3, Headphones, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
+import { ChevronRight, Clock3, Headphones, Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { PILULAS_AREAS, PILULA_CP5_CAPITULOS, PILULA_CP5_CORNELL } from '@/data/pilulas';
 import { haptic } from '@/lib/nativeHaptics';
@@ -11,9 +11,8 @@ const fmt = (s: number) => {
 };
 
 const Pilulas = () => {
-  const navigate = useNavigate();
   const [areaId, setAreaId] = useState('penal');
-  const [aberta, setAberta] = useState(true);
+  const [aberta, setAberta] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [tocando, setTocando] = useState(false);
   const [tempo, setTempo] = useState(0);
@@ -26,6 +25,28 @@ const Pilulas = () => {
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = velocidade;
   }, [velocidade, aberta]);
+
+  const fechar = () => {
+    audioRef.current?.pause();
+    setTocando(false);
+    setAberta(false);
+  };
+
+  useEffect(() => {
+    if (!aberta) return;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape') fechar(); };
+    window.addEventListener('keydown', aoTeclar);
+    const t = window.setTimeout(() => {
+      void audioRef.current?.play().catch(() => setTocando(false));
+    }, 320);
+    return () => {
+      document.body.style.overflow = anterior;
+      window.removeEventListener('keydown', aoTeclar);
+      window.clearTimeout(t);
+    };
+  }, [aberta]);
 
   const alternar = () => {
     const audio = audioRef.current;
@@ -50,17 +71,12 @@ const Pilulas = () => {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-nav-safe text-foreground">
-      <section className="relative overflow-hidden rounded-b-[2rem] bg-[#1a1247] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60">
+      <section className="relative flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
         <div className="absolute inset-0 bg-gradient-to-br from-[#241a5e] via-[#3d24b8] to-[#17102f]" />
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border-[34px] border-white/10" aria-hidden="true" />
         <HeroAnimatedWave themeColor="#8B74FF" />
-        <header className="relative z-10 px-6 pt-4 sm:px-8 lg:px-14">
-          <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className="grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-black/35 text-white backdrop-blur-md lg:hidden">
-            <ArrowLeft className="h-6 w-6" strokeWidth={2.4} />
-          </button>
-        </header>
-        <div className="relative z-10 px-6 pb-12 pt-8 sm:px-8 lg:px-14 lg:pb-14">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
+        <div className="relative z-10 flex flex-1 flex-col justify-center px-6 pb-10 pt-10 sm:px-8 lg:px-14 lg:pb-10">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
             <Headphones className="h-4 w-4 text-amber-300" /> Só escutar
           </span>
           <h1 className="mt-4 font-display text-[34px] font-black leading-none text-white sm:text-[42px]">Pílulas</h1>
@@ -78,7 +94,7 @@ const Pilulas = () => {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => { haptic.light(); setAreaId(item.id); setAberta(item.id === 'penal'); }}
+                onClick={() => { haptic.light(); setAreaId(item.id); setAberta(false); }}
                 className={`min-h-[46px] shrink-0 rounded-full border px-5 text-[13.5px] font-semibold transition active:scale-95 ${ativa ? 'border-violet-400 bg-violet-600 text-white shadow-lg shadow-violet-950/50' : 'border-white/10 bg-white/[0.06] text-white/70 hover:bg-white/10 hover:text-white'}`}
               >
                 {item.nome}
@@ -124,8 +140,25 @@ const Pilulas = () => {
           </div>
         </section>
 
+      </main>
+
+      <AnimatePresence>
         {aberta && disponivel?.audioUrl && (
-          <section className="mt-8" aria-label="Pílula do artigo 5º do Código Penal">
+          <motion.div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label="Pílula do artigo 5º do Código Penal">
+            <motion.button type="button" aria-label="Fechar pílula" onClick={fechar} className="absolute inset-0 h-full w-full bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />
+            <motion.section
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 260, mass: 0.9 }}
+              className="absolute inset-x-0 bottom-0 max-h-[94dvh] overflow-y-auto overscroll-contain rounded-t-[2rem] bg-[#100d22] px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-3 shadow-2xl shadow-black sm:px-6 lg:inset-x-6 lg:mx-auto lg:max-w-[1120px] lg:px-8"
+            >
+              <div className="sticky top-0 z-20 -mx-1 mb-4 flex items-center justify-between bg-[#100d22]/95 px-1 py-2 backdrop-blur-md">
+                <span className="mx-auto h-1.5 w-12 rounded-full bg-white/25" aria-hidden="true" />
+                <button type="button" onClick={fechar} aria-label="Fechar e voltar" className="absolute right-1 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             <div className="overflow-hidden rounded-[28px] border border-violet-400/25 bg-[#17142A] shadow-2xl shadow-black/50 lg:grid lg:grid-cols-[1fr_1.15fr]">
               <div className="relative overflow-hidden bg-gradient-to-br from-[#241a5e] to-[#5b3df0] p-6 text-white sm:p-8 lg:flex lg:flex-col lg:justify-center lg:p-10">
                 <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" />
@@ -238,9 +271,10 @@ const Pilulas = () => {
                 Revisão rápida: leia só as perguntas, responda de cabeça e confira nas respostas. Onde travar, volte naquele pedaço da pílula.
               </p>
             </section>
-          </section>
+            </motion.section>
+          </motion.div>
         )}
-      </main>
+      </AnimatePresence>
     </div>
   );
 };
