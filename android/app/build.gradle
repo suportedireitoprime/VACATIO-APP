@@ -24,9 +24,9 @@ android {
     }
     buildTypes {
         release {
-            // R8 religado com regras endurecidas sem renomear o núcleo
-            // do Capacitor. Encolhimento de recursos desligado neste passo.
-            minifyEnabled true
+            // Diagnostico: 285 e 287 nao abriram no aparelho. Minificacao
+            // totalmente desligada para isolar R8 de plugin e Capacitor 9.
+            minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

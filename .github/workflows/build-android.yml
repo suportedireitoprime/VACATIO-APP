@@ -1561,10 +1561,9 @@ jobs:
               return None
 
           release_block = '''release {
-                  // R8 religado com regras endurecidas: a 285 abriu so na
-                  // tela vermelha porque o nucleo do Capacitor foi renomeado.
-                  // Encolhimento de recursos segue desligado neste passo.
-                  minifyEnabled true
+                  // Diagnostico: 285 e 287 nao abriram no aparelho.
+                  // Minificacao totalmente desligada para isolar a causa.
+                  minifyEnabled false
                   shrinkResources false
                   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
                   signingConfig signingConfigs.release
