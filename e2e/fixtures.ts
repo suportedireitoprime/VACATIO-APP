@@ -124,3 +124,18 @@ export async function esperarTela(page: Page) {
   await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(2_200);
 }
+
+
+// Navega respeitando a base publicada. No dominio principal a base e a raiz,
+// no GitHub Pages e /VACATIO-APP/. Assim a mesma suite testa a master atual
+// mesmo quando o dominio principal esta atrasado por limite de deploy.
+export function urlDaRota(rota: string) {
+  const base = process.env.E2E_BASE_URL || 'https://vacatio.com.br';
+  const baseComBarra = base.endsWith('/') ? base : `${base}/`;
+  const caminho = rota === '/' ? '' : rota.replace(/^\//, '');
+  return new URL(caminho, baseComBarra).toString();
+}
+
+export async function irPara(page: Page, rota: string) {
+  return page.goto(urlDaRota(rota), { waitUntil: 'domcontentloaded' });
+}

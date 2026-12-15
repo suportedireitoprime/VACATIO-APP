@@ -1,8 +1,8 @@
-import { test, expect, esperarTela } from './fixtures';
+import { test, expect, esperarTela, irPara } from './fixtures';
 
 test('artigo no desktop tem Videoaulas e Copiar fora do Mais Funcoes, Videoaulas abre de baixo para cima', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'coluna de funcoes e layout desktop');
-  await page.goto('/legislacao/codigos/codigo-civil/23');
+  await irPara(page, '/legislacao/codigos/codigo-civil/23');
   await esperarTela(page);
   // Abre o artigo clicando no card, se a rota direta nao abrir o painel
   const videoaulas = page.getByText('Videoaulas', { exact: true }).filter({ visible: true }).first();
