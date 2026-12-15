@@ -260,8 +260,6 @@ jobs:
           add_or_set NSPhotoLibraryUsageDescription "O Vacatio pode acessar sua biblioteca de fotos apenas se você optar por anexar imagens em comentários ou personalizar seu perfil."
           add_or_set NSPhotoLibraryAddUsageDescription "O Vacatio solicita permissão para salvar imagens (como trechos de legislação) na sua biblioteca de fotos quando você usa a função de exportar."
           add_or_set NSCameraUsageDescription "O Vacatio pode usar a câmera apenas se você optar por tirar uma foto para anexar em comentários ou personalizar seu perfil."
-          add_or_set NSLocationWhenInUseUsageDescription "O Vacatio pode usar sua localização apenas se você optar por filtrar conteúdos de legislação estadual pelo estado em que se encontra."
-          add_or_set NSLocationAlwaysAndWhenInUseUsageDescription "O Vacatio pode usar sua localização apenas se você optar por filtrar conteúdos de legislação estadual pelo estado em que se encontra."
           add_or_set NSMicrophoneUsageDescription "O Vacatio pode acessar o microfone apenas se você optar por gravar áudio em comentários."
           # NSUserTrackingUsageDescription intentionally NOT set — o app não usa
           # AppTrackingTransparency / IDFA nem faz rastreamento cross-app. Declarar

@@ -123,7 +123,6 @@ const ROTAS = [
   "/legislacao/constituicao",
   "/legislacao/estatutos",
   "/legislacao/leis-especiais/lei-de-drogas",
-  "/lembretes/local",
   "/lembretes/preferencias",
   "/me-explique",
   "/meus-lembretes",

@@ -83,7 +83,7 @@ function parseDeepLink(url: string): string | null {
       case 'audio':
         return '/anotacoes/audio';
       case 'lembretes':
-        return rest[0] === 'local' ? '/lembretes/local' : '/meus-lembretes';
+        return '/meus-lembretes';
       case 'leitura':
       case 'continuar':
         return '/biblioteca?continuar=1';

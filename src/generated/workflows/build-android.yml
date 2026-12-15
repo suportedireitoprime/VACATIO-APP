@@ -17,6 +17,9 @@ on:
         required: false
         default: ''
 
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
 jobs:
   build:
     name: Build Android release
@@ -76,11 +79,19 @@ jobs:
             console.log('capacitor.config.ts sanitized for release');
           "
 
+      - name: Conteúdo dentro da build (Biblioteca e Blog)
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://api.vacatio.com.br' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          node scripts/export-offline-bundle.mjs
+          du -sh public/offline-bundle || true
+
       - name: Build web app
         env:
           SKIP_PRECOMPRESS: "1"
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://api.vacatio.com.br' }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk2NjA4NDQ4LCJleHAiOjE5NTQyODg0NDh9.27MoaZPMCavCPBw4uzldb1SaaMlJTxlTLyrHh039O6w' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_PROJECT_ID: "tlpxubeagmxapkysgobk"
           VITE_BASE_URL: "/"
         run: |
@@ -108,6 +119,8 @@ jobs:
           rm -rf dist/blog-historia/audios
           # Aulas do artigo são servidas online, não embutidas no APK.
           rm -rf dist/aulas-artigo
+          # Pílulas são servidas pelo R2 e pela reserva online, não embutidas no APK.
+          rm -rf dist/pilulas
 
       - name: Export laws bundle (native offline data)
         env:
@@ -133,8 +146,6 @@ jobs:
           bunx cap add android
           chmod +x android/gradlew
 
-      - name: Patch @capgo/background-geolocation getPackage() NPE
-        run: node scripts/patch-capgo-background-geolocation.mjs
 
       - name: Patch plugins linha 8 para AGP 9
         run: node scripts/patch-plugins-capacitor9.mjs
@@ -159,7 +170,7 @@ jobs:
 
 
 
-      - name: Add Play Billing + Foreground Location perms & REMOVE USE_EXACT_ALARM
+      - name: Add Play Billing perms & REMOVE USE_EXACT_ALARM e permissões desnecessárias
         # Vacatio não é despertador/agenda, então não podemos declarar
         # USE_EXACT_ALARM (Play Console policy). O plugin @capacitor/local-notifications
         # adiciona ela via manifest merger — precisamos removê-la explicitamente
@@ -167,6 +178,7 @@ jobs:
         # concedida pelo usuário nas configs (sem declaração no Play).
         run: |
           python3 - <<'PY'
+          import re
           from pathlib import Path
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
@@ -182,7 +194,6 @@ jobs:
           perms_add = [
               'com.android.vending.BILLING',
               'android.permission.SCHEDULE_EXACT_ALARM',
-              'android.permission.ACCESS_BACKGROUND_LOCATION',
           ]
           added = []
           for perm in perms_add:
@@ -191,8 +202,26 @@ jobs:
                   s = s.replace('</manifest>', line + '</manifest>', 1)
                   added.append(perm)
 
+          # Mason removeu lembrete por local e download em segundo plano.
+          # Bloqueia qualquer plugin de reintroduzir localização ou os tipos
+          # de serviço em primeiro plano que a Play pedia para declarar.
+          for perm in [
+              'android.permission.ACCESS_COARSE_LOCATION',
+              'android.permission.ACCESS_FINE_LOCATION',
+              'android.permission.ACCESS_BACKGROUND_LOCATION',
+              'android.permission.FOREGROUND_SERVICE_LOCATION',
+              'android.permission.FOREGROUND_SERVICE_DATA_SYNC',
+          ]:
+              s = re.sub(
+                  r'\s*<uses-permission[^/]*android:name="' + re.escape(perm) + r'"[^/]*/>',
+                  '',
+                  s,
+              )
+              linha = f'    <uses-permission android:name="{perm}" tools:node="remove" />\n'
+              if f'{perm}" tools:node="remove"' not in s:
+                  s = s.replace('</manifest>', linha + '</manifest>', 1)
+
           # Remove USE_EXACT_ALARM se algum step antigo adicionou
-          import re
           s = re.sub(
               r'\s*<uses-permission[^/]*android:name="android\.permission\.USE_EXACT_ALARM"[^/]*/>',
               '',
@@ -205,7 +234,7 @@ jobs:
 
           p.write_text(s)
           print('Permissions added:', added)
-          print('USE_EXACT_ALARM: removed + blocked from manifest merger')
+          print('USE_EXACT_ALARM, localização e foreground location/data-sync: removidos e bloqueados no manifest merger')
           PY
 
 
@@ -1576,9 +1605,9 @@ jobs:
               return None
 
           release_block = '''release {
-                  // Diagnostico: 285 e 287 nao abriram no aparelho.
-                  // Minificacao totalmente desligada para isolar a causa.
-                  minifyEnabled false
+                  // R8 ligado para gerar mapping e embutir desofuscacao
+                  // e simbolos nativos no AAB (pedido do Play Console).
+                  minifyEnabled true
                   shrinkResources false
                   proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
                   signingConfig signingConfigs.release
@@ -2959,10 +2988,8 @@ jobs:
 
 
 
-      - name: Reapply and verify background geolocation crash patch
+      - name: Reapply and verify Capacitor 9 plugin patch
         run: |
-          node scripts/patch-capgo-background-geolocation.mjs
-          node scripts/patch-capgo-background-geolocation.mjs --check
           node scripts/patch-plugins-capacitor9.mjs
           node scripts/patch-plugins-capacitor9.mjs --check
 
@@ -3073,12 +3100,29 @@ jobs:
           path: android-download-safe/*.txt
           if-no-files-found: error
 
+      - name: Conferir mapping e simbolos nativos dentro do AAB
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, zipfile
+          with zipfile.ZipFile(os.environ['AAB_PATH']) as z:
+              nomes = z.namelist()
+          mapping = [n for n in nomes if 'BUNDLE-METADATA' in n and 'obfuscation' in n]
+          simbolos = [n for n in nomes if 'BUNDLE-METADATA' in n and 'debugsymbols' in n]
+          print('mapping no AAB:', mapping)
+          print('simbolos nativos no AAB:', simbolos)
+          assert mapping, 'AAB sem arquivo de desofuscacao R8 embutido'
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(f"\nMapping R8 embutido no AAB: {mapping}\n")
+              f.write(f"Simbolos nativos embutidos no AAB: {simbolos or 'nenhum, libs de fornecedor ja stripadas'}\n")
+          PY
+
       - name: Upload mapping.txt (R8 deobfuscation)
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ARTIFACT_BASENAME }}-mapping
           path: android/app/build/outputs/mapping/release/mapping.txt
-          if-no-files-found: warn
+          if-no-files-found: error
 
 
       - name: Locate native debug symbols
