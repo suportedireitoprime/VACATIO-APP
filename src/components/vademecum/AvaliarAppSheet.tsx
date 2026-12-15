@@ -3,20 +3,18 @@
  *
  * Fluxo:
  *  1. Pergunta se está gostando.
- *  2. Se sim: dispara o prompt nativo do Play/App Store (In-App Review).
- *     Se falhar ou for web, abre a página da loja em nova aba.
+ *  2. Se sim: abre direto a página da loja. O prompt nativo pode concluir
+ *     sem exibir nada por cota da loja, então não serve para toque explícito.
  *  3. Se não: abre o SuporteSheet para a pessoa relatar o problema.
  */
 import { AnimatePresence, motion } from 'framer-motion';
 import { Star, X, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { toast } from 'sonner';
-import { requestReviewNow } from '@/lib/inAppReview';
 import { openExternal } from '@/lib/nativeBrowser';
 
 const PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=br.com.vacatio.app';
-const APP_STORE_URL = 'https://apps.apple.com/br/app/vacatio/id6793608690';
 const PLAY_MARKET_URL = 'market://details?id=br.com.vacatio.app';
 const APP_STORE_REVIEW_URL =
   'https://apps.apple.com/br/app/vacatio/id6793608690?action=write-review';
@@ -27,16 +25,19 @@ interface Props {
   onFeedback?: () => void; // abre suporte quando "não estou gostando"
 }
 
-async function openStoreFallback() {
+async function openStore() {
   const isIos = Capacitor.getPlatform() === 'ios';
   if (Capacitor.isNativePlatform()) {
     const primary = isIos ? APP_STORE_REVIEW_URL : PLAY_MARKET_URL;
     try {
       const { AppLauncher } = await import('@capacitor/app-launcher');
-      await AppLauncher.openUrl({ url: primary });
-      return;
+      const canOpen = await AppLauncher.canOpenUrl({ url: primary });
+      if (canOpen.value) {
+        const result = await AppLauncher.openUrl({ url: primary });
+        if (result.completed) return;
+      }
     } catch {
-      /* segue para browser */
+      /* segue para a página web da loja */
     }
   }
   await openExternal(isIos ? APP_STORE_REVIEW_URL : PLAY_STORE_URL);
@@ -44,13 +45,9 @@ async function openStoreFallback() {
 
 const AvaliarAppSheet = ({ open, onClose, onFeedback }: Props) => {
   const handleGostei = async () => {
-    // Fecha o sheet primeiro para o prompt nativo aparecer sem sobreposição.
     onClose();
-    const ok = await requestReviewNow();
-    if (!ok) {
-      await openStoreFallback();
-      toast.success('Obrigado! Abrimos a loja para você avaliar.');
-    }
+    await openStore();
+    toast.success('Obrigado! Abrimos a loja para você avaliar.');
   };
 
   const handleNaoGostei = () => {
