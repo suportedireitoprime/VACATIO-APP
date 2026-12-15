@@ -566,7 +566,7 @@ const Pilulas = () => {
             >
               {/* Player dentro do painel, na cor da área: Penal vermelho. Sem tags, sem capítulos. */}
               <div
-                className="relative overflow-hidden rounded-b-[2rem] px-5 pb-9 pt-4 text-white shadow-2xl shadow-black/50 sm:px-8"
+                className="relative overflow-hidden rounded-b-[2rem] px-5 pb-7 pt-3 sm:pb-8 text-white shadow-2xl shadow-black/50 sm:px-8"
                 style={{ background: `linear-gradient(135deg, ${area?.cor ?? '#FF2E55'} 0%, #7A0C26 58%, #17142A 100%)` }}
               >
                 <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" />
@@ -581,9 +581,9 @@ const Pilulas = () => {
                   >
                     <ArrowLeft className="h-4 w-4" /> Voltar
                   </button>
-                  <div className="mx-auto mt-4 max-w-[760px]">
-                    <Gavel className="pilulas-brilho-icone h-9 w-9 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
-                    <h2 className="mt-2.5 font-display text-[26px] font-black leading-[1.05] sm:text-[30px]">Artigo 5º do Código Penal</h2>
+                  <div className="mx-auto mt-2 max-w-[860px]">
+                    <Gavel className="pilulas-brilho-icone h-7 w-7 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+                    <h2 className="mt-1.5 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">Artigo 5º do Código Penal</h2>
                     <p className="mt-1 text-[15px] font-bold text-white/85">Territorialidade</p>
 
                     <input
@@ -594,18 +594,18 @@ const Pilulas = () => {
                       value={Math.min(tempo, duracao || 135.821)}
                       onChange={(e) => { if (audioRef.current) audioRef.current.currentTime = Number(e.target.value); }}
                       aria-label="Progresso da pílula"
-                      className="mt-6 w-full accent-white"
+                      className="mt-4 w-full accent-white"
                     />
                     <div className="mt-1.5 flex justify-between font-mono text-[13px] font-semibold text-white/70">
                       <span className="text-white">{fmt(tempo)}</span>
                       <span>{fmt(duracao)}</span>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-center gap-4">
+                    <div className="mt-2 flex items-center justify-center gap-4">
                       <button type="button" onClick={() => pular(-10)} aria-label="Voltar 10 segundos" className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-white/30 bg-black/20 text-[10px] font-bold text-white/80 transition active:scale-95">
                         <RotateCcw className="h-5 w-5 text-white" />10 s
                       </button>
-                      <button type="button" onClick={alternar} aria-label={tocando ? 'Pausar pílula' : 'Ouvir pílula'} className="grid h-[68px] w-[68px] place-items-center rounded-full bg-white shadow-xl shadow-black/40 transition active:scale-95" style={{ color: area?.cor ?? '#FF2E55' }}>
+                      <button type="button" onClick={alternar} aria-label={tocando ? 'Pausar pílula' : 'Ouvir pílula'} className="grid h-[60px] w-[60px] place-items-center rounded-full bg-white shadow-xl shadow-black/40 transition active:scale-95" style={{ color: area?.cor ?? '#FF2E55' }}>
                         {tocando ? <Pause className="h-8 w-8 fill-current" /> : <Play className="ml-1 h-8 w-8 fill-current" />}
                       </button>
                       <button type="button" onClick={() => pular(10)} aria-label="Avançar 10 segundos" className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-white/30 bg-black/20 text-[10px] font-bold text-white/80 transition active:scale-95">
@@ -613,7 +613,7 @@ const Pilulas = () => {
                       </button>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-3">
+                    <div className="mt-2 flex items-center justify-between gap-3">
                       <button
                         type="button"
                         onClick={() => setVelocidade((v) => (v === 1 ? 1.25 : v === 1.25 ? 1.5 : v === 1.5 ? 2 : 1))}
@@ -644,7 +644,7 @@ const Pilulas = () => {
 
               {/* Cornell sobe sobre o painel, na área escura. */}
               <section
-                className="relative z-10 mx-4 -mt-5 max-w-[860px] rounded-[24px] border border-white/10 bg-[#141416] p-5 shadow-2xl shadow-black/50 sm:mx-6 sm:p-6 lg:mx-auto"
+                className="relative z-10 mx-4 -mt-4 rounded-[24px] border border-white/10 bg-[#141416] p-5 shadow-2xl shadow-black/50 sm:mx-6 sm:p-6 lg:mx-8"
                 aria-labelledby="pilula-cornell-title"
               >
                 <h2 id="pilula-cornell-title" className="font-display text-[22px] font-black leading-tight text-white sm:text-[25px]">O artigo 5º em tabela</h2>
