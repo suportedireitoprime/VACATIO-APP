@@ -21,6 +21,9 @@ for (const aula of await readdir(mediaDir)) {
     if (/\.(mp3|mp4)$/.test(nome)) arquivos.push(`media/${aula}/${nome}`);
   }
 }
+for (const nome of await readdir(path.join(root, 'public/aulas-artigo/sons'))) {
+  if (/\.wav$/.test(nome)) arquivos.push(`sons/${nome}`);
+}
 arquivos.sort();
 console.log(`${arquivos.length} arquivos de som e vídeo:`);
 for (const a of arquivos) console.log(`  ${PUBLIC_BASE}/${a}`);
@@ -49,7 +52,7 @@ async function subir(rel) {
   const agora = new Date();
   const amzDate = agora.toISOString().replace(/[:-]|\.\d{3}/g, '');
   const dateStamp = amzDate.slice(0, 8);
-  const tipo = rel.endsWith('.mp3') ? 'audio/mpeg' : 'video/mp4';
+  const tipo = rel.endsWith('.mp3') ? 'audio/mpeg' : rel.endsWith('.wav') ? 'audio/wav' : 'video/mp4';
   const payloadHash = sha256(corpo);
   const headers = {
     'content-type': tipo,

@@ -1564,9 +1564,10 @@ function layoutArrows(){
       a.svg.style.left=a.left+"px";a.svg.style.top=a.top+"px";
       a.svg.style.width=(x2-x1+50)+"px";a.svg.style.height=(Math.abs(y2-y1)+172)+"px";
       var meioY=Math.max(y1,y2)+90;
+      var curva=(a.toCol%2===0)?1:-1;
       a.path.setAttribute("d","M "+(x1-a.left)+" "+(y1-a.top)
-        +" C "+(x1-a.left)+" "+(meioY-a.top)+", "
-        +(x2-a.left)+" "+(meioY-a.top)+", "+(x2-a.left)+" "+(y2-a.top));
+        +" C "+(x1-a.left+curva*70)+" "+(meioY-a.top)+", "
+        +(x2-a.left-curva*70)+" "+(meioY-a.top)+", "+(x2-a.left)+" "+(y2-a.top));
     }
     a.x1=x1;a.x2=x2;a.y1=y1;a.y2=y2;
     var len=a.path.getTotalLength();a.len=len;
@@ -1624,8 +1625,24 @@ function noiseSweep(dur,gain,f1,f2,f3,qv,delay){
   src.start(now);
 }
 var PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51];
+var SONS_ARQUIVO={arrow:"seta-viagem.wav",check:"check.wav",pop:"pop.wav",
+highlight:"grifo.wav",paint:"aquarela.wav",circle:"circulo.wav",chord:"fecho.wav",
+join:"fecho.wav",alert:"alerta.wav",x:"alerta.wav"};
+var sonsCache={};
+function somArquivo(nome){
+  var arq=SONS_ARQUIVO[nome];
+  if(!arq||!window.AulasVendor||audio.paused)return false;
+  if(!sonsCache[arq]){
+    sonsCache[arq]=new window.AulasVendor.Howl({
+      src:[R2_BASE+"sons/"+arq,"sons/"+arq],volume:0.32,preload:true});
+  }
+  sonsCache[arq].play();
+  return true;
+}
 function sfx(name,note){
-  if(!audioCtx||audio.paused||reduced.matches&&name==="paint")return;
+  if(audio.paused||reduced.matches&&name==="paint")return;
+  if(somArquivo(name))return;
+  if(!audioCtx)return;
   var n=Math.abs(note||0)%PENTA.length;
   if(name==="pop"){tone(420,760,0.16,0.045,"sine");tone(840,1260,0.12,0.02,"triangle",0.03);}
   else if(name==="tick"){tone(980,1240,0.09,0.026,"triangle");}
@@ -1646,6 +1663,12 @@ function sfx(name,note){
 }
 function blip(freq,gain,dur){tone(freq,freq*1.25,dur||0.2,Math.min(0.06,(gain||0.02)*2.2),"sine");}
 function whoosh(dir,durSec){
+  if(!audio.paused&&window.AulasVendor){
+    var arq=dir==="down"?"transicao-descida.wav":"transicao-direita.wav";
+    if(!sonsCache[arq])sonsCache[arq]=new window.AulasVendor.Howl({
+      src:[R2_BASE+"sons/"+arq,"sons/"+arq],volume:0.34,preload:true});
+    sonsCache[arq].play();return;
+  }
   var dur=Math.max(1.2,Math.min(2.4,durSec||1.8));
   if(dir==="down"){
     noiseSweep(dur,0.075,1500,420,240,1.15);
@@ -1676,7 +1699,7 @@ function updateTools(tipInfo,now){
   if(tipInfo)toolState.tip={x:tipInfo.x,y:tipInfo.y};
   var tip=toolState.tip;
   if(!tip){pencilEl.style.opacity=0;brushEl.style.opacity=0;return;}
-  var sx=tip.x-cam.x,sy=tip.y-cam.y;
+  var sx=tip.x-cam.x-panX,sy=tip.y-cam.y-panY;
   if(tipInfo&&!audio.paused&&!reduced.matches)rastroPonta(sx,sy,null);
   var tilt=0;
   if(toolState.lastTip&&!reduced.matches){
@@ -1913,6 +1936,25 @@ function paint(t,now){
       cam.y=Math.max(0,ag.y-14);
     }
   }
+  if(boardW>=1024){
+    for(var mi=0;mi<blocks.length;mi++){
+      var mb=blocks[mi],mt=mb.data.type;
+      if(mt!=="img"&&mt!=="video"&&mt!=="covervid")continue;
+      if(t<mb.data.start){mb.el.style.transform="";continue;}
+      var alvo=cam.y+18-mb.geom.y;
+      var teto=cam.y+boardH-118-(mb.geom.y+mb.geom.h);
+      var off=Math.max(0,Math.min(alvo,teto));
+      for(var mj=mi+1;mj<blocks.length;mj++){
+        var nb=blocks[mj];
+        if(nb.data.col!==mb.data.col)continue;
+        if(nb.data.type==="img"||nb.data.type==="video"||nb.data.type==="covervid"){
+          off=Math.min(off,Math.max(0,nb.geom.y-mb.geom.h-24-mb.geom.y));break;
+        }
+      }
+      mb.el.style.transform=off>0.5?"translate3d(0,"+off.toFixed(1)+"px,0)":"";
+      mb.el.style.zIndex=off>0.5?"4":"";
+    }
+  }
   var qx=Math.round((cam.x+panX)*2)/2,qy=Math.round((cam.y+panY)*2)/2;
   world.style.transform="translate3d("+(-qx)+"px,"+(-qy)+"px,0)";
   gridLayer.style.transform="translate3d("+(-(qx%42))+"px,"+(-(qy%42))+"px,0)";
@@ -2002,6 +2044,7 @@ function buildChapters(){
 }
 var confettiFeito=false,leaderVoltar=null,trailPts=[],trailSvg=null,trailPath=null;
 function rastroPonta(x,y,cor){
+  return; /* sem risco solto: o traco e a propria letra, contorno e forma */
   if(!window.AulasVendor||!window.AulasVendor.getStroke)return;
   if(!trailSvg){
     trailSvg=document.createElementNS("http://www.w3.org/2000/svg","svg");
