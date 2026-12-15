@@ -6,7 +6,7 @@ import {
   Rss, Palette, Users, GitBranch, Github, ImageIcon, KeyRound, Bug, Newspaper,
   Quote, Monitor, Send, RefreshCcw, Lock, Wrench, FileText, Crown, Search, Target, MapPin, PlayCircle,
   Sparkles, UserPlus, GraduationCap, Scale, Store, Mail, FileSignature, User, Server, NotebookText, Layers, Globe,
-  Headphones,
+  Headphones, Route as RouteIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -16,6 +16,7 @@ import { AdminHojeCards } from '@/components/admin/AdminHojeCards';
 
 // Prefetch map
 const PREFETCH: Record<string, () => Promise<unknown>> = {
+  '/admin-rotas': () => import('./AdminRotas'),
   '/admin-audio-aulas': () => import('./AdminAudioAulas'),
   '/audio-aulas': () => import('./AudioAulas'),
   '/admin-narracao-artigos': () => import('./AdminNarracaoArtigos'),
@@ -106,6 +107,16 @@ type Category = {
 };
 
 const CATEGORIES: Category[] = [
+  {
+    id: 'rotas',
+    title: 'Rotas',
+    desc: 'Todas as rotas para conferir uma a uma, desktop e mobile',
+    icon: RouteIcon,
+    color: '#E61942',
+    items: [
+      { id: 'admin-rotas', label: 'Rotas', icon: RouteIcon, desc: 'Antigas, duplicadas, internas e quebradas, marcar Sai, Fica ou Depois', route: '/admin-rotas' },
+    ],
+  },
   {
     id: 'push',
     title: 'Notificações Push',

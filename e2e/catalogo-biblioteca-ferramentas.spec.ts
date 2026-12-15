@@ -3,7 +3,7 @@ import { test, expect, esperarTela } from './fixtures';
 test('Explorar Catalogo abre categoria de baixo para cima com busca', async ({ page }) => {
   await page.goto('/');
   await esperarTela(page);
-  const explorar = page.getByText('Explorar Catálogo').first();
+  const explorar = page.getByText('Explorar Catálogo').filter({ visible: true }).first();
   await explorar.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
   const leisPenais = page.getByText('Leis Penais').filter({ visible: true }).first();
   await leisPenais.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
@@ -24,7 +24,7 @@ test('biblioteca abre, livro abre painel e Ler agora mostra opcoes', async ({ pa
   await esperarTela(page);
   await expect(page.locator('body')).toContainText(/Biblioteca|Áreas|Clássicos/i);
   // Entra numa colecao se houver card clicavel
-  const classicos = page.getByText(/Clássicos/).first();
+  const classicos = page.getByText(/Clássicos/).filter({ visible: true }).first();
   if (await classicos.isVisible().catch(() => false)) {
     await classicos.click();
     await esperarTela(page);
@@ -32,7 +32,7 @@ test('biblioteca abre, livro abre painel e Ler agora mostra opcoes', async ({ pa
   const lerAgora = page.getByRole('button', { name: /Ler agora/i }).first();
   if (!(await lerAgora.isVisible().catch(() => false))) {
     // Clica no primeiro livro visivel
-    const livro = page.locator('img[alt]:not([alt=""])').first();
+    const livro = page.locator('img[alt]:not([alt=""])').filter({ visible: true }).first();
     await livro.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
     await livro.click({ force: true });
     await page.waitForTimeout(1_500);

@@ -11,7 +11,7 @@ test('leis Em alta abrem na rota certa, sem undefined', async ({ page }, testInf
   test.skip(testInfo.project.name !== 'desktop', 'carrossel Em alta conferido no desktop');
   await page.goto('/');
   await esperarTela(page);
-  const cf = page.getByText('CF/88', { exact: true }).first();
+  const cf = page.getByText('CF/88', { exact: true }).filter({ visible: true }).first();
   await cf.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
   await cf.click({ force: true });
   await page.waitForURL(/\/legislacao\//, { timeout: 20_000 });
