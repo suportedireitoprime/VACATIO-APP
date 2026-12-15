@@ -23,6 +23,9 @@ import {
 } from '@/data/blogPosts';
 import BlogPostSheet from '@/components/vademecum/BlogPostSheet';
 import BlogCoverImage from '@/components/BlogCoverImage';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
+import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
+import { ArrowLeft } from 'lucide-react';
 import { blogThumb } from '@/lib/blogImg';
 import { useBlogPostsCache } from '@/hooks/useBlogPostsCache';
 import { useFeatureLimit } from '@/hooks/useFeatureLimit';
@@ -357,46 +360,52 @@ const Blog = () => {
 
   return (
     <div className="min-h-dvh bg-[#0B0B0D] pb-nav-safe text-foreground relative overflow-x-clip">
-      <div className="relative z-10 lg:max-w-[1360px] lg:mx-auto w-full px-4 lg:px-8">
-        {/* Painel colorido igual Biblioteca, sem cabeçalho de cima */}
-        <section className="relative mt-4 lg:mt-6 overflow-hidden rounded-[28px] border border-amber-950/40 shadow-2xl shadow-black/50" style={{ background: 'linear-gradient(135deg, hsl(28 35% 22%) 0%, hsl(24 40% 30%) 50%, hsl(20 45% 18%) 100%)' }}>
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,220,180,0.20),transparent_60%)]" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.45),transparent_65%)]" />
-          {trendingPosts[0]?.imagem_url && (
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-[46%] hidden sm:block overflow-hidden" aria-hidden>
-              <BlogCoverImage postId={trendingPosts[0].id} remoteUrl={blogThumb(trendingPosts[0].imagem_url)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-55" loading="eager" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[hsl(20,45%,18%)] via-[hsl(20,45%,18%)]/55 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
-            </div>
-          )}
-          <div className="relative p-5 sm:p-7 lg:p-9">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 max-w-2xl">
-                <p className="text-[10px] uppercase tracking-[0.28em] text-amber-300/90 font-bold">Blog Jurídico</p>
-                <h1 className="font-display text-[26px] sm:text-3xl lg:text-4xl leading-tight mt-2 text-amber-50">Artigos, conceitos e bastidores do Direito.</h1>
-                <p className="text-sm text-amber-100/80 mt-2.5 leading-relaxed max-w-xl">Trilhas em ordem cronológica, do primeiro artigo ao mais recente, com narração em cada texto.</p>
-              </div>
-              <button type="button" onClick={() => setInfoOpen((v) => !v)} aria-expanded={infoOpen} aria-label="Sobre o Blog" className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center border transition-all cursor-pointer ${infoOpen ? 'bg-amber-300 text-amber-950 border-amber-200' : 'bg-black/35 text-amber-100 border-white/15 hover:bg-black/55'}`}>
-                <Info className="w-4.5 h-4.5" />
-              </button>
-            </div>
-            <div className="mt-6 flex flex-col lg:flex-row lg:items-center gap-4">
-              {/* Busca igual início do Vacatio, filtrando os artigos do blog */}
-              <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary pointer-events-none" strokeWidth={2.2} />
-                <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setDisplayLimit(25); }} placeholder="Pesquise o artigo..." aria-label="Pesquisar artigos do blog" className="w-full h-16 pl-14 pr-[124px] rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 shadow-lg shadow-black/30 text-white placeholder:text-white/70 text-[15px] font-medium focus:outline-none focus:border-white/35 search-bar-shine" />
-                {searchQuery && (<button type="button" onClick={() => setSearchQuery('')} aria-label="Limpar pesquisa" className="absolute right-[112px] top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer"><X className="w-4 h-4" /></button>)}
-                <span aria-hidden className="absolute right-1.5 top-1/2 -translate-y-1/2 h-12 px-5 rounded-xl text-white font-display text-[13px] font-bold tracking-wider flex items-center justify-center pointer-events-none select-none uppercase shadow-md shadow-red-950/40" style={{ background: 'linear-gradient(135deg, hsl(350 68% 32%) 0%, hsl(350 74% 42%) 50%, hsl(348 80% 50%) 100%)' }}>Pesquisar</span>
-              </div>
-              <div className="grid grid-cols-3 gap-3 shrink-0">
-                <div className="rounded-xl bg-black/35 border border-white/10 backdrop-blur-md px-3.5 py-2.5 min-w-[84px]"><div className="text-xl font-bold text-amber-50">{BLOG_CATEGORIAS.length}</div><div className="text-[10px] uppercase tracking-wider text-amber-100/70">trilhas</div></div>
-                <div className="rounded-xl bg-black/35 border border-white/10 backdrop-blur-md px-3.5 py-2.5 min-w-[84px]"><div className="text-xl font-bold text-amber-50">{safePosts.length}</div><div className="text-[10px] uppercase tracking-wider text-amber-100/70">artigos</div></div>
-                <div className="rounded-xl bg-black/35 border border-white/10 backdrop-blur-md px-3.5 py-2.5 min-w-[84px]"><div className="text-xl font-bold text-amber-50">Áudio</div><div className="text-[10px] uppercase tracking-wider text-amber-100/70">narração</div></div>
-              </div>
-            </div>
+      {/* Painel grudado em cima, mesmo estilo e altura da Biblioteca Jurídica */}
+      <section className="bg-hero-panel relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]" style={{ transform: 'translateZ(0)', backgroundColor: '#050505' }}>
+        <div className="pointer-events-none absolute -top-[1200px] left-0 right-0 h-[1200px] z-0" style={{ backgroundColor: '#050505' }} aria-hidden="true" />
+        {trendingPosts[0]?.imagem_url && (
+          <BlogCoverImage postId={trendingPosts[0].id} remoteUrl={blogThumb(trendingPosts[0].imagem_url)} alt="Blog Jurídico" className="absolute inset-0 w-full h-full object-cover object-top z-0 pointer-events-none select-none" loading="eager" />
+        )}
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#2a050d]/80 via-transparent to-transparent" />
+        <HeroAnimatedWave colorScheme="red" />
+        <header className="absolute top-0 right-0 left-0 z-30 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
+          <div className="pointer-events-auto px-4 lg:px-8 pb-2 pt-2 flex items-center justify-between">
+            <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className="lg:hidden grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-black/40 border border-white/10 text-white backdrop-blur-md transition-colors hover:bg-black/60 active:opacity-70 cursor-pointer">
+              <ArrowLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
+            </button>
+            <span className="hidden lg:block" />
+            <button type="button" onClick={() => setInfoOpen((v) => !v)} aria-expanded={infoOpen} aria-label="Sobre o Blog" className={`grid w-12 h-12 shrink-0 place-items-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${infoOpen ? 'bg-primary text-white border-primary' : 'bg-black/40 border-white/10 text-white hover:bg-black/60'}`}>
+              <Info className="w-5 h-5" />
+            </button>
           </div>
-        </section>
+        </header>
+        <div className="relative z-10 mt-auto px-5 sm:px-6 lg:px-10 pb-9 lg:pb-8 pt-24">
+          <h1 className="font-serif italic text-white text-[26px] sm:text-[30px] lg:text-[34px] leading-[1.05] font-bold tracking-tight drop-shadow-md">Blog Jurídico</h1>
+          <div className="mt-2.5 flex items-stretch gap-2.5 max-w-md">
+            <div className="w-[2px] bg-white/40 rounded-full shrink-0" />
+            <p className="font-serif italic text-white/90 text-[12px] sm:text-[13px] leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+              Artigos, conceitos e bastidores do Direito, em <span className="text-amber-400 font-bold not-italic">{BLOG_CATEGORIAS.length} trilhas</span> e <span className="text-amber-400 font-bold not-italic">{safePosts.length} artigos</span> com narração.
+            </p>
+          </div>
+        </div>
+      </section>
 
+      {/* Busca abaixo, separada, igual Biblioteca e início */}
+      <div className="relative overflow-hidden -mt-8 pt-11 pb-5 px-4 sm:px-6 lg:px-8 bg-[#141416] rounded-b-[2rem] z-10 shadow-lg">
+        <HomeAmbientGlow variant="silver" className="z-0" />
+        <div className="relative z-10 max-w-3xl lg:max-w-[1360px] mx-auto w-full">
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm pointer-events-none">
+              <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
+            </span>
+            <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setDisplayLimit(25); }} placeholder="Digite artigo, tema ou palavra-chave…" aria-label="Pesquisar artigos do blog" className="w-full h-[54px] pl-[60px] pr-11 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-sm text-white placeholder:text-white/65 font-body focus:outline-none focus:border-white/35" />
+            {searchQuery && (<button type="button" onClick={() => setSearchQuery('')} aria-label="Limpar pesquisa" className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer"><X className="w-4 h-4" /></button>)}
+          </div>
+        </div>
+      </div>
+
+      <div className="relative z-10 lg:max-w-[1360px] lg:mx-auto w-full px-4 lg:px-8">
         {/* Info Drawer Panel */}
         <AnimatePresence initial={false}>
           {infoOpen && (
@@ -464,9 +473,9 @@ const Blog = () => {
                   <div
                     key={post.id}
                     onClick={() => openPost(post)}
-                    className="snap-start shrink-0 w-[288px] sm:w-[330px] lg:w-[384px] rounded-[22px] border border-white/10 bg-[#141416] overflow-hidden hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
+                    className="snap-start shrink-0 w-[228px] sm:w-[252px] lg:w-[292px] rounded-[20px] border border-white/10 bg-[#141416] overflow-hidden hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
                   >
-                    <div className="aspect-[16/10] w-full relative overflow-hidden bg-black/50">
+                    <div className="aspect-[16/9] w-full relative overflow-hidden bg-black/50">
                       <BlogCoverImage
                         postId={post.id}
                         remoteUrl={blogThumb(cover)}
@@ -516,10 +525,10 @@ const Blog = () => {
                     </div>
 
                     <div className="p-4 pb-3 flex-1">
-                      <h3 className="font-card text-[16px] lg:text-[17px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors tracking-tight">
+                      <h3 className="font-card text-[14.5px] lg:text-[15.5px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors tracking-tight">
                         {cleanTitle}
                       </h3>
-                      {post.resumo && <p className="mt-1.5 text-[12.5px] text-muted-foreground line-clamp-2 font-card leading-relaxed">{post.resumo}</p>}
+                      {post.resumo && <p className="mt-1.5 text-[12.5px] text-muted-foreground line-clamp-1 font-card leading-relaxed">{post.resumo}</p>}
                     </div>
 
                     <div className="px-3.5 py-2.5 bg-muted/40 dark:bg-zinc-800/40 border-t border-border/40 flex items-center justify-between text-[11.5px] font-card text-muted-foreground">
