@@ -2969,7 +2969,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: ./gradlew clean bundleRelease --no-daemon --stacktrace
+        run: bash ../scripts/gradle-com-retry.sh ./gradlew clean bundleRelease --no-daemon --stacktrace
 
       - name: Build .apk (assembleRelease)
         working-directory: android
@@ -2977,7 +2977,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        run: bash ../scripts/gradle-com-retry.sh ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Rename outputs with version (app-vacatio-<versionName>)
         run: |
