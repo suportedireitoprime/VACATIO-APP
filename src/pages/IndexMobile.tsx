@@ -54,7 +54,7 @@ const IndexMobile = () => {
   }, []);
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(6.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] relative overflow-hidden">
+    <div className="min-h-dvh bg-background pb-nav-safe relative overflow-hidden">
       <div className="relative z-10">
         <HomeHeaderHero onSearchOpenChange={setHeroSearchOpen} />
         <main className="max-w-5xl lg:max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 py-2">

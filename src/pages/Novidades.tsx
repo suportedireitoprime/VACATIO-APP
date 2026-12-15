@@ -448,7 +448,7 @@ export default function Novidades() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col select-none">
+    <div className="min-h-dvh bg-background text-foreground flex flex-col select-none">
       {/* ─────────────────────────────────────────────────────────────────────
           HEADER DA PÁGINA
       ───────────────────────────────────────────────────────────────────── */}
@@ -473,7 +473,7 @@ export default function Novidades() {
         }
       />
 
-      <main className="flex-1 overflow-y-auto pb-32">
+      <main className="flex-1 overflow-y-auto pb-nav-safe">
         {/* ───────────────────────────────────────────────────────────────────
             BARRA DE BUSCA E CHIPS DE TIPOS DE LEIS DO PLANALTO
         ─────────────────────────────────────────────────────────────────── */}
@@ -504,7 +504,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("todos")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all ${
+              className={`filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all ${
                 tipoFiltro === "todos"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -515,7 +515,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("emenda")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
                 tipoFiltro === "emenda"
                   ? "bg-emerald-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -526,7 +526,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("complementar")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
                 tipoFiltro === "complementar"
                   ? "bg-rose-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -537,7 +537,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("lei")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
                 tipoFiltro === "lei"
                   ? "bg-amber-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -548,7 +548,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("mp")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
                 tipoFiltro === "mp"
                   ? "bg-purple-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -559,7 +559,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("decreto")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
                 tipoFiltro === "decreto"
                   ? "bg-sky-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"

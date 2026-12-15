@@ -41,7 +41,7 @@ export function PlanoCard({ isPremium, loading, titulo, desc, tag, expira }: Pro
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-display text-lg font-bold text-foreground leading-tight">{titulo}</p>
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">{tag}</Badge>
+            <Badge variant="secondary" className="text-[11px] px-2">{tag}</Badge>
           </div>
           <p className="text-xs text-muted-foreground font-body mt-1 leading-snug">
             {loading ? 'Carregando...' : desc}

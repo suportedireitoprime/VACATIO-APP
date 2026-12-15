@@ -6,8 +6,10 @@ import { db, type OfflineNarracao } from '@/services/offlineDb';
 import { estimateAudiosSize, removeAudio, removeAllAudios } from '@/services/audioDownloadService';
 import { getLeiCover } from '@/lib/leiTheme';
 import { formatArtigoLabel } from '@/services/narracaoArtigosSyncService';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 export const SpotifyDownloadsTab: React.FC = () => {
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const { playTrack, currentTrack, refreshDownloadedList } = useSpotifyAudioStore();
   const [offlineRows, setOfflineRows] = useState<OfflineNarracao[]>([]);
   const [storageInfo, setStorageInfo] = useState<{ count: number; bytes: number }>({ count: 0, bytes: 0 });
@@ -70,7 +72,7 @@ export const SpotifyDownloadsTab: React.FC = () => {
   };
 
   const handleClearAll = async () => {
-    if (confirm('Deseja excluir todos os áudios baixados do seu dispositivo?')) {
+    if (await confirmar({ titulo: 'Excluir todos os áudios baixados?', destrutivo: true, confirmarLabel: 'Excluir' })) {
       await removeAllAudios();
       await loadOfflineItems();
       await refreshDownloadedList();
@@ -80,6 +82,7 @@ export const SpotifyDownloadsTab: React.FC = () => {
 
   return (
     <div className="space-y-5">
+      {confirmacaoNode}
       {/* Header de Downloads */}
       <div className="p-6 rounded-3xl bg-gradient-to-br from-sky-950/40 via-zinc-900 to-black border border-sky-500/20 shadow-2xl space-y-3">
         <div className="flex items-start justify-between gap-4">

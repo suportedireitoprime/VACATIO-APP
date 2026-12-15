@@ -115,7 +115,7 @@ export default function PraticarLei() {
 
       {/* Toggle Trilha / Lista */}
       {!loading && capitulos.length > 0 && (
-        <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border">
+        <div className="sticky top-[calc(var(--app-header-height,3.5rem)+var(--sai-top,env(safe-area-inset-top,0px)))] lg:top-0 z-20 bg-background/95 backdrop-blur border-b border-border">
           <div className="mx-auto max-w-2xl px-3 sm:px-4 py-3 flex items-center gap-2">
             <div className="inline-flex p-1 rounded-full bg-muted shadow-inner">
               <button

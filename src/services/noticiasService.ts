@@ -21,7 +21,8 @@ const SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000; // 24h (offline-friendly)
 const MIN_REFETCH_MS = 10 * 60 * 1000;  // 10 min entre revalidações
 
 let noticiasCache: Noticia[] | null = null;
-let fetchPromise: Promise<void> | null = null;
+let fetchPromise: Promise<boolean> | null = null;
+let ultimoErro = false;
 let lastFetchTime = 0;
 const subscribers = new Set<(data: Noticia[]) => void>();
 // Cache lazy do markdown por id (dedup entre visualizações)
@@ -82,20 +83,27 @@ export function getNoticiasCache(): Noticia[] | null {
   return noticiasCache ? sortNoticias(noticiasCache) : null;
 }
 
-export async function prefetchNoticias(force = false): Promise<void> {
+export function getNoticiasUltimoErro(): boolean {
+  return ultimoErro;
+}
+
+/** Retorna true se carregou (rede ou fallback), false se falhou sem dados. */
+export async function prefetchNoticias(force = false): Promise<boolean> {
   const now = Date.now();
-  if (!force && noticiasCache && noticiasCache.length > 0 && (now - lastFetchTime) < MIN_REFETCH_MS) return;
+  if (!force && noticiasCache && noticiasCache.length > 0 && (now - lastFetchTime) < MIN_REFETCH_MS) return !ultimoErro;
   if (fetchPromise) return fetchPromise;
   // Offline: mantém o snapshot já hidratado e nem tenta rede.
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     if (noticiasCache) notify();
-    return;
+    ultimoErro = !noticiasCache?.length;
+    return !ultimoErro;
   }
 
   // Colunas leves: SEM conteudo_md (o markdown é buscado sob demanda ao abrir).
   const COLS_LIST = 'id, titulo, resumo, imagem_url, categoria, link, data_publicacao';
 
-  fetchPromise = (async () => {
+  fetchPromise = (async (): Promise<boolean> => {
+    let redeFalhou = false;
     const { data: juridicas, error } = await supabase
       .from('noticias_juridicas' as any)
       .select(COLS_LIST)
@@ -104,6 +112,7 @@ export async function prefetchNoticias(force = false): Promise<void> {
 
     const combined: Noticia[] = [];
 
+    if (error) redeFalhou = true;
     // Migalhas (Notícias Jurídicas)
     if (!error && juridicas) {
       for (const n of juridicas as any[]) {
@@ -124,7 +133,12 @@ export async function prefetchNoticias(force = false): Promise<void> {
 
     // Fallback: bundle nativo (Electron / sem rede)
     if (combined.length === 0) {
-      const bundled = await bundle.noticias<any>();
+      let bundled: any[] = [];
+      try {
+        bundled = await bundle.noticias<any>();
+      } catch {
+        redeFalhou = true;
+      }
       for (const n of bundled) {
         if (!n.imagem_url?.trim()) continue;
         combined.push({
@@ -151,14 +165,25 @@ export async function prefetchNoticias(force = false): Promise<void> {
       return true;
     });
 
+    // Falha de rede sem nenhum dado: erro separado de vazio. Não apaga um
+    // cache bom com lista vazia nem marca a tentativa como sucesso.
+    if (redeFalhou && deduped.length === 0) {
+      ultimoErro = !noticiasCache?.length;
+      return !ultimoErro;
+    }
+    ultimoErro = false;
     noticiasCache = sortNoticias(deduped);
     lastFetchTime = Date.now();
     persistSnapshot(noticiasCache);
     notify();
+    return true;
   })();
 
   try {
-    await fetchPromise;
+    return await fetchPromise;
+  } catch {
+    ultimoErro = !noticiasCache?.length;
+    return !ultimoErro;
   } finally {
     fetchPromise = null;
   }

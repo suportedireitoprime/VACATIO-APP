@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { haptic } from "@/lib/nativeHaptics";
 import { pickAsset } from "@/lib/assetUrl";
+import { useConfirmacaoApp } from "@/components/ConfirmacaoApp";
+import { useOverlayRegistration } from "@/lib/overlayStack";
 import vacatioLogoAsset from "@/assets/logo-vacatio-v2.png.asset.json";
 import vacatioLogoBundled from "@/assets/bundled/logo-vacatio-v2.webp";
 
@@ -50,6 +52,8 @@ const normalizeMarkdown = (raw: string) => {
 };
 
 const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
+  useOverlayRegistration(open, onClose, { lockScroll: false, manageFocus: false });
   const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -110,7 +114,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
 
   const excluirConversa = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Excluir esta conversa?")) return;
+    if (!(await confirmar({ titulo: "Excluir esta conversa?", destrutivo: true, confirmarLabel: "Excluir" }))) return;
     await supabase.from("mentor_conversas").delete().eq("id", id);
     if (id === conversaId) novaConversa();
     setConversas((prev) => prev.filter((c) => c.id !== id));
@@ -238,6 +242,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="fixed inset-0 z-[70] bg-background flex flex-col"
         >
+          {confirmacaoNode}
           {/* Header */}
           <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card/95 backdrop-blur-md">
             <button

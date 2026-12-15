@@ -25,7 +25,7 @@ const Bibliotecas = () => {
   } = useBibliotecasData();
 
   return (
-    <main className="min-h-dvh bg-[#0B0B0D] pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] relative overflow-x-clip">
+    <main className="min-h-dvh bg-[#0B0B0D] pb-nav-safe relative overflow-x-clip">
       <div className="relative z-10 lg:max-w-[1360px] lg:mx-auto">
         <BibliotecaMobileContent
           counts={counts}

@@ -5,8 +5,10 @@ import { useSpotifyAudioStore, type SpotifyPlaylist, type SpotifyTrack } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 export const SpotifyPlaylistsTab: React.FC = () => {
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const {
     playlists,
     createPlaylist,
@@ -34,8 +36,8 @@ export const SpotifyPlaylistsTab: React.FC = () => {
     setActivePlaylist(pl);
   };
 
-  const handleDelete = (id: string, nome: string) => {
-    if (confirm(`Excluir a playlist "${nome}"?`)) {
+  const handleDelete = async (id: string, nome: string) => {
+    if (await confirmar({ titulo: `Excluir a playlist "${nome}"?`, destrutivo: true, confirmarLabel: 'Excluir' })) {
       deletePlaylist(id);
       setActivePlaylist(null);
       toast.info('Playlist excluída.');
@@ -48,6 +50,7 @@ export const SpotifyPlaylistsTab: React.FC = () => {
 
     return (
       <div className="space-y-5">
+        {confirmacaoNode}
         <button
           type="button"
           onClick={() => setActivePlaylist(null)}

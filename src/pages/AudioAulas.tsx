@@ -16,6 +16,8 @@ import { AudioaulasListaFiltradaView } from '@/components/audioaulas/home/Audioa
 import { AudioAppBottomNav } from '@/components/audio/AudioAppBottomNav';
 import { audioIdOf } from '@/contexts/AudioaulasPlayerContext';
 import { motion } from 'framer-motion';
+import { ErrorState } from '@/components/ui/states';
+import { warmAudioaulasCache } from '@/services/audioaulasWarmup';
 
 import AudioaulasAreaView from '@/components/audioaulas/area/AudioaulasAreaView';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -208,6 +210,19 @@ const Audioaulas = () => {
             {state.loading ? (
               <div className="py-20 grid place-items-center text-muted-foreground">
                 <Loader2 className="h-7 w-7 animate-spin text-primary" />
+              </div>
+            ) : state.aulas.length === 0 ? (
+              /* Catálogo vazio depois de carregar é falha, não "sem aulas":
+                 o acervo tem fallback embutido, então vazio = não carregou. */
+              <div className="px-4 py-10">
+                <ErrorState
+                  title="Não foi possível carregar as audioaulas"
+                  description="O catálogo não veio. Verifique sua conexão e tente de novo."
+                  onRetry={async () => {
+                    const data = await warmAudioaulasCache().catch(() => []);
+                    if (data.length > 0) window.location.reload();
+                  }}
+                />
               </div>
             ) : state.aba === 'aulas' ? (
           /* ───────── VISÃO PRINCIPAL DE AUDIOAULAS ───────── */

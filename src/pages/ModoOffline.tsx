@@ -14,9 +14,11 @@ import { estimateAudiosSize, removeAllAudios } from '@/services/audioDownloadSer
 import { formatBytes } from '@/data/offlineCatalog';
 import { listCachedPdfs } from '@/services/bibliotecaPdfCache';
 import { RECURSOS_ONLINE } from '@/lib/offlineFeatures';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 export default function ModoOffline() {
   const navigate = useNavigate();
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const [audioStats, setAudioStats] = useState({ count: 0, bytes: 0 });
   const [pdfs, setPdfs] = useState<{ name: string; uri: string; size: number }[]>([]);
   const [estimate, setEstimate] = useState({ usage: 0, quota: 0, percent: 0 });
@@ -51,7 +53,7 @@ export default function ModoOffline() {
   ];
 
   const handleClearAudios = async () => {
-    if (!confirm('Remover todos os áudios baixados?')) return;
+    if (!(await confirmar({ titulo: 'Remover todos os áudios baixados?', descricao: 'Você poderá baixá-los novamente quando quiser.', confirmarLabel: 'Remover', destrutivo: true }))) return;
     await removeAllAudios();
     toast.success('Áudios removidos');
     refresh();
@@ -214,6 +216,7 @@ export default function ModoOffline() {
           </AnimatePresence>
         </motion.section>
       </div>
+      {confirmacaoNode}
     </DesktopPageLayout>
   );
 }

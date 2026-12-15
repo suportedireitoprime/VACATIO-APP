@@ -62,6 +62,7 @@ import PremiumGate, { type PremiumFeatureKey } from '@/components/PremiumGate';
 import { toast } from 'sonner';
 import { requireOnline } from '@/lib/offlineFeatures';
 import { haptic } from '@/lib/nativeHaptics';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 
 import { getNomenJuris, sanitizePenalArticleText } from '@/data/nomenJurisPenal';
 import { setupMediaSession, clearMediaSession } from '@/lib/mediaSession';
@@ -2180,20 +2181,16 @@ Separe cada julgado com:
     });
   }, [activeTab, artigo?.id]);
 
-  useEffect(() => {
-    if (!artigo) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [artigo, onClose]);
+  // Pilha central de overlays: voltar/Escape fecham o filho do topo antes
+  // do artigo, e artigo aninhado (referência cruzada) antes do pai. O
+  // fechamento passa por handleSheetClose (transfere a narração ao mini
+  // player), definido mais abaixo e ligado via ref. Fica antes do retorno
+  // antecipado para não quebrar a ordem dos hooks.
+  const handleSheetCloseRef = useRef<() => void>(() => {});
+  useOverlayRegistration(Boolean(artigo), () => handleSheetCloseRef.current(), {
+    lockScroll: false,
+    manageFocus: false,
+  });
 
   if (!artigo) return null;
 
@@ -2689,6 +2686,8 @@ Separe cada julgado com:
     }
     onClose();
   };
+
+  handleSheetCloseRef.current = handleSheetClose;
 
   return (
     <>
@@ -4533,7 +4532,6 @@ Separe cada julgado com:
             artigoNumero={artigo.numero}
           />
         )}
-        <PremiumGate open={showPremiumGate} onClose={() => setShowPremiumGate(false)} feature={premiumGateFeature} description={premiumGateDesc} />
         {showLembretesLocal && (
           <LembretesArtigoSheet
             open={showLembretesLocal}

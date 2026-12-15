@@ -331,7 +331,7 @@ const Aprender = () => {
       subtitle="Seu hub de estudos"
       mobileHeader={mobileHeader}
     >
-      <div className="mx-auto w-full max-w-3xl pb-32">
+      <div className="mx-auto w-full max-w-3xl pb-4">
         {/* Hero amarelo full-bleed */}
         <section
           className="bg-hero-yellow relative isolate overflow-hidden border-b border-black/10"

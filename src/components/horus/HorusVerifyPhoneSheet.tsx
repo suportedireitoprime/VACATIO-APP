@@ -4,6 +4,7 @@ import { X, Loader2, ShieldCheck, MessageCircle, PartyPopper } from 'lucide-reac
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/nativeHaptics';
+import { useKeyboardHeight, scrollCampoParaVisivel } from '@/hooks/useKeyboardListeners';
 
 type Props = {
   open: boolean;
@@ -46,6 +47,7 @@ export default function HorusVerifyPhoneSheet({ open, onClose, onVerified, initi
   const [nome, setNome] = useState('');
   const [transferred, setTransferred] = useState(false);
   const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
+  const keyboardHeight = useKeyboardHeight(open);
 
   useEffect(() => {
     if (!open) {
@@ -163,7 +165,8 @@ export default function HorusVerifyPhoneSheet({ open, onClose, onVerified, initi
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed left-0 right-0 bottom-0 z-[101] bg-background rounded-t-3xl border-t border-border px-6 pt-6 pb-10 max-w-lg mx-auto max-h-[92vh] overflow-y-auto"
+            className="fixed left-0 right-0 bottom-0 z-[101] bg-background rounded-t-3xl border-t border-border px-6 pt-6 pb-10 max-w-lg mx-auto overflow-y-auto"
+            style={{ maxHeight: `calc(92dvh - ${keyboardHeight}px)`, marginBottom: keyboardHeight }}
           >
             <div className="mx-auto w-12 h-1.5 rounded-full bg-border mb-5" />
             <div className="flex items-center justify-between mb-5">
@@ -197,6 +200,7 @@ export default function HorusVerifyPhoneSheet({ open, onClose, onVerified, initi
                     type="tel"
                     inputMode="tel"
                     placeholder="(11) 99999-9999"
+                    onFocus={scrollCampoParaVisivel}
                     value={phone}
                     onChange={(e) => setPhone(maskBR(e.target.value))}
                     className="mt-2 w-full h-14 px-4 rounded-2xl bg-secondary/60 border border-border focus:border-emerald-500 outline-none font-body text-lg"
@@ -293,6 +297,7 @@ export default function HorusVerifyPhoneSheet({ open, onClose, onVerified, initi
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
                     placeholder="Seu nome"
+                    onFocus={scrollCampoParaVisivel}
                     maxLength={60}
                     className="mt-2 w-full h-14 px-4 rounded-2xl bg-secondary/60 border border-border focus:border-emerald-500 outline-none font-body text-lg"
                   />

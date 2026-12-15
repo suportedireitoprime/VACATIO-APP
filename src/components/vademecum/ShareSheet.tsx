@@ -1,4 +1,6 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, AnimatePresence, useDragControls } from 'framer-motion';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 import { Link2, Share2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -23,6 +25,9 @@ const TelegramIcon = ({ className }: { className?: string }) => (
 );
 
 export default function ShareSheet({ open, onClose, title, text, url }: Props) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
+  useOverlayRegistration(open, onClose, { containerRef: panelRef });
   const encodedUrl = encodeURIComponent(url);
   const encodedText = encodeURIComponent(`${title}${text ? ` – ${text}` : ''}`);
 
@@ -64,14 +69,29 @@ export default function ShareSheet({ open, onClose, title, text, url }: Props) {
             onClick={onClose}
           />
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Compartilhar"
+            tabIndex={-1}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed inset-x-0 bottom-0 z-[70] bg-card rounded-t-3xl border-t border-border shadow-2xl mx-auto max-w-md"
+            drag="y"
+            dragListener={false}
+            dragControls={dragControls}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={0.2}
+            onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 500) onClose(); }}
+            className="fixed inset-x-0 bottom-0 z-[71] max-h-[92dvh] overflow-y-auto overscroll-contain bg-card rounded-t-3xl border-t border-border shadow-2xl mx-auto max-w-md outline-none pb-[var(--sai-bottom,0px)]"
           >
-            <div className="flex items-center justify-between px-5 pt-3 pb-1">
-              <div className="w-10 h-1 rounded-full bg-muted-foreground/30 mx-auto" />
+            <div
+              className="flex cursor-grab touch-none items-center justify-center px-5 pb-1 pt-3 active:cursor-grabbing"
+              onPointerDown={(e) => dragControls.start(e)}
+              aria-hidden
+            >
+              <div className="h-1 w-10 rounded-full bg-muted-foreground/30" />
             </div>
             <div className="px-5 pb-6 pt-2">
               <div className="flex items-center justify-between mb-4">
@@ -79,7 +99,7 @@ export default function ShareSheet({ open, onClose, title, text, url }: Props) {
                 <button
                   onClick={onClose}
                   aria-label="Fechar"
-                  className="w-8 h-8 flex items-center justify-center rounded-full bg-secondary text-foreground"
+                  className="w-11 h-11 flex items-center justify-center rounded-full bg-secondary text-foreground shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>

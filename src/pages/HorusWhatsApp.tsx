@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { MessageCircle, Loader2, CheckCircle2, Trash2 } from 'lucide-react';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 type LinkRow = {
   phone_e164: string;
@@ -18,6 +19,7 @@ type LinkRow = {
 
 export default function HorusWhatsApp() {
   const navigate = useNavigate();
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const [loading, setLoading] = useState(true);
   const [linked, setLinked] = useState<LinkRow | null>(null);
   const [phone, setPhone] = useState('');
@@ -69,14 +71,14 @@ export default function HorusWhatsApp() {
   }
 
   async function unlink() {
-    if (!confirm('Desvincular seu WhatsApp do Horus?')) return;
+    if (!(await confirmar({ titulo: 'Desvincular seu WhatsApp do Horus?', confirmarLabel: 'Desvincular', destrutivo: true }))) return;
     await supabase.functions.invoke('horus-verify', { body: { action: 'unlink' } });
     setLinked(null);
     toast.success('Desvinculado');
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground pb-nav-safe">
       <AppHeader
         title={
           <span className="flex items-center gap-1.5">
@@ -171,6 +173,7 @@ export default function HorusWhatsApp() {
           </div>
         )}
       </div>
+      {confirmacaoNode}
     </div>
   );
 }

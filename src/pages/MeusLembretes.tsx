@@ -147,8 +147,8 @@ const MeusLembretes = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
-      <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md">
+    <div className="min-h-dvh bg-background pb-nav-safe">
+      <header className="relative z-30">
         <div className="max-w-3xl mx-auto">
           <PageHeader
             title="Meus Lembretes"
@@ -158,7 +158,7 @@ const MeusLembretes = () => {
         </div>
       </header>
 
-      <div className="p-4 lg:p-8 max-w-2xl lg:max-w-4xl mx-auto space-y-3 pb-32 mt-2">
+      <div className="p-4 lg:p-8 max-w-2xl lg:max-w-4xl mx-auto space-y-3 mt-2">
         <button
           onClick={handleNovoLembrete}
           className={`w-full h-14 rounded-2xl border-2 border-dashed font-body font-semibold flex items-center justify-center gap-2 transition ${getButtonClasses()}`}

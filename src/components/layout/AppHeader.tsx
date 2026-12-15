@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { springSnap, tapPress } from "@/lib/motion";
@@ -15,9 +15,11 @@ interface AppHeaderProps {
   hideBack?: boolean;
   /** Called instead of navigate(-1) when the default back button is tapped. */
   onBack?: () => void;
-  /** Label next to the back chevron ("Voltar" by default; pass "" to hide). */
+  /**
+   * @deprecated O voltar oficial e circular de 44px, igual ao PageHeader.
+   * Mantido so para compatibilidade; nao renderiza texto.
+   */
   backLabel?: string;
-  /** Add a subtle top-only large title (iOS-style). Rendered by the page below the bar. */
   className?: string;
   /** Element that owns the scroll — defaults to window. */
   scrollTargetRef?: React.RefObject<HTMLElement>;
@@ -26,8 +28,10 @@ interface AppHeaderProps {
 }
 
 /**
- * Barra de navegacao no padrao unico do app: 56px de conteudo + safe area.
- * Border-bottom fades in only after the user scrolls.
+ * Cabecalho unico do app, mesma metrica do PageHeader: 56px de
+ * conteudo + safe area, voltar circular de 44px, margem lateral de
+ * 16px + safe area e titulo centralizado sem deslocar com a acao
+ * da direita (laterais flex-1 de mesmo peso).
  */
 export function AppHeader({
   title,
@@ -35,7 +39,6 @@ export function AppHeader({
   right,
   hideBack = false,
   onBack,
-  backLabel = "Voltar",
   className,
   scrollTargetRef,
   translucent = true,
@@ -61,7 +64,7 @@ export function AppHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full",
+        "sticky top-0 z-40 w-full shrink-0",
         translucent
           ? "bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
           : "bg-background",
@@ -71,11 +74,15 @@ export function AppHeader({
           : "border-b border-transparent",
         className,
       )}
-      style={{ paddingTop: "var(--sai-top,var(--sai-top))" }}
+      style={{
+        paddingTop: "var(--sai-top, env(safe-area-inset-top, 0px))",
+        paddingLeft: "calc(var(--page-margin) + var(--sai-left, env(safe-area-inset-left, 0px)))",
+        paddingRight: "calc(var(--page-margin) + var(--sai-right, env(safe-area-inset-right, 0px)))",
+      }}
     >
-      <div className="relative h-14 flex items-center px-4">
+      <div className="flex h-[var(--app-header-height)] items-center">
         {/* Left slot */}
-        <div className="flex items-center min-w-[44px] h-11 shrink-0">
+        <div className="flex min-w-11 flex-1 basis-0 items-center justify-start [&>button]:min-h-11 [&>button]:min-w-11">
           {left ?? (!hideBack && (
             <motion.button
               type="button"
@@ -83,22 +90,17 @@ export function AppHeader({
               whileTap={tapPress}
               transition={springSnap}
               aria-label="Voltar"
-              className="h-11 min-w-[44px] px-1.5 -ml-2.5 flex items-center gap-0.5 text-primary active:opacity-60"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground touch-manipulation select-none"
             >
-              <ChevronLeft className="w-[26px] h-[26px] -mr-1" strokeWidth={2.25} />
-              {backLabel ? (
-                <span className="text-[17px] leading-none font-normal">
-                  {backLabel}
-                </span>
-              ) : null}
+              <ArrowLeft className="h-[22px] w-[22px]" />
             </motion.button>
           ))}
         </div>
 
-        {/* Centered title */}
-        <div className="absolute left-0 right-0 flex justify-center pointer-events-none px-16">
+        {/* Centered title: laterais flex-1 iguais, nao desloca */}
+        <div className="min-w-0 shrink text-center">
           {typeof title === "string" ? (
-            <h1 className="text-[17px] leading-tight font-semibold text-foreground truncate max-w-full">
+            <h1 className="truncate font-display text-[17px] font-semibold leading-tight tracking-wide text-foreground">
               {title}
             </h1>
           ) : (
@@ -107,7 +109,7 @@ export function AppHeader({
         </div>
 
         {/* Right slot */}
-        <div className="ml-auto flex items-center min-h-11 min-w-11 justify-end gap-1 shrink-0 [&>button]:min-w-11 [&>button]:min-h-11">
+        <div className="flex min-w-11 flex-1 basis-0 items-center justify-end gap-1 [&>button]:min-h-11 [&>button]:min-w-11">
           {right}
         </div>
       </div>

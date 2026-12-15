@@ -93,7 +93,7 @@ export default function MeusFilmesPage() {
         <div className="space-y-6">
           {Object.entries(grupos).map(([cat, arr]) => (
             <section key={cat}>
-              <div className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-background/85 backdrop-blur flex items-center justify-between">
+              <div className="sticky top-[calc(var(--app-header-height,3.5rem)+var(--sai-top,env(safe-area-inset-top,0px)))] z-20 -mx-4 px-4 py-2 bg-background/85 backdrop-blur flex items-center justify-between">
                 <h2 className="font-display text-xs uppercase tracking-wider text-muted-foreground font-bold flex items-center gap-2">
                   {cat === "Assistir depois" && <Play className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />}
                   {cat} · {arr.length}

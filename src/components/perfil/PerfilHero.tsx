@@ -80,7 +80,7 @@ export function PerfilHero({
       ) : (
         <div className="flex items-center gap-2">
           <h2 className="font-display text-xl font-bold text-foreground">{displayName}</h2>
-          <button onClick={() => { setNewName(displayName); setEditing(true); }} aria-label="Editar nome">
+          <button onClick={() => { setNewName(displayName); setEditing(true); }} aria-label="Editar nome" className="-mr-3 flex h-11 w-11 items-center justify-center">
             <Pencil className="w-4 h-4 text-muted-foreground hover:text-foreground" />
           </button>
         </div>

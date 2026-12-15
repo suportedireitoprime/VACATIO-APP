@@ -175,7 +175,7 @@ const Feed = () => {
   };
 
   return (
-    <main className="min-h-dvh overflow-x-clip bg-[#09090B] pb-[calc(6.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] lg:pb-12">
+    <main className="min-h-dvh overflow-x-clip bg-[#09090B] pb-nav-safe">
       {/* Painel Hero Azul Cobalto — mesma altura e transição do início no desktop e mobile */}
       <header className="relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(230px+var(--sai-top,0px))] sm:min-h-[calc(245px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px] bg-[#0B192C]">
         <div className="absolute inset-0 pointer-events-none z-0">

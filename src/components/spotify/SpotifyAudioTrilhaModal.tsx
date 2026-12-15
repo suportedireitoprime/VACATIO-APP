@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useSpotifyAudioStore, type SpotifyTrack } from '@/stores/useSpotifyAudioStore';
 import { toast } from 'sonner';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 interface SpotifyAudioTrilhaModalProps {
   isOpen: boolean;
@@ -44,6 +45,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
   coverUrl,
   tracks,
 }) => {
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const { currentTrack, isPlaying, playTrack, togglePlay, currentTime, duration } = useSpotifyAudioStore();
 
   const storageKey = `vacatio_audio_trilha_${leiSlug || 'default'}`;
@@ -134,8 +136,8 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
     toast.info(`Tocando na Trilha: ${track.numeroFormatado}`);
   };
 
-  const handleResetProgress = () => {
-    if (confirm('Deseja reiniciar seu progresso nesta Trilha de Áudio?')) {
+  const handleResetProgress = async () => {
+    if (await confirmar({ titulo: 'Reiniciar seu progresso nesta Trilha de Áudio?', destrutivo: true, confirmarLabel: 'Reiniciar' })) {
       setProgress({ completedTrackIds: [], totalListeningSeconds: 0 });
       lastCompletedRef.current = null;
       toast.success('Progresso da trilha reiniciado!');
@@ -168,6 +170,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
         transition={{ type: 'spring', damping: 26, stiffness: 240 }}
         className="fixed inset-0 z-[120] bg-zinc-950 flex flex-col overflow-hidden select-none"
       >
+        {confirmacaoNode}
         {/* CABEÇALHO DA TRILHA */}
         <header className="relative shrink-0 border-b border-white/10 bg-zinc-900/95 backdrop-blur-xl z-20 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+12px)] pb-4 px-4 sm:px-6">
           <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">

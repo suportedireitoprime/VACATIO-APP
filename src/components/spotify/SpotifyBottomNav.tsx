@@ -16,7 +16,7 @@ export const SpotifyBottomNav: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('explorar')}
-          className={`flex flex-col items-center justify-end gap-1 py-1 px-2 transition-colors relative ${
+          className={`module-nav-item flex flex-col items-center justify-end gap-1 py-1 px-2 transition-colors relative ${
             activeTab === 'explorar' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
           }`}
           aria-label="Explorar Leis e Aulas"
@@ -36,7 +36,7 @@ export const SpotifyBottomNav: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('favoritos')}
-          className={`flex flex-col items-center justify-end gap-1 py-1 px-2 transition-colors relative ${
+          className={`module-nav-item flex flex-col items-center justify-end gap-1 py-1 px-2 transition-colors relative ${
             activeTab === 'favoritos' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
           }`}
           aria-label="Favoritos"
@@ -85,7 +85,7 @@ export const SpotifyBottomNav: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('playlists')}
-          className={`flex flex-col items-center justify-end gap-1 py-1 px-2 transition-colors relative ${
+          className={`module-nav-item flex flex-col items-center justify-end gap-1 py-1 px-2 transition-colors relative ${
             activeTab === 'playlists' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
           }`}
           aria-label="Minhas Playlists"
@@ -112,7 +112,7 @@ export const SpotifyBottomNav: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('downloads')}
-          className={`flex flex-col items-center justify-end gap-1 py-1 px-2 transition-colors relative ${
+          className={`module-nav-item flex flex-col items-center justify-end gap-1 py-1 px-2 transition-colors relative ${
             activeTab === 'downloads' ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
           }`}
           aria-label="Áudios Baixados"

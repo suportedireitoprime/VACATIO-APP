@@ -13,13 +13,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { getNoticiasCache, prefetchNoticias, subscribeNoticias, fetchNoticiaConteudo, type Noticia, type NoticiaFonte } from '@/services/noticiasService';
+import { getNoticiasCache, getNoticiasUltimoErro, prefetchNoticias, subscribeNoticias, fetchNoticiaConteudo, type Noticia, type NoticiaFonte } from '@/services/noticiasService';
 import { useReadNoticias } from '@/hooks/useNoticiaTracking';
 import { newsImg } from '@/lib/cdnImg';
 import NoticiaComentarios from '@/components/vademecum/NoticiaComentarios';
 import NoticiaViewerSheet from '@/components/vademecum/NoticiaViewerSheet';
 import { PageHeader } from '@/components/vademecum/PageHeader';
-import { LoadingState, EmptyState } from '@/components/ui/states';
+import { LoadingState, EmptyState, ErrorState } from '@/components/ui/states';
 import { Newspaper } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -77,6 +77,7 @@ const Noticias = () => {
   const [noticias, setNoticias] = useState<Noticia[]>(() => getNoticiasCache() ?? []);
   const { isRead, markRead } = useReadNoticias();
   const [loading, setLoading] = useState<boolean>(() => getNoticiasCache() === null);
+  const [erro, setErro] = useState(false);
   const [selectedNoticia, setSelectedNoticia] = useState<Noticia | null>(null);
   const [dataFiltro, setDataFiltro] = useState<string>(''); // '' = todas, 'YYYY-MM-DD' = dia
   const [infoOpen, setInfoOpen] = useState(false);
@@ -93,12 +94,19 @@ const Noticias = () => {
     }
   };
 
-  useEffect(() => {
-    prefetchNoticias().then(() => {
+  const carregar = (force = false) => {
+    setLoading(true);
+    setErro(false);
+    prefetchNoticias(force).then((ok) => {
       const data = getNoticiasCache();
       if (data) setNoticias(data);
+      setErro(!ok || getNoticiasUltimoErro());
       setLoading(false);
     });
+  };
+
+  useEffect(() => {
+    carregar();
 
     const unsubscribe = subscribeNoticias((freshData) => {
       setNoticias(freshData);
@@ -175,7 +183,7 @@ const Noticias = () => {
   const availableDatesSet = useMemo(() => new Set(datasDisponiveis), [datasDisponiveis]);
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
+    <div className="min-h-dvh bg-background pb-nav-safe">
       {/* Header com gradiente */}
       <div className="bg-gradient-to-b from-primary/30 via-primary/15 to-background pb-3">
         <PageHeader
@@ -422,6 +430,12 @@ const Noticias = () => {
         {finalFiltered.length === 0 && (
           loading ? (
             <LoadingState variant="list" rows={4} label="Carregando notícias" />
+          ) : erro && noticias.length === 0 ? (
+            <ErrorState
+              title="Não foi possível carregar as notícias"
+              description="A busca falhou, não é falta de notícia. Verifique sua conexão e tente de novo."
+              onRetry={() => carregar(true)}
+            />
           ) : (
             <EmptyState
               icon={Newspaper}

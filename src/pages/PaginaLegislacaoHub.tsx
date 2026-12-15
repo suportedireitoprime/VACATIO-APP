@@ -92,7 +92,7 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
   };
 
   return (
-    <div className="min-h-dvh bg-[#050505] text-foreground pb-[calc(6.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] relative overflow-x-hidden">
+    <div className="min-h-dvh bg-[#050505] text-foreground pb-nav-safe relative overflow-x-clip">
       {/* Background Animated ShapeGrid */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <ShapeGrid

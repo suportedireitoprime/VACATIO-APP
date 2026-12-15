@@ -104,7 +104,7 @@ const Ferramentas = () => {
           onBack={() => navigate('/')}
         />
 
-        <div className="space-y-6 px-4 sm:px-6 pt-4 pb-[calc(7.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:pb-10">
+        <div className="space-y-6 px-4 sm:px-6 pt-4 pb-nav-safe">
           {renderSecao('Destaques', destaques)}
 
           {renderSecao('Mais ferramentas', maisFerramentas)}

@@ -12,6 +12,7 @@ import { geocodeAddress, reverseGeocode, haversineMeters, extractCep, geocodeByC
 import { refreshGeofenceReminders, startGeofenceWatcher, triggerReminderNow } from '@/lib/nativeGeofence';
 import { scheduleLocalReminder, cancelLocalReminder } from '@/lib/localReminder';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 type Channel = 'push' | 'horus' | 'both';
 type Mode = 'local' | 'time';
@@ -92,6 +93,7 @@ function fmtDays(dow: number[]): string {
 }
 
 export default function LembretesArtigoSheet({ open, onClose, artigoRef, artigoTitulo }: Props) {
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const { user } = useAuth();
   const [locRows, setLocRows] = useState<LocReminder[]>([]);
   const [timeRows, setTimeRows] = useState<TimeReminder[]>([]);
@@ -376,14 +378,14 @@ export default function LembretesArtigoSheet({ open, onClose, artigoRef, artigoT
   };
 
   const removeLocal = async (r: LocReminder) => {
-    if (!confirm(`Excluir "${r.label}"?`)) return;
+    if (!(await confirmar({ titulo: `Excluir "${r.label}"?`, destrutivo: true, confirmarLabel: 'Excluir' }))) return;
     await supabase.from('location_reminders').delete().eq('id', r.id);
     load();
     if (user) refreshGeofenceReminders(user.id);
   };
 
   const removeTime = async (r: TimeReminder) => {
-    if (!confirm(`Excluir "${r.label}"?`)) return;
+    if (!(await confirmar({ titulo: `Excluir "${r.label}"?`, destrutivo: true, confirmarLabel: 'Excluir' }))) return;
     await supabase.from('article_time_reminders' as any).delete().eq('id', r.id);
     try { await cancelLocalReminder(r.id); } catch { /* noop */ }
     load();
@@ -432,8 +434,10 @@ export default function LembretesArtigoSheet({ open, onClose, artigoRef, artigoT
     <Sheet open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
       <SheetContent
         side="bottom"
-        className="z-[10001] h-[90vh] max-w-lg mx-auto rounded-t-3xl p-0 flex flex-col bg-card"
+        level="overlayChild"
+        className="h-[90dvh] max-w-lg mx-auto rounded-t-3xl p-0 flex flex-col bg-card"
       >
+        {confirmacaoNode}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             {mode === 'time' ? <Clock className="w-5 h-5 text-primary shrink-0" /> : <MapPin className="w-5 h-5 text-primary shrink-0" />}

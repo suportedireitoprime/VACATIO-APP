@@ -354,7 +354,7 @@ const Blog = () => {
   }, [activeTab, tabsList]);
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(7rem+var(--sai-bottom,0px))] lg:pb-12 text-foreground relative overflow-hidden">
+    <div className="min-h-dvh bg-background pb-nav-safe text-foreground relative overflow-x-clip">
       {/* Fundo animado de quadrados */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <ShapeGrid 
@@ -370,7 +370,7 @@ const Blog = () => {
 
       <div className="relative z-10">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
+        <header className="relative z-30">
           <div className="max-w-4xl mx-auto px-4">
             <PageHeader
               title="Blog Jurídico"

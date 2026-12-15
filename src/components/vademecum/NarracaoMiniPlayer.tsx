@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, ArrowRight, X } from 'lucide-react';
 import { useNarracaoFlutuante } from '@/stores/useNarracaoFlutuante';
-import { registerMiniPlayer } from '@/lib/miniPlayerCoordinator';
+import { useBottomNavOffset, useMiniPlayerStackOffset } from '@/lib/miniPlayerCoordinator';
+import { useHasOpenOverlay, Z_LAYERS } from '@/lib/overlayStack';
 
 /**
  * Mini player flutuante que aparece quando a pessoa fecha o artigo mas
@@ -22,38 +23,12 @@ const NarracaoMiniPlayer = () => {
   const toggle = useNarracaoFlutuante((s) => s.toggle);
   const close = useNarracaoFlutuante((s) => s.close);
 
-  const [navHeight, setNavHeight] = useState(0);
+  const navOffset = useBottomNavOffset([location.pathname]);
+  const overlayAberto = useHasOpenOverlay();
 
-  useEffect(() => {
-    const medir = () => {
-      const nav = document.querySelector<HTMLElement>('[data-bottom-nav]');
-      setNavHeight(nav ? nav.getBoundingClientRect().height : 0);
-    };
-    medir();
-
-    const nav = document.querySelector<HTMLElement>('[data-bottom-nav]');
-    let ro: ResizeObserver | undefined;
-    if (nav && 'ResizeObserver' in window) {
-      ro = new ResizeObserver(medir);
-      ro.observe(nav);
-    }
-    window.addEventListener('resize', medir);
-    const t = window.setTimeout(medir, 300);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', medir);
-      window.clearTimeout(t);
-    };
-  }, [location.pathname]);
-
-  const visible = !!audio && !!artigo;
-
-  useEffect(() => {
-    registerMiniPlayer('narracao', visible);
-    return () => {
-      registerMiniPlayer('narracao', false);
-    };
-  }, [visible]);
+  // Esconde com overlay aberto (inclusive o próprio artigo reaberto).
+  const visible = !!audio && !!artigo && !overlayAberto;
+  const stackOffset = useMiniPlayerStackOffset('narracao', visible);
 
   const handleReopen = () => {
     if (!returnPath || !artigo) return;
@@ -83,11 +58,12 @@ const NarracaoMiniPlayer = () => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-          className="fixed left-0 right-0 z-[80] px-3 pointer-events-none"
+          className="fixed left-0 right-0 px-3 pointer-events-none"
           style={{
-            bottom: navHeight
-              ? `${navHeight + 16}px`
-              : `calc(1rem + var(--sai-bottom, 0px))`,
+            zIndex: Z_LAYERS.miniPlayer,
+            bottom: navOffset
+              ? `${navOffset + stackOffset}px`
+              : `calc(1rem + var(--sai-bottom, 0px) + ${stackOffset}px)`,
           }}
         >
           <div className="pointer-events-auto mx-auto max-w-md min-h-[58px] sm:min-h-[64px] rounded-full border border-white/10 bg-background/95 backdrop-blur-md shadow-2xl shadow-black/60 flex items-center gap-2.5 pl-2 pr-2.5 py-2 sm:py-2.5 relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99]">

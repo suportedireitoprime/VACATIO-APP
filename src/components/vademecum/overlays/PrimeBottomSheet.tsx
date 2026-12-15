@@ -1,8 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, DragControls, useReducedMotion } from 'framer-motion';
-import { App } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
+import { useOverlayRegistration, Z_LAYERS, type OverlayLevel } from '@/lib/overlayStack';
 
 interface PrimeBottomSheetProps {
   open: boolean;
@@ -10,81 +9,60 @@ interface PrimeBottomSheetProps {
   children: React.ReactNode;
   dragControls?: DragControls;
   className?: string;
+  /** Camada nomeada (Z_LAYERS). Fundo neste valor, painel em +1. */
+  level?: OverlayLevel;
+  /** z-index explícito do fundo; painel fica em +1. Vence o level. */
   zIndex?: number;
+  /**
+   * fullscreen (padrão, compatível com o uso atual): painel cobre a tela.
+   * sheet: painel ancorado embaixo (máx. 92dvh) e o fundo escuro fica
+   * tocável para fechar.
+   */
+  variant?: 'fullscreen' | 'sheet';
 }
 
+/**
+ * Base de sheet sobre a pilha central de overlays: voltar do Android e
+ * Escape fecham só o topo, trava de rolagem com contagem, foco preso no
+ * painel e devolvido a quem abriu. Sem listener próprio duplicado.
+ */
 export function PrimeBottomSheet({
   open,
   onClose,
   children,
   dragControls,
   className = '',
-  zIndex = 100,
+  level,
+  zIndex,
+  variant = 'fullscreen',
 }: PrimeBottomSheetProps) {
   const shouldReduceMotion = useReducedMotion();
   const modalRef = useRef<HTMLDivElement>(null);
+  const baseZ = zIndex ?? Z_LAYERS[level ?? 'overlay'];
 
-  // Bug 12: Hardware Back Button do Android
-  useEffect(() => {
-    if (!open || !Capacitor.isNativePlatform()) return;
-    
-    const listener = App.addListener('backButton', () => {
-      onClose();
-    });
-    
-    return () => {
-      listener.then(l => l.remove());
-    };
-  }, [open, onClose]);
-
-  // Bug 14: Scroll Lock Seguro e Bug 19: Atalho Esc Key
-  useEffect(() => {
-    if (!open) return;
-
-    // Scroll lock
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open, onClose]);
-
-  // Bug 18: Focus Trap Simples (Foca no modal ao abrir)
-  useEffect(() => {
-    if (open && modalRef.current) {
-      setTimeout(() => {
-        modalRef.current?.focus();
-      }, 50);
-    }
-  }, [open]);
+  useOverlayRegistration(open, onClose, { containerRef: modalRef });
 
   return createPortal(
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop Escuro (sem backdrop-blur para manter 60/120 FPS no slide-up) */}
+          {/* Backdrop escuro (sem backdrop-blur para manter 60/120 FPS no slide-up) */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' }}
             onClick={(e) => { e.stopPropagation(); onClose(); }}
-            style={{ zIndex: zIndex - 10, willChange: 'opacity' }}
+            style={{ zIndex: baseZ, willChange: 'opacity' }}
             className="fixed inset-0 bg-black/80 touch-none"
+            aria-hidden
           />
 
           {/* Painel Principal */}
           <motion.div
             ref={modalRef}
+            role="dialog"
+            aria-modal="true"
             tabIndex={-1}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
@@ -98,14 +76,18 @@ export function PrimeBottomSheet({
             dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={0.2}
-            onDragEnd={(_, info) => { if (info.offset.y > 100) onClose(); }}
+            onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 500) onClose(); }}
             style={{
               willChange: 'transform',
               backfaceVisibility: 'hidden',
               contain: 'layout style',
-              zIndex,
+              zIndex: baseZ + 1,
             }}
-            className={`fixed inset-0 flex flex-col bg-background overscroll-none outline-none ${className}`}
+            className={`fixed flex flex-col bg-background overscroll-none outline-none ${
+              variant === 'sheet'
+                ? 'inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-3xl'
+                : 'inset-0'
+            } ${className}`}
           >
             {children}
           </motion.div>

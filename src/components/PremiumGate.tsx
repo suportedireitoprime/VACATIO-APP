@@ -9,6 +9,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 import { useAuth } from '@/hooks/useAuth';
 import { haptic } from '@/lib/nativeHaptics';
 
@@ -348,15 +349,9 @@ export default function PremiumGate({
     }
   };
 
-  // Fecha com Escape quando aberto
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  // Pilha central: Escape e voltar do Android fecham só o portão (topo),
+  // sem fechar o painel de baixo junto.
+  useOverlayRegistration(open, onClose, { lockScroll: false, manageFocus: false });
 
   if (!open) return null;
 

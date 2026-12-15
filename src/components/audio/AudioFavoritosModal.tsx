@@ -19,6 +19,7 @@ import { capaDaArea } from '@/lib/audioaulasHelper';
 import { CapaOtimizada } from '@/components/audioaulas/home/CapaOtimizada';
 import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
+import { useOverlayRegistration, Z_LAYERS } from '@/lib/overlayStack';
 
 interface AudioFavoritosModalProps {
   isOpen: boolean;
@@ -73,6 +74,9 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
     );
   }, [favoritosLeis, busca]);
 
+  // Pilha central: voltar/Escape fecham os favoritos antes de navegar.
+  useOverlayRegistration(isOpen, onClose, { lockScroll: true, manageFocus: false });
+
   if (!isOpen) return null;
 
   const totalFavoritos = isPurple ? favoritosLeis.length : aulasFavoritas.length;
@@ -93,7 +97,7 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
 
   return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex flex-col bg-[#070b14] select-none">
+      <div role="dialog" aria-modal="true" aria-label="Favoritos" style={{ zIndex: Z_LAYERS.overlay }} className="fixed inset-0 flex flex-col bg-[#070b14] select-none">
         <motion.div
           initial={{ y: '100%' }}
           animate={{ y: 0 }}

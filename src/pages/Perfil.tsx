@@ -63,7 +63,7 @@ const Perfil = () => {
   const expira = sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString('pt-BR') : null;
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
+    <div className="min-h-dvh bg-background pb-nav-safe">
       <AppHeader title="Meu Perfil" />
 
       <div className="px-4 pt-2 pb-4 space-y-5 max-w-lg mx-auto lg:max-w-5xl lg:px-6 lg:py-6 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:items-start">

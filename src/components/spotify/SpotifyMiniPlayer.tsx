@@ -1,6 +1,8 @@
 import React from 'react';
 import { Play, Pause, SkipForward, Heart, X, Headphones } from 'lucide-react';
 import { useSpotifyAudioStore } from '@/stores/useSpotifyAudioStore';
+import { useBottomNavOffset, useMiniPlayerStackOffset } from '@/lib/miniPlayerCoordinator';
+import { useHasOpenOverlay, Z_LAYERS } from '@/lib/overlayStack';
 
 export const SpotifyMiniPlayer: React.FC = () => {
   const {
@@ -16,34 +18,23 @@ export const SpotifyMiniPlayer: React.FC = () => {
     closePlayer,
   } = useSpotifyAudioStore();
 
-  const [navHeight, setNavHeight] = React.useState(0);
+  const navOffset = useBottomNavOffset();
+  const overlayAberto = useHasOpenOverlay();
+  const stackOffset = useMiniPlayerStackOffset('spotify', !!currentTrack && !overlayAberto);
 
-  React.useEffect(() => {
-    const medir = () => {
-      const nav = document.querySelector<HTMLElement>('[data-bottom-nav]');
-      setNavHeight(nav ? nav.getBoundingClientRect().height : 0);
-    };
-    medir();
-    window.addEventListener('resize', medir);
-    const t = window.setTimeout(medir, 300);
-    return () => {
-      window.removeEventListener('resize', medir);
-      window.clearTimeout(t);
-    };
-  }, []);
-
-  if (!currentTrack) return null;
+  if (!currentTrack || overlayAberto) return null;
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
   const isFav = isFavorito(currentTrack.id);
 
   return (
     <div
-      className="fixed left-0 right-0 z-[80] px-3 max-w-md mx-auto sm:max-w-xl md:max-w-2xl transition-all duration-300"
+      className="fixed left-0 right-0 px-3 max-w-md mx-auto sm:max-w-xl md:max-w-2xl transition-all duration-300"
       style={{
-        bottom: navHeight
-          ? `${navHeight + 14}px`
-          : `calc(6.5rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)))`,
+        zIndex: Z_LAYERS.miniPlayer,
+        bottom: navOffset
+          ? `${navOffset + stackOffset}px`
+          : `calc(1rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + ${stackOffset}px)`,
       }}
     >
       <div

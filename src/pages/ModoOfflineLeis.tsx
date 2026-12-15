@@ -6,6 +6,7 @@ import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { estimateAudiosSize, removeAllAudios, getDownloadedAudioIds } from '@/services/audioDownloadService';
 import GerenciarAudiosLeiSheet from '@/components/vademecum/GerenciarAudiosLeiSheet';
@@ -15,6 +16,7 @@ interface LeiSugerida { tabela_nome: string; count: number }
 
 export default function ModoOfflineLeis() {
   const navigate = useNavigate();
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const [audioStats, setAudioStats] = useState({ count: 0, bytes: 0 });
   const [narracoesPorLei, setNarracoesPorLei] = useState<Record<string, number>>({});
   const [baixadosPorLei, setBaixadosPorLei] = useState<Record<string, number>>({});
@@ -81,7 +83,7 @@ export default function ModoOfflineLeis() {
   );
 
   const handleClearAudios = async () => {
-    if (!confirm('Remover todos os áudios baixados? Você poderá baixá-los novamente quando quiser.')) return;
+    if (!(await confirmar({ titulo: 'Remover todos os áudios baixados?', descricao: 'Você poderá baixá-los novamente quando quiser.', confirmarLabel: 'Remover', destrutivo: true }))) return;
     await removeAllAudios();
     toast.success('Áudios removidos');
     refresh();
@@ -217,6 +219,7 @@ export default function ModoOfflineLeis() {
           leiNome={selectedLei.nome}
         />
       )}
+      {confirmacaoNode}
     </DesktopPageLayout>
   );
 }

@@ -8,6 +8,7 @@ import { Loader2, Send, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useKeyboardHeight, scrollCampoParaVisivel } from '@/hooks/useKeyboardListeners';
 import { toast } from 'sonner';
 
 interface SuporteSheetProps {
@@ -17,6 +18,7 @@ interface SuporteSheetProps {
 
 const SuporteSheet = ({ open, onClose }: SuporteSheetProps) => {
   useEscapeKey(open, onClose);
+  const keyboardHeight = useKeyboardHeight(open);
   const { user } = useAuth();
   const [assunto, setAssunto] = useState('');
   const [mensagem, setMensagem] = useState('');
@@ -59,7 +61,8 @@ const SuporteSheet = ({ open, onClose }: SuporteSheetProps) => {
           <motion.div
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed left-0 right-0 bottom-0 z-[1101] max-h-[90dvh] bg-background border-t border-border rounded-t-3xl flex flex-col shadow-2xl overflow-hidden"
+            className="fixed left-0 right-0 bottom-0 z-[1101] bg-background border-t border-border rounded-t-3xl flex flex-col shadow-2xl overflow-hidden"
+            style={{ maxHeight: `calc(92dvh - ${keyboardHeight}px)`, marginBottom: keyboardHeight }}
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 shrink-0">
               <h2 className="font-display text-lg font-bold">Fale com o Suporte</h2>
@@ -76,6 +79,7 @@ const SuporteSheet = ({ open, onClose }: SuporteSheetProps) => {
                 <label className="text-sm font-medium text-foreground font-body mb-1 block">Assunto</label>
                 <Input
                   value={assunto}
+                  onFocus={scrollCampoParaVisivel}
                   onChange={(e) => setAssunto(e.target.value)}
                   placeholder="Ex: Problema ao carregar artigos"
                   maxLength={100}
@@ -85,6 +89,7 @@ const SuporteSheet = ({ open, onClose }: SuporteSheetProps) => {
                 <label className="text-sm font-medium text-foreground font-body mb-1 block">Mensagem</label>
                 <Textarea
                   value={mensagem}
+                  onFocus={scrollCampoParaVisivel}
                   onChange={(e) => setMensagem(e.target.value)}
                   placeholder="Descreva seu problema ou sugestão..."
                   rows={6}

@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/vademecum/PageHeader";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 type Aviso = {
   id: string;
@@ -24,6 +25,7 @@ const RECS = [
 
 const AvisosPage = () => {
   const navigate = useNavigate();
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -61,13 +63,13 @@ const AvisosPage = () => {
   };
 
   const excluir = async (id: string) => {
-    if (!confirm("Excluir este aviso?")) return;
+    if (!(await confirmar({ titulo: 'Excluir este aviso?', confirmarLabel: 'Excluir', destrutivo: true }))) return;
     await supabase.from("avisos").delete().eq("id", id);
     setAvisos((prev) => prev.filter((x) => x.id !== id));
   };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground pb-[calc(7.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px))+var(--active-mini-player-offset,0px))]">
+    <div className="min-h-dvh bg-background text-foreground pb-nav-safe">
       <PageHeader
         title="Meus avisos"
         onBack={() => navigate(-1)}
@@ -141,6 +143,7 @@ const AvisosPage = () => {
           </motion.div>
         </div>
       )}
+      {confirmacaoNode}
     </div>
   );
 };

@@ -353,7 +353,7 @@ export default function RadarLegislativo() {
   };
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(6.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] text-foreground selection:bg-primary/20">
+    <div className="min-h-dvh bg-background pb-nav-safe text-foreground selection:bg-primary/20">
       {/* Header com Gradiente Temático do Radar 360 */}
       <div className="bg-gradient-to-b from-purple-900/25 via-primary/10 to-background pb-3">
         <PageHeader
@@ -484,7 +484,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('todas')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`filter-chip px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'todas'
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-purple-400 shadow-md shadow-purple-600/30'
                     : 'bg-card/70 border-white/10 text-muted-foreground hover:text-foreground hover:bg-card'
@@ -497,7 +497,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('codigos')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`filter-chip px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'codigos'
                     ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white border-indigo-400 shadow-md shadow-indigo-600/30'
                     : 'bg-card/70 border-white/10 text-indigo-300 hover:text-white hover:bg-card'
@@ -511,7 +511,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('constituicao')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`filter-chip px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'constituicao'
                     ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white border-rose-400 shadow-md shadow-rose-600/30'
                     : 'bg-card/70 border-white/10 text-rose-300 hover:text-white hover:bg-card'
@@ -525,7 +525,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('estatutos')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`filter-chip px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'estatutos'
                     ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white border-amber-400 shadow-md shadow-amber-600/30'
                     : 'bg-card/70 border-white/10 text-amber-300 hover:text-white hover:bg-card'
@@ -539,7 +539,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('leis')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`filter-chip px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'leis'
                     ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-emerald-400 shadow-md shadow-emerald-600/30'
                     : 'bg-card/70 border-white/10 text-emerald-300 hover:text-white hover:bg-card'
@@ -557,7 +557,7 @@ export default function RadarLegislativo() {
             <button
               type="button"
               onClick={() => setCasaFiltro('todas')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+              className={`filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 casaFiltro === 'todas'
                   ? 'bg-purple-600 text-white shadow-md shadow-purple-600/25'
                   : 'bg-card/60 border border-white/5 text-muted-foreground hover:text-foreground'
@@ -568,7 +568,7 @@ export default function RadarLegislativo() {
             <button
               type="button"
               onClick={() => setCasaFiltro('camara')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+              className={`filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 casaFiltro === 'camara'
                   ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
                   : 'bg-card/60 border border-white/5 text-muted-foreground hover:text-foreground'
@@ -580,7 +580,7 @@ export default function RadarLegislativo() {
             <button
               type="button"
               onClick={() => setCasaFiltro('senado')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+              className={`filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 casaFiltro === 'senado'
                   ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
                   : 'bg-card/60 border border-white/5 text-muted-foreground hover:text-foreground'
@@ -596,7 +596,7 @@ export default function RadarLegislativo() {
             <button
               type="button"
               onClick={() => setTipoFiltro('todos')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              className={`filter-chip px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${
                 tipoFiltro === 'todos'
                   ? 'bg-primary text-primary-foreground shadow'
                   : 'bg-muted/60 text-muted-foreground hover:bg-muted'
@@ -613,7 +613,7 @@ export default function RadarLegislativo() {
                   key={t}
                   type="button"
                   onClick={() => setTipoFiltro(t)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all border ${
+                  className={`filter-chip px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all border ${
                     isActive
                       ? style.activeFilter
                       : `${style.badge} hover:brightness-125`
@@ -627,7 +627,7 @@ export default function RadarLegislativo() {
             <button
               type="button"
               onClick={() => setApenasAlteracao((v) => !v)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap flex items-center gap-1 transition-all ${
+              className={`filter-chip px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap flex items-center gap-1 transition-all ${
                 apenasAlteracao
                   ? 'bg-amber-500 text-black border border-amber-400 font-extrabold shadow-sm'
                   : 'bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25'

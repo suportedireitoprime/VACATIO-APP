@@ -255,7 +255,7 @@ function InfiniteCarousel() {
               <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/30 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-3">
                 <p className="text-sm lg:text-base font-body font-bold text-foreground drop-shadow-lg">{f.label}</p>
-                <p className="text-[10px] lg:text-xs font-body text-foreground/70 mt-0.5">{f.desc}</p>
+                <p className="text-[11px] lg:text-xs font-body text-foreground/70 mt-0.5">{f.desc}</p>
               </div>
             </div>
           </div>
@@ -389,7 +389,7 @@ const LandingScreen = ({ onStart }: { onStart: () => void }) => (
       <InfiniteCarousel />
     </motion.div>
 
-    <p className="relative z-10 text-center text-[10px] lg:text-xs font-body text-muted-foreground pb-4">
+    <p className="relative z-10 text-center text-[11px] lg:text-xs font-body text-muted-foreground pb-4">
       Vacatio — Vade Mecum © 2026
     </p>
   </motion.main>
@@ -518,7 +518,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
   };
 
   const inputCls =
-    'w-full pl-11 pr-12 py-3.5 bg-white/[0.05] border border-white/10 rounded-2xl text-sm font-body text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary/60 focus:border-primary/40 transition-all';
+    'w-full min-h-12 pl-11 pr-12 py-3.5 bg-white/[0.05] border border-white/10 rounded-xl text-base md:text-sm font-body text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary/60 focus:border-primary/40 transition-all';
 
   const googleButton = (
     <button
@@ -604,7 +604,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors cursor-pointer"
+                className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-white/40 hover:text-white transition-colors cursor-pointer"
                 aria-label={showPassword ? 'Ocultar senha' : 'Ver senha'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -661,7 +661,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
           </div>
 
           {/* Termos de uso e privacidade exibidos exclusivamente no cadastro */}
-          <p className="text-[11px] leading-relaxed font-body text-neutral-400 text-center px-2 mt-4">
+          <p className="text-xs leading-relaxed font-body text-neutral-400 text-center px-2 mt-4">
             Ao continuar, você concorda com os{' '}
             <button
               type="button"

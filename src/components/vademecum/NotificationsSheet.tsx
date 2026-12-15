@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import brasaoRepublica from '@/assets/brasao-republica.webp';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import type { Noticia } from '@/services/noticiasService';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 
 const NoticiaViewerSheet = lazy(() => import('@/components/vademecum/NoticiaViewerSheet'));
 
@@ -305,17 +306,8 @@ export default function NotificationsSheet({ open, onClose }: Props) {
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !noticiaAberta) onClose(); };
-    document.addEventListener('keydown', onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [open, onClose, noticiaAberta]);
+  // Pilha central: noticia aberta registra acima e fecha antes.
+  useOverlayRegistration(open, onClose, { lockScroll: true, manageFocus: false });
 
   useEffect(() => {
     if (!open) return;

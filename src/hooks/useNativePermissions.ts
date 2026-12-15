@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ensureNativePushListeners, flushPendingNativePushToken, registerNativePushToken } from '@/lib/nativePush';
 import { seedFirstOpen, maybeRequestOnSecondOpen } from '@/lib/inAppReview';
 import { checkForAppUpdate } from '@/lib/appUpdate';
+import { closeTopOverlay } from '@/lib/overlayStack';
 
 /**
  * Sets up native-only behaviors on app boot:
@@ -74,6 +75,10 @@ export function useNativePermissions() {
           const now = Date.now();
           // Ignora eventos de voltar nos primeiros 3 segundos de inicialização (evita fechar por eventos espúrios de boot)
           if (now - bootTime < 3000) return;
+
+          // Overlay aberto tem prioridade: voltar fecha só o topo da pilha,
+          // sem navegar nem pedir saída junto.
+          if (closeTopOverlay()) return;
 
           const isRootPath = window.location.pathname === '/' || window.location.pathname === '/auth';
 

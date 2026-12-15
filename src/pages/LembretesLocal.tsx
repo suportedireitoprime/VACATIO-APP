@@ -14,6 +14,7 @@ import { geocodeAddress, type GeocodeResult } from '@/lib/nativeGeocoder';
 import { openMap } from '@/lib/nativeMapsLauncher';
 import { refreshGeofenceReminders, startGeofenceWatcher } from '@/lib/nativeGeofence';
 import { MapaLembrete } from '@/components/mapa/MapaLembrete';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 interface LocReminder {
   id: string;
@@ -33,6 +34,7 @@ const RADII = [100, 300, 500, 1000, 2000];
 export default function LembretesLocal() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const [rows, setRows] = useState<LocReminder[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [mapaAberto, setMapaAberto] = useState<LocReminder | null>(null);
@@ -106,16 +108,16 @@ export default function LembretesLocal() {
   };
 
   const remove = async (r: LocReminder) => {
-    if (!confirm(`Excluir "${r.label}"?`)) return;
+    if (!(await confirmar({ titulo: `Excluir "${r.label}"?`, confirmarLabel: 'Excluir', destrutivo: true }))) return;
     await supabase.from('location_reminders').delete().eq('id', r.id);
     load();
     if (user) refreshGeofenceReminders(user.id);
   };
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
+    <div className="min-h-dvh bg-background pb-nav-safe">
       <AppHeader title="Lembretes por Local" />
-      <div className="mx-auto max-w-2xl p-4 pb-24">
+      <div className="mx-auto max-w-2xl p-4">
         <p className="mb-4 text-sm text-muted-foreground">
           Receba uma notificação quando chegar perto de um lugar — faculdade, fórum, cartório, sala da OAB.
           O app precisa estar em uso para monitorar sua localização (economiza bateria).
@@ -268,6 +270,7 @@ export default function LembretesLocal() {
           )}
         </DialogContent>
       </Dialog>
+      {confirmacaoNode}
     </div>
   );
 }

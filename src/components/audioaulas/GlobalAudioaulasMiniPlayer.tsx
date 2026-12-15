@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, ArrowRight, X, Music } from 'lucide-react';
 import { useAudioaulasPlayer } from '@/contexts/AudioaulasPlayerContext';
 import { AudioaulasBgmModal } from '@/components/audioaulas/AudioaulasBgmModal';
-import { registerMiniPlayer } from '@/lib/miniPlayerCoordinator';
+import { useBottomNavOffset, useMiniPlayerStackOffset } from '@/lib/miniPlayerCoordinator';
+import { useHasOpenOverlay, Z_LAYERS } from '@/lib/overlayStack';
 
 /**
  * Mini Player Flutuante de Áudio Aulas — Estilo Cápsula idêntico ao Narração do Artigo.
@@ -15,41 +16,15 @@ export default function GlobalAudioaulasMiniPlayer() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [navHeight, setNavHeight] = useState(0);
   const [bgmModalAberto, setBgmModalAberto] = useState(false);
-
-  useEffect(() => {
-    const medir = () => {
-      const nav = document.querySelector<HTMLElement>('[data-bottom-nav]');
-      setNavHeight(nav ? nav.getBoundingClientRect().height : 0);
-    };
-    medir();
-
-    const nav = document.querySelector<HTMLElement>('[data-bottom-nav]');
-    let ro: ResizeObserver | undefined;
-    if (nav && 'ResizeObserver' in window) {
-      ro = new ResizeObserver(medir);
-      ro.observe(nav);
-    }
-    window.addEventListener('resize', medir);
-    const t = window.setTimeout(medir, 300);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', medir);
-      window.clearTimeout(t);
-    };
-  }, [location.pathname]);
+  const navOffset = useBottomNavOffset([location.pathname]);
+  const overlayAberto = useHasOpenOverlay();
 
   const onAudioaulasPage = location.pathname.startsWith('/audioaulas');
   // Se o player full-screen estiver aberto na página de áudio aulas, esconde o mini player
-  const visible = !!atual && !(aberto && onAudioaulasPage);
-
-  useEffect(() => {
-    registerMiniPlayer('audioaulas', visible);
-    return () => {
-      registerMiniPlayer('audioaulas', false);
-    };
-  }, [visible]);
+  // Esconde com overlay aberto: nunca cobre busca, sheet ou diálogo.
+  const visible = !!atual && !(aberto && onAudioaulasPage) && !overlayAberto;
+  const stackOffset = useMiniPlayerStackOffset('audioaulas', visible);
 
   const handleReopen = () => {
     if (onAudioaulasPage) {
@@ -64,6 +39,7 @@ export default function GlobalAudioaulasMiniPlayer() {
   const eqBars = [0, 1, 2, 3];
 
   return (
+    <>
     <AnimatePresence>
       {visible && atual && (
         <motion.div
@@ -71,11 +47,15 @@ export default function GlobalAudioaulasMiniPlayer() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-          className="fixed left-0 right-0 z-[80] px-3 pointer-events-none md:left-auto md:right-6 md:px-0"
+          className="fixed left-0 right-0 px-3 pointer-events-none md:left-auto md:right-6 md:px-0"
           style={{
-            bottom: navHeight
-              ? `max(${navHeight + 24}px, calc(5.5rem + var(--sai-bottom, 0px)))`
-              : `calc(5.5rem + var(--sai-bottom, 0px))`,
+            zIndex: Z_LAYERS.miniPlayer,
+            // Só barra visível conta (altura + afastamento + safe area
+            // medidos); sem barra, encosta na base com safe area. O
+            // stackOffset empilha quando há outro mini player ativo.
+            bottom: navOffset
+              ? `${navOffset + stackOffset}px`
+              : `calc(1rem + var(--sai-bottom, 0px) + ${stackOffset}px)`,
           }}
         >
           <div className="pointer-events-auto mx-auto max-w-md md:w-[410px] min-h-[66px] sm:min-h-[72px] rounded-2xl sm:rounded-full border border-white/20 bg-[#121214]/95 backdrop-blur-xl shadow-2xl shadow-black/90 flex items-center gap-2.5 sm:gap-3 pl-3 pr-3 py-2.5 sm:py-3 relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99]">
@@ -182,13 +162,15 @@ export default function GlobalAudioaulasMiniPlayer() {
             </button>
           </div>
 
-          {/* Modal de Configurações de Música de Fundo (Lo-Fi) */}
-          <AudioaulasBgmModal
-            isOpen={bgmModalAberto}
-            onClose={() => setBgmModalAberto(false)}
-          />
         </motion.div>
       )}
     </AnimatePresence>
+    {/* Fora da árvore do mini player: abrir o modal registra overlay e
+        esconde o mini, sem desmontar o modal junto. */}
+    <AudioaulasBgmModal
+      isOpen={bgmModalAberto}
+      onClose={() => setBgmModalAberto(false)}
+    />
+    </>
   );
 }

@@ -6,6 +6,9 @@ import { db, type OfflineHighlight } from '@/services/offlineDb';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import NovaAnotacaoSheet from '@/components/anotacoes/NovaAnotacaoSheet';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
+import { ErrorState, LoadingState } from '@/components/ui/states';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
+import { toast } from 'sonner';
 
 interface NoteItem {
   id: string;
@@ -62,17 +65,26 @@ const Anotacoes = () => {
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [erro, setErro] = useState(false);
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
   const load = async () => {
     setLoading(true);
-    const all = await db.highlights.toArray();
-    const parsed = all
-      .map(parseHighlight)
-      .filter((n): n is NoteItem => !!n && (!!n.texto || !!n.comentario))
-      .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
-    setNotes(parsed);
-    setLoading(false);
+    setErro(false);
+    try {
+      const all = await db.highlights.toArray();
+      const parsed = all
+        .map(parseHighlight)
+        .filter((n): n is NoteItem => !!n && (!!n.texto || !!n.comentario))
+        .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+      setNotes(parsed);
+    } catch {
+      setErro(true);
+    } finally {
+      // Nunca fica em "Carregando..." para sempre.
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, []);
@@ -84,13 +96,32 @@ const Anotacoes = () => {
   });
 
   const handleDelete = async (id: string) => {
+    const ok = await confirmar({
+      titulo: 'Excluir esta anotação?',
+      descricao: 'Você pode desfazer logo depois de excluir.',
+      confirmarLabel: 'Excluir',
+      destrutivo: true,
+    });
+    if (!ok) return;
+    const registro = await db.highlights.get(id).catch(() => undefined);
     await db.highlights.delete(id);
     setNotes((prev) => prev.filter((n) => n.id !== id));
+    toast.success('Anotação excluída', {
+      action: registro
+        ? {
+            label: 'Desfazer',
+            onClick: async () => {
+              await db.highlights.put(registro);
+              load();
+            },
+          }
+        : undefined,
+    });
   };
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:pb-8">
-      <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md">
+    <div className="min-h-dvh bg-background pb-nav-safe">
+      <header className="relative z-30">
         <div className="max-w-3xl mx-auto lg:max-w-6xl">
           <PageHeader
             title="Minhas Anotações"
@@ -110,7 +141,13 @@ const Anotacoes = () => {
         </button>
 
         {loading ? (
-          <div className="text-center text-muted-foreground text-sm py-16">Carregando...</div>
+          <LoadingState variant="list" rows={3} label="Carregando anotações" />
+        ) : erro ? (
+          <ErrorState
+            title="Não foi possível carregar suas anotações"
+            description="Algo falhou ao ler as anotações salvas neste aparelho."
+            onRetry={load}
+          />
         ) : filteredNotes.length === 0 ? (
           <div className="py-16 text-center space-y-3">
             <Sparkles className="w-10 h-10 mx-auto text-muted-foreground/50" />
@@ -144,7 +181,7 @@ const Anotacoes = () => {
                   <button
                     onClick={() => handleDelete(n.id)}
                     aria-label="Excluir anotação"
-                    className="w-7 h-7 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors flex items-center justify-center shrink-0"
+                    className="w-11 h-11 -mr-2 -mt-2 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors flex items-center justify-center shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -202,6 +239,7 @@ const Anotacoes = () => {
         onClose={() => setSheetOpen(false)}
         onSaved={load}
       />
+      {confirmacaoNode}
     </div>
   );
 };

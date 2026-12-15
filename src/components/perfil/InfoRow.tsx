@@ -11,7 +11,7 @@ export const InfoRow = ({ icon: Icon, label, value, badge }: {
       <p className="text-sm font-medium text-foreground font-body truncate">{value}</p>
     </div>
     {badge && (
-      <Badge variant="secondary" className="text-[10px] bg-emerald-500/15 text-emerald-500 border-0">
+      <Badge variant="secondary" className="text-[11px] bg-emerald-500/15 text-emerald-500 border-0">
         {badge}
       </Badge>
     )}

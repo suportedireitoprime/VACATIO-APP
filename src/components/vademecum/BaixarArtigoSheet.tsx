@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
+import { useOverlayRegistration, Z_LAYERS } from '@/lib/overlayStack';
 import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -128,6 +129,9 @@ const BaixarArtigoSheet = ({ open, onClose, artigo, tabelaNome, leiLabel }: Prop
     }
   };
 
+  const panelRef = useRef<HTMLElement>(null);
+  useOverlayRegistration(open, onClose, { containerRef: panelRef });
+
   if (!open) return null;
 
   return createPortal(
@@ -138,15 +142,22 @@ const BaixarArtigoSheet = ({ open, onClose, artigo, tabelaNome, leiLabel }: Prop
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={loading ? undefined : onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[80]"
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+        style={{ zIndex: Z_LAYERS.overlayChild }}
       />
       <motion.aside
+        ref={panelRef as any}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Baixar artigo"
+        tabIndex={-1}
         key="sh"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-        className="fixed bottom-0 left-0 right-0 z-[81] bg-card border-t border-border rounded-t-3xl shadow-2xl flex flex-col pb-[var(--sai-bottom,var(--sai-bottom))] max-h-[92vh] mx-auto max-w-lg md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-6 md:top-auto md:w-[92vw] md:max-w-xl md:rounded-3xl md:border md:border-border"
+        className="fixed bottom-0 left-0 right-0 bg-card border-t border-border rounded-t-3xl shadow-2xl flex flex-col pb-[var(--sai-bottom,var(--sai-bottom))] max-h-[92dvh] mx-auto max-w-lg outline-none md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-6 md:top-auto md:w-[92vw] md:max-w-xl md:rounded-3xl md:border md:border-border"
+        style={{ zIndex: Z_LAYERS.overlayChild + 1 }}
       >
         <div className="pt-3 pb-2 flex justify-center">
           <span className="w-10 h-1 rounded-full bg-border" />
@@ -159,7 +170,7 @@ const BaixarArtigoSheet = ({ open, onClose, artigo, tabelaNome, leiLabel }: Prop
           <button
             onClick={onClose}
             disabled={loading}
-            className="w-9 h-9 rounded-full hover:bg-secondary flex items-center justify-center text-foreground/70 disabled:opacity-40"
+            className="w-11 h-11 rounded-full hover:bg-secondary flex items-center justify-center text-foreground/70 disabled:opacity-40"
             aria-label="Fechar"
           >
             <X className="w-4 h-4" />

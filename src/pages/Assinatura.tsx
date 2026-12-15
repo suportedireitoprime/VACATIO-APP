@@ -400,7 +400,7 @@ export default function Assinatura() {
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/50 border border-border">
               <Briefcase className="w-3 h-3 text-primary" />
-              <span className="font-body text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
+              <span className="font-body text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
                 Uso profissional
               </span>
             </div>
@@ -480,7 +480,7 @@ export default function Assinatura() {
                       </span>
                     </div>
                     {plan.badge && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary text-primary-foreground font-body text-[10px] font-extrabold">
+                      <span className="inline-flex min-h-6 items-center px-2 py-0.5 rounded-full bg-primary text-primary-foreground font-body text-[11px] font-extrabold">
                         {plan.badge}
                       </span>
                     )}
@@ -490,7 +490,7 @@ export default function Assinatura() {
                     <span className="font-display text-3xl font-extrabold text-foreground">{plan.price}</span>
                     <span className="font-body text-sm text-muted-foreground">{plan.priceSuffix}</span>
                   </div>
-                  <span className="font-body text-[11px] text-muted-foreground mb-3">
+                  <span className="font-body text-xs text-muted-foreground mb-3">
                     {plan.subtitle}
                   </span>
 
@@ -516,7 +516,7 @@ export default function Assinatura() {
                       <span>Assinar {plan.label}</span>
                     )}
                   </Button>
-                  <p className="text-center font-body text-[10px] text-muted-foreground mt-2">
+                  <p className="text-center font-body text-xs text-muted-foreground mt-2">
                     Cancele quando quiser
                   </p>
                 </div>

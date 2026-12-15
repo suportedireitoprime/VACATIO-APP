@@ -71,7 +71,7 @@ const AprenderBottomNav = () => {
                   haptic.selection();
                   if (!active) navigate(tab.to);
                 }}
-                className={`relative flex flex-col items-center justify-end gap-1 py-1.5 px-1 rounded-2xl transition-colors ${
+                className={`module-nav-item relative flex flex-col items-center justify-end gap-1 py-1.5 px-1 rounded-2xl transition-colors ${
                   active ? 'text-primary' : 'text-foreground hover:text-primary'
                 }`}
                 aria-label={tab.label}
@@ -86,7 +86,7 @@ const AprenderBottomNav = () => {
                   />
                 )}
                 <Icon className="relative w-7 h-7 sm:w-8 sm:h-8" strokeWidth={active ? 1.4 : 1.2} />
-                <span className={`relative text-[10px] sm:text-[11px] leading-none ${active ? 'font-medium' : 'font-normal'}`}>
+                <span className={`relative text-[11px] sm:text-[12px] leading-none ${active ? 'font-medium' : 'font-normal'}`}>
                   {tab.label}
                 </span>
               </button>

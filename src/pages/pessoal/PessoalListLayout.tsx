@@ -30,7 +30,7 @@ export default function PessoalListLayout({
 }: Props) {
   const navigate = useNavigate();
   return (
-    <div className={onClose ? "pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]" : "min-h-dvh bg-background text-foreground pb-[calc(7.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px))+var(--active-mini-player-offset,0px))]"}>
+    <div className={onClose ? "pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]" : "min-h-dvh bg-background text-foreground pb-nav-safe"}>
       <PageHeader
         title={title}
         subtitle={typeof count === "number" ? `${count} ${count === 1 ? "item" : "itens"}` : undefined}
@@ -52,7 +52,7 @@ export default function PessoalListLayout({
           )
         }
       />
-      <div className="max-w-2xl mx-auto px-4 pt-4 pb-12 lg:max-w-5xl lg:px-6">
+      <div className="max-w-2xl mx-auto px-4 pt-4 pb-4 lg:max-w-5xl lg:px-6">
         {loading && !children ? (
           <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {[0, 1, 2, 3].map((i) => (

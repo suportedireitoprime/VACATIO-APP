@@ -170,7 +170,7 @@ const Lembretes = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
+    <div className="min-h-dvh bg-background pb-nav-safe">
       <AppHeader
         title={
           <span className="flex items-center gap-1.5">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { Z_LAYERS } from '@/lib/overlayStack';
 
 export type WordTiming = { word: string; start: number; end: number };
 
@@ -94,10 +95,14 @@ export function KaraokeOverlay({ open, audio, timings, fullText, title, onClose 
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 60 }}
           transition={{ type: 'spring', stiffness: 220, damping: 26 }}
+          // Filho do artigo (9999): precisa nascer acima dele. Não entra na
+          // pilha de overlays porque no uso atual não recebe onClose;
+          // registrar prenderia o voltar sem fechar nada.
+          style={{ zIndex: Z_LAYERS.overlayChild + 2 }}
           className={
             expanded
-              ? 'fixed inset-0 z-[130] flex flex-col bg-background/98 backdrop-blur-xl'
-              : 'fixed left-3 right-3 bottom-[calc(var(--sai-bottom,var(--sai-bottom))+140px)] z-[130] rounded-3xl bg-background/95 backdrop-blur-xl border border-border shadow-2xl overflow-hidden'
+              ? 'fixed inset-0 flex flex-col bg-background/98 backdrop-blur-xl'
+              : 'fixed left-3 right-3 bottom-[calc(var(--sai-bottom,var(--sai-bottom))+140px)] rounded-3xl bg-background/95 backdrop-blur-xl border border-border shadow-2xl overflow-hidden'
           }
         >
           {/* Header */}

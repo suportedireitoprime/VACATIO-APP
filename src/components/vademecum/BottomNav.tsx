@@ -558,7 +558,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
               exit={{ y: "100%" }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               style={{ willChange: "transform", transform: "translateZ(0)" }}
-              className="fixed bottom-0 left-0 right-0 z-[80] bg-card border-t border-border rounded-t-2xl pb-[var(--sai-bottom,var(--sai-bottom))] lg:hidden"
+              className="fixed bottom-0 left-0 right-0 z-[80] bg-card border-t border-border rounded-t-2xl pb-[var(--sai-bottom,var(--sai-bottom))] lg:hidden max-h-[92dvh] flex flex-col"
             >
               <div className="flex items-center justify-center pt-2 pb-1">
                 <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
@@ -578,7 +578,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                   <X className="w-4 h-4 text-foreground" aria-hidden="true" />
                 </button>
               </div>
-              <div className="px-4 pb-8 flex flex-col gap-3">
+              <div className="px-4 pb-8 flex flex-col gap-3 overflow-y-auto min-h-0">
                 {ESTUDOS_ITENS.map((f, i) => {
                   const Icon = f.icon;
                   return (

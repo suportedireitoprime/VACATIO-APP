@@ -2467,7 +2467,7 @@ const CategoriaLegislacao = () => {
             <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 onClick={() => setActiveNovidadesYear(null)}
-                className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${activeNovidadesYear === null ? 'bg-primary text-primary-foreground' : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
+                className={`filter-chip shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${activeNovidadesYear === null ? 'bg-primary text-primary-foreground' : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
               >
                 Todos
               </button>
@@ -2475,7 +2475,7 @@ const CategoriaLegislacao = () => {
                 <button
                   key={year}
                   onClick={() => setActiveNovidadesYear(year)}
-                  className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${activeNovidadesYear === year ? 'bg-primary text-primary-foreground' : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
+                  className={`filter-chip shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${activeNovidadesYear === year ? 'bg-primary text-primary-foreground' : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
                 >
                   {year > 0 ? year : 'Sem data'}
                 </button>

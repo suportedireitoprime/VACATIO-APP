@@ -157,6 +157,13 @@ export default {
         'label-lg': ['0.875rem',  { lineHeight: '1.43', letterSpacing: '0.01em' }],      // 14px — M3 Label Large
         'label-md': ['0.75rem',   { lineHeight: '1.33', letterSpacing: '0.02em' }],      // 12px — Apple Caption 1
         'label-sm': ['0.6875rem', { lineHeight: '1.45', letterSpacing: '0.03em' }],      // 11px — Apple Caption 2 / M3 Label Small
+        // Escala curta oficial (padronizacao mobile): 11/12/13/15/17/20/24.
+        // 13 = body-sm e 17 = title-md acima; estes completam a escala.
+        'meta':    ['0.6875rem', { lineHeight: '1.45' }],  // 11px metadado
+        'caption': ['0.75rem',   { lineHeight: '1.4' }],   // 12px condicao/instrucao
+        'body':    ['0.9375rem', { lineHeight: '1.5' }],   // 15px corpo
+        'heading': ['1.25rem',   { lineHeight: '1.3' }],   // 20px titulo de secao
+        'display': ['1.5rem',    { lineHeight: '1.25' }],  // 24px destaque
       },
       colors: {
         ...MONO_COLOR_ALIASES,
@@ -215,6 +222,10 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // Raio oficial: controle 12, cartao 16, destaque/sheet 24.
+        control: "var(--radius-control)",
+        card: "var(--radius-card)",
+        highlight: "var(--radius-highlight)",
       },
       keyframes: {
         "accordion-down": {

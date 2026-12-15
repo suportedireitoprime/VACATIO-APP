@@ -14,6 +14,7 @@ import NoticiaComentarios from '@/components/vademecum/NoticiaComentarios';
 import ShareSheet from './ShareSheet';
 import { useFavoritoNoticia } from '@/hooks/useNoticiaTracking';
 import { linkifyLegalMarkdown, extractLegalCitations } from '@/lib/legalLinker';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 
 function cleanMd(md: string): string {
   if (!md) return '';
@@ -44,6 +45,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
   const incFont = () => setFontSize((s) => Math.min(24, s + 2));
   const decFont = () => setFontSize((s) => Math.max(12, s - 2));
   const { fav, toggle: toggleFav } = useFavoritoNoticia(noticia?.id ?? null);
+  useOverlayRegistration(Boolean(noticia), onClose, { lockScroll: false, manageFocus: false });
 
   const handleLegalNavigate = useCallback((url: string) => {
     onClose();
