@@ -13,7 +13,6 @@ export interface PilulaTitulo {
   rotulo: string;
   nome: string;
   faixa: string;
-  parte?: string;
   inicio: number;
   fim: number;
 }
@@ -41,26 +40,26 @@ const titulosEmBreve: PilulaTitulo[] = [
 ];
 
 const TITULOS_CODIGO_PENAL: PilulaTitulo[] = [
-  { id: 'pg-i', parte: 'Parte Geral', rotulo: 'Título I', nome: 'Da aplicação da lei penal', faixa: 'Arts. 1º a 12' , inicio: 1, fim: 12 },
-  { id: 'pg-ii', parte: 'Parte Geral', rotulo: 'Título II', nome: 'Do crime', faixa: 'Arts. 13 a 25' , inicio: 13, fim: 25 },
-  { id: 'pg-iii', parte: 'Parte Geral', rotulo: 'Título III', nome: 'Da imputabilidade penal', faixa: 'Arts. 26 a 28' , inicio: 26, fim: 28 },
-  { id: 'pg-iv', parte: 'Parte Geral', rotulo: 'Título IV', nome: 'Do concurso de pessoas', faixa: 'Arts. 29 a 31' , inicio: 29, fim: 31 },
-  { id: 'pg-v', parte: 'Parte Geral', rotulo: 'Título V', nome: 'Das penas', faixa: 'Arts. 32 a 95' , inicio: 32, fim: 95 },
-  { id: 'pg-vi', parte: 'Parte Geral', rotulo: 'Título VI', nome: 'Das medidas de segurança', faixa: 'Arts. 96 a 99' , inicio: 96, fim: 99 },
-  { id: 'pg-vii', parte: 'Parte Geral', rotulo: 'Título VII', nome: 'Da ação penal', faixa: 'Arts. 100 a 106' , inicio: 100, fim: 106 },
-  { id: 'pg-viii', parte: 'Parte Geral', rotulo: 'Título VIII', nome: 'Da extinção da punibilidade', faixa: 'Arts. 107 a 120' , inicio: 107, fim: 120 },
-  { id: 'pe-i', parte: 'Parte Especial', rotulo: 'Título I', nome: 'Dos crimes contra a pessoa', faixa: 'Arts. 121 a 154-B' , inicio: 121, fim: 154 },
-  { id: 'pe-ii', parte: 'Parte Especial', rotulo: 'Título II', nome: 'Dos crimes contra o patrimônio', faixa: 'Arts. 155 a 183-A' , inicio: 155, fim: 183 },
-  { id: 'pe-iii', parte: 'Parte Especial', rotulo: 'Título III', nome: 'Dos crimes contra a propriedade imaterial', faixa: 'Arts. 184 a 196' , inicio: 184, fim: 196 },
-  { id: 'pe-iv', parte: 'Parte Especial', rotulo: 'Título IV', nome: 'Dos crimes contra a organização do trabalho', faixa: 'Arts. 197 a 207' , inicio: 197, fim: 207 },
-  { id: 'pe-v', parte: 'Parte Especial', rotulo: 'Título V', nome: 'Dos crimes contra o sentimento religioso e contra o respeito aos mortos', faixa: 'Arts. 208 a 212' , inicio: 208, fim: 212 },
-  { id: 'pe-vi', parte: 'Parte Especial', rotulo: 'Título VI', nome: 'Dos crimes contra a dignidade sexual', faixa: 'Arts. 213 a 234-C' , inicio: 213, fim: 234 },
-  { id: 'pe-vii', parte: 'Parte Especial', rotulo: 'Título VII', nome: 'Dos crimes contra a família', faixa: 'Arts. 235 a 249' , inicio: 235, fim: 249 },
-  { id: 'pe-viii', parte: 'Parte Especial', rotulo: 'Título VIII', nome: 'Dos crimes contra a incolumidade pública', faixa: 'Arts. 250 a 285' , inicio: 250, fim: 285 },
-  { id: 'pe-ix', parte: 'Parte Especial', rotulo: 'Título IX', nome: 'Dos crimes contra a paz pública', faixa: 'Arts. 286 a 288-A' , inicio: 286, fim: 288 },
-  { id: 'pe-x', parte: 'Parte Especial', rotulo: 'Título X', nome: 'Dos crimes contra a fé pública', faixa: 'Arts. 289 a 311-A' , inicio: 289, fim: 311 },
-  { id: 'pe-xi', parte: 'Parte Especial', rotulo: 'Título XI', nome: 'Dos crimes contra a administração pública', faixa: 'Arts. 312 a 359-H' , inicio: 312, fim: 359 },
-  { id: 'pe-xii', parte: 'Parte Especial', rotulo: 'Título XII', nome: 'Dos crimes contra o Estado Democrático de Direito', faixa: 'Arts. 359-I a 359-U' , inicio: 359, fim: 359 },
+  { id: 'pg-i', rotulo: 'Título I', nome: 'Da aplicação da lei penal', faixa: 'Arts. 1º a 12' , inicio: 1, fim: 12 },
+  { id: 'pg-ii', rotulo: 'Título II', nome: 'Do crime', faixa: 'Arts. 13 a 25' , inicio: 13, fim: 25 },
+  { id: 'pg-iii', rotulo: 'Título III', nome: 'Da imputabilidade penal', faixa: 'Arts. 26 a 28' , inicio: 26, fim: 28 },
+  { id: 'pg-iv', rotulo: 'Título IV', nome: 'Do concurso de pessoas', faixa: 'Arts. 29 a 31' , inicio: 29, fim: 31 },
+  { id: 'pg-v', rotulo: 'Título V', nome: 'Das penas', faixa: 'Arts. 32 a 95' , inicio: 32, fim: 95 },
+  { id: 'pg-vi', rotulo: 'Título VI', nome: 'Das medidas de segurança', faixa: 'Arts. 96 a 99' , inicio: 96, fim: 99 },
+  { id: 'pg-vii', rotulo: 'Título VII', nome: 'Da ação penal', faixa: 'Arts. 100 a 106' , inicio: 100, fim: 106 },
+  { id: 'pg-viii', rotulo: 'Título VIII', nome: 'Da extinção da punibilidade', faixa: 'Arts. 107 a 120' , inicio: 107, fim: 120 },
+  { id: 'pe-i', rotulo: 'Título I', nome: 'Dos crimes contra a pessoa', faixa: 'Arts. 121 a 154-B' , inicio: 121, fim: 154 },
+  { id: 'pe-ii', rotulo: 'Título II', nome: 'Dos crimes contra o patrimônio', faixa: 'Arts. 155 a 183-A' , inicio: 155, fim: 183 },
+  { id: 'pe-iii', rotulo: 'Título III', nome: 'Dos crimes contra a propriedade imaterial', faixa: 'Arts. 184 a 196' , inicio: 184, fim: 196 },
+  { id: 'pe-iv', rotulo: 'Título IV', nome: 'Dos crimes contra a organização do trabalho', faixa: 'Arts. 197 a 207' , inicio: 197, fim: 207 },
+  { id: 'pe-v', rotulo: 'Título V', nome: 'Dos crimes contra o sentimento religioso e contra o respeito aos mortos', faixa: 'Arts. 208 a 212' , inicio: 208, fim: 212 },
+  { id: 'pe-vi', rotulo: 'Título VI', nome: 'Dos crimes contra a dignidade sexual', faixa: 'Arts. 213 a 234-C' , inicio: 213, fim: 234 },
+  { id: 'pe-vii', rotulo: 'Título VII', nome: 'Dos crimes contra a família', faixa: 'Arts. 235 a 249' , inicio: 235, fim: 249 },
+  { id: 'pe-viii', rotulo: 'Título VIII', nome: 'Dos crimes contra a incolumidade pública', faixa: 'Arts. 250 a 285' , inicio: 250, fim: 285 },
+  { id: 'pe-ix', rotulo: 'Título IX', nome: 'Dos crimes contra a paz pública', faixa: 'Arts. 286 a 288-A' , inicio: 286, fim: 288 },
+  { id: 'pe-x', rotulo: 'Título X', nome: 'Dos crimes contra a fé pública', faixa: 'Arts. 289 a 311-A' , inicio: 289, fim: 311 },
+  { id: 'pe-xi', rotulo: 'Título XI', nome: 'Dos crimes contra a administração pública', faixa: 'Arts. 312 a 359-H' , inicio: 312, fim: 359 },
+  { id: 'pe-xii', rotulo: 'Título XII', nome: 'Dos crimes contra o Estado Democrático de Direito', faixa: 'Arts. 359-I a 359-U' , inicio: 359, fim: 359 },
 ];
 
 const tituloFaixa = (id: string, rotulo: string, nome: string, inicio: number, fim: number): PilulaTitulo => ({
@@ -180,6 +179,24 @@ export const PILULAS_AREAS: PilulaArea[] = [
   { id: 'ambiental', nome: 'Direito Ambiental', lei: 'Lei 6.938 e Lei 9.605', cor: '#4ADE80', artigos: emBreve('amb', ['3', '14', '29', '54']), titulos: tituloUnico('amb-todos','Lei 6.938, Política Nacional do Meio Ambiente',1,21) },
 ];
 
+/**
+ * Leis do catálogo que já têm área de pílulas com títulos próprios.
+ * As demais abrem a área dedicada em breve.
+ */
+export const PILULAS_LEI_AREA: Record<string, string> = {
+  cp: 'penal',
+  cc: 'civil',
+  cf88: 'constitucional',
+  l8112: 'administrativo',
+  cpc: 'processo-civil',
+  cpp: 'processo-penal',
+  clt: 'trabalho',
+  ctn: 'tributario',
+  cdc: 'consumidor',
+  lbps: 'previdenciario',
+  'lei-meio-ambiente': 'ambiental',
+};
+
 export const PILULA_CP5_CORNELL = [
   {
     pergunta: 'Qual é a regra principal do artigo 5º?',
@@ -199,11 +216,3 @@ export const PILULA_CP5_CORNELL = [
   },
 ];
 
-export const PILULA_CP5_CAPITULOS = [
-  { titulo: 'A pergunta', tempo: 0 },
-  { titulo: 'Exemplo do Lucas', tempo: 10.7 },
-  { titulo: 'Regra principal', tempo: 25 },
-  { titulo: 'Brasileiro lá fora', tempo: 40.5 },
-  { titulo: 'Estrangeiro aqui', tempo: 66.7 },
-  { titulo: 'Testa de cabeça', tempo: 102.6 },
-];

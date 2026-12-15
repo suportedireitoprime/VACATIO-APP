@@ -3246,24 +3246,31 @@ const CategoriaLegislacao = () => {
             {/* Bloco Cinza de Busca encaixado atrás do painel (com Recentes integrados) */}
             <div ref={searchBarRef} className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-4 bg-[#141416] rounded-b-[2rem]">
               <HomeAmbientGlow variant="silver" active={glowReady} className="z-0" />
-              <button
-                type="button"
-                onClick={() => setIsLocalSearchOpen(true)}
-                aria-label="Pesquisar nesta legislação"
-                className="relative z-10 overflow-hidden w-full flex items-center gap-3 px-4 py-3 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-left hover:bg-black active:scale-[0.98] transition-transform cursor-pointer"
-              >
-                <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
-                  <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
-                </span>
-                <span className="font-body text-sm text-white/65 truncate">
-                  Pesquisar artigo, inciso ou tema...
-                </span>
-              </button>
+              <div className="relative z-10 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div className="min-w-0">
+                  <h2 className="font-body text-[16px] font-medium tracking-wide text-white/95">Tudo do Direito, em segundos</h2>
+                  <p className="mt-0.5 font-body text-[12.5px] text-white/50">Busque rapidamente por número do artigo, sigla do código ou palavra-chave</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsLocalSearchOpen(true)}
+                  aria-label="Pesquisar nesta legislação"
+                  className="flex w-full items-center justify-between gap-3 overflow-hidden rounded-full border border-white/15 bg-[#09090B] px-4 py-3 text-left shadow-lg transition-transform hover:border-white/30 active:scale-[0.98] cursor-pointer md:max-w-[520px]"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary shadow-sm">
+                      <Search className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} />
+                    </span>
+                    <span className="truncate font-body text-[13.5px] text-white/60">Digite lei, artigo ou tema...</span>
+                  </span>
+                  <span className="hidden shrink-0 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 font-mono text-[11px] text-white/45 sm:block">Ctrl + K</span>
+                </button>
+              </div>
 
               {/* Recentes integrados dentro do bloco de busca */}
               {recentIds.length > 0 && (
-                <div className="relative z-10 mt-3 -mx-4 sm:-mx-6">
-                  <div className="flex items-center gap-2 overflow-x-auto px-4 sm:px-6 no-scrollbar snap-x snap-mandatory">
+                <div className="relative z-10 mt-3 -ml-4 -mr-4 sm:-ml-6 sm:-mr-6">
+                  <div className="flex items-center gap-2 overflow-x-auto pl-4 pr-0 sm:pl-6 sm:pr-0 no-scrollbar snap-x snap-mandatory">
                     <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5">
                       Recentes:
                     </span>

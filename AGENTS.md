@@ -19,3 +19,5 @@
 
 - **Tudo em lote, regra de Mason em 2026-12-15:** agrupar frentes pendentes, preparar local sem buscar master repetido, fechar uma vez com um push, um deploy Pages e uma build Android final com APK automático no WhatsApp. Não disparar build nem deploy de um em um por ajuste, salvo Mason pedir urgência isolada.
 - **Painel grudado no topo, regra permanente de Mason em 2026-12-15:** tela nova com painel próprio, como Biblioteca, Blog e Pílulas, começa direto no painel grudado no topo. Nunca colocar cabeçalho, barra de pesquisar, breadcrumb ou ícones antes do painel. Botão voltar fica dentro do painel quando a tela tiver voltar.
+
+- **Busca na faixa clara e carrossel infinito, regra de Mason em 2026-12-15:** Pílulas e qualquer lei aberta usam faixa grafite clara abaixo do painel igual ao início, texto à esquerda e busca à direita no desktop. Todo carrossel horizontal encosta na borda direita sem margem, com respiro só à esquerda e próximo card cortado indicando rolagem.
