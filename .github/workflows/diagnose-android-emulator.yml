@@ -1,5 +1,5 @@
 name: Diagnostico Android em emulador
-run-name: "Diagnostico emulador build 290 contra 282"
+run-name: "Diagnostico crash 3.0.78 build 364 Android 13"
 
 on:
   workflow_dispatch:
@@ -17,10 +17,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: build-290
-            run_id: 49439122731
-          - label: build-282
-            run_id: 49420021575
+          - label: build-364-limpa
+            run_id: 49671121791
+            previous_run_id: ""
+          - label: build-362-para-364
+            run_id: 49671121791
+            previous_run_id: 49669012093
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,6 +36,16 @@ jobs:
           run-id: ${{ matrix.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Baixar APK anterior para teste de atualizacao
+        if: matrix.previous_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: app-vacatio-*-apk
+          path: apk-anterior-${{ matrix.label }}
+          merge-multiple: true
+          run-id: ${{ matrix.previous_run_id }}
+          github-token: ${{ github.token }}
+
       - name: Conferir APK baixado
         run: find "apk-${{ matrix.label }}" -type f -name '*.apk' -exec ls -lh {} \;
 
@@ -46,13 +58,13 @@ jobs:
       - name: Rodar APK no emulador e capturar evidencia
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/diagnose-android-apk.sh ${{ matrix.label }} apk-${{ matrix.label }}
+          script: bash .github/scripts/diagnose-android-apk.sh ${{ matrix.label }} apk-${{ matrix.label }} apk-anterior-${{ matrix.label }}
 
       - name: Publicar evidencia
         if: always()

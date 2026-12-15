@@ -3,6 +3,7 @@ set -u
 
 LABEL="${1:?label obrigatorio}"
 APK_DIR="${2:?pasta do apk obrigatoria}"
+PREVIOUS_DIR="${3:-}"
 PACKAGE="br.com.vacatio.app"
 OUT="diagnostico-${LABEL}"
 mkdir -p "$OUT"
@@ -28,6 +29,20 @@ sha256sum "$APK" >> "$OUT/resumo.txt"
 adb wait-for-device
 adb shell input keyevent 82 || true
 adb logcat -c || true
+
+if [ -n "$PREVIOUS_DIR" ] && [ -d "$PREVIOUS_DIR" ]; then
+  PREVIOUS_APK="$(find "$PREVIOUS_DIR" -type f -name '*.apk' | head -n 1)"
+  echo "Instalando anterior ${PREVIOUS_APK}" | tee "$OUT/install-anterior.txt"
+  adb install -r -g "$PREVIOUS_APK" >> "$OUT/install-anterior.txt" 2>&1
+  echo "install_anterior_status=$?" | tee -a "$OUT/resumo.txt"
+  adb shell am start -W -n "${PACKAGE}/.MainActivity" > "$OUT/am-start-anterior.txt" 2>&1 || true
+  sleep 12
+  adb exec-out screencap -p > "$OUT/screenshot-anterior.png" || true
+  adb shell pidof "$PACKAGE" > "$OUT/pid-anterior.txt" 2>&1 || true
+  adb logcat -d -v threadtime > "$OUT/logcat-anterior.txt" 2>&1 || true
+  adb shell am force-stop "$PACKAGE" || true
+  adb logcat -c || true
+fi
 
 echo "Instalando ${APK}" | tee "$OUT/install.txt"
 adb install -r -g "$APK" >> "$OUT/install.txt" 2>&1
