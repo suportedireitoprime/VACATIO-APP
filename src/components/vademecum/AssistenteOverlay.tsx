@@ -1723,8 +1723,8 @@ REGRAS DE ESTILO E FORMATO:
 
 const ActionBtn = ({ icon: Icon, label, onClick }: { icon: any; label: string; onClick: () => void }) => (
   <button onClick={onClick}
-    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary hover:bg-accent/20 border border-border text-xs font-body text-foreground transition-colors">
-    <Icon className="w-3.5 h-3.5 text-accent" /> {label}
+    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-600 hover:bg-red-500 border border-red-600 shadow-sm text-xs font-body font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+    <Icon className="w-3.5 h-3.5 text-white" /> {label}
   </button>
 );
 
