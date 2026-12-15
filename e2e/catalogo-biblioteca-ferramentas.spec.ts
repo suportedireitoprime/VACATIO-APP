@@ -5,7 +5,7 @@ test('Explorar Catalogo abre categoria de baixo para cima com busca', async ({ p
   await esperarTela(page);
   const explorar = page.getByText('Explorar Catálogo').first();
   await explorar.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
-  const leisPenais = page.getByText('Leis Penais').first();
+  const leisPenais = page.getByText('Leis Penais').filter({ visible: true }).first();
   await leisPenais.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
   await leisPenais.click({ force: true });
   await page.waitForTimeout(1_200);
