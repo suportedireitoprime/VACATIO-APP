@@ -15,6 +15,7 @@ export interface AulaArtigo {
   artigo: string;
   nome: string;
   exemplo: string;
+  descricao: string;
   duracaoSeg: number;
   /** Capa relativa a aulas-artigo/. */
   capa: string;
@@ -28,6 +29,7 @@ export const AULAS: AulaArtigo[] = [
     id: 'cc2', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 2º', artigo: 'Art. 2º',
     nome: 'Personalidade e nascituro',
     exemplo: 'Theo ainda está na barriga, e a doação do avô já fica guardada para ele.',
+    descricao: 'Quando começa a personalidade civil e quais direitos o bebê ainda na barriga já tem guardados desde a concepção, com o exemplo da doação do avô Jorge para Theo.',
     duracaoSeg: 410.605, capa: 'media/cc2/poster-04.webp',
     capaAlt: 'Ana grávida assinando a doação do avô Jorge para o bebê Theo',
     cor: '#3B82F6', disponivel: true,
@@ -36,6 +38,7 @@ export const AULAS: AulaArtigo[] = [
     id: 'cc3', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 3º', artigo: 'Art. 3º',
     nome: 'Incapacidade absoluta',
     exemplo: 'Miguel tem catorze anos e quer assinar sozinho o contrato do celular.',
+    descricao: 'Quem não pode exercer sozinho os atos da vida civil e por que menor de dezesseis anos precisa de representante, com o exemplo de Miguel querendo assinar o contrato do celular.',
     duracaoSeg: 379.343, capa: 'media/cc3/poster-04.webp',
     capaAlt: 'Miguel com a mãe na loja de celulares, contrato no balcão',
     cor: '#3B82F6', disponivel: true,
@@ -44,6 +47,7 @@ export const AULAS: AulaArtigo[] = [
     id: 'cc186', areaId: 'civil', leiId: 'cc', codigo: 'CC · ART. 186', artigo: 'Art. 186',
     nome: 'Ato ilícito',
     exemplo: 'Marina pedala mexendo no celular e arranha o carro de Paulo.',
+    descricao: 'O que transforma um descuido em ato ilícito: conduta, culpa, violação de direito, dano e nexo, com o exemplo de Marina pedalando distraída e arranhando o carro de Paulo.',
     duracaoSeg: 418.212, capa: 'media/cc186/poster-04.webp',
     capaAlt: 'Marina de bicicleta olhando o celular perto do carro azul arranhado de Paulo',
     cor: '#3B82F6', disponivel: true,
@@ -52,6 +56,7 @@ export const AULAS: AulaArtigo[] = [
     id: 'cp5', areaId: 'penal', leiId: 'cp', codigo: 'CP · ART. 5º', artigo: 'Art. 5º',
     nome: 'Territorialidade',
     exemplo: 'Lucas furta o celular de uma passageira num navio brasileiro em alto-mar.',
+    descricao: 'Onde vale a lei penal brasileira: território, navio e aeronave públicos ou a serviço do governo e mercantes em alto-mar, com o exemplo de Lucas furtando no navio brasileiro.',
     duracaoSeg: 463.946, capa: 'media/cp5/poster-04.webp',
     capaAlt: 'Passageira no convés de navio mercante brasileiro em alto-mar, bandeira do Brasil',
     cor: '#FF2E55', disponivel: true,
@@ -60,6 +65,7 @@ export const AULAS: AulaArtigo[] = [
     id: 'cp7', areaId: 'penal', leiId: 'cp', codigo: 'CP · ART. 7º', artigo: 'Art. 7º',
     nome: 'Extraterritorialidade',
     exemplo: 'Rafael, brasileiro, furta uma bolsa em Lisboa e depois volta ao Brasil.',
+    descricao: 'Quando o Brasil pune crime cometido fora do país, casos incondicionados e condicionados e as condições para punir, com o exemplo de Rafael furtando em Lisboa e voltando ao Brasil.',
     duracaoSeg: 486.759, capa: 'media/cp7/poster-04.webp',
     capaAlt: 'Rafael furtando a bolsa de uma mulher numa rua de Lisboa',
     cor: '#FF2E55', disponivel: true,

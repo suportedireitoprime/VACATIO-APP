@@ -2132,7 +2132,11 @@ function enterLesson(L){
   var r2=r2url(L.audio);
   audio.dataset.reserva=L.audio;audio.src=r2;audio.load();
   requestAnimationFrame(function(){
-    buildLesson();seek(0,false);playMain();
+    buildLesson();seek(0,false);
+    if(window.__aulaPreload){
+      audio.pause();
+      if(window.parent&&window.parent!==window)window.parent.postMessage({type:"vacatio-aulas-pronta"},"*");
+    }else playMain();
     if(!rafId)rafId=requestAnimationFrame(tick);
     if(document.fonts&&document.fonts.ready){
       document.fonts.ready.then(function(){
@@ -2157,12 +2161,17 @@ audio.addEventListener("error",function(){
 },true);
 var AULAS_VALIDAS={cc2:1,cc3:1,cc186:1,cp5:1,cp7:1};
 (function(){
-  var id=new URLSearchParams(window.location.search).get("aula")||"";
+  var params=new URLSearchParams(window.location.search);
+  var id=params.get("aula")||"";
+  window.__aulaPreload=params.get("preload")==="1";
   if(!AULAS_VALIDAS[id]){document.getElementById("carregando").textContent="Aula não encontrada.";return;}
   fetch("data/"+id+".json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
   .then(function(L){document.getElementById("carregando").hidden=true;enterLesson(L);})
   .catch(function(){document.getElementById("carregando").textContent="Não foi possível carregar a aula. Confira a conexão e tente de novo.";});
 })();
+window.addEventListener("message",function(e){
+  if(e.data&&e.data.type==="vacatio-aulas-iniciar"){window.__aulaPreload=false;playMain();}
+});
 $("backBtn").addEventListener("click",backToChooser);
 playBtn.addEventListener("click",function(){
   if(audio.paused)playMain();else audio.pause();

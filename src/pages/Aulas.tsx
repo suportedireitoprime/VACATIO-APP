@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, BookOpen, ChevronRight, Clock3, GraduationCap, Play, Scale, Search, Sparkles, X,
@@ -36,6 +36,9 @@ const Aulas = () => {
   const [busca, setBusca] = useState('');
   const [aulaAberta, setAulaAberta] = useState<AulaArtigo | null>(null);
   const [capaAmpliada, setCapaAmpliada] = useState<AulaArtigo | null>(null);
+  const [iniciada, setIniciada] = useState(false);
+  const [pronta, setPronta] = useState(false);
+  const playerRef = useRef<HTMLIFrameElement>(null);
   const [emblaRef] = useEmblaCarousel({ align: 'start', dragFree: true, containScroll: 'trimSnaps' });
 
   const area = useMemo(() => PILULAS_AREAS.find((a) => a.id === areaId) ?? null, [areaId]);
@@ -62,9 +65,11 @@ const Aulas = () => {
     const anterior = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const aoMensagem = (e: MessageEvent) => {
-      if ((e.data as { type?: string } | null)?.type === 'vacatio-aulas-voltar') setAulaAberta(null);
+      const tipo = (e.data as { type?: string } | null)?.type;
+      if (tipo === 'vacatio-aulas-voltar') fecharAula();
+      if (tipo === 'vacatio-aulas-pronta') setPronta(true);
     };
-    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape') setAulaAberta(null); };
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape') fecharAula(); };
     window.addEventListener('message', aoMensagem);
     window.addEventListener('keydown', aoTeclar);
     return () => {
@@ -76,7 +81,21 @@ const Aulas = () => {
 
   const abrirAula = (aula: AulaArtigo) => {
     haptic.light();
+    setIniciada(false);
+    setPronta(false);
     setAulaAberta(aula);
+  };
+
+  const iniciarAula = () => {
+    haptic.light();
+    setIniciada(true);
+    playerRef.current?.contentWindow?.postMessage({ type: 'vacatio-aulas-iniciar' }, '*');
+  };
+
+  const fecharAula = () => {
+    setAulaAberta(null);
+    setIniciada(false);
+    setPronta(false);
   };
 
   const abrirArea = (id: string) => {
@@ -373,11 +392,51 @@ const Aulas = () => {
         <div className="fixed inset-0 z-[100] bg-black" role="dialog" aria-modal="true" aria-label={`Aula ${aulaAberta.codigo} ${aulaAberta.nome}`}>
           <iframe
             key={aulaAberta.id}
-            src={`${baseAulas()}player.html?aula=${aulaAberta.id}`}
+            ref={playerRef}
+            src={`${baseAulas()}player.html?aula=${aulaAberta.id}&preload=1`}
             title={`Aula ${aulaAberta.codigo} · ${aulaAberta.nome}`}
-            className="h-full w-full border-0"
+            className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-300 ${iniciada ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
             allow="autoplay; fullscreen"
           />
+          {!iniciada && (
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              transition={{ type: 'spring', damping: 30, stiffness: 260 }}
+              className="absolute inset-x-0 bottom-0 top-[4dvh] overflow-y-auto rounded-t-[28px] bg-[#101013] shadow-2xl shadow-black sm:left-1/2 sm:right-auto sm:top-[6dvh] sm:w-[min(680px,94vw)] sm:-translate-x-1/2"
+            >
+              <div className="relative aspect-[16/9] w-full overflow-hidden">
+                <img src={`${baseAulas()}${aulaAberta.capa}`} alt={aulaAberta.capaAlt} className="h-full w-full object-cover" />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#101013] via-transparent to-black/25" aria-hidden="true" />
+                <button type="button" onClick={fecharAula} aria-label="Fechar aula" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75">
+                  <X className="h-5 w-5" />
+                </button>
+                <span className="absolute bottom-4 left-5 rounded-full px-3 py-1 text-[12px] font-black tracking-wide text-white" style={{ backgroundColor: aulaAberta.cor }}>
+                  {aulaAberta.codigo}
+                </span>
+              </div>
+              <div className="px-6 pb-10 pt-5 sm:px-8">
+                <h2 className="font-display text-[26px] font-black leading-tight text-white">{aulaAberta.nome}</h2>
+                <p className="mt-2 flex items-center gap-1.5 text-[13px] font-bold text-white/70">
+                  <Clock3 className="h-4 w-4" /> Aula guiada · {fmt(aulaAberta.duracaoSeg)} · artigo na íntegra, parte por parte
+                </p>
+                <p className="mt-4 text-[15px] leading-relaxed text-white/80">{aulaAberta.descricao}</p>
+                <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[14px] leading-relaxed text-white/70">
+                  <span className="font-bold text-amber-300">Exemplo da aula: </span>{aulaAberta.exemplo}
+                </p>
+                <button
+                  type="button"
+                  onClick={iniciarAula}
+                  className="mt-7 flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full bg-[#E11D48] text-[16px] font-black text-white shadow-lg shadow-rose-950/50 transition active:scale-[0.98]"
+                >
+                  <Play className="h-5 w-5 fill-white" /> Iniciar aula
+                </button>
+                <p className="mt-3 text-center text-[12px] font-semibold text-white/45" aria-live="polite">
+                  {pronta ? 'Aula carregada, começa na hora.' : 'Carregando a aula por baixo...'}
+                </p>
+              </div>
+            </motion.div>
+          )}
         </div>
       )}
     </div>
