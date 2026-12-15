@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Mic, MicOff } from 'lucide-react';
+import { Search, Mic, MicOff, Flame, LayoutGrid } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Input } from '@/components/ui/input';
 import { Suspense } from 'react';
@@ -15,7 +15,7 @@ if (typeof window !== 'undefined') {
 import BibliotecaAtalhosBar from '@/components/biblioteca/BibliotecaAtalhosBar';
 import BibliotecaBottomNav from '@/components/biblioteca/BibliotecaBottomNav';
 import { BibliotecaCategoriaLivroCard } from './BibliotecaCategoriaLivroCard';
-import { BibliotecaCategoriaAreaCard, type AreaItem } from './BibliotecaCategoriaAreaCard';
+import { BibliotecaCategoriaAreaCard, dividirAreas, type AreaItem } from './BibliotecaCategoriaAreaCard';
 import type { ColecaoConfig, LivroNormalizado } from '@/lib/bibliotecaColecoes';
 
 interface BibliotecaCategoriaMobileViewProps {
@@ -156,21 +156,58 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
             </p>
           </div>
         ) : mostrarAreas ? (
-          <div className="flex flex-col gap-3">
-            {areas
-              .filter((a) => !query || norm(a.name).includes(norm(query)))
-              .map((a, index) => (
-                <BibliotecaCategoriaAreaCard
-                  key={a.name}
-                  area={a}
-                  index={index}
-                  variant="mobile"
-                  onClick={() =>
-                    navigate(`/bibliotecas/${colecao.id}/${encodeURIComponent(a.name)}`)
-                  }
-                />
-              ))}
-          </div>
+          (() => {
+            const filtradas = areas.filter(
+              (a) => !query || norm(a.name).includes(norm(query)),
+            );
+            const abrir = (a: AreaItem) =>
+              navigate(`/bibliotecas/${colecao.id}/${encodeURIComponent(a.name)}`);
+            const lista = (itens: AreaItem[], destaque = false) => (
+              <div className="flex flex-col gap-2.5">
+                {itens.map((a) => (
+                  <BibliotecaCategoriaAreaCard
+                    key={a.name}
+                    area={a}
+                    variant="mobile"
+                    destaque={destaque}
+                    onClick={() => abrir(a)}
+                  />
+                ))}
+              </div>
+            );
+            const cabecalho = (Icone: typeof Flame, titulo: string, subtitulo: string) => (
+              <div className="mb-2.5 mt-6 flex items-baseline gap-2 first:mt-0">
+                <Icone className="h-4 w-4 translate-y-0.5 text-primary" strokeWidth={1.8} />
+                <h3 className="text-[15px] font-bold tracking-tight text-foreground">{titulo}</h3>
+                <span className="text-xs text-muted-foreground">{subtitulo}</span>
+              </div>
+            );
+            if (filtradas.length === 0) {
+              return (
+                <p className="py-10 text-center text-sm text-muted-foreground">
+                  Nenhuma área encontrada para essa busca.
+                </p>
+              );
+            }
+            if (query) return lista(filtradas);
+            const { emAlta, restantes } = dividirAreas(areas, 6);
+            return (
+              <div>
+                {emAlta.length > 0 && (
+                  <>
+                    {cabecalho(Flame, 'Em alta', 'mais livros no acervo')}
+                    {lista(emAlta, true)}
+                  </>
+                )}
+                {cabecalho(
+                  LayoutGrid,
+                  emAlta.length > 0 ? 'Todas as áreas' : 'Áreas',
+                  `${areas.length} áreas`,
+                )}
+                {lista(restantes)}
+              </div>
+            );
+          })()
         ) : (
           <div className="flex flex-col gap-2.5">
             {livrosVisiveis.map((l, i) => (

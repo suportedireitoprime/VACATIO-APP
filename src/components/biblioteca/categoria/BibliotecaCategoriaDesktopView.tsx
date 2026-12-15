@@ -1,9 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Mic, MicOff } from 'lucide-react';
+import { Search, Mic, MicOff, Flame, LayoutGrid } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { directImg } from '@/lib/cdnImg';
-import DesktopBreadcrumb from '@/components/vademecum/DesktopBreadcrumb';
 import { Suspense } from 'react';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
 const LivroDetailSheet = lazyWithRetry(() => import('@/components/biblioteca/LivroDetailSheet'));
@@ -14,7 +13,7 @@ if (typeof window !== 'undefined') {
   if (ric) ric(prefetchLivroDetail, { timeout: 2500 }); else setTimeout(prefetchLivroDetail, 1500);
 }
 import { BibliotecaCategoriaLivroCard } from './BibliotecaCategoriaLivroCard';
-import { BibliotecaCategoriaAreaCard, type AreaItem } from './BibliotecaCategoriaAreaCard';
+import { BibliotecaCategoriaAreaCard, dividirAreas, type AreaItem } from './BibliotecaCategoriaAreaCard';
 import type { ColecaoConfig, LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import type { LivroSnapshot } from '@/lib/bibliotecaTracking';
 
@@ -59,10 +58,6 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
     <div className="h-[calc(100dvh-104px)] bg-background flex flex-col">
       <div className="flex flex-1 min-h-0">
         <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden relative contain-content overscroll-contain">
-          <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border flex flex-col">
-            <DesktopBreadcrumb />
-          </div>
-
           <div className="px-8 py-6 2xl:px-14">
             {/* Top row: Search + Última Leitura */}
             <div className="flex items-center justify-between gap-6 mb-6">
@@ -161,21 +156,62 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                 </p>
               </div>
             ) : mostrarAreas ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {areas
-                  .filter((a) => !query || norm(a.name).includes(norm(query)))
-                  .map((a, index) => (
-                    <BibliotecaCategoriaAreaCard
-                      key={a.name}
-                      area={a}
-                      index={index}
-                      variant="desktop"
-                      onClick={() =>
-                        navigate(`/bibliotecas/${colecao.id}/${encodeURIComponent(a.name)}`)
-                      }
-                    />
-                  ))}
-              </div>
+              (() => {
+                const filtradas = areas.filter(
+                  (a) => !query || norm(a.name).includes(norm(query)),
+                );
+                const abrir = (a: AreaItem) =>
+                  navigate(`/bibliotecas/${colecao.id}/${encodeURIComponent(a.name)}`);
+                const grade = (lista: AreaItem[], destaque = false) => (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
+                    {lista.map((a) => (
+                      <BibliotecaCategoriaAreaCard
+                        key={a.name}
+                        area={a}
+                        variant="desktop"
+                        destaque={destaque}
+                        onClick={() => abrir(a)}
+                      />
+                    ))}
+                  </div>
+                );
+                const cabecalho = (
+                  Icone: typeof Flame,
+                  titulo: string,
+                  subtitulo: string,
+                ) => (
+                  <div className="mb-3 mt-8 flex items-baseline gap-2 first:mt-0">
+                    <Icone className="h-4 w-4 translate-y-0.5 text-primary" strokeWidth={1.8} />
+                    <h3 className="text-[15px] font-bold tracking-tight text-foreground">{titulo}</h3>
+                    <span className="text-xs text-muted-foreground">{subtitulo}</span>
+                  </div>
+                );
+                if (filtradas.length === 0) {
+                  return (
+                    <p className="py-10 text-center text-sm text-muted-foreground">
+                      Nenhuma área encontrada para essa busca.
+                    </p>
+                  );
+                }
+                if (query) return grade(filtradas);
+                const { emAlta, restantes } = dividirAreas(areas, 8);
+                return (
+                  <div>
+                    {emAlta.length > 0 && (
+                      <>
+                        {cabecalho(Flame, 'Em alta', 'áreas com mais livros no acervo')}
+                        {grade(emAlta, true)}
+                      </>
+                    )}
+                    {cabecalho(
+                      LayoutGrid,
+                      emAlta.length > 0 ? 'Todas as áreas' : 'Áreas',
+                      `${areas.length} áreas em ordem alfabética`,
+                    )}
+                    {grade(restantes)}
+                  </div>
+                );
+              })()
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
                 {livrosVisiveis.map((l, i) => (
