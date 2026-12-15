@@ -8,6 +8,7 @@ import CadastroOnboardingOverlay, {
   type CadastroResult,
 } from '@/components/onboarding/CadastroOnboardingOverlay';
 import NotificacoesPermissaoStep from '@/components/onboarding/NotificacoesPermissaoStep';
+import { ehDesktopWeb } from '@/lib/pushPermission';
 
 const Onboarding = () => {
   const navigate = useNavigate();
@@ -99,10 +100,12 @@ const Onboarding = () => {
       const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 3500));
       await Promise.race([savePromise, timeoutPromise]);
 
-      setPedirNotificacoes(true);
+      if (ehDesktopWeb()) concluirNotificacoes(false);
+      else setPedirNotificacoes(true);
     } catch (err: any) {
       console.warn('Aviso no salvamento da triagem:', err);
-      setPedirNotificacoes(true);
+      if (ehDesktopWeb()) concluirNotificacoes(false);
+      else setPedirNotificacoes(true);
     } finally {
       setSaving(false);
     }

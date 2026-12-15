@@ -19,6 +19,18 @@ type PermState = {
 
 const vazio: PermState = { asked_count: 0, last_asked_at: null, granted: false, dismissed_at: null };
 
+/**
+ * O convite para ativar avisos é só do mobile. No desktop web ele nunca
+ * aparece, nem no cadastro nem na reoferta. No aplicativo nativo continua
+ * valendo, mesmo em tela larga.
+ */
+export function ehDesktopWeb(): boolean {
+  try {
+    if (Capacitor.isNativePlatform()) return false;
+    return window.matchMedia('(min-width: 1024px)').matches;
+  } catch { return false; }
+}
+
 export function readPermState(): PermState {
   try {
     const raw = localStorage.getItem(KEY);
@@ -78,6 +90,7 @@ export async function permissaoConcedida(): Promise<boolean> {
  * não insistimos além do limite.
  */
 export async function devePerguntarNovamente(): Promise<boolean> {
+  if (ehDesktopWeb()) return false;
   if (await permissaoConcedida()) return false;
   const s = readPermState();
   if (s.asked_count >= MAX_PEDIDOS) return false;
