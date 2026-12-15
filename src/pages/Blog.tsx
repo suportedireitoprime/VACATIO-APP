@@ -16,7 +16,6 @@ import {
   Copy,
 } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
-import { PageHeader } from '@/components/vademecum/PageHeader';
 import {
   BLOG_CATEGORIAS,
   getTemaColor,
@@ -359,42 +358,42 @@ const Blog = () => {
   return (
     <div className="min-h-dvh bg-[#0B0B0D] pb-nav-safe text-foreground relative overflow-x-clip">
       <div className="relative z-10 lg:max-w-[1360px] lg:mx-auto w-full px-4 lg:px-8">
-        {/* Top Header */}
-        <header className="relative z-30">
-          <div>
-            <PageHeader
-              title="Blog Jurídico"
-              subtitle="Artigos, conceitos e bastidores do Direito"
-              onBack={() => navigate(-1)}
-              rightAction={
-                <button
-                  onClick={() => setInfoOpen((v) => !v)}
-                  aria-expanded={infoOpen}
-                  aria-label="Sobre o Blog"
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                    infoOpen
-                      ? 'bg-primary text-primary-foreground shadow-md'
-                      : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80'
-                  }`}
-                >
-                  <Info className="w-4 h-4" />
-                </button>
-              }
-            />
-          </div>
-        </header>
-
-        {/* Painel de uma cor, igual Biblioteca */}
-        <section className="mt-2 rounded-3xl border border-border/50 bg-card p-5 sm:p-6 lg:p-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-          <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-primary/90 font-bold">Blog Jurídico</p>
-            <h1 className="font-display text-2xl lg:text-3xl leading-tight mt-2 text-foreground">Artigos, conceitos e bastidores do Direito.</h1>
-            <p className="text-sm text-muted-foreground mt-2 leading-relaxed max-w-2xl">Trilhas em ordem cronológica, do primeiro artigo ao mais recente, com narração em cada texto.</p>
-          </div>
-          <div className="grid grid-cols-3 gap-3 shrink-0">
-            <div className="rounded-xl bg-secondary/40 px-3 py-2 min-w-[84px]"><div className="text-xl font-bold text-foreground">{BLOG_CATEGORIAS.length}</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">trilhas</div></div>
-            <div className="rounded-xl bg-secondary/40 px-3 py-2 min-w-[84px]"><div className="text-xl font-bold text-foreground">{safePosts.length}</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">artigos</div></div>
-            <div className="rounded-xl bg-secondary/40 px-3 py-2 min-w-[84px]"><div className="text-xl font-bold text-foreground">Áudio</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">narração</div></div>
+        {/* Painel colorido igual Biblioteca, sem cabeçalho de cima */}
+        <section className="relative mt-4 lg:mt-6 overflow-hidden rounded-[28px] border border-amber-950/40 shadow-2xl shadow-black/50" style={{ background: 'linear-gradient(135deg, hsl(28 35% 22%) 0%, hsl(24 40% 30%) 50%, hsl(20 45% 18%) 100%)' }}>
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,220,180,0.20),transparent_60%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.45),transparent_65%)]" />
+          {trendingPosts[0]?.imagem_url && (
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-[46%] hidden sm:block overflow-hidden" aria-hidden>
+              <BlogCoverImage postId={trendingPosts[0].id} remoteUrl={blogThumb(trendingPosts[0].imagem_url)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-55" loading="eager" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[hsl(20,45%,18%)] via-[hsl(20,45%,18%)]/55 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
+            </div>
+          )}
+          <div className="relative p-5 sm:p-7 lg:p-9">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 max-w-2xl">
+                <p className="text-[10px] uppercase tracking-[0.28em] text-amber-300/90 font-bold">Blog Jurídico</p>
+                <h1 className="font-display text-[26px] sm:text-3xl lg:text-4xl leading-tight mt-2 text-amber-50">Artigos, conceitos e bastidores do Direito.</h1>
+                <p className="text-sm text-amber-100/80 mt-2.5 leading-relaxed max-w-xl">Trilhas em ordem cronológica, do primeiro artigo ao mais recente, com narração em cada texto.</p>
+              </div>
+              <button type="button" onClick={() => setInfoOpen((v) => !v)} aria-expanded={infoOpen} aria-label="Sobre o Blog" className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center border transition-all cursor-pointer ${infoOpen ? 'bg-amber-300 text-amber-950 border-amber-200' : 'bg-black/35 text-amber-100 border-white/15 hover:bg-black/55'}`}>
+                <Info className="w-4.5 h-4.5" />
+              </button>
+            </div>
+            <div className="mt-6 flex flex-col lg:flex-row lg:items-center gap-4">
+              {/* Busca igual início do Vacatio, filtrando os artigos do blog */}
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary pointer-events-none" strokeWidth={2.2} />
+                <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setDisplayLimit(25); }} placeholder="Pesquise o artigo..." aria-label="Pesquisar artigos do blog" className="w-full h-16 pl-14 pr-[124px] rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 shadow-lg shadow-black/30 text-white placeholder:text-white/70 text-[15px] font-medium focus:outline-none focus:border-white/35 search-bar-shine" />
+                {searchQuery && (<button type="button" onClick={() => setSearchQuery('')} aria-label="Limpar pesquisa" className="absolute right-[112px] top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer"><X className="w-4 h-4" /></button>)}
+                <span aria-hidden className="absolute right-1.5 top-1/2 -translate-y-1/2 h-12 px-5 rounded-xl text-white font-display text-[13px] font-bold tracking-wider flex items-center justify-center pointer-events-none select-none uppercase shadow-md shadow-red-950/40" style={{ background: 'linear-gradient(135deg, hsl(350 68% 32%) 0%, hsl(350 74% 42%) 50%, hsl(348 80% 50%) 100%)' }}>Pesquisar</span>
+              </div>
+              <div className="grid grid-cols-3 gap-3 shrink-0">
+                <div className="rounded-xl bg-black/35 border border-white/10 backdrop-blur-md px-3.5 py-2.5 min-w-[84px]"><div className="text-xl font-bold text-amber-50">{BLOG_CATEGORIAS.length}</div><div className="text-[10px] uppercase tracking-wider text-amber-100/70">trilhas</div></div>
+                <div className="rounded-xl bg-black/35 border border-white/10 backdrop-blur-md px-3.5 py-2.5 min-w-[84px]"><div className="text-xl font-bold text-amber-50">{safePosts.length}</div><div className="text-[10px] uppercase tracking-wider text-amber-100/70">artigos</div></div>
+                <div className="rounded-xl bg-black/35 border border-white/10 backdrop-blur-md px-3.5 py-2.5 min-w-[84px]"><div className="text-xl font-bold text-amber-50">Áudio</div><div className="text-[10px] uppercase tracking-wider text-amber-100/70">narração</div></div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -453,7 +452,7 @@ const Blog = () => {
 
             {/* Carrossel Horizontal com Snap */}
             <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 lg:mx-0 lg:px-0 snap-x snap-mandatory">
-              {trendingPosts.map((post) => {
+              {trendingPosts.map((post, rank) => {
                 const themeColor = getTemaColor(post.tema);
                 const isRead = isPostRead(post.id);
                 const fallbackImg = firstImageByCategory.get(post.tema) || '';
@@ -465,9 +464,9 @@ const Blog = () => {
                   <div
                     key={post.id}
                     onClick={() => openPost(post)}
-                    className="snap-start shrink-0 w-[270px] sm:w-[300px] lg:w-[340px] rounded-2xl border border-border/50 bg-card/70 backdrop-blur-md overflow-hidden hover:border-primary/40 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-between"
+                    className="snap-start shrink-0 w-[288px] sm:w-[330px] lg:w-[384px] rounded-[22px] border border-white/10 bg-[#141416] overflow-hidden hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
                   >
-                    <div className="aspect-[16/9] w-full relative overflow-hidden bg-black/50">
+                    <div className="aspect-[16/10] w-full relative overflow-hidden bg-black/50">
                       <BlogCoverImage
                         postId={post.id}
                         remoteUrl={blogThumb(cover)}
@@ -494,6 +493,7 @@ const Blog = () => {
                         </span>
                       </div>
 
+                      <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10"><span className="font-display text-white/95 text-lg font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">#{rank + 1}</span></div>
                       {/* Tag Lido / Não lido */}
                       <div className="absolute bottom-2.5 left-2.5 z-10">
                         {isRead ? (
@@ -515,10 +515,11 @@ const Blog = () => {
                       </div>
                     </div>
 
-                    <div className="p-3.5 pb-2.5 flex-1 flex items-start">
-                      <h3 className="font-card text-[14.5px] sm:text-[15.5px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors tracking-tight">
+                    <div className="p-4 pb-3 flex-1">
+                      <h3 className="font-card text-[16px] lg:text-[17px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors tracking-tight">
                         {cleanTitle}
                       </h3>
+                      {post.resumo && <p className="mt-1.5 text-[12.5px] text-muted-foreground line-clamp-2 font-card leading-relaxed">{post.resumo}</p>}
                     </div>
 
                     <div className="px-3.5 py-2.5 bg-muted/40 dark:bg-zinc-800/40 border-t border-border/40 flex items-center justify-between text-[11.5px] font-card text-muted-foreground">
@@ -611,31 +612,6 @@ const Blog = () => {
               <span className="text-[12px] font-card text-muted-foreground font-medium">
                 {filteredPosts.length} {filteredPosts.length === 1 ? 'artigo' : 'artigos'}
               </span>
-            </div>
-
-            {/* Campo de Busca Rápida Estilizado */}
-            <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setDisplayLimit(25);
-                }}
-                placeholder="Pesquisar artigos por tema ou palavra-chave..."
-                className="w-full h-11 pl-10 pr-9 rounded-2xl bg-secondary/40 border border-border/60 text-xs sm:text-sm text-foreground font-card placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary/60 focus:bg-secondary/70 focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Limpar pesquisa"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
             </div>
 
             {/* Lista no estilo Notícia Jurídica: Capa à Esquerda | Detalhes à Direita com Tipografia Legível */}
