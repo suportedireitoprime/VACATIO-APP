@@ -290,7 +290,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
           </aside>
         )}
         <div ref={conteudoRef} className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden relative contain-content overscroll-contain">
-          <div className="px-8 pt-6 pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] 2xl:px-14">
+          <div className="px-8 pt-6 pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
             {/* Top row: Search + Última Leitura */}
             <div className="flex items-center justify-between gap-6 mb-6">
               {/* Search */}

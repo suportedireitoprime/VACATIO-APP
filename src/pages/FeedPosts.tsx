@@ -75,15 +75,15 @@ const FeedPosts = () => {
   };
 
   return (
-    <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pt-[calc(3.5rem+var(--sai-top,0px))] pb-[calc(3rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
+    <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pt-[calc(var(--app-header-height)+var(--sai-top,0px))] pb-[calc(3rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
       {createPortal(
         <header className="fixed top-0 inset-x-0 z-40 bg-[#0B0B0D]/95 backdrop-blur-md border-b border-white/10 px-4 pt-[var(--sai-top,0px)]">
-          <div className="max-w-3xl mx-auto flex h-14 items-center gap-3">
+          <div className="mx-auto flex h-[var(--app-header-height)] max-w-3xl items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
               aria-label="Voltar"
-              className="w-11 h-11 shrink-0 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white active:scale-95 transition-transform cursor-pointer"
+              className="h-[var(--app-header-action-size)] w-[var(--app-header-action-size)] shrink-0 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white active:scale-95 transition-transform cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>

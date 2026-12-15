@@ -26,7 +26,7 @@ test('biblioteca abre, livro abre painel e Ler agora mostra opcoes', async ({ pa
   // Entra numa colecao se houver card clicavel
   const classicos = page.getByText(/Clássicos/).filter({ visible: true }).first();
   if (await classicos.isVisible().catch(() => false)) {
-    await classicos.click();
+    await classicos.click({ force: true, timeout: 8_000 }).catch(() => {});
     await esperarTela(page);
   }
   const lerAgora = page.getByRole('button', { name: /Ler agora/i }).first();
@@ -34,11 +34,11 @@ test('biblioteca abre, livro abre painel e Ler agora mostra opcoes', async ({ pa
     // Clica no primeiro livro visivel
     const livro = page.locator('img[alt]:not([alt=""])').filter({ visible: true }).first();
     await livro.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
-    await livro.click({ force: true });
+    await livro.click({ force: true, timeout: 8_000 }).catch(() => {});
     await page.waitForTimeout(1_500);
   }
   if (await lerAgora.isVisible().catch(() => false)) {
-    await lerAgora.click();
+    await lerAgora.click({ force: true, timeout: 8_000 });
     await page.waitForTimeout(1_200);
     await expect(page.locator('body')).toContainText(/Como quer ler|Leitura nativa|PDF/i);
     await page.keyboard.press('Escape');

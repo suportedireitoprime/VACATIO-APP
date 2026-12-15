@@ -28,8 +28,8 @@ interface AppHeaderProps {
 }
 
 /**
- * Cabecalho unico do app, mesma metrica do PageHeader: 56px de
- * conteudo + safe area, voltar circular de 44px, margem lateral de
+ * Cabecalho unico do app, mesma metrica do PageHeader: 64px de
+ * conteudo + safe area, voltar circular de 48px, margem lateral de
  * 16px + safe area e titulo centralizado sem deslocar com a acao
  * da direita (laterais flex-1 de mesmo peso).
  */
@@ -82,7 +82,7 @@ export function AppHeader({
     >
       <div className="flex h-[var(--app-header-height)] items-center">
         {/* Left slot */}
-        <div className="flex min-w-11 flex-1 basis-0 items-center justify-start [&>button]:min-h-11 [&>button]:min-w-11">
+        <div className="flex min-w-[var(--app-header-action-size)] flex-1 basis-0 items-center justify-start [[&>button]:min-h-11>button]:min-h-[var(--app-header-action-size)] [&>button]:min-w-[var(--app-header-action-size)]">
           {left ?? (!hideBack && (
             <motion.button
               type="button"
@@ -90,7 +90,7 @@ export function AppHeader({
               whileTap={tapPress}
               transition={springSnap}
               aria-label="Voltar"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground touch-manipulation select-none"
+              className="flex h-[var(--app-header-action-size)] w-[var(--app-header-action-size)] shrink-0 items-center justify-center rounded-full bg-muted text-foreground touch-manipulation select-none"
             >
               <ArrowLeft className="h-[22px] w-[22px]" />
             </motion.button>
@@ -109,7 +109,7 @@ export function AppHeader({
         </div>
 
         {/* Right slot */}
-        <div className="flex min-w-11 flex-1 basis-0 items-center justify-end gap-1 [&>button]:min-h-11 [&>button]:min-w-11">
+        <div className="flex min-w-[var(--app-header-action-size)] flex-1 basis-0 items-center justify-end gap-1 [[&>button]:min-h-11>button]:min-h-[var(--app-header-action-size)] [&>button]:min-w-[var(--app-header-action-size)]">
           {right}
         </div>
       </div>

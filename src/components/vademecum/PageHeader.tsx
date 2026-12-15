@@ -42,16 +42,16 @@ export function PageHeader({
         paddingRight: 'calc(var(--page-margin) + var(--sai-right, env(safe-area-inset-right, 0px)))',
       }}
     >
-      {/* Mesma metrica do AppHeader: 56px, voltar circular 44px e
+      {/* Mesma metrica do AppHeader: 64px, voltar circular 48px e
           titulo centralizado sem deslocar (laterais flex-1 iguais). */}
       <div className="flex h-[var(--app-header-height)] items-center">
-        <div className="flex min-w-11 flex-1 basis-0 items-center justify-start gap-2">
+        <div className="flex min-w-[var(--app-header-action-size)] flex-1 basis-0 items-center justify-start gap-2">
           {handleBack ? (
             <button
               type="button"
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleBack(); }}
               aria-label="Voltar"
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${buttonBg} active:scale-95 transition-transform touch-manipulation select-none`}
+              className={`flex h-[var(--app-header-action-size)] w-[var(--app-header-action-size)] shrink-0 items-center justify-center rounded-full ${buttonBg} active:scale-95 transition-transform touch-manipulation select-none`}
             >
               <ArrowLeft className={`h-[22px] w-[22px] ${textColor}`} />
             </button>
@@ -72,7 +72,7 @@ export function PageHeader({
           )}
         </div>
 
-        <div className="flex min-w-11 flex-1 basis-0 items-center justify-end [&>button]:min-h-11 [&>button]:min-w-11">
+        <div className="flex min-w-[var(--app-header-action-size)] flex-1 basis-0 items-center justify-end [[&>button]:min-h-11>button]:min-h-[var(--app-header-action-size)] [&>button]:min-w-[var(--app-header-action-size)]">
           {rightAction}
         </div>
       </div>
