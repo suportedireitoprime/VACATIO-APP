@@ -7,7 +7,6 @@
  *   SUPABASE_URL (ou VITE_SUPABASE_URL)
  *   SUPABASE_SERVICE_ROLE_KEY (preferencial) OU SUPABASE_ANON_KEY / VITE_SUPABASE_PUBLISHABLE_KEY
  */
-import { createClient } from '@supabase/supabase-js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -41,23 +40,28 @@ if (!URL || !KEY) {
   process.exit(0);
 }
 
-const supabase = createClient(URL, KEY, { auth: { persistSession: false } });
+// REST direto, sem realtime. Funciona no Node 20 do Pages e no Node 24 do Android.
+async function rest(table, params) {
+  const qs = new URLSearchParams(params);
+  const res = await fetch(`${URL.replace(/\/$/, '')}/rest/v1/${table}?${qs}`, {
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(`${table}: ${data?.message || res.status}`);
+  return data ?? [];
+}
 const OUT = path.resolve(process.env.OFFLINE_BUNDLE_OUT || 'public/offline-bundle');
 await mkdir(OUT, { recursive: true });
 
 async function fetchAll(table, select, orderCol = null) {
   const step = 1000;
-  let from = 0;
   const rows = [];
-  while (true) {
-    let q = supabase.from(table).select(select).range(from, from + step - 1);
-    if (orderCol) q = q.order(orderCol, { ascending: true });
-    const { data, error } = await q;
-    if (error) throw new Error(`${table}: ${error.message}`);
-    if (!data || data.length === 0) break;
+  for (let from = 0; ; from += step) {
+    const params = { select: select.replace(/\s+/g, ''), limit: String(step), offset: String(from) };
+    if (orderCol) params.order = `${orderCol}.asc.nullslast`;
+    const data = await rest(table, params);
     rows.push(...data);
     if (data.length < step) break;
-    from += step;
   }
   return rows;
 }
@@ -80,39 +84,21 @@ const TARGETS = [
   },
   {
     name: 'blog-posts',
-    fn: async () => {
-      const { data } = await supabase
-        .from('blog_edicao_posts')
-        .select(
-          'id, titulo, resumo, conteudo_md, imagem_url, imagem_thumb_url, categoria, autor, tempo_leitura_min, data_publicacao, created_at, audio_url, audio_duration_seconds, audio_voice',
-        )
-        .eq('publicado', true)
-        .order('data_publicacao', { ascending: false })
-        .limit(200);
-      return data ?? [];
-    },
+    fn: () => rest('blog_edicao_posts', {
+      select: 'id,titulo,resumo,conteudo_md,imagem_url,imagem_thumb_url,categoria,autor,tempo_leitura_min,data_publicacao,created_at,audio_url,audio_duration_seconds,audio_voice',
+      publicado: 'eq.true', order: 'data_publicacao.desc', limit: '200',
+    }),
   },
   {
     name: 'noticias',
-    fn: async () => {
-      const { data } = await supabase
-        .from('noticias_juridicas')
-        .select('id, titulo, resumo, conteudo, imagem_url, categoria, fonte, url, data_publicacao, created_at')
-        .order('data_publicacao', { ascending: false })
-        .limit(200);
-      return data ?? [];
-    },
+    fn: () => rest('noticias_juridicas', {
+      select: 'id,titulo,resumo,conteudo_md,imagem_url,categoria,fonte,link,data_publicacao,created_at',
+      order: 'data_publicacao.desc', limit: '200',
+    }),
   },
   {
     name: 'tematica-obras',
-    fn: async () => {
-      const { data } = await supabase
-        .from('tematica_juridica_obras')
-        .select('*')
-        .eq('ativo', true)
-        .order('ordem', { ascending: true });
-      return data ?? [];
-    },
+    fn: () => rest('tematica_juridica_obras', { select: '*', ativo: 'eq.true', order: 'ordem.asc' }),
   },
   // Catálogo leve da Biblioteca dentro da build: mesmos campos da lista,
   // sem PDF, sem texto longo. Supabase atualiza por trás ao abrir.
