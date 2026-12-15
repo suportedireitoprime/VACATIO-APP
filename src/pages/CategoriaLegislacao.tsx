@@ -1916,7 +1916,7 @@ const CategoriaLegislacao = () => {
                     if (isDesktop && !isExpanded && capGroup.artigos.length > 0) {
                       const el = document.getElementById(`artigo-${capGroup.artigos[0].id}`);
                       if (el) {
-                        const y = el.getBoundingClientRect().top + window.scrollY - 96;
+                        const y = el.getBoundingClientRect().top + window.scrollY - (isDesktop ? 132 : 96);
                         window.scrollTo({ top: y, behavior: 'smooth' });
                       }
                     }
@@ -1934,16 +1934,6 @@ const CategoriaLegislacao = () => {
             })}
           </div>
         ))}
-        </div>
-        <div className="shrink-0 border-t border-white/[0.07] p-3">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="btn-shine-loop flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-[0.98] cursor-pointer"
-          >
-            <Home className="relative z-10 h-4 w-4" strokeWidth={2.4} />
-            <span className="relative z-10">Voltar para o início</span>
-          </button>
         </div>
       </div>
     );
@@ -2875,6 +2865,29 @@ const CategoriaLegislacao = () => {
           )}
         </button>
 
+        {/* Cabecalho fino fixo do desktop acima do painel da lei: trilha
+            de onde a pessoa esta e voltar para o inicio sempre visiveis
+            ao rolar. Fica dentro da coluna principal, sem cobrir os
+            capitulos da esquerda, e a busca flutuante desce para baixo
+            dele no desktop. */}
+        <header className="sticky top-0 z-40 hidden h-[52px] items-center gap-3 border-b border-white/[0.07] bg-background/95 px-6 backdrop-blur-xl lg:flex">
+          <nav aria-label="Trilha de navegação" className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-body">
+            <button type="button" onClick={() => navigate('/')} className="shrink-0 rounded-md px-1.5 py-1 font-medium text-muted-foreground transition hover:bg-white/[0.06] hover:text-white cursor-pointer">Início</button>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+            <button type="button" onClick={() => navigate(tipo === 'codigo' ? '/legislacao/codigos' : tipo === 'estatuto' ? '/legislacao/estatutos' : `/legislacao/${rawTipo || tipo || ''}`)} className="shrink-0 rounded-md px-1.5 py-1 font-medium text-muted-foreground transition hover:bg-white/[0.06] hover:text-white cursor-pointer">Leis</button>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+            <span aria-current="page" className="truncate px-1.5 py-1 font-semibold text-white">{selectedLeiNome}</span>
+          </nav>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="btn-shine-loop flex shrink-0 items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-[0.98] cursor-pointer"
+          >
+            <Home className="relative z-10 h-4 w-4" strokeWidth={2.4} />
+            <span className="relative z-10">Voltar para o início</span>
+          </button>
+        </header>
+
         {/* Painel hero estilo Home — corte diagonal amarelo + imagem da lei */}
         {!focusMode && (() => {
           const cover = getLeiCover(selectedLeiId, tipo);
@@ -3174,7 +3187,7 @@ const CategoriaLegislacao = () => {
           {createPortal(
             <div
               aria-hidden={!stickySearch}
-              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[344px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
+              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] lg:top-[62px] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[344px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
             >
               <button
                 type="button"
