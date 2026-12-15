@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/PageHeader';
@@ -65,6 +65,9 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
   const navigate = useNavigate();
   const location = useLocation();
   const mostrarAreasConcurso = !!concursoAreas && !areaConcursoAtiva && !mostrarAreas;
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname, location.search, colecao.id, areaAtiva, areaConcursoAtiva, mostrarAreas]);
   const objetivosOrdenados = [...objetivos].sort((a, b) =>
     a.titulo === 'Concursos' ? -1 : b.titulo === 'Concursos' ? 1 : 0,
   );
