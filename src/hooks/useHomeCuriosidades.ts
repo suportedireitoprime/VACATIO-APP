@@ -31,7 +31,7 @@ export function useHomeCuriosidades() {
     (async () => {
       const { data, error } = await (supabase as any)
         .from('home_curiosidades')
-        .select('*')
+        .select('id,texto,cor,imagem_url,imagem_path,ordem,ativo,created_at,updated_at')
         .eq('ativo', true)
         .order('ordem', { ascending: true });
       if (!mounted) return;

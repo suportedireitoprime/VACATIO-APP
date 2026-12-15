@@ -26,7 +26,7 @@ const listeners = new Set<(l: FeatureLimitConfig[]) => void>();
 async function loadLimits(force = false): Promise<FeatureLimitConfig[]> {
   const now = Date.now();
   if (!force && cachedLimits && now - cachedAt < CACHE_TTL) return cachedLimits;
-  const { data } = await supabase.from('feature_limits' as any).select('*');
+  const { data } = await supabase.from('feature_limits' as any).select('feature_key,label,description,category,limit_value,period,scope_key,enabled,sort_order');
   cachedLimits = (data || []) as any;
   cachedAt = now;
   listeners.forEach(l => l(cachedLimits!));

@@ -1,7 +1,7 @@
 // Central theme (accent color + hero cover) per legislation.
 // Reused by CategoriaLegislacao header and ArtigoCard badge.
 
-import { COVERS, getR2CoverUrl, getDesktopCoverAsset } from './coverLoader';
+import { COVERS, getR2CoverUrl, getDesktopCoverAsset, getCoverAsset800 } from './coverLoader';
 import areaPenalDesktop from '@/assets/lei-area-penal-desktop.webp';
 import areaAdministrativoDesktop from '@/assets/lei-area-administrativo-desktop.webp';
 import areaDigitalDesktop from '@/assets/lei-area-digital-desktop.webp';
@@ -453,6 +453,24 @@ export function getLeiDesktopImage(id?: string | null, tipo?: string | null): st
   if (tipo === 'constituicao') return COVERS.cf88;
   if (tipo === 'estatuto') return COVERS.default;
   return areaAdministrativoDesktop;
+}
+
+const COVER_KEY_BY_URL: Record<string, string> = Object.fromEntries(
+  Object.entries(COVERS).map(([k, v]) => [v, k]),
+);
+
+/**
+ * srcSet responsivo da capa da lei: variante de 800px para tela pequena
+ * e a original de 1600px para tela grande ou retina. Sem variante,
+ * devolve undefined e o navegador usa o src normal.
+ */
+export function getLeiCoverSrcSet(id?: string | null, tipo?: string | null): string | undefined {
+  const cover = getLeiCover(id, tipo);
+  const key = COVER_KEY_BY_URL[cover];
+  if (!key) return undefined;
+  const small = getCoverAsset800(key);
+  if (!small) return undefined;
+  return `${small} 800w, ${cover} 1600w`;
 }
 
 export function getLeiCover(id?: string | null, tipo?: string | null): string {

@@ -234,6 +234,7 @@ const SumulasTribunal = ({ tribunal }: Props) => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(i * 0.01, 0.5) }}
                 onClick={() => { pushRecente(sumula.id); setOpen(sumula); }}
+                style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 96px' }
                 className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden min-h-[82px] cursor-pointer"
               >
                 <div

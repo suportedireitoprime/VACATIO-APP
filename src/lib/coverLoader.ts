@@ -54,6 +54,16 @@ export function getDesktopCoverAsset(key: string): string | null {
   return localCoversMap[`lei-cover-${clean}-desktop.webp`] || localCoversMap[`${clean}-desktop`] || null;
 }
 
+/**
+ * Variante de 800px da capa, quando existe o arquivo
+ * lei-cover-{chave}-800.webp. Para srcSet no hero mobile e cards,
+ * onde a capa de 1600px e maior que a tela.
+ */
+export function getCoverAsset800(filenameOrKey: string): string | null {
+  const clean = filenameOrKey.replace(/\.webp$/, '').replace(/^lei-cover-/, '');
+  return localCoversMap[`lei-cover-${clean}-800.webp`] || localCoversMap[`${clean}-800`] || null;
+}
+
 export function getCoverAsset(filenameOrKey: string): string {
   const clean = filenameOrKey.replace(/\.webp$/, '').replace(/^lei-cover-/, '');
   const local = localCoversMap[`lei-cover-${clean}.webp`] || localCoversMap[clean];
@@ -126,6 +136,8 @@ export const COVERS = {
   default: getCoverAsset('default'),
 } as const;
 
+const PRIORITY_COVER_KEYS = ['cp', 'cf88', 'cc', 'cpc', 'cpp', 'clt', 'cdc', 'ctn', 'ctb', 'ce'] as const;
+
 const CDN_WARMUP_URLS: readonly string[] = [
   assetUrl(landingBibliotecaAsset.url),
   assetUrl(landingRadarAsset.url),
@@ -168,7 +180,13 @@ export function warmCoverCache() {
   const isDesktop = window.matchMedia?.('(min-width: 1024px)').matches ?? false;
 
   whenIdle(() => {
-    Object.values(COVERS).forEach(prefetch);
-    if (isDesktop) CDN_WARMUP_URLS.forEach(prefetch);
+    if (isDesktop) {
+      Object.values(COVERS).forEach(prefetch);
+      CDN_WARMUP_URLS.forEach(prefetch);
+    } else {
+      // Mobile: so as capas prioritarias. Prefetch de todas as 52 capas
+      // baixava cerca de 6 MB em segundo plano no celular.
+      PRIORITY_COVER_KEYS.forEach((k) => prefetch(COVERS[k]));
+    }
   });
 }

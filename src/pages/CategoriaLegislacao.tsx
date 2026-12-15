@@ -43,7 +43,7 @@ import brasaoImgAsset from '@/assets/brasao-republica.webp';
 const brasaoImg = brasaoImgAsset;
 import { useIsDesktop } from '@/hooks/use-desktop';
 import RadarLegislacaoContent, { prefetchRadarData } from '@/components/vademecum/RadarLegislacaoContent';
-import { getLeiColor, getLeiCover, getLeiDesktopImage, shade } from '@/lib/leiTheme';
+import { getLeiColor, getLeiCover, getLeiCoverSrcSet, getLeiDesktopImage, shade } from '@/lib/leiTheme';
 import { pushRecente, getRecentes, registrarArtigoRecente, getArtigosRecentesDaLei } from '@/lib/leisRecentes';
 import { warmCoverCache } from '@/lib/coverLoader';
 
@@ -2865,6 +2865,8 @@ const CategoriaLegislacao = () => {
                     <picture>
                       <img
                         src={cover}
+                        srcSet={getLeiCoverSrcSet(selectedLeiId, tipo)}
+                        sizes="100vw"
                         alt={`Capa — ${selectedLeiNome}`}
                         loading="eager"
                         decoding="async"

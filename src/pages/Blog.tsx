@@ -602,6 +602,7 @@ const Blog = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: Math.min(idx, 8) * 0.02, duration: 0.2 }}
                       onClick={() => openPost(post)}
+                      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 148px' }
                       className="group relative flex items-stretch bg-card/75 backdrop-blur-md border border-border/50 rounded-2xl hover:border-primary/40 active:bg-secondary/30 transition-all cursor-pointer overflow-hidden shadow-sm hover:shadow-md"
                     >
                       {/* Capa do lado esquerdo */}

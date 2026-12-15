@@ -1727,3 +1727,19 @@ a,
     opacity: 0;
   }
 }
+
+/* Desempenho mobile: vidro desfocado mais barato no celular.
+   backdrop-blur grande repinta a area atras a cada frame de rolagem.
+   No mobile o raio cai para 6px, visual praticamente igual sobre fundo
+   escuro, custo de pintura bem menor. Desktop intacto. */
+@media (max-width: 767px) {
+  .backdrop-blur,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl,
+  .backdrop-blur-3xl {
+    --tw-backdrop-blur: blur(6px);
+  }
+}
