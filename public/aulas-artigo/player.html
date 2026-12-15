@@ -69,7 +69,7 @@ box-shadow:0 12px 32px rgba(0,0,0,.5)}
 background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
 linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:42px 42px}
 .world{position:absolute;left:0;top:0;will-change:transform}
-.col{position:absolute;top:0;display:flex;flex-direction:column;gap:24px;padding:72px 0 110px;min-width:0}
+.col{position:absolute;top:0;display:flex;flex-direction:column;gap:24px;padding:88px 0 110px;min-width:0}
 .blk{position:relative;visibility:hidden;width:100%;min-width:0;max-width:100%}
 .blk.live{visibility:visible}
 .draw{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:6}
@@ -1428,10 +1428,25 @@ function buildSteps(b){
   b.totalWeight=steps.reduce(function(s,st){return s+st.w;},0)||1;
 }
 function connectorStep(b,prev){
-  var x1=prev.geom.x+38,y1=prev.geom.y+prev.geom.h+2;
-  var x2=b.geom.x+38,y2=b.geom.y-2;
-  var midY=(y1+y2)/2;
-  var d="M "+x1+" "+y1+" C "+x1+" "+midY+", "+x2+" "+midY+", "+x2+" "+y2;
+  /* flechinha de ligacao sempre pela margem livre: desce pela lateral
+     esquerda, atravessa por baixo dos dois blocos e sobe ate o elemento
+     novo, sem cruzar tabela, imagem nem texto em desktop e mobile */
+  var a=prev.geom,c=b.geom;
+  var laneAx=a.x+16,laneCx=c.x+16;
+  var y1=a.y+a.h+2,y2=c.y+c.h/2;
+  var laneY=Math.max(a.y+a.h,c.y+c.h)+16;
+  var d;
+  if(Math.abs(a.x-c.x)<60&&c.y>=a.y+a.h-4){
+    d="M "+laneAx+" "+y1+" C "+(laneAx+10)+" "+((y1+c.y)/2)+", "
+      +(laneCx-10)+" "+((y1+c.y)/2)+", "+laneCx+" "+(c.y-2);
+  }else{
+    d="M "+laneAx+" "+y1+" L "+laneAx+" "+laneY
+      +" Q "+laneAx+" "+(laneY+12)+" "+(laneAx+14)+" "+(laneY+12)
+      +" L "+(laneCx-14)+" "+(laneY+12)
+      +" Q "+laneCx+" "+(laneY+12)+" "+laneCx+" "+laneY
+      +" L "+laneCx+" "+y2
+      +" M "+(laneCx-7)+" "+(y2+11)+" L "+laneCx+" "+y2+" L "+(laneCx+7)+" "+(y2+11);
+  }
   var p=makeDrawPath(linkSvg,d,pal(b.data.col+1),3);p.setAttribute("opacity","0.85");
   var structural=["table","cornell","flow","check","compare","alts","recap","attention"];
   var morph=structural.indexOf(prev.data.type)>=0&&structural.indexOf(b.data.type)>=0;
@@ -1439,14 +1454,7 @@ function connectorStep(b,prev){
   step.apply=function(q){
     setPathQ(p,q);
     var tip=pathTip(p,q,0,0);
-    if(morph&&morphPath){
-      var a=prev.geom,c=b.geom;
-      var x=a.x+(c.x-a.x)*smooth(q),y=a.y+(c.y-a.y)*smooth(q);
-      var w=a.w+(c.w-a.w)*smooth(q),h=a.h+(c.h-a.h)*smooth(q);
-      morphPath.setAttribute("d",rectPath(x+1,y+1,w-2,h-2,15,15));
-      morphPath.setAttribute("opacity",q>0.02&&q<0.98?(0.34*(1-q*0.55)).toFixed(3):0);
-      tip={x:x+w-6,y:y+10};
-    }
+    if(morphPath)morphPath.setAttribute("opacity",0);
     return {x:tip.x-b.geom.x,y:tip.y-b.geom.y,world:true};
   };
   return step;
@@ -1457,6 +1465,25 @@ function applyBlock(b,p,forward,t){
   b._p=p;b._t=t;
   b.el.classList.toggle("live",p>0||b._forceLive);
   var cues=b.data.cues;
+  /* elemento em tempo real: as cues medidas na narracao sao ancoras.
+     Se o numero de passos difere das cues, interpola as ancoras pelo
+     peso de cada passo em vez de descartar o tempo medido, assim cada
+     elemento nasce na ordem, dentro da fala daquele bloco, nunca antes
+     da narracao chegar nele nem depois de ela passar. */
+  if(cues&&cues.length>=2&&cues.length!==b.steps.length+1){
+    if(!b._cuesEff||b._cuesEff.length!==b.steps.length+1){
+      var eff=[cues[0]],accW=0;
+      for(var ci=0;ci<b.steps.length;ci++){
+        accW+=b.steps[ci].w;
+        var frac=accW/b.totalWeight*(cues.length-1);
+        var i0=Math.min(cues.length-2,Math.floor(frac)),fr=frac-i0;
+        eff.push(cues[i0]+(cues[i0+1]-cues[i0])*fr);
+      }
+      eff[eff.length-1]=cues[cues.length-1];
+      b._cuesEff=eff;
+    }
+    cues=b._cuesEff;
+  }
   var useCues=cues&&cues.length===b.steps.length+1;
   var acc=0,tipInfo=null;
   for(var i=0;i<b.steps.length;i++){
@@ -1592,26 +1619,30 @@ function layoutArrows(){
     var fo=colOrigin[a.fromCol]||{x:0,y:0},to=colOrigin[a.toCol]||{x:0,y:0};
     var x1,y1,x2,y2;
     if(a.dir==="down"){
-      var gutter=boardW>=1024?fo.x+colW/2:fo.x+44;
-      x1=gutter;y1=fo.y+(colHeight[a.fromCol]||600)+18;
-      x2=boardW>=1024?to.x+colW/2:to.x+44;y2=to.y-12;
-      a.left=Math.min(x1,x2)-120;a.top=y1-10;
+      /* desce pela margem esquerda livre, sem cruzar tabela nem imagem */
+      x1=fo.x+18;y1=fo.y+(colHeight[a.fromCol]||600)+18;
+      x2=to.x+18;y2=to.y+44;
+      a.left=Math.min(x1,x2)-34;a.top=y1-10;
       a.svg.style.left=a.left+"px";a.svg.style.top=a.top+"px";
-      a.svg.style.width="240px";a.svg.style.height=(y2-y1+30)+"px";
+      a.svg.style.width="90px";a.svg.style.height=(y2-y1+30)+"px";
       var lx1=x1-a.left,lx2=x2-a.left,hh=y2-y1;
-      a.path.setAttribute("d","M "+lx1+" 10 C "+(lx1+105)+" "+(10+hh*0.30)+", "
-        +(lx2-105)+" "+(10+hh*0.68)+", "+lx2+" "+(10+hh));
+      a.path.setAttribute("d","M "+lx1+" 10 C "+(lx1+16)+" "+(10+hh*0.30)+", "
+        +(lx2-16)+" "+(10+hh*0.68)+", "+lx2+" "+(10+hh));
     }else{
-      x1=fo.x+colW/2;y1=fo.y+(colHeight[a.fromCol]||600)+22;
-      x2=to.x+colW/2;y2=to.y-16;
-      a.left=x1-10;a.top=Math.min(y1,y2)-86;
+      /* para a direita por baixo do conteudo: desce na margem esquerda,
+         atravessa na faixa livre abaixo e sobe na margem da cena nova */
+      x1=fo.x+18;y1=fo.y+(colHeight[a.fromCol]||600)+18;
+      x2=to.x+18;y2=to.y+44;
+      var laneY=Math.max(fo.y+(colHeight[a.fromCol]||600),to.y+(colHeight[a.toCol]||600))+54;
+      a.left=x1-34;a.top=Math.min(y1,y2)-10;
       a.svg.style.left=a.left+"px";a.svg.style.top=a.top+"px";
-      a.svg.style.width=(x2-x1+50)+"px";a.svg.style.height=(Math.abs(y2-y1)+172)+"px";
-      var meioY=Math.max(y1,y2)+90;
-      var curva=(a.toCol%2===0)?1:-1;
+      a.svg.style.width=(x2-x1+90)+"px";a.svg.style.height=(laneY-a.top+40)+"px";
       a.path.setAttribute("d","M "+(x1-a.left)+" "+(y1-a.top)
-        +" C "+(x1-a.left+curva*70)+" "+(meioY-a.top)+", "
-        +(x2-a.left-curva*70)+" "+(meioY-a.top)+", "+(x2-a.left)+" "+(y2-a.top));
+        +" L "+(x1-a.left)+" "+(laneY-a.top)
+        +" Q "+(x1-a.left)+" "+(laneY+18-a.top)+" "+(x1+18-a.left)+" "+(laneY+18-a.top)
+        +" L "+(x2-18-a.left)+" "+(laneY+18-a.top)
+        +" Q "+(x2-a.left)+" "+(laneY+18-a.top)+" "+(x2-a.left)+" "+(laneY-a.top)
+        +" L "+(x2-a.left)+" "+(y2-a.top));
     }
     a.x1=x1;a.x2=x2;a.y1=y1;a.y2=y2;
     var len=a.path.getTotalLength();a.len=len;a._pts=null;
@@ -1943,7 +1974,7 @@ function paint(t,now){
     if(travel._pt&&!reduced.matches){
       /* camera acompanha a ponta da flecha no meio da viagem longa */
       var wgt=Math.sin(Math.PI*clamp01(travelQ));wgt=wgt*wgt*(3-2*wgt);
-      tx=tx+((travel._pt.x-boardW*0.44)-tx)*wgt;
+      tx=tx+((travel._pt.x-boardW*0.16)-tx)*wgt;
       ty=ty+((travel._pt.y-boardH*0.40)-ty)*wgt;
     }
     activeCol=travel.toCol;frontier=firstBottomByCol[travel.toCol]||0;
@@ -1986,8 +2017,8 @@ function paint(t,now){
     }
     var tipoAtivo=activeBlock.data.type;
     if((tipoAtivo==="img"||tipoAtivo==="video"||tipoAtivo==="covervid")
-      &&ag.h<=boardH-24&&(ag.y<cam.y+8||ag.y+ag.h>cam.y+boardH-8)){
-      cam.y=Math.max(0,ag.y-14);
+      &&ag.h<=boardH-24&&(ag.y<cam.y+(boardW>=1024?92:84)||ag.y+ag.h>cam.y+boardH-8)){
+      cam.y=Math.max(0,ag.y-(boardW>=1024?92:84));
     }
   }
   if(boardW>=1024){
@@ -1995,7 +2026,7 @@ function paint(t,now){
       var mb=blocks[mi],mt=mb.data.type;
       if(mt!=="img"&&mt!=="video"&&mt!=="covervid")continue;
       if(t<mb.data.start){mb.el.style.transform="";continue;}
-      var alvo=cam.y+18-mb.geom.y;
+      var alvo=cam.y+92-mb.geom.y;
       var teto=cam.y+boardH-118-(mb.geom.y+mb.geom.h);
       var off=Math.max(0,Math.min(alvo,teto));
       for(var mj=mi+1;mj<blocks.length;mj++){
@@ -2007,7 +2038,7 @@ function paint(t,now){
       }
       var zoom=(t>=mb.data.start&&t<mb.data.start+mb.data.dur)?1.035:1;
       mb.el.style.transform="translate3d(0,"+off.toFixed(1)+"px,0) scale("+zoom+")";
-      mb.el.style.transition="transform .8s cubic-bezier(.22,1,.36,1)";
+      mb.el.style.transition="none";
       mb.el.style.zIndex=off>0.5?"4":"";
     }
   }

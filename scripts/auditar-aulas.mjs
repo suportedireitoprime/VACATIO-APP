@@ -28,6 +28,18 @@ for (const id of ['cc2','cc3','cc186','cp5','cp7','cp17']) {
       }
     }
     if (b.text && /vamos lá/i.test(b.text)) vamosLa++;
+    // Elemento em tempo real: cues em ordem cronologica dentro da fala
+    // do bloco, para cada elemento nascer conforme a narracao avanca.
+    const cues = b.cues || [];
+    if (cues.length < 2) erro(`${id}[${i}] ${b.type} sem cues de tempo real`);
+    for (let k = 1; k < cues.length; k++) {
+      if (cues[k] <= cues[k - 1]) erro(`${id}[${i}] ${b.type} cue fora de ordem ${cues[k - 1]} -> ${cues[k]}`);
+    }
+    if (cues.length && Math.abs(cues[0] - b.start) > 0.6) erro(`${id}[${i}] ${b.type} primeira cue longe do inicio da fala`);
+    if (cues.length && cues[cues.length - 1] > b.start + b.dur + 0.6) erro(`${id}[${i}] ${b.type} ultima cue depois do fim da fala`);
+  });
+  d.segments.forEach((s, i) => {
+    if (i && s.start <= d.segments[i - 1].start) erro(`${id} segmento ${i} fora de ordem cronologica`);
   });
   if (vamosLa > 0) erro(`${id} vamos la na abertura, padrao e veja esse exemplo`);
   // Abertura de Mason: titulo, numero do artigo e pergunta do conceito,
