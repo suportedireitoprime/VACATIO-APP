@@ -145,8 +145,23 @@ function getWordTokens(text: string): string[] {
   return Array.from(text.matchAll(/[\p{L}\p{N}]+(?:[-–][\p{L}\p{N}]+)*/gu), match => match[0]);
 }
 
-function isLineRevogado(line: string): boolean {
-  return /[([]\s*Revogad[oa][^)\]]*[)\]]/i.test(line);
+// Linha vetada, revogada ou suprimida: o texto inteiro e a nota, entao ela
+// nunca pode ser apagada pela limpeza de notas editoriais. Era o defeito do
+// art. 7o-A da Lei de Drogas, que abria vazio so com o numero do artigo.
+function isLineVetadoOuRevogado(line: string): boolean {
+  return /[([]\s*(?:Vetad[oa]|Revogad[oa]|Suprimid[oa])[^)\]]*[)\]]/i.test(line);
+}
+
+function isLineVetada(line: string): boolean {
+  return /[([]\s*Vetad[oa][^)\]]*[)\]]/i.test(line);
+}
+
+// Depois de tirar as notas editoriais e o prefixo do artigo, sobrou texto?
+function sobraTextoAposNotas(line: string): boolean {
+  return stripRedacao(line)
+    .replace(ARTICLE_PREFIX_STRIP_REGEX, '')
+    .replace(/^[.:\u2013\u2014-]+/, '')
+    .trim().length > 0;
 }
 
 // Regex que identifica INÍCIO de uma unidade lógica de texto legal.
@@ -2246,14 +2261,20 @@ Separe cada julgado com:
   const rawLines = rawContent.split('\n').filter(l => l.trim() !== '');
   // Keep revoked lines in the display even when redação is stripped
   const processedLines = rawLines.map(l => {
-    if (isLineRevogado(l)) return l; // always keep revoked lines as-is
+    // Vetado, revogado e suprimido ficam inteiros, com a nota e a lei que
+    // incluiu, para a pessoa saber ao abrir. Linha que so tem nota e prefixo
+    // tambem fica, senao o artigo abre vazio.
+    if (isLineVetadoOuRevogado(l) || (!sobraTextoAposNotas(l) && /^(?:Art(?:igo)?\s*\.|§|Parágrafo|[IVXLCDM]+\s*[-–.)]|[a-z]\))/i.test(l.trim()))) return l;
     return showRedacao ? l : stripRedacao(l);
   }).filter(l => l.trim() !== '');
-  const isRevogado = processedLines.length === 0 && rawLines.length > 0;
+  const artigoSemTextoVigente = rawLines.length > 0 && rawLines.every(l => !sobraTextoAposNotas(l));
+  const isVetado = artigoSemTextoVigente && rawLines.some(isLineVetada);
+  const isRevogado = !isVetado && ((processedLines.length === 0 && rawLines.length > 0)
+    || (artigoSemTextoVigente && rawLines.some(isLineVetadoOuRevogado)));
   const initialDisplayLines = isRevogado ? rawLines : processedLines;
   const displayLines: string[] = [];
   initialDisplayLines.forEach(line => {
-    if (isLineRevogado(line) && line.trim().startsWith('(')) {
+    if (isLineVetadoOuRevogado(line) && line.trim().startsWith('(')) {
       if (displayLines.length > 0) {
         displayLines[displayLines.length - 1] += ` ${line.trim()}`;
         return;
@@ -2286,6 +2307,7 @@ Separe cada julgado com:
   }
 
   const getRenderedLineText = (line: string, lineIndex: number, isFirst: boolean) => {
+    if (isLineVetadoOuRevogado(line)) return line;
     const isModifiedLine = modificationInfo && modificationInfo.linhasModificadas.includes(lineIndex);
     const displayText = modificationInfo
       ? (isModifiedLine && showRedacao ? line : stripRedacao(line))
@@ -2389,7 +2411,7 @@ Separe cada julgado com:
   const renderLine = (line: string, lineIndex: number, isFirst: boolean) => {
     const classified = classifyLine(line);
     const lineHighlights = getLineHighlights(lineIndex);
-    const lineIsRevogado = isLineRevogado(line);
+    const lineIsRevogado = isLineVetadoOuRevogado(line) || !sobraTextoAposNotas(line);
 
     // When opened from novidades, only show the specific modification reference on modified lines
     // and strip ALL references from non-modified lines
@@ -2401,7 +2423,7 @@ Separe cada julgado com:
     // If this specific line is revoked (inciso/paragraph with only "(Revogado...)"), show it styled
     if (lineIsRevogado && !isRevogado) {
       const revogadoDisplay = showRedacao ? line : line;
-      const noteMatch = revogadoDisplay.match(/^(.*?)(\(Revogado.*\))$/i);
+      const noteMatch = revogadoDisplay.match(/^(.*?)(\((?:Vetad[oa]|Revogad[oa]|Suprimid[oa]).*\))$/i);
       
       if (noteMatch && noteMatch[1].trim()) {
         return (
@@ -3013,9 +3035,9 @@ Separe cada julgado com:
                 </div>
               )}
 
-              {isRevogado && (
+              {(isVetado || isRevogado) && (
                 <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 px-3 py-1 text-purple-300 text-xs font-semibold">
-                  Dispositivo revogado
+                  {isVetado ? 'Dispositivo vetado' : 'Dispositivo revogado'}
                 </div>
               )}
 
