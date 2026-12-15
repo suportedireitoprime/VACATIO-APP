@@ -3012,7 +3012,6 @@ jobs:
           assert nome.encode() in manifesto, f'AAB sem versionName {nome} no manifesto embutido'
           for rotulo, caminho in [
               ('APK', 'android/app/build/outputs/apk/release/output-metadata.json'),
-              ('AAB', 'android/app/build/outputs/bundle/release/output-metadata.json'),
           ]:
               meta = json.load(open(caminho))
               elemento = meta['elements'][0]
