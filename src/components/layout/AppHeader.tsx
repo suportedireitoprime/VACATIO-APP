@@ -26,7 +26,7 @@ interface AppHeaderProps {
 }
 
 /**
- * iOS-style navigation bar. 44px content height + top safe-area.
+ * Barra de navegacao no padrao unico do app: 56px de conteudo + safe area.
  * Border-bottom fades in only after the user scrolls.
  */
 export function AppHeader({
@@ -73,9 +73,9 @@ export function AppHeader({
       )}
       style={{ paddingTop: "var(--sai-top,var(--sai-top))" }}
     >
-      <div className="relative h-11 flex items-center px-2">
+      <div className="relative h-14 flex items-center px-4">
         {/* Left slot */}
-        <div className="flex items-center min-w-[44px] h-11">
+        <div className="flex items-center min-w-[44px] h-11 shrink-0">
           {left ?? (!hideBack && (
             <motion.button
               type="button"
@@ -83,7 +83,7 @@ export function AppHeader({
               whileTap={tapPress}
               transition={springSnap}
               aria-label="Voltar"
-              className="h-11 min-w-[44px] px-1.5 -ml-1 flex items-center gap-0.5 text-primary active:opacity-60"
+              className="h-11 min-w-[44px] px-1.5 -ml-2.5 flex items-center gap-0.5 text-primary active:opacity-60"
             >
               <ChevronLeft className="w-[26px] h-[26px] -mr-1" strokeWidth={2.25} />
               {backLabel ? (
@@ -98,7 +98,7 @@ export function AppHeader({
         {/* Centered title */}
         <div className="absolute left-0 right-0 flex justify-center pointer-events-none px-16">
           {typeof title === "string" ? (
-            <h1 className="text-[17px] font-semibold text-foreground truncate max-w-full">
+            <h1 className="text-[17px] leading-tight font-semibold text-foreground truncate max-w-full">
               {title}
             </h1>
           ) : (
@@ -107,7 +107,7 @@ export function AppHeader({
         </div>
 
         {/* Right slot */}
-        <div className="ml-auto flex items-center min-h-11 gap-1">
+        <div className="ml-auto flex items-center min-h-11 min-w-11 justify-end gap-1 shrink-0 [&>button]:min-w-11 [&>button]:min-h-11">
           {right}
         </div>
       </div>

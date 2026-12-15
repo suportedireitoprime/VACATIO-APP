@@ -357,32 +357,32 @@ const AprenderAula = () => {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       {/*
-        Header alinhado ao PageHeader do Radar (min-height 5rem + safe-area).
+        Header no padrao unico do app (56px + safe area), igual ao PageHeader.
         Alvos de toque seguem Apple HIG (44pt) e Material 3 (48dp).
       */}
       <header
         className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur"
         style={{
-          paddingTop: 'calc(var(--sai-top, var(--sai-top)) + 0.5rem)',
+          paddingTop: 'var(--sai-top, env(safe-area-inset-top, 0px))',
         }}
       >
         <div
-          className="mx-auto flex max-w-3xl items-center gap-3 py-2 md:py-3"
+          className="mx-auto flex h-14 max-w-3xl items-center gap-3"
           style={{
-            paddingLeft: 'calc(0.75rem + var(--sai-left, var(--sai-left)))',
-            paddingRight: 'calc(0.75rem + var(--sai-right, var(--sai-right)))',
+            paddingLeft: 'calc(1rem + var(--sai-left, env(safe-area-inset-left, 0px)))',
+            paddingRight: 'calc(1rem + var(--sai-right, env(safe-area-inset-right, 0px)))',
           }}
         >
           <button
             onClick={() => navigate(-1)}
             aria-label="Voltar"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-accent active:scale-95 transition-transform"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-accent active:scale-95 transition-transform"
           >
             <ArrowLeft className="h-[22px] w-[22px]" />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] uppercase tracking-wide text-muted-foreground md:text-xs">Aprender</p>
-            <p className="truncate font-display text-[15px] font-bold text-foreground md:text-base">{aula.titulo}</p>
+            <p className="truncate text-xs leading-tight uppercase tracking-wide text-muted-foreground">Aprender</p>
+            <p className="truncate font-display text-[17px] leading-tight font-semibold text-foreground">{aula.titulo}</p>
           </div>
           <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium tabular-nums text-muted-foreground md:text-sm">
             {idx + 1}/{total}

@@ -75,23 +75,23 @@ const FeedPosts = () => {
   };
 
   return (
-    <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pt-[calc(4.75rem+var(--sai-top,0px))] pb-[calc(3rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
+    <main className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pt-[calc(3.5rem+var(--sai-top,0px))] pb-[calc(3rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]">
       {createPortal(
-        <header className="fixed top-0 inset-x-0 z-40 bg-[#0B0B0D]/95 backdrop-blur-md border-b border-white/10 px-4 pt-[calc(0.75rem+var(--sai-top,0px))] pb-3">
-          <div className="max-w-3xl mx-auto flex items-center gap-3">
+        <header className="fixed top-0 inset-x-0 z-40 bg-[#0B0B0D]/95 backdrop-blur-md border-b border-white/10 px-4 pt-[var(--sai-top,0px)]">
+          <div className="max-w-3xl mx-auto flex h-14 items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
               aria-label="Voltar"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white active:scale-95 transition-transform cursor-pointer"
+              className="w-11 h-11 shrink-0 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-white active:scale-95 transition-transform cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="font-display font-black text-xl uppercase tracking-wide text-white leading-none">
+              <h1 className="font-display font-semibold text-[17px] uppercase tracking-wide text-white leading-tight">
                 Posts Resumidos
               </h1>
-              <p className="font-body text-[11px] text-white/55 mt-0.5">
+              <p className="font-body text-xs leading-tight text-white/55">
                 {posts.length} conteúdos disponíveis
               </p>
             </div>
