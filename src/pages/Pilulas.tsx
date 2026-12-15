@@ -88,9 +88,9 @@ const Pilulas = () => {
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-nav-safe text-foreground">
       <section className="relative flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#241a5e] via-[#3d24b8] to-[#17102f]" />
+        <div className="absolute inset-0" style={{ background: telaArea ? `linear-gradient(120deg, ${area.cor} 0%, #17142A 82%)` : 'linear-gradient(135deg, #241a5e, #3d24b8 55%, #17102f)' }} />
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border-[34px] border-white/10" aria-hidden="true" />
-        <HeroAnimatedWave themeColor="#8B74FF" />
+        <HeroAnimatedWave themeColor={telaArea ? area.cor : "#8B74FF"} />
         <Scale className="absolute right-[18%] top-8 hidden h-16 w-16 text-white/10 lg:block" aria-hidden="true" />
         <Gavel className="absolute right-[9%] top-20 hidden h-12 w-12 rotate-12 text-amber-300/20 lg:block" aria-hidden="true" />
         <BookOpen className="absolute right-[27%] bottom-10 hidden h-12 w-12 text-white/10 lg:block" aria-hidden="true" />
@@ -99,11 +99,11 @@ const Pilulas = () => {
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
             <Headphones className="h-4 w-4 text-amber-300" /> Só escutar
           </span>
-          <h1 className="mt-4 font-serif text-[34px] font-bold italic leading-none text-white sm:text-[42px]">Pílulas</h1>
+          <h1 className="mt-4 font-serif text-[34px] font-bold italic leading-none text-white sm:text-[42px]">{telaArea ? area.nome : 'Pílulas'}</h1>
           <div className="mt-3 flex max-w-xl items-stretch gap-2.5">
             <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
             <p className="font-serif text-[14px] italic leading-relaxed text-violet-100/90 sm:text-[15px]">
-              Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.
+              {telaArea ? `${area.lei} · Pílulas em áudio, um artigo por vez` : 'Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.'}
             </p>
           </div>
         </div>
@@ -175,21 +175,29 @@ const Pilulas = () => {
           <button type="button" onClick={() => setTelaArea(false)} className="mb-5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-white">
             <ArrowLeft className="h-4 w-4" /> Todas as áreas
           </button>
-          <div className="relative overflow-hidden rounded-[24px] p-5 sm:p-6" style={{ background: `linear-gradient(135deg, ${area.cor}, #17142A 80%)` }}>
-            {(() => { const IconeArea = AREA_ICONES[area.id] ?? Scale; return <IconeArea className="h-10 w-10 text-white" strokeWidth={1.35} />; })()}
-            <h2 id="pilulas-area-titulo" className="mt-3 font-display text-[24px] font-black leading-tight text-white sm:text-[28px]">{area.nome}</h2>
-            <p className="mt-1 text-sm font-semibold text-white/75">{area.lei} · Pílulas em áudio, um artigo por vez</p>
-          </div>
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-2 px-1">
-            <div>
-              <h2 className="font-display text-xl font-bold text-white">{area.nome}</h2>
-              <p className="mt-1 text-sm text-white/55">{area.lei}</p>
-            </div>
-            <span className="text-xs font-semibold text-white/50">
-              {area.artigos.filter((a) => a.disponivel).length} disponível · {area.artigos.filter((a) => !a.disponivel).length} em breve
-            </span>
-          </div>
-
+          <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+            <aside className="rounded-[24px] border border-white/10 bg-white/[0.035] p-3 lg:sticky lg:top-6" aria-label="Capítulos e artigos da área">
+              <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Capítulos e artigos</p>
+              <p className="px-2 pb-3 text-[13px] font-semibold text-white/60">{area.lei}</p>
+              <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:grid lg:overflow-visible">
+                {area.artigos.map((artigo) => (
+                  <button key={artigo.id} type="button" disabled={!artigo.disponivel} onClick={() => setAberta(true)} className={`flex min-h-[52px] shrink-0 items-center gap-3 rounded-xl px-3 text-left text-[13.5px] font-bold lg:w-full ${artigo.disponivel ? 'bg-white text-neutral-950' : 'bg-white/[0.04] text-white/50'}`}>
+                    {artigo.disponivel ? <Play className="h-4 w-4 shrink-0 fill-current" /> : <Clock3 className="h-4 w-4 shrink-0" />}
+                    <span className="whitespace-nowrap lg:whitespace-normal">{artigo.artigo} · {artigo.titulo}</span>
+                  </button>
+                ))}
+              </div>
+            </aside>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+                <div>
+                  <h2 id="pilulas-area-titulo" className="font-display text-xl font-bold text-white">Pílulas de {area.nome}</h2>
+                  <p className="mt-1 text-sm text-white/55">Escolha um artigo para ouvir e revisar na tabela Cornell.</p>
+                </div>
+                <span className="text-xs font-semibold text-white/50">
+                  {area.artigos.filter((a) => a.disponivel).length} disponível · {area.artigos.filter((a) => !a.disponivel).length} em breve
+                </span>
+              </div>
           <div className="mt-4 grid grid-cols-1 gap-3.5">
             {area.artigos.map((artigo) => (
               <button
@@ -197,9 +205,9 @@ const Pilulas = () => {
                 type="button"
                 disabled={!artigo.disponivel}
                 onClick={() => setAberta(true)}
-                className={`flex min-h-[82px] items-center gap-4 rounded-2xl border p-4 text-left transition sm:p-5 ${artigo.disponivel ? 'border-violet-400/50 bg-violet-600/15 hover:border-violet-300/70' : 'cursor-default border-white/[0.08] bg-white/[0.035] opacity-75'}`}
+                className={`flex min-h-[82px] items-center gap-4 rounded-2xl border p-4 text-left transition sm:p-5 ${artigo.disponivel ? 'border-white/25 bg-white/[0.06] hover:border-white/45' : 'cursor-default border-white/[0.08] bg-white/[0.035] opacity-75'}`}
               >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white" style={{ backgroundColor: artigo.disponivel ? '#5B3DF0' : '#26262B' }}>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white" style={{ backgroundColor: artigo.disponivel ? area.cor : '#26262B' }}>
                   {artigo.disponivel ? <Play className="ml-0.5 h-5 w-5 fill-white" /> : <Clock3 className="h-5 w-5 text-white/55" />}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -207,12 +215,14 @@ const Pilulas = () => {
                   <span className="mt-1 block text-[13px] text-white/55">{artigo.disponivel ? `${artigo.duracao} · Entender em 24 horas` : 'Em breve'}</span>
                 </span>
                 {artigo.disponivel ? (
-                  <span className="hidden items-center gap-1 text-sm font-semibold text-violet-300 sm:inline-flex">Ouvir <ChevronRight className="h-4 w-4" /></span>
+                  <span className="hidden items-center gap-1 text-sm font-semibold text-white sm:inline-flex">Ouvir <ChevronRight className="h-4 w-4" /></span>
                 ) : (
                   <span className="rounded-full bg-white/[0.07] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white/55">Em breve</span>
                 )}
               </button>
             ))}
+          </div>
+            </div>
           </div>
         </section>
         )}
