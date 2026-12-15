@@ -48,6 +48,12 @@ adb logcat -c || true
 date -u '+antes_start_utc=%Y-%m-%dT%H:%M:%SZ' >> "$OUT/resumo.txt"
 adb shell am start -W -n "${PACKAGE}/.MainActivity" > "$OUT/am-start.txt" 2>&1 || true
 cat "$OUT/am-start.txt" >> "$OUT/resumo.txt"
+# O Pixel Launcher do emulador as vezes abre dialogo ANR por cima do app.
+# Fecha somente esse dialogo conhecido, sem tocar no aplicativo testado.
+if adb shell dumpsys window windows 2>/dev/null | grep -qi 'Application Not Responding: com.google.android.apps.nexuslauncher'; then
+  adb shell input tap 300 1360 || true
+  sleep 2
+fi
 
 for SECOND in 2 5 10 20 35; do
   case "$SECOND" in
@@ -71,6 +77,8 @@ adb shell uiautomator dump /sdcard/window_dump.xml > "$OUT/uiautomator.txt" 2>&1
 adb pull /sdcard/window_dump.xml "$OUT/window-dump.xml" >> "$OUT/uiautomator.txt" 2>&1 || true
 adb shell dumpsys activity top > "$OUT/activity-top.txt" 2>&1 || true
 adb shell dumpsys window windows > "$OUT/window-windows.txt" 2>&1 || true
+adb shell dumpsys SurfaceFlinger --list > "$OUT/surfaceflinger-list.txt" 2>&1 || true
+adb shell dumpsys gfxinfo "$PACKAGE" framestats > "$OUT/gfxinfo.txt" 2>&1 || true
 PID="$(adb shell pidof "$PACKAGE" | tr -d '\r' | awk '{print $1}')"
 echo "pid_devtools=${PID}" >> "$OUT/resumo.txt"
 if [ -n "$PID" ]; then

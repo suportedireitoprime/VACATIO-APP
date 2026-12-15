@@ -138,6 +138,8 @@ if (phase !== 'dom') {
   process.exit(0);
 }
 const beforeReload = await evaluate();
+const cdpShot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
+if (cdpShot?.data) fs.writeFileSync(out.replace(/\.json$/, '-cdp.png'), Buffer.from(cdpShot.data, 'base64'));
 events.length = 0;
 await send('Page.reload', { ignoreCache: false });
 await sleep(15000);
