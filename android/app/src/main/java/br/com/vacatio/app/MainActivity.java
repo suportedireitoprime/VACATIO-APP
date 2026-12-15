@@ -48,6 +48,10 @@ public class MainActivity extends BridgeActivity {
         // O AndroidX SplashScreen gerencia a transição de tema via postSplashScreenTheme.
         // Chamar setTheme aqui antes do super.onCreate quebra o plugin SplashScreen no Android 12+.
 
+        // Tema Theme.SplashScreen exige installSplashScreen antes do
+        // super.onCreate. Com launchShowDuration 0 o plugin retorna sem
+        // instalar e o fundo vermelho do splash nunca sai da tela.
+        androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         // Antes do super.onCreate por causa do BridgeActivity/ComponentActivity.
         EdgeToEdge.enable(this);
         registerPlugin(MediaNotificationPlugin.class);
