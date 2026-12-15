@@ -42,6 +42,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { recordActivity } from '@/lib/continuity';
+import blogFilosofoRoxo from '@/assets/blog-filosofo-roxo.webp';
 import { supabase } from '@/integrations/supabase/client';
 
 function formatDate(iso: string) {
@@ -329,12 +330,10 @@ const Blog = () => {
       {/* Painel grudado em cima, mesmo estilo e altura da Biblioteca Jurídica */}
       <section className="bg-hero-panel relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]" style={{ transform: 'translateZ(0)', backgroundColor: '#050505' }}>
         <div className="pointer-events-none absolute -top-[1200px] left-0 right-0 h-[1200px] z-0" style={{ backgroundColor: '#050505' }} aria-hidden="true" />
-        {trendingPosts[0]?.imagem_url && (
-          <BlogCoverImage postId={trendingPosts[0].id} remoteUrl={blogThumb(trendingPosts[0].imagem_url)} alt="Blog Jurídico" className="absolute inset-0 w-full h-full object-cover object-top z-0 pointer-events-none select-none" loading="eager" />
-        )}
+        <img src={blogFilosofoRoxo} alt="Filósofo em biblioteca em tonalidade roxa" className="absolute inset-0 w-full h-full object-cover object-[72%_center] z-0 pointer-events-none select-none" loading="eager" />
         <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#2a050d]/80 via-transparent to-transparent" />
-        <HeroAnimatedWave colorScheme="red" />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#2e1065]/85 via-transparent to-transparent" />
+        <HeroAnimatedWave themeColor="#7C3AED" />
         <header className="absolute top-0 right-0 left-0 z-30 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
           <div className="pointer-events-auto px-4 lg:px-8 pb-2 pt-2 flex items-center justify-between">
             <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className="lg:hidden grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-black/40 border border-white/10 text-white backdrop-blur-md transition-colors hover:bg-black/60 active:opacity-70 cursor-pointer">
@@ -351,7 +350,7 @@ const Blog = () => {
           <div className="mt-2.5 flex items-stretch gap-2.5 max-w-md">
             <div className="w-[2px] bg-white/40 rounded-full shrink-0" />
             <p className="font-serif italic text-white/90 text-[12px] sm:text-[13px] leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-              Artigos, conceitos e bastidores do Direito, em <span className="text-amber-400 font-bold not-italic">{BLOG_CATEGORIAS.length} trilhas</span> e <span className="text-amber-400 font-bold not-italic">{safePosts.length} artigos</span> com narração.
+              Artigos, conceitos e bastidores do Direito, em <span className="text-violet-300 font-bold not-italic">{BLOG_CATEGORIAS.length} trilhas</span> e <span className="text-violet-300 font-bold not-italic">{safePosts.length} artigos</span> com narração.
             </p>
           </div>
         </div>
@@ -457,7 +456,7 @@ const Blog = () => {
                         </span>
                       </div>
 
-                      <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10"><span className="font-display text-white/95 text-lg font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">#{rank + 1}</span></div>
+                      <div className="absolute top-2.5 left-2.5 z-10"><span className="inline-flex min-w-8 h-7 px-2 items-center justify-center rounded-full bg-violet-700/90 border border-violet-300/40 font-display text-white text-[13px] sm:text-sm font-bold shadow-lg backdrop-blur-md">#{rank + 1}</span></div>
                       {/* Tag Lido / Não lido visível */}
                       <div className="absolute bottom-2.5 left-2.5 z-10">
                         <NoticiaLidaTag lida={isRead} />
@@ -570,7 +569,7 @@ const Blog = () => {
             </div>
 
             {/* Lista no estilo Notícia Jurídica: Capa à Esquerda | Detalhes à Direita com Tipografia Legível */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 pt-1 items-stretch">
+            <div className="grid grid-cols-1 gap-3.5 pt-1 items-stretch">
               {displayedPosts.length > 0 ? (
                 displayedPosts.map((post, idx) => {
                   const isRead = isPostRead(post.id);
