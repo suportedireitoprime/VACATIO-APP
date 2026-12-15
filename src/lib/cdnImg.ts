@@ -146,6 +146,16 @@ export const safeStorageUrl = (url: string | null | undefined): string | null =>
     return `https://vacatio.com.br${sanitized}`;
   }
 
+  // Arquivos da pasta public gravados no banco como /images/... precisam
+  // respeitar a base da publicação. No GitHub Pages a base é /VACATIO-APP/,
+  // e sem esse prefixo a capa real cai na raiz do domínio e retorna 404.
+  if (/^\/(images|offline-covers|leitura-nativa)\//.test(sanitized)) {
+    const base = import.meta.env.BASE_URL || '/';
+    if (base !== '/' && !sanitized.startsWith(base)) {
+      return `${base.replace(/\/$/, '')}${sanitized}`;
+    }
+  }
+
   return sanitized;
 };
 

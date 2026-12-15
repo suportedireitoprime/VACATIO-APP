@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { findColecao, normalizeLivro, type LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import { openPdfNative } from '@/lib/fileOpener';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
+import { PrimeImage } from '@/components/ui/PrimeImage';
 import type { PdfLeituraOpcoes, PdfEdicaoTema, LerModo } from './LerAgoraDialog';
 // Leitores e dialogos pesados fora do chunk do painel: so baixam ao ler,
 // para o primeiro clique no livro abrir a capa sem esperar esse codigo.
@@ -367,6 +368,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                     loading="eager"
                     decoding="async"
                     className="absolute inset-0 w-full h-full object-cover opacity-35"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   />
                 )}
                 {/* Palette-tinted gradients (uses theme primary/wine) to blend, not black-hollow */}
@@ -375,19 +377,20 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent" />
 
                 {/* Capa vertical sobreposta */}
-                {capaUrl && (
-                  <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 w-28 h-40">
-                    <img
-                      src={capaUrl}
-                      alt={livro.titulo}
-                      loading="eager"
-                      fetchPriority="high"
-                      decoding="async"
-                      className="relative w-28 h-40 rounded-lg object-cover shadow-[0_20px_60px_-10px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
-                      onLoad={() => { const el = contentRef.current; if (el && el.scrollTop < 4) el.scrollTop = 0; }}
-                    />
-                  </div>
-                )}
+                <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-10 w-28 h-40">
+                  <PrimeImage
+                    src={capaUrl || livro.capa}
+                    alt={`Capa do livro: ${livro.titulo}`}
+                    aspectRatio="auto"
+                    targetWidth={280}
+                    priority
+                    category={livro.area || undefined}
+                    fallbackSrc=""
+                    fallbackText={livro.titulo}
+                    containerClassName="w-28 h-40 rounded-lg shadow-[0_20px_60px_-10px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
 
               </div>
 
@@ -613,7 +616,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
           editora={livro.editora}
           sobre={sobreEfetivo}
           curiosidades={curiosidadesEfetivas}
-          capa={livro.capa}
+          capa={capaUrl || livro.capa}
           isPreview={isPreviewMode}
           onClose={() => { setReaderMode(null); setIsPreviewMode(false); }}
           onLerPdf={() => setReaderMode('pdf')}
