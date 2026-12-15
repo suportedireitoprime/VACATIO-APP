@@ -562,12 +562,13 @@ const Pilulas = () => {
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 260, mass: 0.9 }}
-              className="absolute inset-x-0 bottom-0 h-[96dvh] overflow-y-auto overscroll-contain rounded-t-[2rem] bg-[#0B0B0D] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl shadow-black lg:inset-x-6 lg:mx-auto lg:max-w-[1100px]"
+              className="absolute inset-x-0 bottom-0 h-[96dvh] overflow-y-auto overscroll-contain rounded-t-[2rem] bg-[#141416] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl shadow-black lg:inset-x-6 lg:mx-auto lg:max-w-[1100px]"
             >
-              {/* Player dentro do painel, na cor da área: Penal vermelho. Sem tags, sem capítulos. */}
+              {/* Player dentro do painel, na cor da área: Penal vermelho. Sem tags, sem capítulos.
+                  O degradê termina no mesmo cinza da tabela, junção harmônica sem sobreposição. */}
               <div
-                className="relative overflow-hidden rounded-b-[2rem] px-5 pb-7 pt-3 sm:pb-8 text-white shadow-2xl shadow-black/50 sm:px-8"
-                style={{ background: `linear-gradient(135deg, ${area?.cor ?? '#FF2E55'} 0%, #7A0C26 58%, #17142A 100%)` }}
+                className="relative overflow-hidden px-5 pb-5 pt-3 text-white sm:px-8 sm:pb-6"
+                style={{ background: `linear-gradient(160deg, ${area?.cor ?? '#FF2E55'} 0%, #7A0C26 48%, #2A1220 78%, #141416 100%)` }}
               >
                 <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" />
                 <HeroAnimatedWave themeColor={area?.cor ?? '#FF2E55'} />
@@ -642,9 +643,10 @@ const Pilulas = () => {
                 />
               </div>
 
-              {/* Cornell sobe sobre o painel, na área escura. */}
+              {/* Cornell no fundo cinza inteiro, abaixo do vermelho, sem sobrepor e sem laterais sobrando.
+                  Tabela quase de ponta a ponta, só a margem de segurança igual dos dois lados. */}
               <section
-                className="relative z-10 mx-4 -mt-4 rounded-[24px] border border-white/10 bg-[#141416] p-5 shadow-2xl shadow-black/50 sm:mx-6 sm:p-6 lg:mx-8"
+                className="relative bg-[#141416] px-5 pb-2 pt-5 sm:px-8 sm:pt-6 lg:px-10"
                 aria-labelledby="pilula-cornell-title"
               >
                 <h2 id="pilula-cornell-title" className="font-display text-[22px] font-black leading-tight text-white sm:text-[25px]">O artigo 5º em tabela</h2>
