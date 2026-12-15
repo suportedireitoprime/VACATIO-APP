@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Clock3, Headphones, Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
+import { BookOpen, Briefcase, Building2, ChevronRight, Clock3, FileText, Flame, Gavel, Headphones, Landmark, Leaf, Pause, Play, RotateCcw, RotateCw, Scale, Shield, ShoppingBag, Wallet, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { PILULAS_AREAS, PILULA_CP5_CAPITULOS, PILULA_CP5_CORNELL } from '@/data/pilulas';
@@ -8,6 +8,21 @@ import { haptic } from '@/lib/nativeHaptics';
 const fmt = (s: number) => {
   if (!Number.isFinite(s) || s < 0) s = 0;
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+};
+
+const AREA_ICONES: Record<string, typeof Scale> = {
+  penal: Gavel,
+  civil: Scale,
+  constitucional: Landmark,
+  administrativo: Building2,
+  'processo-civil': FileText,
+  'processo-penal': Shield,
+  trabalho: Briefcase,
+  tributario: Wallet,
+  consumidor: ShoppingBag,
+  empresarial: Building2,
+  previdenciario: Shield,
+  ambiental: Leaf,
 };
 
 const Pilulas = () => {
@@ -75,6 +90,10 @@ const Pilulas = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-[#241a5e] via-[#3d24b8] to-[#17102f]" />
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border-[34px] border-white/10" aria-hidden="true" />
         <HeroAnimatedWave themeColor="#8B74FF" />
+        <Scale className="absolute right-[18%] top-8 hidden h-16 w-16 text-white/10 lg:block" aria-hidden="true" />
+        <Gavel className="absolute right-[9%] top-20 hidden h-12 w-12 rotate-12 text-amber-300/20 lg:block" aria-hidden="true" />
+        <BookOpen className="absolute right-[27%] bottom-10 hidden h-12 w-12 text-white/10 lg:block" aria-hidden="true" />
+        <Landmark className="absolute right-8 top-7 hidden h-20 w-20 text-white/[0.07] sm:block" aria-hidden="true" />
         <div className="relative z-10 flex flex-1 flex-col justify-center px-6 pb-10 pt-10 sm:px-8 lg:px-14 lg:pb-10">
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
             <Headphones className="h-4 w-4 text-amber-300" /> Só escutar
@@ -87,21 +106,65 @@ const Pilulas = () => {
       </section>
 
       <main className="mx-auto w-full max-w-[1360px] px-6 py-6 sm:px-8 lg:px-14 lg:py-8">
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none" aria-label="Áreas das Pílulas">
-          {PILULAS_AREAS.map((item) => {
-            const ativa = item.id === areaId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => { haptic.light(); setAreaId(item.id); setAberta(false); }}
-                className={`min-h-[46px] shrink-0 rounded-full border px-5 text-[13.5px] font-semibold transition active:scale-95 ${ativa ? 'border-violet-400 bg-violet-600 text-white shadow-lg shadow-violet-950/50' : 'border-white/10 bg-white/[0.06] text-white/70 hover:bg-white/10 hover:text-white'}`}
-              >
-                {item.nome}
-              </button>
-            );
-          })}
-        </div>
+        <section aria-labelledby="pilulas-em-alta">
+          <div className="flex items-center gap-2 px-1">
+            <Flame className="h-5 w-5 text-amber-400" />
+            <h2 id="pilulas-em-alta" className="font-display text-xl font-bold text-white">Em alta</h2>
+          </div>
+          <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <button type="button" onClick={() => { setAreaId('penal'); setAberta(true); }} className="group relative min-h-[150px] overflow-hidden rounded-[24px] bg-gradient-to-br from-[#5b3df0] to-[#241a5e] p-5 text-left shadow-xl shadow-violet-950/40 sm:col-span-2">
+              <Scale className="absolute -right-4 -top-4 h-28 w-28 text-white/10" aria-hidden="true" />
+              <span className="relative inline-flex rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-950">Destaque</span>
+              <span className="relative mt-4 block font-display text-[22px] font-black leading-tight text-white">Art. 5º · Territorialidade</span>
+              <span className="relative mt-1 block text-sm font-semibold text-violet-100/80">Código Penal · 2 min 16 s · Só escutar</span>
+              <span className="relative mt-4 inline-grid h-11 w-11 place-items-center rounded-full bg-white text-violet-700 transition group-hover:scale-105"><Play className="ml-0.5 h-5 w-5 fill-current" /></span>
+            </button>
+            {[
+              { area: 'Direito Civil', artigo: 'Art. 186º', cor: '#1d4ed8', Icone: Scale },
+              { area: 'Constitucional', artigo: 'Art. 5º', cor: '#15803d', Icone: Landmark },
+            ].map((item) => (
+              <div key={item.area} className="relative min-h-[150px] overflow-hidden rounded-[24px] p-5 opacity-90" style={{ background: `linear-gradient(135deg, ${item.cor}, #111827)` }}>
+                <item.Icone className="absolute -right-4 -top-4 h-24 w-24 text-white/10" aria-hidden="true" />
+                <span className="relative inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Em breve</span>
+                <span className="relative mt-4 block font-display text-[19px] font-black leading-tight text-white">{item.artigo}</span>
+                <span className="relative mt-1 block text-sm font-semibold text-white/75">{item.area}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-8" aria-labelledby="pilulas-areas">
+          <div className="flex items-center gap-2 px-1">
+            <BookOpen className="h-5 w-5 text-violet-300" />
+            <h2 id="pilulas-areas" className="font-display text-xl font-bold text-white">Áreas do Direito</h2>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" aria-label="Áreas das Pílulas">
+            {PILULAS_AREAS.map((item) => {
+              const ativa = item.id === areaId;
+              const Icone = AREA_ICONES[item.id] ?? Scale;
+              const disponiveis = item.artigos.filter((a) => a.disponivel).length;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => { haptic.light(); setAreaId(item.id); setAberta(false); }}
+                  className={`group relative aspect-square overflow-hidden rounded-[24px] border p-4 text-left transition active:scale-[0.98] ${ativa ? 'border-white/70 ring-2 ring-violet-400/70' : 'border-white/10 hover:border-white/30'}`}
+                  style={{ background: `linear-gradient(145deg, ${item.cor} 0%, #17142A 78%)` }}
+                >
+                  <Landmark className="absolute -bottom-5 -right-5 h-24 w-24 text-white/[0.08]" aria-hidden="true" />
+                  <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-black/25 text-white shadow-lg">
+                    <Icone className="h-6 w-6" />
+                  </span>
+                  <span className="absolute inset-x-4 bottom-4">
+                    <span className="block font-display text-[15px] font-black leading-tight text-white">{item.nome}</span>
+                    <span className="mt-1 block truncate text-[12px] font-semibold text-white/70">{item.lei}</span>
+                    <span className="mt-2 inline-flex rounded-full bg-black/30 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wide text-white/85">{disponiveis ? `${disponiveis} disponível` : 'Em breve'}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         <section className="mt-6">
           <div className="flex flex-wrap items-end justify-between gap-2 px-1">
@@ -159,37 +222,19 @@ const Pilulas = () => {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-            <nav className="mb-3 flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:hidden" aria-label="Áreas das Pílulas">
-              {PILULAS_AREAS.map((item) => (
-                <button key={item.id} type="button" onClick={() => setAreaId(item.id)} className={`min-h-[44px] shrink-0 rounded-full border px-4 text-[13px] font-bold ${item.id === areaId ? 'border-violet-400 bg-violet-600 text-white' : 'border-white/10 bg-white/[0.05] text-white/65'}`}>{item.nome}</button>
-              ))}
-            </nav>
             <nav className="mb-4 flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:hidden" aria-label="Pílulas desta área">
               {area.artigos.map((artigo) => (
                 <button key={artigo.id} type="button" disabled={!artigo.disponivel} onClick={() => { if (audioRef.current) audioRef.current.currentTime = 0; void audioRef.current?.play().catch(() => setTocando(false)); }} className={`min-h-[44px] shrink-0 rounded-full border px-4 text-[13px] font-bold ${artigo.disponivel ? 'border-violet-400/60 bg-violet-600/20 text-white' : 'border-white/10 bg-white/[0.04] text-white/45'}`}>{artigo.artigo}{artigo.disponivel ? '' : ' · Em breve'}</button>
               ))}
             </nav>
 
-            <div className="grid items-start gap-5 lg:grid-cols-[200px_minmax(0,1fr)_250px]">
-              <aside className="sticky top-[72px] hidden max-h-[calc(96dvh-110px)] overflow-y-auto rounded-[24px] border border-white/10 bg-white/[0.035] p-3 lg:block" aria-label="Áreas das Pílulas">
-                <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Áreas</p>
-                <div className="grid gap-1.5">
-                  {PILULAS_AREAS.map((item) => (
-                    <button key={item.id} type="button" onClick={() => setAreaId(item.id)} className={`flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-left text-[13.5px] font-bold transition ${item.id === areaId ? 'bg-violet-600 text-white' : 'text-white/65 hover:bg-white/[0.06] hover:text-white'}`}>
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.cor }} />
-                      <span className="min-w-0 flex-1 truncate">{item.nome}</span>
-                      <span className="text-[11px] opacity-70">{item.artigos.filter((a) => a.disponivel).length || 'Em breve'}</span>
-                    </button>
-                  ))}
-                </div>
-              </aside>
-
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_270px]">
               <div className="min-w-0">
               {disponivel?.audioUrl ? (
               <>
             <div className="overflow-hidden mx-auto max-w-[860px] rounded-[24px] border border-violet-400/25 bg-[#17142A] shadow-2xl shadow-black/50">
               <div className="relative overflow-hidden bg-gradient-to-br from-[#241a5e] to-[#5b3df0] p-5 text-white sm:p-6">
-                <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" />
+                <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" /><Scale className="absolute bottom-4 right-5 h-16 w-16 text-white/10" aria-hidden="true" /><Gavel className="absolute right-20 top-5 h-9 w-9 rotate-12 text-amber-300/25" aria-hidden="true" />
                 <span className="relative inline-flex w-fit rounded-full border border-white/35 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]">Pílula</span>
                 <h2 className="relative mt-3 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">Artigo 5º do Código Penal</h2>
                 <p className="relative mt-1 text-[15px] font-bold text-violet-200">Territorialidade</p>
