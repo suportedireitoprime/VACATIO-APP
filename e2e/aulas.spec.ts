@@ -32,12 +32,12 @@ test('Aulas abre vitrines, favoritos, áreas e player do art. 3º do Código Civ
   await page.getByRole('button', { name: /Em alta/ }).click();
   await expect(page.getByRole('heading', { name: 'Em alta', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Favoritar Extraterritorialidade', exact: true }).click();
-  await page.getByRole('button', { name: /Favoritos/ }).click();
+  await page.locator('nav[aria-label="Filtrar aulas"] button').filter({ hasText: 'Favoritos' }).click();
   await expect(page.getByRole('heading', { name: 'Favoritos', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Extraterritorialidade/ }).first()).toBeVisible();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await esperarTela(page);
-  await page.getByRole('button', { name: /Favoritos/ }).click();
+  await page.locator('nav[aria-label="Filtrar aulas"] button').filter({ hasText: 'Favoritos' }).click();
   await expect(page.getByRole('button', { name: /Extraterritorialidade/ }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /Direito Civil Código Civil 3 aulas prontas/ }).click();
