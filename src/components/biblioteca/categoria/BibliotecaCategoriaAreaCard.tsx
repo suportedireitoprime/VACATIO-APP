@@ -1,5 +1,4 @@
 import React, { memo } from 'react';
-import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { styleForArea } from '@/lib/bibliotecaIcons';
 
@@ -27,15 +26,7 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
 
   if (variant === 'desktop') {
     return (
-      <motion.button
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.4) }}
-        whileHover={{ scale: 1.015 }}
-        whileTap={{ scale: 0.98 }}
-        onClick={onClick}
-        className="flex items-center gap-4 p-5 rounded-2xl bg-zinc-900/70 border border-white/10 hover:border-white/25 hover:bg-zinc-800/80 transition-all text-left group shadow-lg"
-      >
+      <button type="button" onClick={onClick}        className="flex items-center gap-4 p-5 rounded-2xl bg-zinc-900/70 border border-white/10 hover:border-white/25 hover:bg-zinc-800/80 transition-all text-left group shadow-lg">
         <div className="shrink-0 flex items-center justify-center">
           <Icon
             className="w-9 h-9 transition-transform group-hover:scale-110 duration-200"
@@ -54,19 +45,12 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
         <div className="w-8 h-8 rounded-full bg-white/5 group-hover:bg-primary/20 flex items-center justify-center text-zinc-400 group-hover:text-white transition-all shrink-0">
           <ChevronRight className="w-4 h-4" />
         </div>
-      </motion.button>
+      </button>
     );
   }
 
   return (
-    <motion.button
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.3) }}
-      whileTap={{ scale: 0.985 }}
-      onClick={onClick}
-      className="group flex items-center gap-4 px-4 py-4 sm:py-4.5 rounded-2xl bg-zinc-900/80 border border-white/10 hover:border-white/20 active:bg-zinc-850 transition-all text-left w-full shadow-md active:scale-[0.99] relative overflow-hidden"
-    >
+    <button type="button" onClick={onClick}      className="group flex items-center gap-4 px-4 py-4 sm:py-4.5 rounded-2xl bg-zinc-900/80 border border-white/10 hover:border-white/20 active:bg-zinc-850 transition-all text-left w-full shadow-md active:scale-[0.99] relative overflow-hidden">
       {/* Ícone sem fundo quadrado cinza, maior e com destaque elegante */}
       <div className="shrink-0 flex items-center justify-center pl-1">
         <Icon
@@ -90,6 +74,6 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
       <div className="w-8 h-8 rounded-full bg-white/5 group-hover:bg-primary/20 flex items-center justify-center text-zinc-400 group-hover:text-white transition-all shrink-0 pr-0.5">
         <ChevronRight className="w-4 h-4" />
       </div>
-    </motion.button>
+    </button>
   );
 });

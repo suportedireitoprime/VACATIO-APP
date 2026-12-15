@@ -4,7 +4,9 @@ import { Search, Mic, MicOff } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { directImg } from '@/lib/cdnImg';
 import DesktopBreadcrumb from '@/components/vademecum/DesktopBreadcrumb';
-import LivroDetailSheet from '@/components/biblioteca/LivroDetailSheet';
+import { Suspense } from 'react';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
+const LivroDetailSheet = lazyWithRetry(() => import('@/components/biblioteca/LivroDetailSheet'));
 import { BibliotecaCategoriaLivroCard } from './BibliotecaCategoriaLivroCard';
 import { BibliotecaCategoriaAreaCard, type AreaItem } from './BibliotecaCategoriaAreaCard';
 import type { ColecaoConfig, LivroNormalizado } from '@/lib/bibliotecaColecoes';
@@ -191,11 +193,11 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
         </div>
       </div>
 
-      <LivroDetailSheet
-        livro={livroAberto}
-        open={!!livroAberto}
-        onClose={handleCloseLivro}
-      />
+      <Suspense fallback={null}>
+        {livroAberto && (
+          <LivroDetailSheet livro={livroAberto} open={!!livroAberto} onClose={handleCloseLivro} />
+        )}
+      </Suspense>
     </div>
   );
 };

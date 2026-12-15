@@ -41,11 +41,13 @@ export const BibliotecaModals: React.FC<BibliotecaModalsProps> = ({
     <>
       {/* Matéria: bottom sheet sob demanda */}
       <Suspense fallback={null}>
-        <BibliotecaMateriaSheet
-          materiaAberta={materiaAberta}
-          onClose={onCloseMateria}
-          onAbrirLivro={onAbrirLivro}
-        />
+        {materiaAberta && (
+          <BibliotecaMateriaSheet
+            materiaAberta={materiaAberta}
+            onClose={onCloseMateria}
+            onAbrirLivro={onAbrirLivro}
+          />
+        )}
       </Suspense>
 
       {/* Detalhes do Livro sob demanda */}
@@ -74,11 +76,13 @@ export const BibliotecaModals: React.FC<BibliotecaModalsProps> = ({
 
       {/* Busca Overlay sob demanda */}
       <Suspense fallback={null}>
-        <BibliotecaBuscaOverlay
-          open={buscaOpen}
-          onClose={() => setBuscaOpen(false)}
-          onAbrirLivro={onAbrirLivro}
-        />
+        {buscaOpen && (
+          <BibliotecaBuscaOverlay
+            open={buscaOpen}
+            onClose={() => setBuscaOpen(false)}
+            onAbrirLivro={onAbrirLivro}
+          />
+        )}
       </Suspense>
     </>
   );

@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react';
+import { memo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Flame, BookOpen } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -35,17 +35,6 @@ const BibliotecaEmAltaCarousel = ({ onAbrirLivro }: BibliotecaEmAltaCarouselProp
     },
   });
 
-  // Pré-carrega as capas imediatamente em background para abertura instantânea
-  useEffect(() => {
-    if (typeof window === 'undefined' || livros.length === 0) return;
-    livros.forEach((l) => {
-      if (!l.capa) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = directImg(l.capa, 320);
-    });
-  }, [livros]);
-
   if (livros.length === 0) return null;
 
   return (
@@ -78,8 +67,8 @@ const BibliotecaEmAltaCarousel = ({ onAbrirLivro }: BibliotecaEmAltaCarouselProp
                 <img
                   src={directImg(livro.capa, 320)}
                   alt={livro.titulo}
-                  loading="eager"
-                  decoding="sync"
+                  loading={idx < 4 ? 'eager' : 'lazy'}
+                  decoding="async"
                   fetchPriority={idx < 4 ? 'high' : 'auto'}
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';

@@ -1,5 +1,4 @@
 import React, { memo } from 'react';
-import { motion } from 'framer-motion';
 import { Bookmark } from 'lucide-react';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
 import { PrimeImage } from '@/components/ui/PrimeImage';
@@ -27,23 +26,14 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
   const pct = badge?.progresso ? Math.round(badge.progresso * 100) : 0;
 
   return (
-    <motion.button
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.35,
-        delay: Math.min(index * 0.05, 0.4),
-        type: 'spring',
-        stiffness: 300,
-        damping: 24,
-      }}
-      whileHover={{ scale: 1.015 }}
-      whileTap={{ scale: 0.98 }}
+    <button
+      type="button"
       onClick={onClick}
       onPointerEnter={onPrefetch}
       onTouchStart={onPrefetch}
       aria-label={`Abrir livro ${livro.titulo}${livro.autor ? ` de ${livro.autor}` : ''}`}
-      className="group flex items-stretch gap-3 p-2.5 rounded-2xl bg-card border border-border hover:border-primary/40 hover:bg-secondary/40 transition-colors text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 relative overflow-hidden"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 124px' } as React.CSSProperties}
+      className="group flex items-stretch gap-3 p-2.5 rounded-2xl bg-card border border-border hover:border-primary/40 hover:bg-secondary/40 transition-colors text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 relative overflow-hidden active:scale-[0.99] transition-transform"
     >
       <div className="w-[72px] h-[100px] shrink-0 rounded-lg overflow-hidden bg-muted shadow-sm">
         <PrimeImage
@@ -100,6 +90,6 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
           />
         )}
       </div>
-    </motion.button>
+    </button>
   );
 });

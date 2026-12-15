@@ -37,7 +37,7 @@ export interface ColecaoConfig {
   modo: ColecaoModo;
   /** Supabase table name */
   table: string;
-  /** SELECT list */
+  /** SELECT leve de lista. Sobre, curiosidades e análise vêm sob demanda no painel do livro. */
   select: string;
   /** Field mappings from row to normalized book shape */
   tituloField: string;
@@ -62,7 +62,7 @@ export const COLECOES: ColecaoConfig[] = [
     gradient: 'from-slate-900 via-slate-800 to-zinc-950',
     modo: 'categorias',
     table: 'biblioteca_estudos',
-    select: 'id, tema, area, capa_livro, sobre, link, download, ordem, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    select: 'id, tema, area, capa_livro, link, download, ordem, capa_horizontal, ano_lancamento, editora',
     tituloField: 'tema',
     capaField: 'capa_livro',
     sobreField: 'sobre',
@@ -80,7 +80,7 @@ export const COLECOES: ColecaoConfig[] = [
     gradient: 'from-stone-900 via-stone-800 to-neutral-950',
     modo: 'livros',
     table: 'biblioteca_classicos',
-    select: 'id, livro, autor, imagem, sobre, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    select: 'id, livro, autor, imagem, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora',
     tituloField: 'livro',
     autorField: 'autor',
     capaField: 'imagem',
@@ -98,7 +98,7 @@ export const COLECOES: ColecaoConfig[] = [
     gradient: 'from-slate-900 via-zinc-800 to-neutral-950',
     modo: 'livros',
     table: 'biblioteca_lideranca',
-    select: 'id, livro, autor, imagem, sobre, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    select: 'id, livro, autor, imagem, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora',
     tituloField: 'livro',
     autorField: 'autor',
     capaField: 'imagem',
@@ -116,7 +116,7 @@ export const COLECOES: ColecaoConfig[] = [
     gradient: 'from-red-900 via-rose-800 to-red-950',
     modo: 'categorias',
     table: 'biblioteca_oab',
-    select: 'id, area, ordem, tema, capa_livro, sobre, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    select: 'id, area, ordem, tema, capa_livro, link, download, capa_horizontal, ano_lancamento, editora',
     tituloField: 'tema',
     capaField: 'capa_livro',
     sobreField: 'sobre',
@@ -134,7 +134,7 @@ export const COLECOES: ColecaoConfig[] = [
     gradient: 'from-amber-900 via-yellow-800 to-orange-950',
     modo: 'livros',
     table: 'biblioteca_oratoria',
-    select: 'id, area, livro, autor, capa_livro, sobre, link, download, pdf_claro_url, pdf_escuro_url, capa_horizontal, ano_lancamento, editora, curiosidades, analise_detalhada',
+    select: 'id, area, livro, autor, capa_livro, link, download, capa_horizontal, ano_lancamento, editora',
     tituloField: 'livro',
     autorField: 'autor',
     capaField: 'capa_livro',

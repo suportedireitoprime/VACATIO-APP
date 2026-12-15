@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import BibliotecaHero from '@/components/biblioteca/BibliotecaHero';
 import BibliotecaSearchSpotlight from '@/components/biblioteca/BibliotecaSearchSpotlight';
-import BibliotecaBuscaOverlay from '@/components/biblioteca/BibliotecaBuscaOverlay';
+const BibliotecaBuscaOverlay = lazyWithRetry(() => import('@/components/biblioteca/BibliotecaBuscaOverlay'));
 import BibliotecaAtalhosBar from '@/components/biblioteca/BibliotecaAtalhosBar';
 import BibliotecaExplorarAreas from '@/components/biblioteca/BibliotecaExplorarAreas';
 import BibliotecaEmAltaCarousel from '@/components/biblioteca/BibliotecaEmAltaCarousel';
@@ -60,11 +61,15 @@ export const BibliotecaMobileContent: React.FC<BibliotecaMobileContentProps> = (
         <BibliotecaAreasList materias={materias} onSelectArea={onAbrirMateria} />
       </div>
 
-      <BibliotecaBuscaOverlay
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onAbrirLivro={onAbrirLivro}
-      />
+      <Suspense fallback={null}>
+        {searchOpen && (
+          <BibliotecaBuscaOverlay
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onAbrirLivro={onAbrirLivro}
+          />
+        )}
+      </Suspense>
     </>
   );
 };

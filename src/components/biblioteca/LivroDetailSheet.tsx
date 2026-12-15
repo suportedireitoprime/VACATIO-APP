@@ -10,7 +10,7 @@ import { useLivroPageCount } from '@/hooks/useLivroPageCount';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { directImg } from '@/lib/cdnImg';
-import type { LivroNormalizado } from '@/lib/bibliotecaColecoes';
+import { findColecao, normalizeLivro, type LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import { openPdfNative } from '@/lib/fileOpener';
 import { useBibliotecaCapa } from '@/hooks/useBibliotecaAsset';
 import type { PdfLeituraOpcoes, PdfEdicaoTema, LerModo } from './LerAgoraDialog';
@@ -92,7 +92,33 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
     return () => { cancel = true; clearTimeout(timer); };
   }, [open, livro?.id, livro?.colecaoId]);
   const minutosLeitura = estimarMinutosLeitura(numPages);
-  const sobreMarkdown = livro ? formatarSobreLivro(livro.sobre, { titulo: livro.titulo, autor: livro.autor }) : '';
+  // Sobre, curiosidades e análise não vêm mais na lista, para a biblioteca
+  // abrir leve. Busca só deste livro ao abrir o painel.
+  const [detalheExtra, setDetalheExtra] = useState<Partial<LivroNormalizado> | null>(null);
+  useEffect(() => {
+    setDetalheExtra(null);
+    if (!open || !livro) return;
+    if (livro.sobre || livro.curiosidades || livro.analiseDetalhada) return;
+    const colecao = findColecao(livro.colecaoId);
+    if (!colecao) return;
+    let cancel = false;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from(colecao.table)
+        .select('sobre, curiosidades, analise_detalhada')
+        .eq('id', livro.id)
+        .maybeSingle();
+      if (!cancel && data) {
+        const norm = normalizeLivro({ ...data, id: livro.id }, colecao);
+        setDetalheExtra({ sobre: norm.sobre, curiosidades: norm.curiosidades, analiseDetalhada: norm.analiseDetalhada });
+      }
+    })().catch(() => {});
+    return () => { cancel = true; };
+  }, [open, livro?.id, livro?.colecaoId]);
+  const sobreEfetivo = detalheExtra?.sobre ?? livro?.sobre;
+  const curiosidadesEfetivas = detalheExtra?.curiosidades ?? livro?.curiosidades;
+  const analiseEfetiva = detalheExtra?.analiseDetalhada ?? livro?.analiseDetalhada;
+  const sobreMarkdown = livro ? formatarSobreLivro(sobreEfetivo, { titulo: livro.titulo, autor: livro.autor }) : '';
 
   // Capas resolvem localmente (filesystem) no app nativo quando pré-baixadas,
   // caindo para CDN no web/desktop. Chamadas de hook ficam antes de qualquer return.
@@ -242,8 +268,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
   const temAnaliseTecnica =
     !!livro.anoLancamento ||
     !!livro.editora ||
-    (livro.curiosidades && livro.curiosidades.length > 0) ||
-    !!livro.analiseDetalhada;
+    (curiosidadesEfetivas && curiosidadesEfetivas.length > 0) ||
+    !!analiseEfetiva;
 
   return createPortal((
     <>
@@ -489,13 +515,13 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                       </div>
                     )}
 
-                    {livro.curiosidades && livro.curiosidades.length > 0 && (
+                    {curiosidadesEfetivas && curiosidadesEfetivas.length > 0 && (
                       <div className="space-y-2">
                         <h4 className="text-xs font-display font-semibold uppercase tracking-widest text-primary/80">
                           Curiosidades
                         </h4>
                         <ul className="space-y-2">
-                          {livro.curiosidades.map((c, i) => (
+                          {curiosidadesEfetivas.map((c, i) => (
                             <li
                               key={i}
                               className="text-[15px] text-foreground/85 leading-relaxed pl-4 relative before:content-['•'] before:absolute before:left-0 before:text-primary before:font-bold"
@@ -507,7 +533,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                       </div>
                     )}
 
-                    {livro.analiseDetalhada && (
+                    {analiseEfetiva && (
                       <>
                         <div className="h-px bg-border" />
                         <div className="space-y-2">
@@ -515,7 +541,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                             Análise detalhada
                           </h4>
                           <p className="text-[15px] text-foreground/85 leading-relaxed whitespace-pre-line">
-                            {livro.analiseDetalhada}
+                            {analiseEfetiva}
                           </p>
                         </div>
                       </>
@@ -573,8 +599,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
           autor={livro.autor}
           ano={livro.anoLancamento}
           editora={livro.editora}
-          sobre={livro.sobre}
-          curiosidades={livro.curiosidades}
+          sobre={sobreEfetivo}
+          curiosidades={curiosidadesEfetivas}
           capa={livro.capa}
           isPreview={isPreviewMode}
           onClose={() => { setReaderMode(null); setIsPreviewMode(false); }}

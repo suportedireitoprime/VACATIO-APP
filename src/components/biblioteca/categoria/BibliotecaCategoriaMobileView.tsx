@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Mic, MicOff } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Input } from '@/components/ui/input';
-import LivroDetailSheet from '@/components/biblioteca/LivroDetailSheet';
+import { Suspense } from 'react';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
+const LivroDetailSheet = lazyWithRetry(() => import('@/components/biblioteca/LivroDetailSheet'));
 import BibliotecaAtalhosBar from '@/components/biblioteca/BibliotecaAtalhosBar';
 import BibliotecaBottomNav from '@/components/biblioteca/BibliotecaBottomNav';
 import { BibliotecaCategoriaLivroCard } from './BibliotecaCategoriaLivroCard';
@@ -184,11 +186,11 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
         )}
       </div>
 
-      <LivroDetailSheet
-        livro={livroAberto}
-        open={!!livroAberto}
-        onClose={handleCloseLivro}
-      />
+      <Suspense fallback={null}>
+        {livroAberto && (
+          <LivroDetailSheet livro={livroAberto} open={!!livroAberto} onClose={handleCloseLivro} />
+        )}
+      </Suspense>
 
       <BibliotecaBottomNav />
     </div>

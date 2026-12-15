@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { directImg } from '@/lib/cdnImg';
 
 export interface LivroUnificado {
@@ -20,7 +21,7 @@ interface LivroCardProps {
 
 const preloadedCapas = new Set<string>();
 
-const LivroCard = ({ livro, onClick, priority }: LivroCardProps) => {
+const LivroCard = memo(function LivroCard({ livro, onClick, priority }: LivroCardProps) {
   const capaUrl = livro.capa ? directImg(livro.capa, 300) : '';
 
   // Pre-carrega a capa do detalhe (500) na intencao de abrir, para o painel
@@ -46,6 +47,8 @@ const LivroCard = ({ livro, onClick, priority }: LivroCardProps) => {
           <img
             src={capaUrl}
             alt={livro.titulo}
+            width={120}
+            height={170}
             className="w-full h-full object-cover"
             loading={priority ? undefined : 'lazy'}
             fetchPriority={priority ? 'high' : undefined}
@@ -67,6 +70,6 @@ const LivroCard = ({ livro, onClick, priority }: LivroCardProps) => {
       )}
     </button>
   );
-};
+});
 
 export default LivroCard;

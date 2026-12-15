@@ -6,7 +6,7 @@ import { withBundleFallback, bundle } from '@/services/offlineBundle';
 
 const STALE = 10 * 60 * 1000;
 const LOTE = 4;
-const CAPAS_POR_COLECAO = 24;
+const CAPAS_POR_COLECAO = 6;
 
 let started = false;
 let inflight: Promise<void> | null = null;
@@ -81,7 +81,7 @@ async function aquecerCapas(qc: QueryClient) {
       if (!l.capa) return;
       const img = new Image();
       img.decoding = 'async';
-      (img as any).fetchpriority = 'high';
+      (img as any).fetchpriority = 'low';
       img.src = directImg(l.capa, 300);
     });
   });
