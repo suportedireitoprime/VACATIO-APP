@@ -21,6 +21,8 @@ test('leis Em alta abrem na rota certa, sem undefined', async ({ page }, testInf
 });
 
 test('lei abre com capitulos, faixa de artigos e busca flutuante ao rolar, e repete em outra lei', async ({ page }, testInfo) => {
+  // Duas leis grandes em sequencia, do servidor real.
+  test.setTimeout(240_000);
   const leis = [
     '/legislacao/codigos/codigo-civil',
     '/legislacao/constituicao',

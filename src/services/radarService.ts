@@ -39,6 +39,26 @@ function setCache<T>(key: string, data: T) {
   } catch {}
 }
 
+// Rede fora do ar ou API publica lenta nao pode virar erro nao tratado
+// na tela. Sem resposta, quem chama recebe vazio e mostra o estado vazio.
+async function buscarJson(url: string): Promise<any | null> {
+  try {
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function consultarSupabase<T>(consulta: PromiseLike<{ data: T | null; error: unknown }>) {
+  try {
+    return await consulta;
+  } catch {
+    return { data: null, error: true };
+  }
+}
+
 // ---- DEPUTADOS ----
 export async function fetchDeputados(busca?: string, partido?: string, uf?: string) {
   const cacheKey = `deputados:${busca || ''}:${partido || ''}:${uf || ''}`;
@@ -49,7 +69,7 @@ export async function fetchDeputados(busca?: string, partido?: string, uf?: stri
   if (partido) query = query.eq('sigla_partido', partido);
   if (uf) query = query.eq('sigla_uf', uf);
   
-  const { data, error } = await query;
+  const { data, error } = await consultarSupabase<any[]>(query);
   
   if (error || !data || data.length === 0) {
     // Fallback to API
@@ -58,9 +78,8 @@ export async function fetchDeputados(busca?: string, partido?: string, uf?: stri
     if (partido) url += `&siglaPartido=${partido}`;
     if (uf) url += `&siglaUf=${uf}`;
     
-    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-    if (!res.ok) return [];
-    const json = await res.json();
+    const json = await buscarJson(url);
+    if (!json) return [];
     return (json.dados || []).map((d: any) => ({
       id: d.id,
       nome: d.nome,
@@ -81,9 +100,8 @@ export async function fetchDeputadoDetalhe(id: number) {
   const hit = cached<any>(cacheKey);
   if (hit) return hit;
   const url = `${CAMARA_API}/deputados/${id}`;
-  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-  if (!res.ok) return null;
-  const json = await res.json();
+  const json = await buscarJson(url);
+  if (!json) return null;
   const result = json.dados;
   if (result) setCache(cacheKey, result);
   return result;
@@ -91,9 +109,8 @@ export async function fetchDeputadoDetalhe(id: number) {
 
 export async function fetchDeputadoDespesas(id: number) {
   const url = `${CAMARA_API}/deputados/${id}/despesas?ordem=DESC&ordenarPor=ano&itens=30`;
-  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-  if (!res.ok) return [];
-  const json = await res.json();
+  const json = await buscarJson(url);
+  if (!json) return [];
   return json.dados || [];
 }
 
@@ -107,12 +124,11 @@ export async function fetchSenadores(busca?: string, partido?: string, uf?: stri
   if (partido) query = query.eq('sigla_partido', partido);
   if (uf) query = query.eq('sigla_uf', uf);
   
-  const { data, error } = await query;
+  const { data, error } = await consultarSupabase<any[]>(query);
   
   if (error || !data || data.length === 0) {
-    const res = await fetch(`${SENADO_API}/senador/lista/atual.json`, { headers: { 'Accept': 'application/json' } });
-    if (!res.ok) return [];
-    const json = await res.json();
+    const json = await buscarJson(`${SENADO_API}/senador/lista/atual.json`);
+    if (!json) return [];
     const parlamentares = json?.ListaParlamentarEmExercicio?.Parlamentares?.Parlamentar || [];
     return parlamentares
       .filter((p: any) => {
@@ -141,19 +157,18 @@ export async function fetchSenadores(busca?: string, partido?: string, uf?: stri
 
 // ---- PROPOSIÇÕES ----
 export async function fetchProposicoes(tipo?: string, ano?: number, pagina = 1) {
-  const { data, error } = await (supabase as any).from('radar_proposicoes')
+  const { data, error } = await consultarSupabase<any[]>((supabase as any).from('radar_proposicoes')
     .select('*')
     .order('atualizado_em', { ascending: false })
-    .range((pagina - 1) * 20, pagina * 20 - 1);
+    .range((pagina - 1) * 20, pagina * 20 - 1));
   
   if (error || !data || data.length === 0) {
     let url = `${CAMARA_API}/proposicoes?ordem=DESC&ordenarPor=id&itens=20&pagina=${pagina}`;
     if (tipo) url += `&siglaTipo=${tipo}`;
     if (ano) url += `&ano=${ano}`;
     
-    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-    if (!res.ok) return [];
-    const json = await res.json();
+    const json = await buscarJson(url);
+    if (!json) return [];
     return (json.dados || []).map((d: any) => ({
       id_externo: String(d.id),
       fonte: 'camara',
@@ -173,9 +188,8 @@ export async function fetchProposicaoDetalhe(id: string) {
   const hit = cached<any>(cacheKey);
   if (hit) return hit;
   const url = `${CAMARA_API}/proposicoes/${id}`;
-  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-  if (!res.ok) return null;
-  const json = await res.json();
+  const json = await buscarJson(url);
+  if (!json) return null;
   const result = json.dados;
   if (result) setCache(cacheKey, result);
   return result;
@@ -186,9 +200,8 @@ export async function fetchProposicaoTramitacoes(id: string) {
   const hit = cached<any[]>(cacheKey);
   if (hit) return hit;
   const url = `${CAMARA_API}/proposicoes/${id}/tramitacoes`;
-  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-  if (!res.ok) return [];
-  const json = await res.json();
+  const json = await buscarJson(url);
+  if (!json) return [];
   const result = json.dados || [];
   setCache(cacheKey, result);
   return result;
@@ -199,16 +212,15 @@ export async function fetchVotacoes() {
   const cacheKey = 'votacoes';
   const hit = cached<any[]>(cacheKey);
   if (hit) return hit;
-  const { data, error } = await (supabase as any).from('radar_votacoes')
+  const { data, error } = await consultarSupabase<any[]>((supabase as any).from('radar_votacoes')
     .select('*')
     .order('data', { ascending: false })
-    .limit(50);
+    .limit(50));
   
   if (error || !data || data.length === 0) {
     const url = `${CAMARA_API}/votacoes?ordem=DESC&ordenarPor=dataHoraRegistro&itens=50`;
-    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-    if (!res.ok) return [];
-    const json = await res.json();
+    const json = await buscarJson(url);
+    if (!json) return [];
     return (json.dados || []).map((v: any) => ({
       id_externo: String(v.id),
       fonte: 'camara',
@@ -225,18 +237,16 @@ export async function fetchVotacoes() {
 
 export async function fetchVotacaoVotos(id: string) {
   const url = `${CAMARA_API}/votacoes/${id}/votos`;
-  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-  if (!res.ok) return [];
-  const json = await res.json();
+  const json = await buscarJson(url);
+  if (!json) return [];
   return json.dados || [];
 }
 
 // ---- AUTORES DE PROPOSIÇÃO ----
 export async function fetchProposicaoAutores(id: string) {
   const url = `${CAMARA_API}/proposicoes/${id}/autores`;
-  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-  if (!res.ok) return [];
-  const json = await res.json();
+  const json = await buscarJson(url);
+  if (!json) return [];
   return json.dados || [];
 }
 

@@ -2,6 +2,8 @@ import { test, expect, esperarTela, irPara } from './fixtures';
 
 test('artigo no desktop tem Videoaulas e Copiar fora do Mais Funcoes, Videoaulas abre de baixo para cima', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'coluna de funcoes e layout desktop');
+  // Lei grande vindo do servidor real: 90s estourou em rodada lenta.
+  test.setTimeout(180_000);
   await irPara(page, '/legislacao/codigos/codigo-civil/23');
   await esperarTela(page);
   // Abre o artigo clicando no card, se a rota direta nao abrir o painel
