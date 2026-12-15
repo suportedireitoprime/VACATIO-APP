@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sobe narrações e vídeos das aulas para o bucket público de mídias do R2
+// Sobe narrações, vídeos, imagens e sons das aulas para o bucket público de mídias do R2
 // (estudos-juridicos-midias), prefixo aulas-artigo/. Nunca o bucket privado
 // de backup. Credenciais só por variável de ambiente, nunca no código:
 //   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
@@ -18,7 +18,7 @@ const conferir = process.argv.includes('--conferir');
 const arquivos = [];
 for (const aula of await readdir(mediaDir)) {
   for (const nome of await readdir(path.join(mediaDir, aula))) {
-    if (/\.(mp3|mp4)$/.test(nome)) arquivos.push(`media/${aula}/${nome}`);
+    if (/\.(mp3|mp4|webp)$/.test(nome)) arquivos.push(`media/${aula}/${nome}`);
   }
 }
 for (const nome of await readdir(path.join(root, 'public/aulas-artigo/sons'))) {
@@ -52,7 +52,7 @@ async function subir(rel) {
   const agora = new Date();
   const amzDate = agora.toISOString().replace(/[:-]|\.\d{3}/g, '');
   const dateStamp = amzDate.slice(0, 8);
-  const tipo = rel.endsWith('.mp3') ? 'audio/mpeg' : rel.endsWith('.wav') ? 'audio/wav' : 'video/mp4';
+  const tipo = rel.endsWith('.mp3') ? 'audio/mpeg' : rel.endsWith('.wav') ? 'audio/wav' : rel.endsWith('.webp') ? 'image/webp' : 'video/mp4';
   const payloadHash = sha256(corpo);
   const headers = {
     'content-type': tipo,

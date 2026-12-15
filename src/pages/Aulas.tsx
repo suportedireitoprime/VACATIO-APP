@@ -22,6 +22,14 @@ const normalizar = (t: string) =>
  * servidos online; no app nativo eles não vão dentro do APK (a build
  * remove dist/aulas-artigo), então o player abre do domínio publicado.
  */
+/** Mídia das aulas primariamente no R2 público, reserva local automática. */
+const R2_AULAS = 'https://pub-571d075cadcb4d2196a6545456271ce4.r2.dev/aulas-artigo/';
+const capaR2 = (aula: AulaArtigo): string => `${R2_AULAS}${aula.capa}`;
+const capaReserva = (aula: AulaArtigo) => (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const reserva = `${baseAulas()}${aula.capa}`;
+  if (!e.currentTarget.src.endsWith(reserva)) e.currentTarget.src = reserva;
+};
+
 const baseAulas = (): string => {
   try {
     if (Capacitor.isNativePlatform()) return 'https://vacatio.com.br/aulas-artigo/';
@@ -172,7 +180,7 @@ const Aulas = () => {
         className={`group relative shrink-0 snap-start overflow-hidden rounded-[20px] border border-white/10 bg-[#141416] text-left shadow-md shadow-black/30 transition-transform active:scale-[0.98] ${compacto ? 'w-[218px] sm:w-[238px]' : 'w-full'}`}
       >
         <span className="relative block aspect-[16/9] overflow-hidden">
-          <img src={`${baseAulas()}${aula.capa}`} alt={aula.capaAlt} loading="lazy" draggable={false} decoding="async" className="h-full w-full select-none object-cover sm:transition-transform sm:duration-300 sm:group-hover:scale-[1.03]" />
+          <img src={capaR2(aula)} onError={capaReserva(aula)} alt={aula.capaAlt} loading="lazy" draggable={false} decoding="async" className="h-full w-full select-none object-cover sm:transition-transform sm:duration-300 sm:group-hover:scale-[1.03]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" aria-hidden="true" />
           <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
             <span className="rounded-full px-2.5 py-1 text-[11px] font-black tracking-wide text-white" style={{ backgroundColor: aula.cor }}>{aula.codigo}</span>
@@ -458,7 +466,7 @@ const Aulas = () => {
           </button>
           <TransformWrapper minScale={1} maxScale={4} doubleClick={{ mode: 'toggle' }} wheel={{ step: 0.12 }}>
             <TransformComponent wrapperClass="!max-h-[86dvh] !w-full" contentClass="!w-full">
-              <img src={`${baseAulas()}${capaAmpliada.capa}`} alt={capaAmpliada.capaAlt} className="mx-auto max-h-[86dvh] w-full max-w-5xl rounded-3xl object-contain" />
+              <img src={capaR2(capaAmpliada)} onError={capaReserva(capaAmpliada)} alt={capaAmpliada.capaAlt} className="mx-auto max-h-[86dvh] w-full max-w-5xl rounded-3xl object-contain" />
             </TransformComponent>
           </TransformWrapper>
           <p className="absolute bottom-5 left-0 right-0 text-center text-sm font-bold text-white/80">{capaAmpliada.codigo} · {capaAmpliada.nome} · pinçe ou role para ampliar</p>
@@ -483,7 +491,7 @@ const Aulas = () => {
               className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#101013]/95 shadow-2xl shadow-black backdrop-blur-xl sm:bottom-[3dvh] sm:w-[min(680px,94vw)] sm:rounded-[28px]"
             >
               <div className="relative h-[30dvh] min-h-[180px] w-full shrink-0 overflow-hidden sm:h-[34dvh]">
-                <img src={`${baseAulas()}${aulaAberta.capa}`} alt={aulaAberta.capaAlt} className="h-full w-full object-cover" />
+                <img src={capaR2(aulaAberta)} onError={capaReserva(aulaAberta)} alt={aulaAberta.capaAlt} className="h-full w-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#101013] via-transparent to-black/25" aria-hidden="true" />
                 <button type="button" onClick={fecharAula} aria-label="Fechar aula" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-black/65 text-white transition-colors hover:bg-black/80">
                   <X className="h-5 w-5" />

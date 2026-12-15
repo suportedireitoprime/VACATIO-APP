@@ -511,19 +511,22 @@ document.addEventListener("error",function(e){
   if(v&&v.tagName==="VIDEO"&&v.dataset&&v.dataset.reserva&&v.src.indexOf("r2.dev")>=0){
     v.src=v.dataset.reserva;v.load();
   }
+  if(v&&v.tagName==="image"&&v.dataset&&v.dataset.reserva&&(v.getAttribute("href")||"").indexOf("r2.dev")>=0){
+    v.setAttribute("href",v.dataset.reserva);
+  }
 },true);
 function mediaHTML(b,idx,withLabel){
   if(b.type==="covervid"){
     return '<div class="media-wrap b-covervid" style="aspect-ratio:'+(b.ar||"16/9")+'">'
-    +'<video src="'+r2url(b.src)+'" data-reserva="'+b.src+'" poster="'+b.poster+'" playsinline preload="auto" aria-label="'+escA(b.alt||"")+'"></video></div>';
+    +'<video src="'+r2url(b.src)+'" data-reserva="'+b.src+'" poster="'+r2url(b.poster)+'" playsinline preload="auto" aria-label="'+escA(b.alt||"")+'"></video></div>';
   }
   var h='<div class="media-wrap'+(b.type==="video"?" b-video":" b-img")+'">'
   +'<svg class="paint-svg" viewBox="0 0 300 200" preserveAspectRatio="none" aria-label="'+escA(b.label||b.alt||"")+'">'
   +'<defs><mask id="paintMask'+idx+'" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="200">'
   +'<g class="paint-strokes" fill="none" stroke="#fff" stroke-width="68" stroke-linecap="round"></g></mask></defs>'
-  +'<image href="'+(b.type==="video"?b.poster:b.src)+'" x="0" y="0" width="300" height="200" '
+  +'<image href="'+r2url(b.type==="video"?b.poster:b.src)+'" data-reserva="'+(b.type==="video"?b.poster:b.src)+'" x="0" y="0" width="300" height="200" '
   +'preserveAspectRatio="xMidYMid slice" mask="url(#paintMask'+idx+')"></image></svg>';
-  if(b.type==="video")h+='<video src="'+r2url(b.src)+'" data-reserva="'+b.src+'" poster="'+b.poster+'" playsinline preload="none"></video>';
+  if(b.type==="video")h+='<video src="'+r2url(b.src)+'" data-reserva="'+b.src+'" poster="'+r2url(b.poster)+'" playsinline preload="none"></video>';
   if(withLabel&&b.label)h+=fitDiv("lab",b.label,0.7,2);
   return h+"</div>";
 }
@@ -2011,7 +2014,7 @@ function preloadProxima(t){
     var b=blocks[i];
     if(b.data.start>t&&b.data.start<t+24&&!preloadFeito[i]){
       preloadFeito[i]=1;
-      var src=b.data.src||b.data.poster;
+      var src=r2url(b.data.src||b.data.poster);
       if(src){var im=new Image();im.src=src;}
       if(b.video&&b.video.preload==="none")b.video.preload="metadata";
     }
