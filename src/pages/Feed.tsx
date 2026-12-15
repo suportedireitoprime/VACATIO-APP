@@ -286,7 +286,7 @@ const Feed = () => {
                     <span className={`block text-[9px] font-bold uppercase tracking-wider leading-none ${isSelected ? 'text-white/85' : 'text-white/45'}`}>
                       {isToday ? 'Hoje' : WEEKDAYS[d.getDay()]}
                     </span>
-                    <span className="block text-[15px] font-display font-bold leading-tight">
+                    <span className={`block text-[15px] font-display font-bold leading-tight ${isSelected ? 'text-white' : 'text-blue-400'}`}>
                       {d.getDate()}
                       <span className={`text-[9px] font-bold uppercase ml-1 ${isSelected ? 'text-white/85' : 'text-white/45'}`}>
                         {MONTHS[d.getMonth()]}
