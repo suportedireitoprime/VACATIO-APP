@@ -235,10 +235,36 @@
       // aparelho pega um index de um deploy e os arquivos com hash de
       // outro, ou cache antigo depois de muitos deploys seguidos.
       // Recarrega uma vez sozinho para pegar o index novo. Se persistir,
-      // mostra botão que limpa só cache e service worker, sem tocar em
-      // login, dados salvos ou leis offline.
+      // limpa só cache e service worker e recarrega de novo sozinho, sem
+      // tocar em login, dados salvos ou leis offline. O botão manual só
+      // aparece se nem a limpeza automática resolver. Provado em
+      // 2026-12-14: asset do deploy anterior responde 404 na Vercel
+      // depois que o deploy novo cai, então index velho trava aqui.
       (function () {
         var KEY = 'vacatio_boot_reload_at';
+        var CLEARED = 'vacatio_boot_cleared_at';
+        function reloadFresh() {
+          var url = new URL(window.location.href);
+          url.searchParams.set('_v', String(Date.now()));
+          window.location.replace(url.toString());
+        }
+        function clearAndReload() {
+          try { sessionStorage.setItem(CLEARED, String(Date.now())); } catch (e) {}
+          var done = function () { reloadFresh(); };
+          var jobs = [];
+          if ('caches' in window) {
+            jobs.push(caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }).catch(function () {}));
+          }
+          if ('serviceWorker' in navigator) {
+            jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.unregister(); }));
+            }).catch(function () {}));
+          }
+          Promise.all(jobs).then(done, done);
+          setTimeout(done, 3000);
+        }
         function showRecovery() {
           if (document.getElementById('vacatio-fatal-error')) return;
           var errDiv = document.createElement('div');
@@ -247,30 +273,22 @@
           errDiv.innerHTML = '<div style="font-weight:bold;margin-bottom:4px;color:#fff;">A abertura travou numa versão antiga</div><div style="opacity:0.8;margin-bottom:12px;">Toque para limpar o cache e entrar. Seu login e seus dados ficam.</div><button id="vacatio-boot-recover" style="background:#e11d48;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;">Limpar cache e entrar</button>';
           document.body.appendChild(errDiv);
           document.getElementById('vacatio-boot-recover').onclick = function () {
-            var done = function () { window.location.reload(); };
-            try { sessionStorage.removeItem(KEY); } catch (e) {}
-            var jobs = [];
-            if ('caches' in window) {
-              jobs.push(caches.keys().then(function (keys) {
-                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-              }).catch(function () {}));
-            }
-            if ('serviceWorker' in navigator) {
-              jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
-                return Promise.all(regs.map(function (r) { return r.unregister(); }));
-              }).catch(function () {}));
-            }
-            Promise.all(jobs).then(done, done);
-            setTimeout(done, 3000);
+            try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(CLEARED); } catch (e) {}
+            clearAndReload();
           };
         }
         function checkBoot() {
           if (window.__REACT_MOUNTED__) return;
           var last = 0;
-          try { last = parseInt(sessionStorage.getItem(KEY) || '0', 10); } catch (e) {}
-          if (Date.now() - last < 60000) { showRecovery(); return; }
+          var cleared = 0;
+          try {
+            last = parseInt(sessionStorage.getItem(KEY) || '0', 10);
+            cleared = parseInt(sessionStorage.getItem(CLEARED) || '0', 10);
+          } catch (e) {}
+          if (Date.now() - cleared < 60000) { showRecovery(); return; }
+          if (Date.now() - last < 60000) { clearAndReload(); return; }
           try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-          window.location.reload();
+          reloadFresh();
         }
         // Falha ao baixar o módulo principal não dispara erro comum na
         // janela, vem como erro de recurso na fase de captura.
