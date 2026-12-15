@@ -44,6 +44,7 @@ import OfflineStatusBadge from "@/components/OfflineStatusBadge";
 import OfflineWatcher from "@/components/OfflineWatcher";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { isAdminEmail } from "@/lib/adminEmails";
 import { usePresenceTracker } from "@/hooks/usePresenceTracker";
 import { useNativePermissions } from "@/hooks/useNativePermissions";
 import AtivarNotificacoesGate from "@/components/notificacoes/AtivarNotificacoesGate";
@@ -282,6 +283,13 @@ const queryPersister = typeof window !== 'undefined'
 const preloadImage = new Image();
 preloadImage.src = brasaoImg;
 preloadImage.decoding = 'async';
+
+function AdminOnlyRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!isAdminEmail(user?.email)) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
 
 function ProtectedRoute({ children, requireOnboarding = true }: { children: React.ReactNode; requireOnboarding?: boolean }) {
   const { user, loading } = useAuth();
@@ -801,7 +809,7 @@ function AnimatedRoutes() {
           <Route path="/gerador-post" element={<ProtectedRoute><PageTransition><GeradorPost /></PageTransition></ProtectedRoute>} />
           <Route path="/blog" element={<ProtectedRoute><PageTransition><Blog /></PageTransition></ProtectedRoute>} />
           <Route path="/pilulas" element={<ProtectedRoute><PageTransition><Pilulas /></PageTransition></ProtectedRoute>} />
-          <Route path="/aulas" element={<ProtectedRoute><PageTransition><Aulas /></PageTransition></ProtectedRoute>} />
+          <Route path="/aulas" element={<ProtectedRoute><AdminOnlyRoute><PageTransition><Aulas /></PageTransition></AdminOnlyRoute></ProtectedRoute>} />
           <Route path="/newsletter" element={<ProtectedRoute><PageTransition><Newsletter /></PageTransition></ProtectedRoute>} />
           <Route path="/biblioteca" element={<ProtectedRoute><PageTransition><Bibliotecas /></PageTransition></ProtectedRoute>} />
           <Route path="/biblioteca/:colecaoId" element={<ProtectedRoute><PageTransition><BibliotecaCategoria /></PageTransition></ProtectedRoute>} />

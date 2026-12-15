@@ -17,6 +17,7 @@ import { AdminHojeCards } from '@/components/admin/AdminHojeCards';
 // Prefetch map
 const PREFETCH: Record<string, () => Promise<unknown>> = {
   '/admin-rotas': () => import('./AdminRotas'),
+  '/aulas': () => import('./Aulas'),
   '/admin-audio-aulas': () => import('./AdminAudioAulas'),
   '/audio-aulas': () => import('./AudioAulas'),
   '/admin-narracao-artigos': () => import('./AdminNarracaoArtigos'),
@@ -107,6 +108,16 @@ type Category = {
 };
 
 const CATEGORIES: Category[] = [
+  {
+    id: 'aulas-admin',
+    title: 'Aulas',
+    desc: 'Aula do artigo em ajuste, só admin vê por enquanto',
+    icon: GraduationCap,
+    color: '#E61942',
+    items: [
+      { id: 'aulas', label: 'Aulas', icon: GraduationCap, desc: 'Um exemplo prático e o artigo destrinchado, em ajuste', route: '/aulas' },
+    ],
+  },
   {
     id: 'rotas',
     title: 'Rotas',

@@ -146,14 +146,6 @@ export const DesktopSidebar = () => {
       matchPrefixes: ["/biblioteca", "/bibliotecas"],
     },
     {
-      id: "aulas",
-      label: "Aulas",
-      icon: GraduationCap,
-      color: "#FF2E55",
-      path: "/aulas",
-      matchPrefixes: ["/aulas"],
-    },
-    {
       id: "pilulas",
       label: "Pílulas",
       icon: Pill,
