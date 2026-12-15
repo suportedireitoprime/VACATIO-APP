@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Briefcase, Building2, ChevronRight, Clock3, FileText, Flame, Gavel, Headphones, Landmark, Leaf, Pause, Play, RotateCcw, RotateCw, Scale, Shield, ShoppingBag, Wallet, X } from 'lucide-react';
+import { BookOpen, Briefcase, Building2, ArrowLeft, ChevronRight, Clock3, FileText, Flame, Gavel, Headphones, Landmark, Leaf, Pause, Play, RotateCcw, RotateCw, Scale, Shield, ShoppingBag, Wallet, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { PILULAS_AREAS, PILULA_CP5_CAPITULOS, PILULA_CP5_CORNELL } from '@/data/pilulas';
@@ -28,6 +28,7 @@ const AREA_ICONES: Record<string, typeof Scale> = {
 const Pilulas = () => {
   const [areaId, setAreaId] = useState('penal');
   const [aberta, setAberta] = useState(false);
+  const [telaArea, setTelaArea] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [tocando, setTocando] = useState(false);
   const [tempo, setTempo] = useState(0);
@@ -98,21 +99,25 @@ const Pilulas = () => {
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
             <Headphones className="h-4 w-4 text-amber-300" /> Só escutar
           </span>
-          <h1 className="mt-4 font-display text-[34px] font-black leading-none text-white sm:text-[42px]">Pílulas</h1>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-violet-100/90">
-            Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.
-          </p>
+          <h1 className="mt-4 font-serif text-[34px] font-bold italic leading-none text-white sm:text-[42px]">Pílulas</h1>
+          <div className="mt-3 flex max-w-xl items-stretch gap-2.5">
+            <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
+            <p className="font-serif text-[14px] italic leading-relaxed text-violet-100/90 sm:text-[15px]">
+              Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.
+            </p>
+          </div>
         </div>
       </section>
 
-      <main className="mx-auto w-full max-w-[1360px] px-6 py-6 sm:px-8 lg:px-14 lg:py-8">
+      <main className="mx-auto w-full max-w-[1360px] px-5 py-6 sm:px-8 lg:px-14 lg:py-8">
+        {!telaArea ? (<>
         <section aria-labelledby="pilulas-em-alta">
           <div className="flex items-center gap-2 px-1">
             <Flame className="h-5 w-5 text-amber-400" />
             <h2 id="pilulas-em-alta" className="font-display text-xl font-bold text-white">Em alta</h2>
           </div>
           <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            <button type="button" onClick={() => { setAreaId('penal'); setAberta(true); }} className="group relative min-h-[150px] overflow-hidden rounded-[24px] bg-gradient-to-br from-[#5b3df0] to-[#241a5e] p-5 text-left shadow-xl shadow-violet-950/40 sm:col-span-2">
+            <button type="button" onClick={() => { setAreaId('penal'); setAberta(true); }} className="group relative min-h-[132px] overflow-hidden rounded-[24px] bg-gradient-to-br from-[#5b3df0] to-[#241a5e] p-5 text-left shadow-xl shadow-violet-950/40 sm:col-span-2">
               <Scale className="absolute -right-4 -top-4 h-28 w-28 text-white/10" aria-hidden="true" />
               <span className="relative inline-flex rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-950">Destaque</span>
               <span className="relative mt-4 block font-display text-[22px] font-black leading-tight text-white">Art. 5º · Territorialidade</span>
@@ -123,7 +128,7 @@ const Pilulas = () => {
               { area: 'Direito Civil', artigo: 'Art. 186º', cor: '#1d4ed8', Icone: Scale },
               { area: 'Constitucional', artigo: 'Art. 5º', cor: '#15803d', Icone: Landmark },
             ].map((item) => (
-              <div key={item.area} className="relative min-h-[150px] overflow-hidden rounded-[24px] p-5 opacity-90" style={{ background: `linear-gradient(135deg, ${item.cor}, #111827)` }}>
+              <div key={item.area} className="relative min-h-[120px] overflow-hidden rounded-[24px] p-5 opacity-90 sm:min-h-[132px]" style={{ background: `linear-gradient(135deg, ${item.cor}, #111827)` }}>
                 <item.Icone className="absolute -right-4 -top-4 h-24 w-24 text-white/10" aria-hidden="true" />
                 <span className="relative inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Em breve</span>
                 <span className="relative mt-4 block font-display text-[19px] font-black leading-tight text-white">{item.artigo}</span>
@@ -147,13 +152,12 @@ const Pilulas = () => {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => { haptic.light(); setAreaId(item.id); setAberta(false); }}
+                  onClick={() => { haptic.light(); setAreaId(item.id); setAberta(false); setTelaArea(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                   className={`group relative aspect-square overflow-hidden rounded-[24px] border p-4 text-left transition active:scale-[0.98] ${ativa ? 'border-white/70 ring-2 ring-violet-400/70' : 'border-white/10 hover:border-white/30'}`}
                   style={{ background: `linear-gradient(145deg, ${item.cor} 0%, #17142A 78%)` }}
                 >
-                  <Landmark className="absolute -bottom-5 -right-5 h-24 w-24 text-white/[0.08]" aria-hidden="true" />
-                  <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-black/25 text-white shadow-lg">
-                    <Icone className="h-6 w-6" />
+                  <span className="relative block text-white">
+                    <Icone className="h-9 w-9" strokeWidth={1.35} />
                   </span>
                   <span className="absolute inset-x-4 bottom-4">
                     <span className="block font-display text-[15px] font-black leading-tight text-white">{item.nome}</span>
@@ -166,8 +170,17 @@ const Pilulas = () => {
           </div>
         </section>
 
-        <section className="mt-6">
-          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+        </>) : (
+        <section aria-labelledby="pilulas-area-titulo">
+          <button type="button" onClick={() => setTelaArea(false)} className="mb-5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-white">
+            <ArrowLeft className="h-4 w-4" /> Todas as áreas
+          </button>
+          <div className="relative overflow-hidden rounded-[24px] p-5 sm:p-6" style={{ background: `linear-gradient(135deg, ${area.cor}, #17142A 80%)` }}>
+            {(() => { const IconeArea = AREA_ICONES[area.id] ?? Scale; return <IconeArea className="h-10 w-10 text-white" strokeWidth={1.35} />; })()}
+            <h2 id="pilulas-area-titulo" className="mt-3 font-display text-[24px] font-black leading-tight text-white sm:text-[28px]">{area.nome}</h2>
+            <p className="mt-1 text-sm font-semibold text-white/75">{area.lei} · Pílulas em áudio, um artigo por vez</p>
+          </div>
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-2 px-1">
             <div>
               <h2 className="font-display text-xl font-bold text-white">{area.nome}</h2>
               <p className="mt-1 text-sm text-white/55">{area.lei}</p>
@@ -202,7 +215,7 @@ const Pilulas = () => {
             ))}
           </div>
         </section>
-
+        )}
       </main>
 
       <AnimatePresence>
@@ -328,8 +341,8 @@ const Pilulas = () => {
                   <tbody>
                     {PILULA_CP5_CORNELL.map((linha) => (
                       <tr key={linha.pergunta} className="border-t border-white/10 align-top">
-                        <td className="border-r border-white/10 bg-white/[0.04] px-4 py-4 text-[14px] font-bold leading-relaxed text-white sm:text-[15px]">{linha.pergunta}</td>
-                        <td className="px-4 py-4 text-[14px] leading-relaxed text-white/65 sm:text-[15px]">{linha.resposta}</td>
+                        <td className="border-r border-white/10 bg-white/[0.04] px-3 py-3.5 text-[13.5px] font-bold leading-relaxed text-white sm:px-4 sm:py-4 sm:text-[15px]">{linha.pergunta}</td>
+                        <td className="px-3 py-3.5 text-[13.5px] leading-relaxed text-white/70 sm:px-4 sm:py-4 sm:text-[15px]">{linha.resposta}</td>
                       </tr>
                     ))}
                     <tr className="bg-amber-400 align-top text-amber-950">
