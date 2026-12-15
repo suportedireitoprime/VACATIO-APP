@@ -114,6 +114,10 @@ const SILVER_EMBERS: readonly EmberConfig[] = [
 /**
  * Efeito luminoso 100% GPU compositor-only (CSS @keyframes com transform + opacity).
  * Zero loops JS na Main Thread, sem blur-xl animado e sem filter: drop-shadow por frame.
+ * Sem `will-change` permanente: eram dezenas de camadas do compositor
+ * (ícones, brasas e feixes dos dois painéis) criadas de uma vez ao
+ * voltar para o início, travando a reexibição da Home. Transform e
+ * opacity já são compostos sem camada permanente por elemento.
  */
 const HomeAmbientGlow = ({
   variant = 'crimson',
@@ -228,7 +232,6 @@ const HomeAmbientGlow = ({
           ...(active
             ? {
                 animation: `vacatio-horizon-pulse ${isCrimson || customPalette ? '3.8s' : '4.2s'} ease-in-out infinite`,
-                willChange: 'transform, opacity',
               }
             : {}),
         }}
@@ -253,7 +256,6 @@ const HomeAmbientGlow = ({
               {
                 '--beam-rot': '20deg',
                 animation: 'vacatio-beam-sway 6.5s ease-in-out infinite',
-                willChange: 'transform, opacity',
                 background: customPalette
                   ? customPalette.beamLeft
                   : isCrimson
@@ -268,7 +270,6 @@ const HomeAmbientGlow = ({
               {
                 '--beam-rot': '-18deg',
                 animation: 'vacatio-beam-sway 7.5s ease-in-out infinite reverse',
-                willChange: 'transform, opacity',
                 background: customPalette
                   ? customPalette.beamRight
                   : isCrimson
@@ -293,7 +294,6 @@ const HomeAmbientGlow = ({
                 color,
                 '--drift-x': drift,
                 animation: `vacatio-rise-icon ${dur} ease-out ${delay} infinite`,
-                willChange: 'transform, opacity',
               } as CSSProperties
             }
             className="absolute opacity-0"
@@ -314,7 +314,6 @@ const HomeAmbientGlow = ({
                 color,
                 '--drift-x': drift,
                 animation: `vacatio-rise-icon ${dur} ease-out ${delay} infinite`,
-                willChange: 'transform, opacity',
               } as CSSProperties
             }
             className="hidden md:block absolute opacity-0"
@@ -337,7 +336,6 @@ const HomeAmbientGlow = ({
                 backgroundColor: p.color,
                 '--rise-y': compact ? '-72px' : '-108px',
                 animation: `vacatio-rise-ember ${p.dur} ease-out ${p.delay} infinite`,
-                willChange: 'transform, opacity',
               } as CSSProperties
             }
             className="absolute rounded-full opacity-0"

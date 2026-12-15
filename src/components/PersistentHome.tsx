@@ -4,10 +4,21 @@ import Index from "@/pages/Index";
 import { useAuth } from "@/hooks/useAuth";
 
 /**
- * Mantém a Home montada em memória o tempo todo, apenas alternando
- * display none/block conforme a rota atual. Ao voltar de uma lei (POP),
- * o browser só precisa reexibir o DOM já pintado — sem remount do
- * `MobileHomeSections`/`IndexDesktop`, sem re-fetch, sem re-hidratação.
+ * Mantém a Home montada em memória o tempo todo conforme a rota atual.
+ * Ao voltar de uma lei (POP), o browser só precisa reexibir o DOM já
+ * pintado, sem remount do `MobileHomeSections`/`IndexDesktop`, sem
+ * re-fetch, sem re-hidratação.
+ *
+ * Esconder com `display: none` descartava layout, pintura e a posição
+ * de rolagem interna (o carrossel Em Alta voltava ao início com o card
+ * expandido em outro índice, disparando transição de escala e sombra
+ * em dezenas de cards ao mesmo tempo) e cancelava as animações CSS,
+ * que reiniciavam todas sincronizadas no retorno. Era a travada ao
+ * voltar para o início no desktop. Agora escondemos com
+ * `visibility: hidden` + altura zero e recorte, mantendo a mesma
+ * largura: layout, rolagem interna e fase das animações (pausadas pela
+ * regra `[data-home-hidden]` no CSS) sobrevivem, e o retorno é só
+ * reexibir. `inert` tira a Home oculta do foco e dos cliques.
  *
  * Precisa ficar FORA de <Routes> porque o `<Routes key={pathname}>` do App
  * remonta todo o subárvore a cada navegação.
@@ -64,7 +75,19 @@ const PersistentHome = () => {
   const visible = location.pathname === "/";
   return (
     <div
-      style={{ display: visible ? "block" : "none" }}
+      ref={(el) => {
+        if (el) el.inert = !visible;
+      }}
+      style={
+        visible
+          ? undefined
+          : {
+              visibility: "hidden",
+              height: 0,
+              overflow: "hidden",
+              pointerEvents: "none",
+            }
+      }
       data-home-hidden={!visible ? "true" : undefined}
       aria-hidden={!visible}
     >

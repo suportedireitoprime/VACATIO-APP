@@ -84,7 +84,14 @@ const IndexDesktop = () => {
   }, [profileSummary]);
 
   useEffect(() => {
-    const carregar = () => setRecentes(getRecentes());
+    // Só troca o estado se a lista mudou de verdade. Sem isso, voltar
+    // para o início re-renderizava a Home inteira (catálogo, carrossel
+    // e áreas) no mesmo frame da reexibição, somando à travada.
+    const carregar = () =>
+      setRecentes((prev) => {
+        const next = getRecentes();
+        return JSON.stringify(prev) === JSON.stringify(next) ? prev : next;
+      });
     carregar();
     window.addEventListener(LEIS_RECENTES_EVENT, carregar);
     window.addEventListener('storage', carregar);
@@ -175,18 +182,21 @@ const IndexDesktop = () => {
     navigate(lei.artigoNumero ? `${base}/${encodeURIComponent(lei.artigoNumero)}` : base);
   };
 
-  const handleOpenLei = (leiId: string) => {
-    const lei = LEIS_CATALOG.find((l) => l.id === leiId);
-    if (!lei) return;
-    pushRecente({
-      tipo: lei.tipo,
-      leiId: lei.id,
-      nome: lei.nome,
-      descricao: lei.descricao,
-      tabela_nome: lei.tabela_nome,
-    });
-    navigate(leiPath(lei));
-  };
+  const handleOpenLei = useCallback(
+    (leiId: string) => {
+      const lei = LEIS_CATALOG.find((l) => l.id === leiId);
+      if (!lei) return;
+      pushRecente({
+        tipo: lei.tipo,
+        leiId: lei.id,
+        nome: lei.nome,
+        descricao: lei.descricao,
+        tabela_nome: lei.tabela_nome,
+      });
+      navigate(leiPath(lei));
+    },
+    [navigate]
+  );
 
   return (
     <div className="min-h-dvh bg-[#09090B] text-foreground flex flex-col">

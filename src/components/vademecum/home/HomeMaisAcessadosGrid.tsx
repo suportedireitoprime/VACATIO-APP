@@ -61,7 +61,6 @@ const HomeMaisAcessadosGrid = ({ shouldAnimate }: HomeMaisAcessadosGridProps) =>
                     animation: shouldAnimate
                       ? `vacatio-horizon-pulse 2.6s ease-in-out ${(idx * 0.15).toFixed(2)}s infinite`
                       : undefined,
-                    willChange: shouldAnimate ? 'transform, opacity' : undefined,
                   }}
                   className="pointer-events-none absolute inset-x-1.5 bottom-0 h-[2px] rounded-full opacity-80"
                 />
@@ -77,7 +76,6 @@ const HomeMaisAcessadosGrid = ({ shouldAnimate }: HomeMaisAcessadosGridProps) =>
                         height: p.size,
                         backgroundColor: glowSparkle,
                         animation: `vacatio-sparkle-rise ${p.dur}s ease-out ${(idx * 0.2 + p.offset).toFixed(2)}s infinite`,
-                        willChange: 'transform, opacity',
                       }}
                       className="pointer-events-none absolute rounded-full opacity-0"
                     />
