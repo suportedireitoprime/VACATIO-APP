@@ -6,6 +6,12 @@ import { Input } from '@/components/ui/input';
 import { Suspense } from 'react';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
 const LivroDetailSheet = lazyWithRetry(() => import('@/components/biblioteca/LivroDetailSheet'));
+// Pré-carrega o painel do livro em tempo ocioso para o toque abrir na hora.
+const prefetchLivroDetail = () => { void import('@/components/biblioteca/LivroDetailSheet'); };
+if (typeof window !== 'undefined') {
+  const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: {timeout:number}) => number) | undefined;
+  if (ric) ric(prefetchLivroDetail, { timeout: 2500 }); else setTimeout(prefetchLivroDetail, 1500);
+}
 import BibliotecaAtalhosBar from '@/components/biblioteca/BibliotecaAtalhosBar';
 import BibliotecaBottomNav from '@/components/biblioteca/BibliotecaBottomNav';
 import { BibliotecaCategoriaLivroCard } from './BibliotecaCategoriaLivroCard';

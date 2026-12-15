@@ -9,17 +9,20 @@ import {
   Lock,
   Sun,
   Moon,
-  ScrollText,
-  BookOpenCheck,
+  ChevronRight,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
-import { useEffect, useState } from 'react';
-import PremiumGate from '@/components/PremiumGate';
+import { Suspense, useEffect, useState } from 'react';
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { useSubscription } from '@/hooks/useSubscription';
 import { haptic } from '@/lib/nativeHaptics';
 import { syncUserPreference } from '@/lib/userPreferencesSync';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+
+// Gate premium fora do chunk do diálogo: o card de opções abre sem
+// esperar esse código, ele só baixa se a pessoa sem assinatura tocar.
+const PremiumGate = lazy(() => import('@/components/PremiumGate'));
 
 export type LerModo = 'nativa' | 'pdf' | 'online' | 'download' | 'desktop';
 export type PdfEdicaoTema = 'claro' | 'escuro';
@@ -93,7 +96,6 @@ const LerAgoraDialog = ({
   const { isPremium } = useSubscription();
   const [showPremiumGate, setShowPremiumGate] = useState(false);
   const [attemptedModo, setAttemptedModo] = useState<LerModo | null>(null);
-
   const [prefs, setPrefs] = useState<PdfLeituraOpcoes>(() => readSavedPdfPrefs());
 
   useEffect(() => {
@@ -145,345 +147,234 @@ const LerAgoraDialog = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[1250] bg-black/70 backdrop-blur-sm flex items-end justify-center"
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[1250] bg-black/70 flex items-end justify-center"
             onClick={onClose}
           >
             <motion.div
-              initial={{ opacity: 0, y: 36, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.98 }}
-              transition={{ type: 'spring', stiffness: 340, damping: 30 }}
+              initial={{ y: 32 }}
+              animate={{ y: 0 }}
+              exit={{ y: 32 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
               onClick={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
               aria-labelledby="ler-agora-title"
-              className="relative w-full max-w-md rounded-t-3xl bg-[#121215] border-x border-t border-white/10 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
+              className="relative w-full max-w-md rounded-t-3xl bg-[#121215] border-x border-t border-white/10 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col will-change-transform"
               style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
             >
-              {/* Cabeçalho */}
-              <div className="flex items-center justify-between px-5 pt-5 pb-2 shrink-0">
-                <div>
-                  <h3 id="ler-agora-title" className="font-display text-base font-bold text-white">
-                    Como você quer ler?
-                  </h3>
-                  <p className="text-[11.5px] text-white/55 mt-0.5">
-                    Leitura nativa ou PDF, você escolhe
-                  </p>
-                </div>
+              <div className="flex items-center justify-between px-5 pt-4 pb-1 shrink-0">
+                <h3 id="ler-agora-title" className="font-display text-base font-bold text-white">
+                  Como quer ler?
+                </h3>
                 <button
                   onClick={onClose}
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center transition-colors"
+                  className="w-9 h-9 -mr-1 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center transition-colors"
                   aria-label="Fechar"
                 >
                   <X className="w-4 h-4 text-white" />
                 </button>
               </div>
 
-              <div className="px-5 py-3 pb-5 space-y-4 overflow-y-auto overscroll-contain">
-                {hasPdf && (
+              <div className="px-5 pt-2 pb-5 overflow-y-auto overscroll-contain">
+                {hasPdf ? (
                   <>
-                    {/* 1. Escolha entre Versão Clara ou Versão Escura */}
-                    {hasDualEdition && (
-                      <div>
-                        <div className="text-[10px] uppercase tracking-[0.18em] text-white/55 font-bold mb-2">
-                          1. Edição do PDF, clara ou escura
-                        </div>
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => updateEdicao('claro')}
-                            className={`relative rounded-2xl p-3 text-left transition-all border active:scale-[0.98] ${
-                              prefs.edicao === 'claro'
-                                ? 'bg-[#FAF6EE] text-zinc-900 border-amber-400 ring-2 ring-amber-400/50 shadow-lg'
-                                : 'bg-[#1B1B20] text-white/80 border-white/10 hover:border-white/25'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between mb-2">
-                              <div
-                                className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                                  prefs.edicao === 'claro'
-                                    ? 'bg-amber-500/15 text-amber-600'
-                                    : 'bg-white/10 text-amber-300'
-                                }`}
-                              >
-                                <Sun className="w-4 h-4" />
-                              </div>
-                              {prefs.edicao === 'claro' && (
-                                <span className="w-5 h-5 rounded-full bg-zinc-900 text-white flex items-center justify-center">
-                                  <Check className="w-3 h-3" strokeWidth={3} />
-                                </span>
-                              )}
-                            </div>
-                            <div className="font-display font-bold text-xs leading-tight">
-                              Versão Clara
-                            </div>
-                            <div
-                              className={`text-[10.5px] mt-0.5 leading-snug ${
-                                prefs.edicao === 'claro' ? 'text-zinc-600' : 'text-white/50'
-                              }`}
-                            >
-                              Papel claro para leitura diurna
-                            </div>
-                          </button>
+                    {/* As duas escolhas, direto, sem etapa antes */}
+                    <div className="space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleSelect('pdf')}
+                        className="w-full min-h-[64px] rounded-2xl bg-primary text-primary-foreground px-4 py-3 text-left flex items-center gap-3.5 shadow-lg shadow-primary/25 hover:brightness-110 active:scale-[0.99] transition"
+                      >
+                        <span className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                          <BookOpen className="w-5 h-5 text-white" strokeWidth={2.2} />
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="font-display font-bold text-[15px] text-white flex items-center gap-1.5">
+                            PDF
+                            {!isPremium && <Lock className="w-3.5 h-3.5 text-white/80" />}
+                          </span>
+                          <span className="block text-xs text-white/85 mt-0.5">
+                            Páginas originais do livro
+                          </span>
+                        </span>
+                        <ChevronRight className="w-5 h-5 text-white/70 shrink-0" />
+                      </button>
 
-                          <button
-                            type="button"
-                            onClick={() => updateEdicao('escuro')}
-                            className={`relative rounded-2xl p-3 text-left transition-all border active:scale-[0.98] ${
-                              prefs.edicao === 'escuro'
-                                ? 'bg-gradient-to-br from-[#23232B] to-[#15151A] text-white border-primary ring-2 ring-primary/50 shadow-lg'
-                                : 'bg-[#1B1B20] text-white/80 border-white/10 hover:border-white/25'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between mb-2">
-                              <div
-                                className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                                  prefs.edicao === 'escuro'
-                                    ? 'bg-primary/25 text-primary'
-                                    : 'bg-white/10 text-indigo-300'
-                                }`}
-                              >
-                                <Moon className="w-4 h-4" />
-                              </div>
-                              {prefs.edicao === 'escuro' && (
-                                <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                                  <Check className="w-3 h-3" strokeWidth={3} />
-                                </span>
-                              )}
-                            </div>
-                            <div className="font-display font-bold text-xs leading-tight">
-                              Versão Escura
-                            </div>
-                            <div className="text-[10.5px] text-white/55 mt-0.5 leading-snug">
-                              Conforto visual à noite
-                            </div>
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* 2. Escolha entre Folhear ou Scrollar */}
-                    <div>
-                      <div className="text-[10px] uppercase tracking-[0.18em] text-white/55 font-bold mb-2">
-                        {hasDualEdition ? '2. Navegação no PDF' : 'Navegação no PDF'}
-                      </div>
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => updateNavegacao('folhear')}
-                          className={`rounded-2xl p-3 text-left transition-all border active:scale-[0.98] ${
-                            prefs.navegacao === 'folhear'
-                              ? 'bg-primary/15 border-primary text-white ring-1 ring-primary/50'
-                              : 'bg-[#1B1B20] border-white/10 text-white/75 hover:border-white/25'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between mb-1.5">
-                            <BookOpenCheck
-                              className={`w-4 h-4 ${
-                                prefs.navegacao === 'folhear' ? 'text-primary' : 'text-white/60'
-                              }`}
-                            />
-                            {prefs.navegacao === 'folhear' && (
-                              <span className="text-[9.5px] font-bold uppercase tracking-wider text-primary">
-                                Ativo
-                              </span>
-                            )}
-                          </div>
-                          <div className="font-display font-bold text-xs">Folhear</div>
-                          <div className="text-[10.5px] text-white/50 mt-0.5 leading-snug">
-                            Animação 3D de virar página
-                          </div>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => updateNavegacao('scrollar')}
-                          className={`rounded-2xl p-3 text-left transition-all border active:scale-[0.98] ${
-                            prefs.navegacao === 'scrollar'
-                              ? 'bg-primary/15 border-primary text-white ring-1 ring-primary/50'
-                              : 'bg-[#1B1B20] border-white/10 text-white/75 hover:border-white/25'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between mb-1.5">
-                            <ScrollText
-                              className={`w-4 h-4 ${
-                                prefs.navegacao === 'scrollar' ? 'text-primary' : 'text-white/60'
-                              }`}
-                            />
-                            {prefs.navegacao === 'scrollar' && (
-                              <span className="text-[9.5px] font-bold uppercase tracking-wider text-primary">
-                                Ativo
-                              </span>
-                            )}
-                          </div>
-                          <div className="font-display font-bold text-xs">Scrollar</div>
-                          <div className="text-[10.5px] text-white/50 mt-0.5 leading-snug">
-                            Rolagem contínua vertical
-                          </div>
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSelect('nativa')}
+                        className="w-full min-h-[64px] rounded-2xl bg-white/[0.06] hover:bg-white/[0.09] border border-white/10 px-4 py-3 text-left flex items-center gap-3.5 active:scale-[0.99] transition"
+                      >
+                        <span className="w-11 h-11 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0">
+                          <Sparkles className="w-5 h-5 text-white/90" strokeWidth={2} />
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="font-display font-bold text-[15px] text-white flex items-center gap-1.5">
+                            Leitura nativa
+                            {!isPremium && <Lock className="w-3.5 h-3.5 text-white/60" />}
+                          </span>
+                          <span className="block text-xs text-white/55 mt-0.5">
+                            Texto ajustado à tela, com busca
+                          </span>
+                        </span>
+                        <ChevronRight className="w-5 h-5 text-white/40 shrink-0" />
+                      </button>
                     </div>
 
-                    {/* Botão Principal — Leitor Nativo de PDF em Alta Definição */}
-                    <button
-                      type="button"
-                      onClick={() => handleSelect('pdf')}
-                      className="w-full min-h-[60px] rounded-2xl bg-gradient-to-r from-primary to-rose-600 text-primary-foreground px-4 py-3.5 text-left flex items-center gap-3.5 shadow-lg shadow-primary/25 hover:brightness-110 active:scale-[0.99] transition-all"
-                    >
-                      <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 border border-white/20">
-                        <BookOpen className="w-5 h-5 text-white" strokeWidth={2.2} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-display font-bold text-sm text-white flex items-center gap-1.5">
-                          PDF
-                          {!isPremium && <Lock className="w-3.5 h-3.5 text-white/80" />}
-                        </div>
-                        <div className="text-[11px] text-white/85 leading-tight mt-0.5">
-                          {hasDualEdition
-                            ? `${prefs.edicao === 'claro' ? 'Versão Clara' : 'Versão Escura'} • Modo ${
-                                prefs.navegacao === 'folhear' ? 'Folhear' : 'Scrollar'
-                              }`
-                            : `Páginas originais do livro • Modo ${
-                                prefs.navegacao === 'folhear' ? 'Folhear' : 'Scrollar'
-                              }`}
-                        </div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSelect('nativa')}
-                      className="w-full min-h-[60px] rounded-2xl bg-[#1B1B20] hover:bg-[#23232A] border border-white/10 px-4 py-3.5 text-left flex items-center gap-3.5 active:scale-[0.99] transition-all"
-                    >
-                      <div className="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
-                        <Sparkles className="w-5 h-5 text-white/85" strokeWidth={2} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-display font-bold text-sm text-white flex items-center gap-1.5">
-                          Leitura nativa
-                          {!isPremium && <Lock className="w-3.5 h-3.5 text-white/60" />}
-                        </div>
-                        <div className="text-[11px] text-white/55 leading-tight mt-0.5">
-                          Texto refluído estilo Kindle, com busca e assistente IA
-                        </div>
-                      </div>
-                    </button>
-
-                    {/* Outras opções compactas */}
-                    <div className="pt-1">
-                      <div className="text-[10px] uppercase tracking-[0.18em] text-white/45 font-bold mb-2">
-                        Recursos adicionais
-                      </div>
-                      <div className="space-y-2">
-                        {isDownloading ? (
-                          <div className="w-full rounded-2xl bg-white/5 p-3 border border-white/10">
-                            <div className="flex items-center gap-3">
-                              <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                              <div className="flex-1 text-sm font-semibold text-white">
-                                Baixando PDF ({hasDualEdition ? (prefs.edicao === 'claro' ? 'Clara' : 'Escura') : 'HD'})…{' '}
-                                {downloadProgress}%
-                              </div>
-                            </div>
-                            <div className="mt-2 h-1.5 bg-black/40 rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-primary transition-all"
-                                style={{ width: `${downloadProgress}%` }}
-                              />
-                            </div>
-                          </div>
-                        ) : pdfCached ? (
-                          <OptionRow
-                            icon={Check}
-                            title="Disponível offline neste aparelho"
-                            desc="Edição salva para leitura sem internet"
-                            onClick={() => handleSelect('pdf')}
-                            isPremium={isPremium}
-                          />
-                        ) : (
-                          <OptionRow
-                            icon={Download}
-                            title="Baixar PDF para offline"
-                            desc={
-                              hasDualEdition
-                                ? `Salva a ${prefs.edicao === 'claro' ? 'Versão Clara' : 'Versão Escura'} no aparelho`
-                                : 'Salva o PDF no aparelho para ler sem internet'
-                            }
-                            onClick={() => handleSelect('download')}
-                            isPremium={isPremium}
-                          />
-                        )}
-
-
-                        <OptionRow
-                          icon={Monitor}
-                          title="Continuar em outro dispositivo"
-                          desc="Compartilhar link direto desta obra"
-                          onClick={() => handleSelect('desktop')}
-                          isPremium={isPremium}
+                    {/* Ajustes do PDF, compactos, só quem tem escolha */}
+                    <div className="mt-4 space-y-2">
+                      {hasDualEdition && (
+                        <Segmented
+                          label="Edição"
+                          value={prefs.edicao}
+                          onChange={(v) => updateEdicao(v as PdfEdicaoTema)}
+                          options={[
+                            { value: 'claro', label: 'Clara', icon: Sun },
+                            { value: 'escuro', label: 'Escura', icon: Moon },
+                          ]}
                         />
-                      </div>
+                      )}
+                      <Segmented
+                        label="Navegação"
+                        value={prefs.navegacao}
+                        onChange={(v) => updateNavegacao(v as PdfNavegacaoModo)}
+                        options={[
+                          { value: 'folhear', label: 'Folhear' },
+                          { value: 'scrollar', label: 'Rolar' },
+                        ]}
+                      />
+                    </div>
+
+                    {/* Extras discretos */}
+                    <div className="mt-4 pt-3 border-t border-white/[0.07] space-y-1">
+                      {isDownloading ? (
+                        <div className="px-1 py-2">
+                          <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+                            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                            Baixando para offline, {downloadProgress}%
+                          </div>
+                          <div className="mt-2 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-primary transition-all"
+                              style={{ width: `${downloadProgress}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : pdfCached ? (
+                        <ExtraRow
+                          icon={Check}
+                          title="Disponível offline"
+                          onClick={() => handleSelect('pdf')}
+                        />
+                      ) : (
+                        <ExtraRow
+                          icon={Download}
+                          title="Baixar para ler offline"
+                          onClick={() => handleSelect('download')}
+                          locked={!isPremium}
+                        />
+                      )}
+                      <ExtraRow
+                        icon={Monitor}
+                        title="Continuar em outro dispositivo"
+                        onClick={() => handleSelect('desktop')}
+                        locked={!isPremium}
+                      />
                     </div>
                   </>
-                )}
-
-                {!hasPdf && !hasOnline && (
+                ) : !hasOnline ? (
                   <p className="text-sm text-white/60 text-center py-4">
                     Nenhum arquivo de leitura disponível para esta obra.
                   </p>
-                )}
+                ) : null}
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <PremiumGate
-        open={showPremiumGate}
-        onClose={() => setShowPremiumGate(false)}
-        feature="biblioteca"
-        onLibraryExample={
-          onSelectExample && attemptedModo && (attemptedModo === 'nativa' || attemptedModo === 'pdf')
-            ? () => {
-                setShowPremiumGate(false);
-                onClose();
-                onSelectExample(attemptedModo, effectiveOpts);
-              }
-            : undefined
-        }
-      />
+      {showPremiumGate && (
+        <Suspense fallback={null}>
+          <PremiumGate
+            open={showPremiumGate}
+            onClose={() => setShowPremiumGate(false)}
+            feature="biblioteca"
+            onLibraryExample={
+              onSelectExample && attemptedModo && (attemptedModo === 'nativa' || attemptedModo === 'pdf')
+                ? () => {
+                    setShowPremiumGate(false);
+                    onClose();
+                    onSelectExample(attemptedModo, effectiveOpts);
+                  }
+                : undefined
+            }
+          />
+        </Suspense>
+      )}
     </>,
     document.body
   );
 };
 
-const OptionRow = ({
+const Segmented = ({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string; icon?: typeof Sun }[];
+}) => (
+  <div className="flex items-center gap-3">
+    <span className="w-[76px] shrink-0 text-xs font-semibold text-white/50">{label}</span>
+    <div className="flex flex-1 rounded-full bg-white/[0.06] p-1" role="group" aria-label={label}>
+      {options.map((opt) => {
+        const active = value === opt.value;
+        const Icon = opt.icon;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(opt.value)}
+            className={`flex-1 min-h-[36px] rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 transition ${
+              active ? 'bg-primary text-primary-foreground shadow' : 'text-white/65 hover:text-white'
+            }`}
+          >
+            {Icon && <Icon className="w-3.5 h-3.5" />}
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
+
+const ExtraRow = ({
   icon: Icon,
   title,
-  desc,
   onClick,
-  isPremium,
+  locked,
 }: {
   icon: typeof BookOpen;
   title: string;
-  desc: string;
   onClick: () => void;
-  isPremium: boolean;
+  locked?: boolean;
 }) => (
   <button
     type="button"
     onClick={onClick}
-    className="w-full min-h-[52px] rounded-2xl bg-[#1B1B20] hover:bg-[#23232A] active:scale-[0.99] p-3 text-left flex items-center gap-3 transition-all border border-white/10"
+    className="w-full min-h-[44px] rounded-xl px-2 py-2 text-left flex items-center gap-3 hover:bg-white/[0.05] active:scale-[0.99] transition"
   >
-    <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
-      <Icon className="w-4 h-4 text-white/85" strokeWidth={2} />
-    </div>
-    <div className="flex-1 min-w-0">
-      <div className="font-body font-semibold text-xs sm:text-sm text-white flex items-center gap-1.5">
-        {title} {!isPremium && <Lock className="w-3.5 h-3.5 text-white/50" />}
-      </div>
-      <div className="text-[11px] text-white/50 leading-tight mt-0.5">{desc}</div>
-    </div>
+    <Icon className="w-[18px] h-[18px] text-white/70 shrink-0" strokeWidth={2} />
+    <span className="flex-1 text-sm font-medium text-white/85 flex items-center gap-1.5">
+      {title}
+      {locked && <Lock className="w-3.5 h-3.5 text-white/45" />}
+    </span>
+    <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
   </button>
 );
 

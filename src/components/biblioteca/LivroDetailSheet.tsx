@@ -68,6 +68,22 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
   });
 
 
+  // Pré-carrega o card de opções em tempo ocioso: tocar em Ler agora
+  // mostra o painel na hora, sem esperar baixar esse código.
+  useEffect(() => {
+    if (!open) return;
+    const ric = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
+    let idleId: number | undefined; let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () => { void import('./LerAgoraDialog'); };
+    if (ric) idleId = ric(load, { timeout: 1200 }); else timer = setTimeout(load, 350);
+    return () => {
+      if (timer) clearTimeout(timer);
+      const cic = (window as any).cancelIdleCallback as ((id: number) => void) | undefined;
+      if (idleId !== undefined && cic) cic(idleId);
+    };
+  }, [open]);
+
   // Ficha técnica: nº de páginas + tempo médio de leitura (lazy via pdfjs)
   const numPages = useLivroPageCount(open ? livro?.download : null);
 
@@ -102,7 +118,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
     const colecao = findColecao(livro.colecaoId);
     if (!colecao) return;
     let cancel = false;
-    (async () => {
+    const timer = setTimeout(() => { void (async () => {
       const { data } = await (supabase as any)
         .from(colecao.table)
         .select('sobre, curiosidades, analise_detalhada')
@@ -112,8 +128,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
         const norm = normalizeLivro({ ...data, id: livro.id }, colecao);
         setDetalheExtra({ sobre: norm.sobre, curiosidades: norm.curiosidades, analiseDetalhada: norm.analiseDetalhada });
       }
-    })().catch(() => {});
-    return () => { cancel = true; };
+    })().catch(() => {}); }, 400);
+    return () => { cancel = true; clearTimeout(timer); };
   }, [open, livro?.id, livro?.colecaoId]);
   const sobreEfetivo = detalheExtra?.sobre ?? livro?.sobre;
   const curiosidadesEfetivas = detalheExtra?.curiosidades ?? livro?.curiosidades;
@@ -184,11 +200,10 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
 
   const hasOnline = !!livro.link;
   const hasPdf = !!livro.download;
-  // Claro e escuro no PDF só nos Clássicos do Direito, que têm as duas
-  // edições. Fora deles o PDF é o normal, sem escolha de tema, mesmo que
-  // o banco tenha as duas urls preenchidas, caso de Liderança.
+  // Claro e escuro no PDF só nos Clássicos e em Liderança, que têm as
+  // duas edições. Fora deles o PDF é o normal, sem escolha de tema.
   const hasDualEdition =
-    livro.colecaoId === 'classicos' &&
+    (livro.colecaoId === 'classicos' || livro.colecaoId === 'lideranca') &&
     !!livro.pdfClaro &&
     !!livro.pdfEscuro &&
     livro.pdfClaro !== livro.pdfEscuro;
@@ -285,7 +300,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
             onTouchMove={(e) => e.preventDefault()}
             onWheel={(e) => e.preventDefault()}
             style={{ touchAction: 'none' }}
-            className="fixed inset-0 z-[1200] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[1200] bg-black/70"
           />
         )}
       </AnimatePresence>
@@ -300,8 +315,8 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-            className="fixed inset-x-0 bottom-0 z-[1201] mx-auto w-full max-w-2xl h-[90dvh] bg-background flex flex-col overflow-hidden rounded-t-3xl border-t border-border/60 shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.5)] sm:border-x"
+            transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+            className="fixed inset-x-0 bottom-0 z-[1201] mx-auto w-full max-w-2xl h-[90dvh] bg-background flex flex-col overflow-hidden rounded-t-3xl border-t border-border/60 shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.5)] sm:border-x will-change-transform"
           >
 
 
@@ -407,6 +422,7 @@ const LivroDetailSheet = ({ livro, open, onClose }: LivroDetailSheetProps) => {
                         ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/20 to-yellow-500/20 border border-amber-400/45 text-amber-200 hover:bg-amber-500/30'
                         : ''
                     }`}
+                    onPointerDown={() => { void import('./LerAgoraDialog'); }}
                     onClick={() => {
                       if (!hasBookAccess) {
                         setGateOpen(true);
