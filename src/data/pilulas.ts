@@ -166,7 +166,7 @@ export const PILULAS_AREAS: PilulaArea[] = [
         artigo: 'Art. 1º',
         titulo: 'Legalidade',
         disponivel: true,
-        duracao: '1 min 25 s',
+        duracao: '1 min 39 s',
         audioUrl: 'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/pilulas/codigo-penal/artigo-1.mp3',
         tituloId: 'pg-i',
         cornell: [
@@ -182,7 +182,7 @@ export const PILULAS_AREAS: PilulaArea[] = [
         artigo: 'Art. 2º',
         titulo: 'Lei penal no tempo',
         disponivel: true,
-        duracao: '1 min 27 s',
+        duracao: '1 min 35 s',
         audioUrl: 'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/pilulas/codigo-penal/artigo-2.mp3',
         tituloId: 'pg-i',
         cornell: [
