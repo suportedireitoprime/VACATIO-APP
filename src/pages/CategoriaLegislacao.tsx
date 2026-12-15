@@ -5,7 +5,7 @@ import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import LawToolsGrid from '@/components/vademecum/LawToolsGrid';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import { Search, BookOpen, ChevronRight, ChevronDown, Scale, ArrowLeft, Landmark, Shield, FileText, ScrollText, Loader2, Star, Heart, Gavel, Building2, Briefcase, ShieldCheck, DollarSign, Car, Vote, Droplets, Plane, Bus, ListMusic, Sparkles, StickyNote, Calendar, ExternalLink, ArrowUp, BadgeCheck, Ban, Play, Pause, CheckCircle2, Radar, GitBranch, Info, BookMarked, HeartPulse, History, Mic, MicOff, Volume2, Camera, LayoutGrid, Maximize2, Minimize2, GraduationCap, Layers, Target, Pencil, X as XIcon, Brain, Headphones } from 'lucide-react';
+import { Search, BookOpen, ChevronRight, ChevronDown, Scale, ArrowLeft, Landmark, Shield, FileText, ScrollText, Loader2, Star, Heart, Gavel, Building2, Briefcase, ShieldCheck, DollarSign, Car, Vote, Droplets, Plane, Bus, ListMusic, Sparkles, StickyNote, Calendar, ExternalLink, ArrowUp, BadgeCheck, Ban, Play, Pause, CheckCircle2, Radar, GitBranch, Info, BookMarked, HeartPulse, History, Mic, MicOff, Volume2, Camera, LayoutGrid, Maximize2, Minimize2, GraduationCap, Layers, Target, Pencil, X as XIcon, Brain, Headphones, Newspaper, MessageCircle, Wrench } from 'lucide-react';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { supabase } from '@/integrations/supabase/client';
 import { LEIS_SUPABASE_URL, leisAuthHeaders } from '@/lib/legislacaoBackend';
@@ -1886,11 +1886,14 @@ const CategoriaLegislacao = () => {
     const leiAccent = getLeiColor(selectedLeiId, tipo);
 
     // Desktop: chapters sidebar + articles
-    const chaptersPanel = !loadingArtigos && capituloGroups.length > 0 && (
+    const chaptersPanel = (
       <div className="flex h-full min-h-0 flex-col">
         <p className="shrink-0 px-4 pb-2 pt-3 text-[10px] font-body font-semibold text-muted-foreground uppercase tracking-wider">
           Capítulos ({totalCapitulos})
         </p>
+        {loadingArtigos && (
+          <p className="px-4 py-3 text-xs text-muted-foreground">Carregando capítulos...</p>
+        )}
         <div className="min-h-0 flex-1 overflow-y-auto scroll-smooth px-3 pb-3 [scrollbar-width:thin]">
         {capituloGroups.map((tGroup, ti) => (
           <div key={ti}>
@@ -1931,6 +1934,16 @@ const CategoriaLegislacao = () => {
             })}
           </div>
         ))}
+        </div>
+        <div className="shrink-0 border-t border-white/[0.07] p-3">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-[0.98] cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
+            Voltar às leis
+          </button>
         </div>
       </div>
     );
@@ -2834,13 +2847,46 @@ const CategoriaLegislacao = () => {
   );
 
   return (
-      <div className={`min-h-dvh bg-background lg:pb-0 ${focusMode ? 'pb-8' : 'pb-8'}`}>
+      <div className={`min-h-dvh bg-background lg:pb-0 ${focusMode ? 'pb-8' : 'pb-8 lg:pl-[388px]'}`}>
+        {/* Desktop dentro da lei: faixa fina de icones e capitulos ocupando
+            a esquerda inteira ate a base, no lugar do menu padrao */}
+        {!focusMode && createPortal(
+          <aside aria-label="Capítulos da lei" className="fixed inset-y-0 left-0 z-40 hidden w-[388px] lg:flex">
+            <nav aria-label="Navegação" className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 border-r border-white/[0.07] bg-[#0D0D10] px-2 py-4">
+              {[
+                { label: 'Leis', icon: Scale, path: '/', color: '#E61942', active: true },
+                { label: 'Feed', icon: Newspaper, path: '/feed', color: '#F59E0B', active: false },
+                { label: 'Biblioteca', icon: BookOpen, path: '/biblioteca', color: '#3B82F6', active: false },
+                { label: 'Chat IA', icon: MessageCircle, path: '/chat-juridico', color: '#A855F7', active: false },
+                { label: 'Ferramentas', icon: Wrench, path: '/ferramentas', color: '#10B981', active: false },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    title={item.label}
+                    aria-label={item.label}
+                    onClick={() => navigate(item.path)}
+                    className={`grid h-11 w-11 place-items-center rounded-xl transition-colors cursor-pointer ${item.active ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'}`}
+                  >
+                    <Icon className="h-[19px] w-[19px]" strokeWidth={item.active ? 2.1 : 1.75} style={{ color: item.color }} />
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="min-w-0 flex-1 border-r border-border bg-card">
+              {chaptersPanel}
+            </div>
+          </aside>,
+          document.body,
+        )}
         {/* Botão flutuante — Voltar (desce junto ao scrollar, com visual ofuscado e reflexo periódico a cada 5s) */}
         <button
           type="button"
           onClick={goBack}
           aria-label="Voltar"
-          className={`fixed left-[calc(1rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-50 w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-all duration-300 touch-manipulation select-none overflow-hidden ${
+          className={`fixed left-[calc(1rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-50 w-12 h-12 rounded-full flex lg:hidden items-center justify-center active:scale-95 transition-all duration-300 touch-manipulation select-none overflow-hidden ${
             isScrolled
               ? 'bg-black/85 backdrop-blur-2xl border border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.75)] ring-1 ring-white/20 scale-[1.02]'
               : 'bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
@@ -2953,7 +2999,7 @@ const CategoriaLegislacao = () => {
                 const SIGLAS_CURTAS = ['CF/88','CPC','CPP','CP','CC','CLT','CDC','CTN','CTB','CPM','CPPM','CE','CBA','CCom','CMin','CAgua','ECA','EOAB','LGPD','LINDB','LRF','LDB','LOAS','LAI','LIA','MCI','ADPF'];
                 const mostrarSigla = SIGLAS_CURTAS.includes(sigla) || ((tipo === 'codigo' || tipo === 'constituicao') && /^[A-Z]{2,5}$/.test(sigla));
                 return (
-                  <div className="relative z-10 hidden lg:flex flex-1 items-center w-full max-w-[1360px] mx-auto pl-24 pr-60 py-6">
+                  <div className="relative z-10 hidden lg:flex flex-1 items-center w-full max-w-[1360px] mx-auto pl-10 pr-60 py-6">
                     <div className="min-w-0 max-w-[560px]">
                       {mostrarSigla ? (
                         <>
@@ -3025,7 +3071,7 @@ const CategoriaLegislacao = () => {
         {/* Status bar blur shield durante a rolagem dos artigos */}
         <div className="fixed top-0 left-0 right-0 h-[var(--sai-top,0px)] bg-background/95 backdrop-blur-md z-30 pointer-events-none" aria-hidden="true" />
 
-        <div id="lei-conteudo" className={`mx-auto px-2 sm:px-4 md:px-6 pt-4 pb-[calc(2.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] space-y-5 scroll-mt-2 ${isDesktop ? 'max-w-[1200px]' : 'max-w-5xl'}`} style={{ fontSize: `${fontSizeScale || 1}rem` }}>
+        <div id="lei-conteudo" className={`mx-auto px-2 sm:px-4 md:px-6 pt-4 pb-[calc(2.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] space-y-5 scroll-mt-2 ${isDesktop ? 'max-w-[1080px]' : 'max-w-5xl'}`} style={{ fontSize: `${fontSizeScale || 1}rem` }}>
 
           {/* Bloco de busca compacto + Recentes + Strip de Ferramentas + Barra de Leitura */}
           {!focusMode && (
@@ -3153,7 +3199,7 @@ const CategoriaLegislacao = () => {
           {createPortal(
             <div
               aria-hidden={!stickySearch}
-              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none lg:left-[calc(var(--desktop-sidebar-w,0px)+368px)] lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
+              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[412px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
             >
               <button
                 type="button"
@@ -3178,20 +3224,7 @@ const CategoriaLegislacao = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
           >
-            {isDesktop ? (
-              <div className="flex gap-6">
-                {/* Chapters sidebar */}
-                <div className="w-[320px] shrink-0 sticky top-4 self-start h-[calc(100dvh-2rem)] overflow-hidden rounded-xl bg-card border border-border">
-                  {chaptersPanel}
-                </div>
-                {/* Articles */}
-                <div className="flex-1 min-w-0">
-                  {articlesContent}
-                </div>
-              </div>
-            ) : (
-              articlesContent
-            )}
+            {articlesContent}
           </motion.div>
         </div>
 

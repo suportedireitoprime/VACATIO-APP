@@ -650,10 +650,13 @@ function AnimatedRoutes() {
   // Chat Jurídico desktop no padrão ChatGPT: a lateral padrão do app some
   // e quem ocupa a esquerda é a lateral do próprio chat.
   const isChatJuridico = location.pathname === '/chat-juridico';
-  const hideAppChrome = focusMode || isChatJuridico;
+  // Dentro de uma lei no desktop, o menu padrao some e quem ocupa a
+  // esquerda sao os capitulos da lei, igual ao padrao do Chat Juridico.
+  const isLeiDetalhe = /^\/legislacao\/[^/]+\/[^/]+/.test(location.pathname);
+  const hideAppChrome = focusMode || isChatJuridico || isLeiDetalhe;
 
   return (
-    <div className={`overflow-x-clip transition-[padding] duration-300 min-h-dvh flex flex-col ${hideAppChrome ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen && !isChatJuridico ? 'lg:pr-[320px]' : ''}`}>
+    <div className={`overflow-x-clip transition-[padding] duration-300 min-h-dvh flex flex-col ${hideAppChrome ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen && !isChatJuridico && !isLeiDetalhe ? 'lg:pr-[320px]' : ''}`}>
       <NativeBootstrap />
       <PushNavListener />
       <DeepLinkBootstrap />
@@ -662,7 +665,7 @@ function AnimatedRoutes() {
       {!hideAppChrome && <DesktopSidebar />}
       {!hideAppChrome && <GlobalDesktopHeader />}
       <DesktopFileDropOverlay />
-      {!isChatJuridico && <DesktopSupportingPane />}
+      {!isChatJuridico && !isLeiDetalhe && <DesktopSupportingPane />}
       <PersistentHome />
       <Suspense fallback={<LazyFallback />}>
         <Routes>
