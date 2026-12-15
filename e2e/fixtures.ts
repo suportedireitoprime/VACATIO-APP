@@ -16,8 +16,24 @@ export const USUARIO_TESTE = {
   app_metadata: { provider: 'email' },
 };
 
+function jwtFalso() {
+  const b64 = (o: unknown) =>
+    Buffer.from(JSON.stringify(o)).toString('base64url');
+  return [
+    b64({ alg: 'HS256', typ: 'JWT' }),
+    b64({
+      sub: USUARIO_TESTE.id,
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: USUARIO_TESTE.email,
+      exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365,
+    }),
+    'assinatura-de-teste',
+  ].join('.');
+}
+
 const SESSAO = {
-  access_token: 'token-de-teste-e2e',
+  access_token: jwtFalso(),
   token_type: 'bearer',
   expires_in: 60 * 60 * 24 * 365,
   expires_at: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365,
