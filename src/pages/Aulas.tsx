@@ -389,7 +389,7 @@ const Aulas = () => {
       )}
 
       {aulaAberta && (
-        <div className="fixed inset-0 z-[100] bg-black" role="dialog" aria-modal="true" aria-label={`Aula ${aulaAberta.codigo} ${aulaAberta.nome}`}>
+        <div className={`fixed inset-0 z-[100] ${iniciada ? 'bg-black' : 'bg-black/35 backdrop-blur-md'}`} role="dialog" aria-modal="true" aria-label={`Aula ${aulaAberta.codigo} ${aulaAberta.nome}`}>
           <iframe
             key={aulaAberta.id}
             ref={playerRef}
@@ -403,9 +403,9 @@ const Aulas = () => {
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               transition={{ type: 'spring', damping: 30, stiffness: 260 }}
-              className="absolute inset-x-0 bottom-0 top-[4dvh] mx-auto w-full overflow-y-auto rounded-t-[28px] bg-[#101013] shadow-2xl shadow-black sm:top-[6dvh] sm:w-[min(760px,94vw)]"
+              className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#101013]/95 shadow-2xl shadow-black backdrop-blur-xl sm:bottom-[3dvh] sm:w-[min(680px,94vw)] sm:rounded-[28px]"
             >
-              <div className="relative aspect-[16/9] w-full overflow-hidden">
+              <div className="relative h-[30dvh] min-h-[180px] w-full shrink-0 overflow-hidden sm:h-[34dvh]">
                 <img src={`${baseAulas()}${aulaAberta.capa}`} alt={aulaAberta.capaAlt} className="h-full w-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#101013] via-transparent to-black/25" aria-hidden="true" />
                 <button type="button" onClick={fecharAula} aria-label="Fechar aula" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75">
@@ -415,8 +415,8 @@ const Aulas = () => {
                   {aulaAberta.codigo}
                 </span>
               </div>
-              <div className="px-6 pb-10 pt-5 sm:px-8">
-                <h2 className="font-display text-[26px] font-black leading-tight text-white">{aulaAberta.nome}</h2>
+              <div className="px-6 pb-6 pt-4 sm:px-8">
+                <h2 className="font-display text-[23px] font-black leading-tight text-white">{aulaAberta.nome}</h2>
                 <p className="mt-2 flex items-center gap-1.5 text-[13px] font-bold text-white/70">
                   <Clock3 className="h-4 w-4" /> Aula guiada · {fmt(aulaAberta.duracaoSeg)} · artigo na íntegra, parte por parte
                 </p>
@@ -426,7 +426,7 @@ const Aulas = () => {
                 <button
                   type="button"
                   onClick={iniciarAula}
-                  className="mt-7 flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full bg-[#E11D48] text-[16px] font-black text-white shadow-lg shadow-rose-950/50 transition active:scale-[0.98]"
+                  className="mt-5 flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[#E11D48] text-[16px] font-black text-white shadow-lg shadow-rose-950/50 transition active:scale-[0.98]"
                 >
                   <Play className="h-5 w-5 fill-white" /> Iniciar aula
                 </button>
