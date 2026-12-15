@@ -16,6 +16,14 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Crown,
+  Radar,
+  Clapperboard,
+  ScrollText,
+  GraduationCap,
+  Target,
+  Gavel,
+  Headphones,
+  NotebookText,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -137,12 +145,36 @@ export const DesktopSidebar = () => {
       matchPrefixes: ["/feed", "/noticias"],
     },
     {
+      id: "radar",
+      label: "Radar",
+      icon: Radar,
+      color: "#2EE66B",
+      path: "/radar-360",
+      matchPrefixes: ["/radar-360", "/radar", "/radares", "/novidades"],
+    },
+    {
+      id: "boletins",
+      label: "Boletins",
+      icon: Clapperboard,
+      color: "#FF5252",
+      path: "/boletins",
+      matchPrefixes: ["/boletins", "/boletins-noticias"],
+    },
+    {
       id: "biblioteca",
       label: "Biblioteca",
       icon: BookOpen,
       color: "#4D9FFF",
       path: "/biblioteca",
       matchPrefixes: ["/biblioteca", "/bibliotecas"],
+    },
+    {
+      id: "blog",
+      label: "Blog Jurídico",
+      icon: ScrollText,
+      color: "#FF2E63",
+      path: "/blog",
+      matchPrefixes: ["/blog"],
     },
     {
       id: "chat",
@@ -158,7 +190,50 @@ export const DesktopSidebar = () => {
       icon: Wrench,
       color: "#1FE39A",
       path: "/ferramentas",
-      matchPrefixes: ["/ferramentas", "/radar", "/jurisprudencia", "/praticar", "/aprender"],
+      matchPrefixes: ["/ferramentas", "/tematica-juridica", "/modo-offline"],
+    },
+  ];
+
+  const studyNav: NavItem[] = [
+    {
+      id: "aprender",
+      label: "Aprender",
+      icon: GraduationCap,
+      color: "#A78BFA",
+      path: "/aprender",
+      matchPrefixes: ["/aprender", "/estudos"],
+    },
+    {
+      id: "praticar",
+      label: "Praticar",
+      icon: Target,
+      color: "#FF8A2A",
+      path: "/praticar",
+      matchPrefixes: ["/praticar"],
+    },
+    {
+      id: "jurisprudencia",
+      label: "Jurisprudência",
+      icon: Gavel,
+      color: "#FFD21F",
+      path: "/jurisprudencia",
+      matchPrefixes: ["/jurisprudencia"],
+    },
+    {
+      id: "audioaulas",
+      label: "Audioaulas",
+      icon: Headphones,
+      color: "#FF5CA8",
+      path: "/audioaulas",
+      matchPrefixes: ["/audioaulas", "/audio-aulas", "/audio-leis", "/audioleis"],
+    },
+    {
+      id: "resumos",
+      label: "Resumos Jurídicos",
+      icon: NotebookText,
+      color: "#C26BFF",
+      path: "/resumos-juridicos",
+      matchPrefixes: ["/resumos-juridicos", "/resumos"],
     },
   ];
 
@@ -376,6 +451,15 @@ export const DesktopSidebar = () => {
             </p>
           )}
           {mainNav.map(renderItem)}
+        </div>
+
+        <div className="space-y-1 pt-2 border-t border-white/[0.06]">
+          {!collapsed && (
+            <p className="px-3 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">
+              Estudar
+            </p>
+          )}
+          {studyNav.map(renderItem)}
         </div>
 
         <div className="space-y-1 pt-2 border-t border-white/[0.06]">
