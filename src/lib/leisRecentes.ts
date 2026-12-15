@@ -123,6 +123,7 @@ export async function syncRecentesFromSupabase() {
     .from('artigos_visualizacoes')
     .select('tabela_codigo, numero_artigo, visualizado_em')
     .eq('user_id', session.session.user.id)
+    .neq('tabela_codigo', 'noticia')
     .order('visualizado_em', { ascending: false })
     .limit(150);
     

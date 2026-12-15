@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import { type Noticia, fetchNoticiaConteudo } from '@/services/noticiasService';
 import NoticiaComentarios from '@/components/vademecum/NoticiaComentarios';
 import ShareSheet from './ShareSheet';
-import { useFavoritoNoticia } from '@/hooks/useNoticiaTracking';
+import { useFavoritoNoticia, useReadNoticias } from '@/hooks/useNoticiaTracking';
 import { linkifyLegalMarkdown, extractLegalCitations } from '@/lib/legalLinker';
 
 function cleanMd(md: string): string {
@@ -44,6 +44,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
   const incFont = () => setFontSize((s) => Math.min(24, s + 2));
   const decFont = () => setFontSize((s) => Math.max(12, s - 2));
   const { fav, toggle: toggleFav } = useFavoritoNoticia(noticia?.id ?? null);
+  const { markRead } = useReadNoticias();
 
   const handleLegalNavigate = useCallback((url: string) => {
     onClose();
@@ -98,6 +99,11 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
       );
     },
   }), [handleLegalNavigate]);
+
+  useEffect(() => {
+    if (noticia?.id) markRead(noticia.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noticia?.id]);
 
   useEffect(() => {
     if (noticia && scrollRef.current) {

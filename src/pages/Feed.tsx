@@ -11,6 +11,8 @@ import remarkGfm from 'remark-gfm';
 import { haptic } from '@/lib/nativeHaptics';
 import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import { useIsDesktop } from '@/hooks/use-desktop';
+import { useReadNoticias } from '@/hooks/useNoticiaTracking';
+import { NoticiaLidaTag } from '@/components/vademecum/NoticiaLidaTag';
 
 const NoticiasPage = lazy(() => import('./Noticias'));
 
@@ -48,6 +50,7 @@ const Feed = () => {
   const navigate = useNavigate();
   const [activeNewsDot, setActiveNewsDot] = useState(0);
   const [selectedNoticia, setSelectedNoticia] = useState<NoticiaItem | null>(null);
+  const { isRead, markRead } = useReadNoticias();
   const newsTrackRef = useRef<HTMLDivElement>(null);
   const datesTrackRef = useRef<HTMLDivElement>(null);
   // null = automático (hoje, ou o dia mais recente com notícia), '' = todas.
@@ -385,6 +388,7 @@ const Feed = () => {
                 type="button"
                 onClick={() => {
                   haptic.selection();
+                  markRead(n.id);
                   navigate(`/noticias?id=${encodeURIComponent(n.id)}`);
                 }}
                 className="w-[280px] shrink-0 snap-start rounded-2xl bg-[#161618] border border-white/10 overflow-hidden text-left hover:border-blue-500/40 active:scale-[0.98] transition-all cursor-pointer flex flex-col"
@@ -407,6 +411,7 @@ const Feed = () => {
                       {n.categoria}
                     </span>
                   )}
+                  <NoticiaLidaTag lida={isRead(n.id)} compact className="absolute top-2.5 right-2.5" />
                 </div>
                 <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
                   <p className="font-card text-[14px] font-bold text-white leading-snug line-clamp-3">
@@ -451,6 +456,7 @@ const Feed = () => {
               type="button"
               onClick={() => {
                 haptic.selection();
+                markRead(n.id);
                 setSelectedNoticia(n);
               }}
               className="rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-blue-500/40 overflow-hidden text-left active:scale-[0.99] transition-all cursor-pointer flex flex-col group"
@@ -473,6 +479,7 @@ const Feed = () => {
                     {n.categoria}
                   </span>
                 )}
+                <NoticiaLidaTag lida={isRead(n.id)} className="absolute top-2.5 right-2.5" />
               </div>
               <div className="p-4 flex-1 flex flex-col justify-between gap-2.5">
                 <p className="font-card text-[14.5px] font-semibold text-white leading-snug line-clamp-3">
@@ -550,6 +557,7 @@ const Feed = () => {
                           {selectedNoticia.categoria}
                         </span>
                       )}
+                      <NoticiaLidaTag lida={isRead(selectedNoticia.id)} />
                       {selectedNoticia.data_publicacao && (
                         <span className="inline-flex items-center gap-1 text-xs text-white/55">
                           <Clock className="w-3.5 h-3.5" />

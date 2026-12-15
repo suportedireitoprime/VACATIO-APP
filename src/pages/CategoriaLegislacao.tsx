@@ -1,7 +1,6 @@
 import { useMemo, useState, useEffect, useCallback, useRef, useLayoutEffect, startTransition } from 'react';
 import { createPortal } from 'react-dom';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
-import { LeiLidaTag } from '@/components/vademecum/LeiLidaTag';
 import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import LawToolsGrid from '@/components/vademecum/LawToolsGrid';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
@@ -2878,7 +2877,6 @@ const CategoriaLegislacao = () => {
             <button type="button" onClick={() => navigate(tipo === 'codigo' ? '/legislacao/codigos' : tipo === 'estatuto' ? '/legislacao/estatutos' : `/legislacao/${rawTipo || tipo || ''}`)} className="shrink-0 rounded-md px-1.5 py-1 font-medium text-muted-foreground transition hover:bg-white/[0.06] hover:text-white cursor-pointer">Leis</button>
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />
             <span aria-current="page" className="truncate px-1.5 py-1 font-semibold text-white">{selectedLeiNome}</span>
-            <LeiLidaTag leiId={selectedLeiId} compact />
           </nav>
           <button
             type="button"
@@ -2981,9 +2979,6 @@ const CategoriaLegislacao = () => {
                     {selectedLeiDescricao}
                   </p>
                 )}
-                <div className="mt-2">
-                  <LeiLidaTag leiId={selectedLeiId} />
-                </div>
 
               </div>
 
