@@ -9,6 +9,27 @@ import areaPrevidenciarioDesktop from '@/assets/lei-area-previdenciario-desktop.
 import cpDesktop from '@/assets/lei-cover-cp-desktop.webp';
 import cpDesktop1200 from '@/assets/lei-cover-cp-desktop-1200.webp';
 import cpDesktop800 from '@/assets/lei-cover-cp-desktop-800.webp';
+import cf88Desktop from '@/assets/lei-cover-cf88-desktop.webp';
+import cf88Desktop1200 from '@/assets/lei-cover-cf88-desktop-1200.webp';
+import cf88Desktop800 from '@/assets/lei-cover-cf88-desktop-800.webp';
+import cpcDesktop from '@/assets/lei-cover-cpc-desktop.webp';
+import cpcDesktop1200 from '@/assets/lei-cover-cpc-desktop-1200.webp';
+import cpcDesktop800 from '@/assets/lei-cover-cpc-desktop-800.webp';
+import ccDesktop from '@/assets/lei-cover-cc-desktop.webp';
+import ccDesktop1200 from '@/assets/lei-cover-cc-desktop-1200.webp';
+import ccDesktop800 from '@/assets/lei-cover-cc-desktop-800.webp';
+import cltDesktop from '@/assets/lei-cover-clt-desktop.webp';
+import cltDesktop1200 from '@/assets/lei-cover-clt-desktop-1200.webp';
+import cltDesktop800 from '@/assets/lei-cover-clt-desktop-800.webp';
+import cppDesktop from '@/assets/lei-cover-cpp-desktop.webp';
+import cppDesktop1200 from '@/assets/lei-cover-cpp-desktop-1200.webp';
+import cppDesktop800 from '@/assets/lei-cover-cpp-desktop-800.webp';
+import ctnDesktop from '@/assets/lei-cover-ctn-desktop.webp';
+import ctnDesktop1200 from '@/assets/lei-cover-ctn-desktop-1200.webp';
+import ctnDesktop800 from '@/assets/lei-cover-ctn-desktop-800.webp';
+import cdcDesktop from '@/assets/lei-cover-cdc-desktop.webp';
+import cdcDesktop1200 from '@/assets/lei-cover-cdc-desktop-1200.webp';
+import cdcDesktop800 from '@/assets/lei-cover-cdc-desktop-800.webp';
 
 const COLOR_MAP: Record<string, string> = {
   'cf88': '#059669',
@@ -443,15 +464,48 @@ const AREA_COVER: Record<string, string> = {
   'lei-oscip': COVERS.cc, 'lei-sinase': COVERS.eca,
 };
 
-const DESKTOP_PILOT_KEYS = new Set(['cp', 'codigo-penal', 'codigo_penal', 'cp_codigo_penal']);
+const DESKTOP_DIA_A_DIA: Record<string, { image: string; srcSet: string }> = {
+  cp: { image: cpDesktop, srcSet: `${cpDesktop800} 800w, ${cpDesktop1200} 1200w, ${cpDesktop} 1920w` },
+  'codigo-penal': { image: cpDesktop, srcSet: `${cpDesktop800} 800w, ${cpDesktop1200} 1200w, ${cpDesktop} 1920w` },
+  codigo_penal: { image: cpDesktop, srcSet: `${cpDesktop800} 800w, ${cpDesktop1200} 1200w, ${cpDesktop} 1920w` },
+  cp_codigo_penal: { image: cpDesktop, srcSet: `${cpDesktop800} 800w, ${cpDesktop1200} 1200w, ${cpDesktop} 1920w` },
+  cf88: { image: cf88Desktop, srcSet: `${cf88Desktop800} 800w, ${cf88Desktop1200} 1200w, ${cf88Desktop} 1920w` },
+  cf: { image: cf88Desktop, srcSet: `${cf88Desktop800} 800w, ${cf88Desktop1200} 1200w, ${cf88Desktop} 1920w` },
+  constituicao: { image: cf88Desktop, srcSet: `${cf88Desktop800} 800w, ${cf88Desktop1200} 1200w, ${cf88Desktop} 1920w` },
+  'constituicao-federal': { image: cf88Desktop, srcSet: `${cf88Desktop800} 800w, ${cf88Desktop1200} 1200w, ${cf88Desktop} 1920w` },
+  'constituicao-1988': { image: cf88Desktop, srcSet: `${cf88Desktop800} 800w, ${cf88Desktop1200} 1200w, ${cf88Desktop} 1920w` },
+  cf_constituicao_federal: { image: cf88Desktop, srcSet: `${cf88Desktop800} 800w, ${cf88Desktop1200} 1200w, ${cf88Desktop} 1920w` },
+  cpc: { image: cpcDesktop, srcSet: `${cpcDesktop800} 800w, ${cpcDesktop1200} 1200w, ${cpcDesktop} 1920w` },
+  'codigo-processo-civil': { image: cpcDesktop, srcSet: `${cpcDesktop800} 800w, ${cpcDesktop1200} 1200w, ${cpcDesktop} 1920w` },
+  codigo_processo_civil: { image: cpcDesktop, srcSet: `${cpcDesktop800} 800w, ${cpcDesktop1200} 1200w, ${cpcDesktop} 1920w` },
+  cpc_codigo_processo_civil: { image: cpcDesktop, srcSet: `${cpcDesktop800} 800w, ${cpcDesktop1200} 1200w, ${cpcDesktop} 1920w` },
+  cc: { image: ccDesktop, srcSet: `${ccDesktop800} 800w, ${ccDesktop1200} 1200w, ${ccDesktop} 1920w` },
+  'codigo-civil': { image: ccDesktop, srcSet: `${ccDesktop800} 800w, ${ccDesktop1200} 1200w, ${ccDesktop} 1920w` },
+  codigo_civil: { image: ccDesktop, srcSet: `${ccDesktop800} 800w, ${ccDesktop1200} 1200w, ${ccDesktop} 1920w` },
+  cc_codigo_civil: { image: ccDesktop, srcSet: `${ccDesktop800} 800w, ${ccDesktop1200} 1200w, ${ccDesktop} 1920w` },
+  clt: { image: cltDesktop, srcSet: `${cltDesktop800} 800w, ${cltDesktop1200} 1200w, ${cltDesktop} 1920w` },
+  'consolidacao-leis-trabalho': { image: cltDesktop, srcSet: `${cltDesktop800} 800w, ${cltDesktop1200} 1200w, ${cltDesktop} 1920w` },
+  clt_consolidacao_leis_trabalho: { image: cltDesktop, srcSet: `${cltDesktop800} 800w, ${cltDesktop1200} 1200w, ${cltDesktop} 1920w` },
+  cpp: { image: cppDesktop, srcSet: `${cppDesktop800} 800w, ${cppDesktop1200} 1200w, ${cppDesktop} 1920w` },
+  'codigo-processo-penal': { image: cppDesktop, srcSet: `${cppDesktop800} 800w, ${cppDesktop1200} 1200w, ${cppDesktop} 1920w` },
+  cpp_codigo_processo_penal: { image: cppDesktop, srcSet: `${cppDesktop800} 800w, ${cppDesktop1200} 1200w, ${cppDesktop} 1920w` },
+  ctn: { image: ctnDesktop, srcSet: `${ctnDesktop800} 800w, ${ctnDesktop1200} 1200w, ${ctnDesktop} 1920w` },
+  'codigo-tributario-nacional': { image: ctnDesktop, srcSet: `${ctnDesktop800} 800w, ${ctnDesktop1200} 1200w, ${ctnDesktop} 1920w` },
+  'codigo-tributario': { image: ctnDesktop, srcSet: `${ctnDesktop800} 800w, ${ctnDesktop1200} 1200w, ${ctnDesktop} 1920w` },
+  ctn_codigo_tributario_nacional: { image: ctnDesktop, srcSet: `${ctnDesktop800} 800w, ${ctnDesktop1200} 1200w, ${ctnDesktop} 1920w` },
+  cdc: { image: cdcDesktop, srcSet: `${cdcDesktop800} 800w, ${cdcDesktop1200} 1200w, ${cdcDesktop} 1920w` },
+  'codigo-defesa-consumidor': { image: cdcDesktop, srcSet: `${cdcDesktop800} 800w, ${cdcDesktop1200} 1200w, ${cdcDesktop} 1920w` },
+  'codigo-consumidor': { image: cdcDesktop, srcSet: `${cdcDesktop800} 800w, ${cdcDesktop1200} 1200w, ${cdcDesktop} 1920w` },
+  cdc_codigo_defesa_consumidor: { image: cdcDesktop, srcSet: `${cdcDesktop800} 800w, ${cdcDesktop1200} 1200w, ${cdcDesktop} 1920w` },
+};
 
 export function isLeiDesktopPilot(id?: string | null): boolean {
-  return DESKTOP_PILOT_KEYS.has((id || '').toLowerCase().trim());
+  return Boolean(DESKTOP_DIA_A_DIA[(id || '').toLowerCase().trim()]);
 }
 
 export function getLeiDesktopImage(id?: string | null, tipo?: string | null): string {
   const key = (id || '').toLowerCase().trim();
-  if (DESKTOP_PILOT_KEYS.has(key)) return cpDesktop;
+  if (DESKTOP_DIA_A_DIA[key]) return DESKTOP_DIA_A_DIA[key].image;
   const own = COVER_MAP[key];
   if (own && own !== COVERS.default) return own;
   if (AREA_COVER[key]) return AREA_COVER[key];
@@ -485,7 +539,8 @@ export function getLeiCoverSrcSet(id?: string | null, tipo?: string | null): str
 
 /** srcSet da imagem do painel desktop, so quando ela e a capa propria da lei. */
 export function getLeiDesktopImageSrcSet(id?: string | null, tipo?: string | null): string | undefined {
-  if (isLeiDesktopPilot(id)) return `${cpDesktop800} 800w, ${cpDesktop1200} 1200w, ${cpDesktop} 1920w`;
+  const diaADia = DESKTOP_DIA_A_DIA[(id || '').toLowerCase().trim()];
+  if (diaADia) return diaADia.srcSet;
   const img = getLeiDesktopImage(id, tipo);
   const key = COVER_KEY_BY_URL[img];
   if (!key) return undefined;
