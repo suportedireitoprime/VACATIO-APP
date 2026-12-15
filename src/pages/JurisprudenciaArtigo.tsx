@@ -734,7 +734,7 @@ export default function JurisprudenciaArtigo() {
                 </div>
               </SheetHeader>
               <div className="flex-1 overflow-y-auto">
-                <div className="max-w-2xl mx-auto px-4 sm:px-6 py-4 space-y-3">
+                <div className="max-w-2xl lg:max-w-3xl mx-auto px-4 sm:px-6 py-4 space-y-3">
                   {catAberta.itens.map((item) => {
                     const key = String(item.id);
                     const isFav = favoritos.has(key);
@@ -895,7 +895,7 @@ export default function JurisprudenciaArtigo() {
                 </SheetHeader>
 
                 <div className="flex-1 overflow-y-auto">
-                  <div className="max-w-2xl mx-auto px-5 py-6 space-y-6">
+                  <div className="max-w-2xl lg:max-w-3xl mx-auto px-5 py-6 space-y-6">
                     {showTese && (
                       <section className="space-y-3">
                         <div className="flex items-center gap-2">

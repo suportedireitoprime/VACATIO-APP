@@ -116,7 +116,7 @@ export default function PesquisasProntasLista() {
           </h2>
           <p className="mt-1 text-white/85 text-sm max-w-md font-body px-4">{meta.sub}</p>
 
-          <div className="mt-5 w-full max-w-md flex items-center gap-2 rounded-full bg-white/95 pl-4 pr-1 py-1 shadow-lg shadow-emerald-950/30">
+          <div className="mt-5 w-full max-w-md lg:max-w-xl flex items-center gap-2 rounded-full bg-white/95 pl-4 pr-1 py-1 shadow-lg shadow-emerald-950/30">
             <Search className="w-4 h-4 text-emerald-800/70 shrink-0" />
             <input
               value={q}
@@ -128,7 +128,7 @@ export default function PesquisasProntasLista() {
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-3">
+      <div className="max-w-2xl lg:max-w-5xl mx-auto px-4 lg:px-8 py-6 space-y-3">
         {loading ? (
           <div className="flex items-center justify-center py-16 text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin mr-2" /> Carregando coletâneas…

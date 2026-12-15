@@ -91,7 +91,7 @@ export default function PreferenciasLembretes() {
   return (
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
       <AppHeader title="Preferências de lembretes" />
-      <div className="mx-auto max-w-2xl p-4 pb-24 space-y-8">
+      <div className="mx-auto max-w-2xl lg:max-w-4xl p-4 lg:p-8 pb-24 space-y-8">
         {loading ? (
           <div className="flex justify-center py-10"><Loader2 className="animate-spin" /></div>
         ) : (

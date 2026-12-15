@@ -50,7 +50,7 @@ export default function Compartilhado() {
       <PageHeader title="Compartilhado" onBack={() => navigate(-1)} />
 
 
-      <main className="px-4 py-6 max-w-2xl mx-auto space-y-6">
+      <main className="px-4 py-6 max-w-2xl lg:max-w-3xl mx-auto space-y-6">
         {!conteudo ? (
           <div className="text-center py-16 text-muted-foreground">
             <p className="text-sm">Nenhum conteúdo recebido.</p>

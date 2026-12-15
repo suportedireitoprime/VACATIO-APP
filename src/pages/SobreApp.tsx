@@ -41,7 +41,7 @@ const SobreApp = () => {
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
       <AppHeader title="Sobre o App" />
 
-      <div className="p-4 space-y-6 max-w-lg mx-auto pb-16">
+      <div className="p-4 lg:p-8 space-y-6 max-w-lg lg:max-w-4xl mx-auto pb-16">
         {/* Logo + Title */}
         <div className="flex flex-col items-center gap-3 py-6">
           <img src={vacatioLogo} alt="Vacatio" className="w-20 h-20 rounded-2xl object-cover border-2 border-primary/30" />
@@ -50,7 +50,7 @@ const SobreApp = () => {
         </div>
 
         {/* Ações rápidas */}
-        <section className="grid grid-cols-2 gap-2.5">
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           <button
             onClick={abrirFeedback}
             className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-colors"
@@ -109,7 +109,7 @@ const SobreApp = () => {
         {/* Funcionalidades */}
         <section className="space-y-3">
           <h3 className="font-display text-base font-bold text-foreground">Principais funcionalidades</h3>
-          <div className="grid grid-cols-1 gap-2.5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
             {[
               { icon: Landmark, title: 'Legislação Completa', desc: 'Constituição, Códigos, Estatutos, Leis Ordinárias, Decretos e Súmulas' },
               { icon: Brain, title: 'Estudo com IA', desc: 'Questões, flashcards, mapas mentais e resumos gerados por inteligência artificial' },

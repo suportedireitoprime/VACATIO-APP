@@ -39,7 +39,7 @@ const ExcluirConta = () => {
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
       <AppHeader title="Excluir minha conta" />
 
-      <div className="p-4 max-w-lg mx-auto space-y-4">
+      <div className="p-4 lg:p-8 max-w-lg lg:max-w-2xl mx-auto space-y-4">
         <div className="rounded-2xl bg-destructive/10 border border-destructive/40 p-4">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />

@@ -94,7 +94,7 @@ const DicionarioJuridicoPage = () => {
     >
       <div className="px-4 sm:px-6 lg:px-0 py-4 lg:py-0 pb-24">
         {/* Barra de busca com voz */}
-        <div className="max-w-2xl">
+        <div className="max-w-2xl lg:max-w-3xl">
           <div
             className={cn(
               'relative flex items-center gap-1.5 pr-1.5 pl-4 h-14 rounded-2xl border transition-colors',

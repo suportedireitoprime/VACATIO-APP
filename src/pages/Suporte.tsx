@@ -44,7 +44,7 @@ export default function Suporte() {
   return (
     <div className="min-h-dvh flex flex-col bg-background">
       <PageHeader title="Fale com o Suporte" onBack={() => navigate(-1)} />
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl w-full mx-auto">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-2xl lg:max-w-3xl w-full mx-auto">
         <div>
           <label className="text-sm font-medium text-foreground font-body mb-1 block">Assunto</label>
           <Input

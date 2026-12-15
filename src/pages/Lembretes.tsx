@@ -180,7 +180,7 @@ const Lembretes = () => {
         }
       />
 
-      <div className="p-4 max-w-lg mx-auto space-y-4">
+      <div className="p-4 lg:p-8 max-w-lg lg:max-w-3xl mx-auto space-y-4">
         {/* Ativo */}
         <div className="rounded-2xl bg-card border border-border p-4 flex items-center justify-between">
           <div>

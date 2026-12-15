@@ -465,7 +465,7 @@ const GeradorPost = () => {
       />
 
 
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-4 space-y-5">
+      <div className="max-w-2xl lg:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-5">
         {/* Formato do carrossel */}
         <div className="space-y-2">
           <label className="text-sm font-medium text-foreground">Formato</label>

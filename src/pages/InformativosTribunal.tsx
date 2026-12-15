@@ -231,12 +231,12 @@ function EdicaoSheet({ tribunal, edicao, onClose }: { tribunal: 'STJ' | 'STF'; e
         </div>
         <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2">
           {loading && (
-            <div className="flex items-center justify-center py-16 text-muted-foreground">
+            <div className="flex items-center justify-center py-16 lg:col-span-2 text-muted-foreground">
               <Loader2 className="w-5 h-5 animate-spin" />
             </div>
           )}
           {!loading && filtrados.length === 0 && (
-            <p className="text-center text-muted-foreground py-10 text-sm">Nenhum verbete encontrado.</p>
+            <p className="text-center text-muted-foreground py-10 text-sm lg:col-span-2">Nenhum verbete encontrado.</p>
           )}
           {!loading && filtrados.map((v) => (
             <button
@@ -319,7 +319,7 @@ function InformativosTribunalInner({ tribunal }: { tribunal: 'STJ' | 'STF' }) {
             {cfg.label}
           </h2>
           <p className="mt-1 text-white/85 text-sm max-w-md font-body">{cfg.subtitle}</p>
-          <div className="mt-5 w-full max-w-md flex items-center gap-2 rounded-full bg-white/95 pl-4 pr-4 py-1 shadow-lg shadow-black/30">
+          <div className="mt-5 w-full max-w-md lg:max-w-xl flex items-center gap-2 rounded-full bg-white/95 pl-4 pr-4 py-1 shadow-lg shadow-black/30">
             <Search className="w-4 h-4 text-black/60 shrink-0" />
             <input
               value={query}
@@ -331,13 +331,13 @@ function InformativosTribunalInner({ tribunal }: { tribunal: 'STJ' | 'STF' }) {
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-3">
+      <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 lg:px-8 py-6 space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">
         {loading && (
           <div className="flex items-center justify-center py-16 text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         )}
-        {error && <p className="text-center text-destructive text-sm py-6">{error}</p>}
+        {error && <p className="text-center text-destructive text-sm py-6 lg:col-span-2">{error}</p>}
         {!loading && !error && filtradas.length === 0 && (
           <p className="text-center text-muted-foreground py-10 text-sm">
             Nenhuma edição publicada ainda.
