@@ -6,8 +6,12 @@
 let installed = false;
 
 const DRAG_THRESHOLD = 4; // px before we treat it as a drag (avoids blocking clicks)
+// Botao e link NAO entram aqui de proposito: fileiras de chips, abas e
+// carrosseis sao feitos de botoes e links, e o arrastar precisa comecar
+// neles. Clique simples continua funcionando pelo limiar de movimento e
+// o clique depois do arrastar e suprimido no fim do gesto.
 const IGNORE_SELECTOR =
-  'input, textarea, select, button, a, [role="button"], [role="slider"], [contenteditable="true"], [data-no-drag], .no-drag';
+  'input, textarea, select, [role="slider"], [contenteditable="true"], [data-no-drag], .no-drag';
 
 function isHorizontallyScrollable(el: HTMLElement): boolean {
   const style = window.getComputedStyle(el);
@@ -57,6 +61,9 @@ export function enableMouseDragScroll() {
       moved = true;
       target.style.cursor = 'grabbing';
       target.style.userSelect = 'none';
+      // Snap e rolagem suave brigam com o arrastar, desligam so no gesto.
+      target.style.scrollSnapType = 'none';
+      target.style.scrollBehavior = 'auto';
     }
     target.scrollLeft = startScroll - dx;
     e.preventDefault();
@@ -68,6 +75,8 @@ export function enableMouseDragScroll() {
     if (target) {
       target.style.cursor = '';
       target.style.userSelect = '';
+      target.style.scrollSnapType = '';
+      target.style.scrollBehavior = '';
     }
     if (moved && e) {
       // Prevent the trailing click from firing on links/buttons after a drag.
@@ -83,6 +92,11 @@ export function enableMouseDragScroll() {
     moved = false;
   };
 
+  // Arrastar imagem ou link dentro do carrossel nao pode virar arrastar
+  // nativo do navegador, que interromperia a rolagem.
+  window.addEventListener('dragstart', (e) => {
+    if (dragging) e.preventDefault();
+  });
   window.addEventListener('mousedown', onMouseDown, { passive: true });
   window.addEventListener('mousemove', onMouseMove, { passive: false });
   window.addEventListener('mouseup', endDrag);
