@@ -128,6 +128,9 @@ jobs:
       - name: Patch @capgo/background-geolocation getPackage() NPE
         run: node scripts/patch-capgo-background-geolocation.mjs
 
+      - name: Patch plugins linha 8 para AGP 9
+        run: node scripts/patch-plugins-capacitor9.mjs
+
       - name: Bump AGP + Gradle wrapper + force modern Android deps
         run: |
           # Capacitor 9 pede AGP 9.4.1 e Gradle 9.8.2, conforme o guia
@@ -2926,6 +2929,8 @@ jobs:
         run: |
           node scripts/patch-capgo-background-geolocation.mjs
           node scripts/patch-capgo-background-geolocation.mjs --check
+          node scripts/patch-plugins-capacitor9.mjs
+          node scripts/patch-plugins-capacitor9.mjs --check
 
       - name: Increase Gradle Memory
         working-directory: android
