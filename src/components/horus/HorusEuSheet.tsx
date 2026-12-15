@@ -126,7 +126,7 @@ export default function HorusEuSheet({
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+            transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             className="fixed left-0 right-0 bottom-0 z-[61] bg-background border-t border-border rounded-t-3xl shadow-2xl max-h-[92vh] flex flex-col"
             style={{ paddingBottom: 'var(--sai-bottom,var(--sai-bottom))' }}
           >

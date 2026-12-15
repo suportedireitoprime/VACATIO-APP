@@ -53,7 +53,7 @@ const MeExpliqueConfigSheet = ({ open, onClose, configAtual, onSave }: Props) =>
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+        transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
         className="relative max-h-[90vh] rounded-t-3xl bg-background text-foreground shadow-2xl flex flex-col"
       >
         <div className="flex items-center gap-3 border-b border-border px-5 py-4">

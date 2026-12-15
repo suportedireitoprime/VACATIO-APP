@@ -255,7 +255,7 @@ export default function ResumosJuridicosTemas() {
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 30, stiffness: 320 }}
+              transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
               className="fixed left-0 right-0 bottom-0 z-[70] bg-card border-t border-border rounded-t-2xl flex flex-col max-h-[88vh] pb-[var(--sai-bottom,var(--sai-bottom))]"
             >
               <div className="flex items-center justify-center pt-2 pb-1 shrink-0">

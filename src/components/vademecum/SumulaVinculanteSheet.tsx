@@ -115,7 +115,7 @@ export function SumulaVinculanteSheet({ sumula, isFavorita = false, onToggleFavo
           initial={{ y: '100%' }}
           animate={{ y: 0 }}
           exit={{ y: '100%' }}
-          transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+          transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="absolute inset-x-0 bottom-0 top-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] bg-background rounded-t-3xl flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >

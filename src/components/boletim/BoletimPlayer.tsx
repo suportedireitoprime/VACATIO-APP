@@ -582,7 +582,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
               className="absolute left-0 right-0 bottom-0 z-40 max-h-[75%] bg-neutral-900 rounded-t-3xl flex flex-col"
             >
               <div className="flex items-center justify-between p-4 border-b border-white/10">

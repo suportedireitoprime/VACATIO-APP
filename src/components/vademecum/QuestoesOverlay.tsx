@@ -743,7 +743,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 26, stiffness: 280 }}
+              transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
               className="absolute inset-x-0 bottom-0 z-40 bg-[#18181b]/95 border-t border-white/10 p-4 shadow-2xl backdrop-blur-lg"
               style={{ paddingBottom: 'calc(var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + 14px)' }}
             >
@@ -770,7 +770,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 240 }}
+              transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
               className={`absolute inset-x-0 bottom-0 z-50 border-t p-5 sm:p-6 shadow-2xl backdrop-blur-xl ${
                 acertou 
                   ? 'bg-[#062013]/98 border-emerald-500/40 text-emerald-100' 

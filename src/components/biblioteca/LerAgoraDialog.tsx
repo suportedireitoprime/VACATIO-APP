@@ -155,7 +155,7 @@ const LerAgoraDialog = ({
               initial={{ y: 32 }}
               animate={{ y: 0 }}
               exit={{ y: 32 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+              transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
               onClick={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"

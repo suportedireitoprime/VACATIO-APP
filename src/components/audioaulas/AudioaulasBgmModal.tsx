@@ -69,7 +69,7 @@ export const AudioaulasBgmModal: React.FC<AudioaulasBgmModalProps> = ({ isOpen, 
           initial={{ y: '100%', opacity: 0.8 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0.8 }}
-          transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+          transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="relative w-full max-w-lg bg-zinc-950 border border-white/10 rounded-t-[2.2rem] sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col z-10 text-white"
         >
           {/* Header estilizado */}

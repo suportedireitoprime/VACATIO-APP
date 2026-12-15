@@ -128,7 +128,7 @@ export default function LeisSelectorModal({ open, onClose, onConfirm }: Props) {
           initial={{ y: '100%', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0 }}
-          transition={{ type: 'spring', damping: 26, stiffness: 280 }}
+          transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="relative z-10 w-full max-w-xl rounded-t-3xl sm:rounded-3xl bg-zinc-950 border border-zinc-800 p-5 sm:p-6 shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden"
         >
           {/* Header */}

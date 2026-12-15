@@ -223,7 +223,7 @@ export default function ResumosOverlay({ capituloGroups, leiNome, onClose }: Res
                 initial={{ y: "100%" }}
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
-                transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                 className="fixed bottom-0 left-0 right-0 z-[70] bg-card rounded-t-[32px] p-6 pb-[calc(2rem+env(safe-area-inset-bottom))] shadow-2xl border-t border-border"
               >
                 <div className="w-12 h-1.5 bg-muted rounded-full mx-auto mb-6" />

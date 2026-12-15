@@ -1757,7 +1757,7 @@ const LeitorNativo = ({
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+              transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
               className="fixed inset-x-0 bottom-0 z-[1325] rounded-t-3xl shadow-2xl flex flex-col max-h-[80vh]"
               style={{ background: tema.bg, color: tema.text, paddingBottom: 'var(--sai-bottom,var(--sai-bottom))' }}
             >

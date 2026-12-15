@@ -235,7 +235,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
-          transition={{ type: "spring", damping: 30, stiffness: 280 }}
+          transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="fixed inset-0 z-[70] bg-background flex flex-col"
         >
           {/* Header */}

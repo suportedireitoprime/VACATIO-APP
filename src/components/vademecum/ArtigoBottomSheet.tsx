@@ -3724,7 +3724,7 @@ Separe cada julgado com:
                         initial={{ y: '100%' }}
                         animate={{ y: 0 }}
                         exit={{ y: '100%' }}
-                        transition={{ type: 'spring', damping: 26, stiffness: 260 }}
+                        transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                         className="fixed bottom-0 left-0 right-0 z-[71] bg-card border-t border-border rounded-t-3xl shadow-2xl flex flex-col pb-[var(--sai-bottom,var(--sai-bottom))] min-h-[74vh] max-h-[92vh] mx-auto max-w-lg md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-6 md:top-auto md:w-[92vw] md:max-w-2xl md:rounded-3xl md:border md:border-border md:shadow-2xl"
                       >
                         <div className="pt-3 pb-2 flex justify-center">

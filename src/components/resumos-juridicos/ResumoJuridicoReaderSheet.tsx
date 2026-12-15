@@ -341,7 +341,7 @@ export default function ResumoJuridicoReaderSheet({ resumo, onClose, onFavoritoC
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 340 }}
+            transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             className={
               isDesktop
                 ? "fixed z-[100] inset-y-0 left-1/2 -translate-x-1/2 bg-card border-x border-border flex flex-col w-[800px] shadow-2xl overflow-hidden"

@@ -898,7 +898,7 @@ const App = () => (
         },
       }}
     >
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="user" transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}>
       <Router basename={routerBasename} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ScrollToTop />
         <AuthProvider>

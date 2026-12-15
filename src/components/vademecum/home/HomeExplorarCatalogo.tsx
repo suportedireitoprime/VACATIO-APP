@@ -228,7 +228,7 @@ const HomeExplorarCatalogo = () => {
                   initial={{ y: '100%', opacity: 0.9 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: '100%', opacity: 0.9 }}
-                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                  transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                   className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(1.5rem+var(--sai-bottom,0px))] max-h-[92dvh] flex flex-col shadow-2xl"
                 >
                   <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />
@@ -406,7 +406,7 @@ const HomeExplorarCatalogo = () => {
                   initial={{ y: '100%' }}
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
-                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                  transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                   className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl bg-[#121214] border-t border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] max-h-[92dvh] flex flex-col shadow-2xl"
                 >
                   <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0" />

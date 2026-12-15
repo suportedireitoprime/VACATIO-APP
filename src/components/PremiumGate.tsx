@@ -382,7 +382,7 @@ export default function PremiumGate({
         initial={{ y: '100%', opacity: 0.92 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: '100%', opacity: 0.92 }}
-        transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+        transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
         className="relative z-10 w-full max-w-lg lg:max-w-2xl rounded-t-3xl lg:rounded-3xl bg-[#0D0D10] text-white border-t lg:border border-amber-400/20 shadow-[0_-16px_50px_rgba(0,0,0,0.75)] max-h-[88dvh] flex flex-col overflow-hidden"
       >
         {/* ─── FUNDO CINEMATOGRÁFICO SUTIL NO SHEET ─── */}

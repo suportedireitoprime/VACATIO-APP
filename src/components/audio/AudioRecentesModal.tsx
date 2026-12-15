@@ -109,7 +109,7 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
           initial={{ y: '100%' }}
           animate={{ y: 0 }}
           exit={{ y: '100%' }}
-          transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+          transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="flex-1 flex flex-col min-h-0 relative overflow-hidden bg-[#070b14] text-white"
         >
           {/* Fundo com ShapeGrid animado sutil */}

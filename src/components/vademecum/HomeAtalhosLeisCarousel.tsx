@@ -629,7 +629,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                 initial={{ y: '100%' }}
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
-                transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                 className="relative z-10 w-full sm:max-w-xl bg-[#141416] border-t sm:border border-white/10 rounded-t-3xl sm:rounded-2xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
               >
                 {/* Drag handle no topo em telas mobile */}

@@ -71,7 +71,7 @@ export default function AssistenteIA({
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 32, stiffness: 320 }}
+            transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             className="fixed inset-x-0 bottom-0 z-[1401] flex flex-col rounded-t-3xl shadow-2xl overflow-hidden"
             style={{
               background: tema.bg,

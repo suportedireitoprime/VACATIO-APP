@@ -335,7 +335,7 @@ export default function CompartilharFrase({
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+        transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
         className="fixed inset-x-0 bottom-0 z-[1401] rounded-t-3xl overflow-hidden flex flex-col"
         style={{
           height: '92dvh',

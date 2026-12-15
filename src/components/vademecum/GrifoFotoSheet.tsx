@@ -93,7 +93,7 @@ export default function GrifoFotoSheet({ open, onClose }: Props) {
             className="fixed inset-0 bg-black/60 z-[62]" onClick={onClose} />
           <motion.div
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+            transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             className="fixed bottom-0 left-0 right-0 z-[63] bg-card rounded-t-[2rem] border-t border-border/50 flex flex-col shadow-2xl md:max-w-lg md:mx-auto"
             style={{ maxHeight: '88vh' }}
           >

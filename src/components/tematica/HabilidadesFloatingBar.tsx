@@ -41,7 +41,7 @@ export default function HabilidadesFloatingBar({ ativa, onChange, contagens = {}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 300, damping: 32 }}
+            transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             className="fixed inset-x-0 bottom-0 z-[301] rounded-t-3xl bg-gradient-to-b from-[#1a0a0f] to-[#0e0608] border-t border-red-500/25 shadow-[0_-20px_60px_-20px_rgba(220,38,38,0.5)]"
           >
             <div className="mx-auto max-w-3xl px-5 pt-3 pb-[calc(var(--sai-bottom,var(--sai-bottom))+20px)]">

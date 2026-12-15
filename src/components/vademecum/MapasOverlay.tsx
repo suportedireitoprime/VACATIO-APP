@@ -343,7 +343,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
                 initial={{ y: '100%' }}
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                 className="bg-card w-full rounded-t-3xl shadow-2xl flex flex-col max-h-[85vh]"
                 style={{ paddingBottom: 'calc(var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + 24px)' }}
               >

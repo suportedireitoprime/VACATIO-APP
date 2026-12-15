@@ -197,7 +197,7 @@ const HomeAreasDireitoSection = () => {
                   initial={{ y: '100%' }}
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
-                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                  transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                   className="relative z-10 w-full max-w-lg lg:max-w-xl rounded-t-3xl lg:rounded-3xl bg-[#121214] border-t lg:border border-white/10 p-5 pb-[calc(2rem+var(--sai-bottom,0px))] lg:pb-5 max-h-[90vh] lg:max-h-[82vh] flex flex-col shadow-2xl"
                 >
                   <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 shrink-0 lg:hidden" />

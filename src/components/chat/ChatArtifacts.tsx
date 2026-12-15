@@ -138,7 +138,7 @@ export const QuestoesRunner = ({ questoes, onClose }: { questoes: Questao[]; onC
     >
       <motion.div
         initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
-        transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+        transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
         className="w-full h-[80vh] bg-card rounded-t-3xl flex flex-col shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
@@ -444,7 +444,7 @@ export const TermosViewer = ({ termos, onClose }: { termos: Termo[]; onClose: ()
     >
       <motion.div
         initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
-        transition={{ type: 'spring', damping: 26 }}
+        transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
         className="w-full h-[85vh] bg-card rounded-t-3xl flex flex-col"
         onClick={e => e.stopPropagation()}
       >

@@ -1035,7 +1035,7 @@ export default function AdminOmniRoute() {
                 initial={{ y: '100%' }}
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
-                transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+                transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                 className="fixed inset-x-0 bottom-0 max-h-[95vh] h-[95vh] bg-[#121215] border-t border-white/10 rounded-t-3xl z-[60] flex flex-col shadow-2xl overflow-hidden"
               >
                 {/* Puxador Central */}
@@ -1275,7 +1275,7 @@ export default function AdminOmniRoute() {
                 initial={{ y: '100%' }}
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
-                transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+                transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                 className="fixed inset-x-0 bottom-0 max-h-[95vh] h-[95vh] bg-[#121215] border-t border-white/10 rounded-t-3xl z-[60] flex flex-col shadow-2xl overflow-hidden"
               >
                 {/* Puxador Central */}

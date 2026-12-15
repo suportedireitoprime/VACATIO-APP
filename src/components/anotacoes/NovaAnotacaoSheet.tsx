@@ -121,7 +121,7 @@ export default function NovaAnotacaoSheet({ open, onClose, onSaved }: NovaAnotac
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+        transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
         className="relative w-full max-h-[85dvh] bg-card rounded-t-3xl shadow-2xl flex flex-col pointer-events-auto border-t border-border overflow-hidden"
       >
         <div className="flex-none p-4 pb-2 border-b border-border/50 flex items-center justify-between">

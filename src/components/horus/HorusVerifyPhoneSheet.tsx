@@ -162,7 +162,7 @@ export default function HorusVerifyPhoneSheet({ open, onClose, onVerified, initi
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             className="fixed left-0 right-0 bottom-0 z-[101] bg-background rounded-t-3xl border-t border-border px-6 pt-6 pb-10 max-w-lg mx-auto max-h-[92vh] overflow-y-auto"
           >
             <div className="mx-auto w-12 h-1.5 rounded-full bg-border mb-5" />

@@ -78,7 +78,7 @@ const AvaliarAppSheet = ({ open, onClose, onFeedback }: Props) => {
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+            transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             className="fixed inset-x-0 bottom-0 z-[2101] bg-card border-t border-border rounded-t-3xl pb-[calc(var(--sai-bottom,var(--sai-bottom))+1rem)] max-w-lg mx-auto shadow-2xl"
           >
             <div className="flex justify-center pt-3 pb-2">

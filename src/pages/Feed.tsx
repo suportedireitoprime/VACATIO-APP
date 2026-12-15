@@ -520,7 +520,7 @@ const Feed = () => {
                   initial={{ y: '100%', opacity: 0.9 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: '100%', opacity: 0.9 }}
-                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                  transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
                   className="relative z-10 w-full max-w-2xl rounded-t-3xl bg-[#121215] border border-b-0 border-white/15 shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden"
                 >
                   {selectedNoticia.imagem_url && (

@@ -29,7 +29,7 @@ export default function ModoChooserModal({ open, onClose, onSelectCamera, onSele
           initial={{ y: '100%', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0 }}
-          transition={{ type: 'spring', damping: 26, stiffness: 280 }}
+          transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="relative z-10 w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-zinc-950 border border-zinc-800/80 p-5 pb-[calc(1.25rem+var(--sai-bottom,var(--sai-bottom)))] sm:p-6 sm:pb-6 shadow-2xl overflow-hidden"
         >
           {/* Subtle ambient light */}
