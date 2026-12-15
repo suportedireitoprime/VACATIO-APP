@@ -22,6 +22,20 @@ function normName(s: string): string {
 }
 
 type LeiRef = { id: string; slug: string };
+
+// Registros duplicados na base apontam para o registro principal.
+// O eme do catalogo esta vazio na base e o texto completo da LC 123
+// vive em lc-simples-nacional, com as narracoes ja restauradas nele.
+const LEI_ALIASES: Record<string, string> = {
+  eme: 'lc-simples-nacional',
+  EME_ESTATUTO_MICROEMPRESA: 'lc-simples-nacional',
+  'estatuto-mpe': 'lc-simples-nacional',
+  'pacto-san-jose-costa-rica': 'cadh',
+  'pacto-san-jose': 'cadh',
+  'lei-juizados-especiais': 'lje',
+  'lei-eleicoes': 'lele',
+  'lei-partidos': 'lpp',
+};
 let _leiIndexPromise: Promise<Map<string, LeiRef>> | null = null;
 
 const STRUCTURAL_SUFFIX_RE = /(^|[.;:)])\s+(?=(?:PARTE|LIVRO|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\s+(?:[IVXLCDM]+|[0-9]+|[ÚU]NICO|PRELIMINAR)\b)[\s\S]*$/i;
@@ -97,6 +111,8 @@ async function getLegacyToVMIndex(forceRefresh = false): Promise<Map<string, Lei
 }
 
 async function resolveLeiRef(tabelaNome: string): Promise<LeiRef | undefined> {
+  const alias = LEI_ALIASES[tabelaNome];
+  if (alias) tabelaNome = alias;
   const idx = await getLegacyToVMIndex();
   const hit = idx.get(tabelaNome);
   if (hit) return hit;
