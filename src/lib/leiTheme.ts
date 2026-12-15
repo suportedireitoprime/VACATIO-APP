@@ -2,7 +2,7 @@
 // Reused by CategoriaLegislacao header and ArtigoCard badge.
 // Regra das capas desktop: a cor do painel, os traços de luz da imagem e o
 // ícone da lei no Dia a Dia usam a mesma cor. Ao criar capa nova, gerar a
-// cena já com reflexos nessa cor, nunca reaproveitar tonalidade de outra lei.
+// cena já com essa cor predominante na paleta, luz e reflexos, nunca reaproveitar tonalidade de outra lei.
 
 import { COVERS, getR2CoverUrl, getDesktopCoverAsset, getCoverAsset800 } from './coverLoader';
 import areaPenalDesktop from '@/assets/lei-area-penal-desktop.webp';
