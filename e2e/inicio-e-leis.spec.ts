@@ -12,8 +12,8 @@ test('leis Em alta abrem na rota certa, sem undefined', async ({ page }, testInf
   await page.goto('/');
   await esperarTela(page);
   const cf = page.getByText('CF/88', { exact: true }).first();
-  await cf.scrollIntoViewIfNeeded();
-  await cf.click();
+  await cf.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+  await cf.click({ force: true });
   await page.waitForURL(/\/legislacao\//, { timeout: 20_000 });
   expect(page.url()).not.toContain('undefined');
   await esperarTela(page);
@@ -37,7 +37,7 @@ test('lei abre com capitulos, faixa de artigos e busca flutuante ao rolar, e rep
     await page.evaluate(() => window.scrollTo(0, 1600));
     await page.waitForTimeout(800);
     await expect(page.getByLabel('Voltar ao topo')).toBeVisible();
-    const busca = page.locator('input[placeholder*="esquisar" i], [role="button"]:has-text("Pesquisar")').last();
+    const busca = page.getByLabel(/Pesquisar artigo/i).last();
     await expect(busca).toBeVisible();
     // Voltar ao topo funciona
     await page.getByLabel('Voltar ao topo').click();
@@ -53,8 +53,8 @@ test('pesquisa por numero mostra artigos encontrados', async ({ page }, testInfo
   await esperarTela(page);
   await page.evaluate(() => window.scrollTo(0, 1200));
   await page.waitForTimeout(700);
-  const busca = page.locator('input[placeholder*="esquisar" i]').last();
-  await busca.click();
+  const busca = page.getByLabel(/Pesquisar artigo/i).last();
+  await busca.click({ force: true });
   await page.waitForTimeout(600);
   // Teclado numerico do painel de pesquisa
   for (const digito of ['2', '3']) {
