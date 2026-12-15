@@ -35,6 +35,14 @@ function ehErroDeCota(detalhe: unknown): boolean {
   return /\b429\b|quota|rate.?limit|resource[_ ]exhausted|too many requests|exhausted/i.test(texto);
 }
 
+function ehRespostaDeFalhaDaIA(texto: unknown): boolean {
+  if (typeof texto !== 'string') return false;
+  const normalizado = texto.trim().toLocaleLowerCase('pt-BR');
+  return /^(desculpe[,! ]*)?(não|nao) consegui (gerar|responder|processar)/.test(normalizado)
+    || normalizado === CHAT_ERRO_AMIGAVEL.toLocaleLowerCase('pt-BR')
+    || /^(erro|falha) (ao|na) (gerar|processar) (a )?resposta/.test(normalizado);
+}
+
 function erroDeCota(detalhe: unknown): Error {
   const err = new Error(`Cota esgotada no provedor principal: ${typeof detalhe === 'string' ? detalhe : JSON.stringify(detalhe)}`);
   (err as any).quota = true;
@@ -83,19 +91,30 @@ async function invocarComReserva(url: string, messages: any[], model: string): P
 export async function invocarAssistenteJuridica(body: Record<string, any>): Promise<{ data: any; error: any }> {
   const primeira = await supabase.functions.invoke('assistente-juridica', { body });
   const detalheErro = primeira.error?.message || primeira.data?.error || '';
-  const semResposta = !primeira.data?.reply && !primeira.data?.resposta && !primeira.data?.text;
-  if (!ehErroDeCota(detalheErro) && !(semResposta && ehErroDeCota(primeira.data))) {
-    return primeira as any;
-  }
-  console.warn('[IA] Cota esgotada na funcao, tentando a reserva Gemini Reserva');
+  const textoResposta = primeira.data?.reply || primeira.data?.resposta || primeira.data?.text || '';
+  const semResposta = !textoResposta;
+  // Algumas funcoes escondem a cota esgotada atras de um pedido de
+  // desculpas com HTTP 200. Isso tambem precisa cair na reserva, igual
+  // ao chat juridico, em vez de mostrar a falha para a pessoa.
+  const precisaReserva = ehErroDeCota(detalheErro)
+    || ehErroDeCota(primeira.data)
+    || semResposta
+    || ehRespostaDeFalhaDaIA(textoResposta);
+  if (!precisaReserva) return primeira as any;
+  console.warn('[IA] Principal sem resposta util, tentando a reserva Gemini Reserva');
   try {
     const config = getOmniRouteConfig();
     const url = config.baseUrl.endsWith('/v1') ? `${config.baseUrl}/chat/completions` : `${config.baseUrl.replace(/\/$/, '')}/v1/chat/completions`;
     const mensagens = Array.isArray(body.messages) && body.messages.length
       ? body.messages
-      : [{ role: 'user', content: `Execute a tarefa de texto do Vacatio indicada pelos dados abaixo e responda somente com o resultado pedido, no mesmo formato esperado pela tarefa. Dados: ${JSON.stringify(body).slice(0, 12000)}` }];
+      : body.mode === 'sugerir-anotacoes'
+        ? [{
+            role: 'user',
+            content: `Você é o assistente jurídico do Vacatio. Sugira de 4 a 6 anotações curtas e úteis para o estudante guardar sobre o artigo ${body.artigoNumero || ''} de ${body.leiNome || 'lei não informada'}. Cada sugestão deve ter uma frase completa, destacar regra, condição, exceção, efeito ou pegadinha presente no texto e poder ser salva como anotação. Responda somente com uma sugestão por linha, sem numeração, sem título e sem explicação extra. Texto do artigo: ${String(body.artigoTexto || '').slice(0, 12000)}`,
+          }]
+        : [{ role: 'user', content: `Execute a tarefa de texto do Vacatio indicada pelos dados abaixo e responda somente com o resultado pedido, no mesmo formato esperado pela tarefa. Dados: ${JSON.stringify(body).slice(0, 12000)}` }];
     const texto = await invocarOmniChat(url, mensagens, OMNI_MODELO_RESERVA);
-    if (!texto) throw new Error(CHAT_ERRO_AMIGAVEL);
+    if (!texto || ehRespostaDeFalhaDaIA(texto)) throw new Error(CHAT_ERRO_AMIGAVEL);
     return { data: { reply: texto, resposta: texto, text: texto, reserva: OMNI_RESERVA_NOME }, error: null };
   } catch (err: any) {
     console.error('[IA] Reserva Gemini Reserva tambem falhou:', err);
