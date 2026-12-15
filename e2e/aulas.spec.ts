@@ -10,6 +10,33 @@ test('Aulas abre vitrines, favoritos, áreas e player do art. 3º do Código Civ
   await expect(page.getByRole('button', { name: /Direito Penal Código Penal 3 aulas prontas/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Direito Constitucional .* Em breve/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Em alta/ })).toBeVisible();
+  const carrossel = page.getByTestId('aulas-carrossel');
+  await expect(carrossel).toHaveCSS('overflow-x', 'auto');
+  const rolagem = await carrossel.evaluate(async (el) => {
+    const quadros: number[] = [];
+    let ultimo = performance.now();
+    let rodando = true;
+    const medir = (agora: number) => {
+      quadros.push(agora - ultimo);
+      ultimo = agora;
+      if (rodando) requestAnimationFrame(medir);
+    };
+    requestAnimationFrame(medir);
+    el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+    await new Promise((r) => setTimeout(r, 700));
+    rodando = false;
+    const ordenados = [...quadros].sort((a, b) => a - b);
+    return {
+      esquerda: el.scrollLeft,
+      larguraRolavel: el.scrollWidth - el.clientWidth,
+      quadroMediano: ordenados[Math.floor(ordenados.length / 2)] ?? 0,
+      quadros: quadros.length,
+    };
+  });
+  expect(rolagem.larguraRolavel).toBeGreaterThan(0);
+  expect(rolagem.esquerda).toBeGreaterThan(0);
+  expect(rolagem.quadros).toBeGreaterThan(10);
+  expect(rolagem.quadroMediano).toBeLessThan(50);
   await expect(page.getByRole('button', { name: /Novidades/ })).toBeVisible();
   await page.getByRole('button', { name: /Novidades/ }).click();
   await expect(page.getByRole('heading', { name: 'Novidades', exact: true })).toBeVisible();

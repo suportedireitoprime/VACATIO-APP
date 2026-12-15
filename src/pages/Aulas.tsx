@@ -9,7 +9,6 @@ import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import { PILULAS_AREAS } from '@/data/pilulas';
 import { AULAS_EM_ALTA, AULAS_RECENTES, aulaEhNova, aulasDaArea, type AulaArtigo } from '@/data/aulas';
 import { haptic } from '@/lib/nativeHaptics';
-import useEmblaCarousel from 'embla-carousel-react';
 import { motion } from 'motion/react';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 
@@ -56,7 +55,6 @@ const Aulas = () => {
     } catch { return { feita: false, pos: 0 }; }
   };
   const playerRef = useRef<HTMLIFrameElement>(null);
-  const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', dragFree: true, containScroll: 'trimSnaps' });
 
   const area = useMemo(() => PILULAS_AREAS.find((a) => a.id === areaId) ?? null, [areaId]);
   const prontasDaArea = useMemo(() => (area ? aulasDaArea(area.id) : []), [area]);
@@ -102,8 +100,6 @@ const Aulas = () => {
     favoritos: { titulo: 'Favoritos', descricao: 'Suas aulas salvas neste aparelho.' },
     novidades: { titulo: 'Novidades', descricao: 'Veja quais aulas novas entraram.' },
   }[filtro];
-
-  useEffect(() => { emblaApi?.scrollTo(0, true); emblaApi?.reInit(); }, [emblaApi, filtro, busca, favoritos.length]);
 
   useEffect(() => {
     if (!aulaAberta) return;
@@ -173,15 +169,15 @@ const Aulas = () => {
         key={aula.id}
         type="button"
         onClick={() => abrirAula(aula)}
-        className={`group relative shrink-0 snap-start overflow-hidden rounded-[20px] border border-white/10 bg-[#141416] text-left shadow-lg shadow-black/40 transition active:scale-[0.98] ${compacto ? 'w-[218px] sm:w-[238px]' : 'w-full'}`}
+        className={`group relative shrink-0 snap-start overflow-hidden rounded-[20px] border border-white/10 bg-[#141416] text-left shadow-md shadow-black/30 transition-transform active:scale-[0.98] ${compacto ? 'w-[218px] sm:w-[238px]' : 'w-full'}`}
       >
         <span className="relative block aspect-[16/9] overflow-hidden">
-          <img src={`${baseAulas()}${aula.capa}`} alt={aula.capaAlt} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+          <img src={`${baseAulas()}${aula.capa}`} alt={aula.capaAlt} loading="lazy" draggable={false} decoding="async" className="h-full w-full select-none object-cover sm:transition-transform sm:duration-300 sm:group-hover:scale-[1.03]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" aria-hidden="true" />
           <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
             <span className="rounded-full px-2.5 py-1 text-[11px] font-black tracking-wide text-white" style={{ backgroundColor: aula.cor }}>{aula.codigo}</span>
             {aulaEhNova(aula) && <span className="rounded-full bg-amber-300 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-neutral-950">Novo</span>}
-            {posicao !== undefined && <span className="rounded-full bg-black/65 px-2 py-1 text-[10px] font-black text-amber-200 backdrop-blur">#{posicao + 1}</span>}
+            {posicao !== undefined && <span className="rounded-full bg-black/70 px-2 py-1 text-[10px] font-black text-amber-200">#{posicao + 1}</span>}
           </span>
           <span
             role="button"
@@ -190,7 +186,7 @@ const Aulas = () => {
             tabIndex={0}
             onClick={(e) => { e.stopPropagation(); alternarFavorito(aula); }}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); alternarFavorito(aula); } }}
-            className={`absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full backdrop-blur transition active:scale-90 ${favorito ? 'bg-rose-600 text-white' : 'bg-black/55 text-white hover:bg-black/75'}`}
+            className={`absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full transition-transform active:scale-90 ${favorito ? 'bg-rose-600 text-white' : 'bg-black/55 text-white hover:bg-black/75'}`}
           >
             <Heart className={`h-4 w-4 ${favorito ? 'fill-current' : ''}`} />
           </span>
@@ -203,7 +199,7 @@ const Aulas = () => {
             tabIndex={0}
             onClick={(e) => { e.stopPropagation(); setCapaAmpliada(aula); }}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); setCapaAmpliada(aula); } }}
-            className="absolute bottom-2.5 left-2.5 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
+            className="absolute bottom-2.5 left-2.5 grid h-8 w-8 place-items-center rounded-full bg-black/65 text-white transition-colors hover:bg-black/80"
           >
             <Search className="h-3.5 w-3.5" />
           </span>
@@ -347,10 +343,12 @@ const Aulas = () => {
                   )}
                 </div>
               ) : (
-                <div ref={emblaRef} className="-mr-6 mt-3 overflow-hidden pb-2 sm:-mr-8 lg:-mr-14">
-                  <div className="flex gap-3 pr-6 sm:pr-8 lg:pr-14">
-                    {aulasVisiveis.map((aula, indice) => renderCardAula(aula, filtro === 'alta' ? indice : undefined))}
-                  </div>
+                <div
+                  key={filtro}
+                  data-testid="aulas-carrossel"
+                  className="-mr-6 mt-3 flex snap-x touch-pan-x gap-3 overflow-x-auto overscroll-x-contain pb-2 pr-6 scrollbar-none [-webkit-overflow-scrolling:touch] sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14"
+                >
+                  {aulasVisiveis.map((aula, indice) => renderCardAula(aula, filtro === 'alta' ? indice : undefined))}
                 </div>
               )}
             </section>
@@ -487,7 +485,7 @@ const Aulas = () => {
               <div className="relative h-[30dvh] min-h-[180px] w-full shrink-0 overflow-hidden sm:h-[34dvh]">
                 <img src={`${baseAulas()}${aulaAberta.capa}`} alt={aulaAberta.capaAlt} className="h-full w-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#101013] via-transparent to-black/25" aria-hidden="true" />
-                <button type="button" onClick={fecharAula} aria-label="Fechar aula" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75">
+                <button type="button" onClick={fecharAula} aria-label="Fechar aula" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-black/65 text-white transition-colors hover:bg-black/80">
                   <X className="h-5 w-5" />
                 </button>
                 <span className="absolute bottom-4 left-5 rounded-full px-3 py-1 text-[12px] font-black tracking-wide text-white" style={{ backgroundColor: aulaAberta.cor }}>
