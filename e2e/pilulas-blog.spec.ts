@@ -9,7 +9,9 @@ test('Pílulas abre categorias, títulos e player do art. 5º com Cornell', asyn
   await expect(page.getByRole('heading', { name: 'Códigos', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Estatutos', exact: true })).toBeVisible();
 
-  const codigoPenal = page.getByRole('button', { name: /Código Penal/ }).first();
+  // Card da categoria Codigos, nao o card Em alta do art. 5o, que abre
+  // o player direto e intercepta o clique seguinte na lista.
+  const codigoPenal = page.getByRole('button', { name: /^Código Penal Decreto-Lei nº 2\.848\/1940/ });
   await expect(codigoPenal).toBeVisible();
   await codigoPenal.click();
   await esperarTela(page);
