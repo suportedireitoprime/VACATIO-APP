@@ -170,6 +170,46 @@ jobs:
 
 
 
+      - name: Alinhamento 16 KB das bibliotecas nativas
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          # A pasta android e regenerada nesta build, entao a regra precisa
+          # entrar aqui tambem, nao so no arquivo do repositorio.
+          # Guia oficial Android 16 KB: AGP 8.5.1+ com bibliotecas sem
+          # compressao alinha as .so em 16 KB no APK e pede o mesmo no AAB.
+          if 'useLegacyPackaging' not in s:
+              bloco = """
+              packaging {
+                  jniLibs {
+                      useLegacyPackaging = false
+                  }
+              }
+          """
+              inicio = s.find('android {')
+              if inicio < 0:
+                  raise SystemExit('bloco android nao encontrado no build.gradle gerado')
+              profundidade = 0
+              fim = None
+              for i in range(s.find('{', inicio), len(s)):
+                  if s[i] == '{':
+                      profundidade += 1
+                  elif s[i] == '}':
+                      profundidade -= 1
+                      if profundidade == 0:
+                          fim = i
+                          break
+              if fim is None:
+                  raise SystemExit('bloco android sem fechamento no build.gradle gerado')
+              s = s[:fim] + bloco + s[fim:]
+              if 'useLegacyPackaging' not in s:
+                  raise SystemExit('packaging 16 KB nao entrou no build.gradle gerado')
+          p.write_text(s)
+          print('packaging jniLibs useLegacyPackaging=false confirmado')
+          PY
+
       - name: Add Play Billing perms & REMOVE USE_EXACT_ALARM e permissões desnecessárias
         # Vacatio não é despertador/agenda, então não podemos declarar
         # USE_EXACT_ALARM (Play Console policy). O plugin @capacitor/local-notifications
@@ -3067,6 +3107,44 @@ jobs:
             echo ""
             echo "Versao conferida dentro do APK e do AAB: v${APP_VERSION_NAME}, versionCode ${APP_VERSION_CODE}."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Conferir alinhamento 16 KB no APK e no AAB
+        run: |
+          set -euo pipefail
+          ZIPALIGN=$(find "$ANDROID_SDK_ROOT/build-tools" -name zipalign -type f | sort | tail -1)
+          echo "zipalign: $ZIPALIGN"
+          "$ZIPALIGN" -c -P 16 -v 4 "$APK_PATH" | tail -5
+          python3 - <<'PY'
+          import os, struct, zipfile
+          def conferir(rotulo, caminho):
+              ruins = []
+              total = 0
+              with zipfile.ZipFile(caminho) as z:
+                  for i in z.infolist():
+                      if not i.filename.endswith('.so'):
+                          continue
+                      if 'arm64-v8a' not in i.filename and 'x86_64' not in i.filename:
+                          continue
+                      total += 1
+                      d = z.read(i.filename)
+                      aligns = []
+                      if d[:4] == b'\x7fELF' and d[4] == 2:
+                          phoff = struct.unpack_from('<Q', d, 32)[0]
+                          entsize, num = struct.unpack_from('<HH', d, 54)
+                          for n in range(num):
+                              off = phoff + n * entsize
+                              if struct.unpack_from('<I', d, off)[0] == 1:
+                                  aligns.append(struct.unpack_from('<Q', d, off + 48)[0])
+                      ok = bool(aligns) and min(aligns) >= 16384
+                      print(rotulo, i.filename, [hex(a) for a in aligns], 'OK' if ok else 'DESALINHADA')
+                      if not ok:
+                          ruins.append(i.filename)
+              assert total > 0, f'{rotulo} sem biblioteca 64 bits'
+              assert not ruins, f'{rotulo} com .so desalinhada em 16 KB: {ruins}'
+              print(f'{rotulo}: {total} bibliotecas 64 bits alinhadas em 16 KB')
+          conferir('APK', os.environ['APK_PATH'])
+          conferir('AAB', os.environ['AAB_PATH'])
+          PY
 
       - name: Create download-safe TXT copies
         run: |

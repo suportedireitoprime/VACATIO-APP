@@ -37,6 +37,13 @@ android {
             }
         }
     }
+    packaging {
+        jniLibs {
+            // 16 KB page size: bibliotecas nativas sem compressao e
+            // alinhadas em 16 KB pelo AGP 8.5.1+, conforme guia oficial.
+            useLegacyPackaging = false
+        }
+    }
     bundle {
         language { enableSplit = true }
         density  { enableSplit = true }
