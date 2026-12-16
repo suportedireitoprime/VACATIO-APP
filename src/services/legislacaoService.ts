@@ -41,6 +41,23 @@ const LEI_ALIASES: Record<string, string> = {
   LINE_INELEGIBILIDADES: 'lc-inelegibilidades',
   line: 'lc-inelegibilidades',
   'lei-de-inelegibilidades': 'lc-inelegibilidades',
+  // Auditoria 2026-12-16 das 138 leis: nome do catalogo diverge do nome
+  // da base nestas, alias direto nao depende de sigla nem de URL oficial.
+  LOC_ORGANIZACAO_CRIMINOSA: 'lei-organizacoes-criminosas',
+  L8112_SERVIDORES_FEDERAIS: 'lei-servidor',
+  NLL_LICITACOES: 'lei-licitacoes',
+  LF_FALENCIAS: 'lei-falencia',
+  LA_ARBITRAGEM: 'lei-arbitragem',
+  LOMAN_LEI_ORGANICA_MAGISTRATURA: 'lc-loman',
+  LPAF_PROCESSO_ADMINISTRATIVO: 'lei-processo-administrativo',
+  LCP_CONTRAVENCOES_PENAIS: 'lei-contravencoes',
+  LSA_SOCIEDADES_ACOES: 'lei-sa',
+  LPI_PROPRIEDADE_INDUSTRIAL: 'cpi',
+  LACE_ANTICORRUPCAO: 'lei-anticorrupcao',
+  LPPP_PARCERIAS_PUBLICO_PRIVADAS: 'lei-ppp',
+  LCSF_CRIMES_SISTEMA_FINANCEIRO: 'lei-crimes-financeiro',
+  LBPS_BENEFICIOS_PREVIDENCIA: 'lei-beneficios',
+  LCSS_CUSTEIO_SEGURIDADE: 'lei-custeio',
   // Pregao revogado: link antigo cai na Nova Lei de Licitacoes.
   'lei-pregao': LEI_REMOVIDA_EQUIVALENTE['lei-pregao'],
 };
@@ -136,29 +153,48 @@ async function fetchLeiIndex(): Promise<Map<string, LeiRef>> {
     const rows: Array<{ id: string; slug: string; nome: string; nome_curto: string | null; planalto_url: string | null }> =
       res.ok ? await res.json() : [];
     const byKey = new Map<string, LeiRef>();
+    const bySlug = new Map<string, LeiRef>();
     const byPlanalto = new Map<string, LeiRef>();
+    const planaltoAmbiguo = new Set<string>();
+    // URL oficial com e sem compilado e a mesma lei, ex. constituicao.htm
+    // no catalogo e constituicaocompilado.htm na base, caso da CF/88.
+    const normPlanalto = (u: string) =>
+      normName(u).replace(/compilad[oa](?=\.|$)/, '').replace(/compilad[oa]htm$/, 'htm');
     for (const r of rows) {
       if (isLeiRemovida(r.slug)) continue;
       const ref = { id: r.id, slug: r.slug };
-      byKey.set(normName(r.nome), ref);
-      if (r.nome_curto) byKey.set(normName(r.nome_curto), ref);
-      byKey.set(normName(r.slug), ref);
-      if (r.planalto_url) byPlanalto.set(normName(r.planalto_url), ref);
+      bySlug.set(r.slug, ref);
+      // Primeira lei dona da chave fica, nome curto repetido nao rouba.
+      if (!byKey.has(normName(r.nome))) byKey.set(normName(r.nome), ref);
+      if (r.nome_curto && !byKey.has(normName(r.nome_curto))) byKey.set(normName(r.nome_curto), ref);
+      if (!byKey.has(normName(r.slug))) byKey.set(normName(r.slug), ref);
+      if (r.planalto_url) {
+        const k = normPlanalto(r.planalto_url);
+        const dono = byPlanalto.get(k);
+        if (dono && dono.slug !== r.slug) planaltoAmbiguo.add(k);
+        else byPlanalto.set(k, ref);
+      }
     }
     const map = new Map<string, LeiRef>();
     for (const lei of LEIS_CATALOG) {
-      const cand = [lei.nome, (lei as any).sigla, lei.id]
-        .map((x) => normName(String(x || '')))
-        .filter(Boolean);
-      let hit: LeiRef | undefined;
-      for (const key of cand) {
-        hit = byKey.get(key);
-        if (hit) break;
+      // Alias direto e tabela igual ao slug da base vem antes de nome,
+      // sigla e URL, sao os caminhos que nao desencontram.
+      let hit: LeiRef | undefined =
+        bySlug.get(LEI_ALIASES[lei.tabela_nome] || '') || bySlug.get(lei.tabela_nome);
+      if (!hit) {
+        const cand = [lei.nome, (lei as any).sigla, lei.id]
+          .map((x) => normName(String(x || '')))
+          .filter(Boolean);
+        for (const key of cand) {
+          hit = byKey.get(key);
+          if (hit) break;
+        }
       }
       // Nome do catalogo pode divergir do nome da base, a URL oficial
-      // do Planalto amarra os dois registros da mesma lei.
+      // do Planalto amarra os dois registros, so quando e unica.
       if (!hit && (lei as any).url_planalto) {
-        hit = byPlanalto.get(normName(String((lei as any).url_planalto)));
+        const k = normPlanalto(String((lei as any).url_planalto));
+        if (!planaltoAmbiguo.has(k)) hit = byPlanalto.get(k);
       }
       if (hit) map.set(lei.tabela_nome, hit);
     }
