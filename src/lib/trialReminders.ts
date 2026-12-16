@@ -51,8 +51,8 @@ export async function scheduleTrialReminder(plan: TrialPlan): Promise<void> {
         await LocalNotifications.schedule({
           notifications: [{
             id: notifyId,
-            title: 'Seu teste grátis está acabando',
-            body: `Plano ${planoLabel} — para não perder acesso, deixe seu método de pagamento OK no Google Play.`,
+            title: '⏰ Seu acesso completo está acabando',
+            body: `Seu teste do plano ${planoLabel} termina em breve. Toque para continuar com leis, pílulas e biblioteca sem interrupção.`,
             schedule: { at: reminderAt, allowWhileIdle: true },
             smallIcon: 'ic_stat_icon_config_sample',
             iconColor: '#c9a84c',
