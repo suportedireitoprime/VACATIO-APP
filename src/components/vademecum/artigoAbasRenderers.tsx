@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, Copy, ExternalLink } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/nativeHaptics';
 
 // Apresentação das abas do artigo, sistema único aprovado por Mason em
-// 2026-12-16, com hierarquia de cor pedida no mesmo dia: vermelho no nível
-// principal, rótulos de seção e títulos, e amarelo âmbar no destaque
-// secundário, notas e conclusões. Sem degradê na Ideia, sem arco-íris e
-// sem caixa dentro de caixa. Conteúdo e marcadores não mudam.
+// 2026-12-16, com hierarquia de cor, vermelho no nível principal e amarelo
+// âmbar no destaque secundário, e elementos visuais pedidos no mesmo dia
+// para quebrar a parede de texto: ícones SVG próprios por tipo de bloco,
+// grifo amarelo nos termos-chave, cartões de atenção, passos numerados
+// quando há sequência e entrada animada leve ao rolar. Sem degradê na
+// Ideia, sem arco-íris e sem caixa dentro de caixa pesada. Conteúdo e
+// marcadores não mudam, os elementos nascem da estrutura real do texto.
 
 const MARKER_LINE = /^\s*-{2,4}\s*[A-ZÁÉÍÓÚÇ_]+\s*-{2,4}\s*$/gim;
 
@@ -21,6 +24,118 @@ function computedFontSize(fontSize?: number): number {
   const base = fontSize ? Math.round(fontSize * 0.94) : 15;
   return Math.max(14, Math.min(base, 19));
 }
+
+
+// ── Elementos visuais das abas ─────────────────────────────────────────────
+// Ícones SVG próprios, traço fino, um por tipo de bloco, para a pessoa
+// escanear a aba sem ler tudo de uma vez. Vermelho é o nível principal e
+// âmbar o destaque, mesma hierarquia dos rótulos.
+
+type IconKind =
+  | 'ideia' | 'regra' | 'atencao' | 'contraste' | 'passos' | 'limite'
+  | 'relacao' | 'exemplo' | 'termo' | 'juris' | 'conclusao' | 'palavra'
+  | 'porque' | 'simples' | 'tecnica' | 'caso' | 'decisao' | 'importancia';
+
+const ICON_PATHS: Record<IconKind, React.ReactNode> = {
+  ideia: (<><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z" /></>),
+  regra: (<><path d="M12 3v18M8 21h8M12 6H5m7 0h7" /><path d="M5 6 2.5 12a3.5 3.5 0 0 0 5 0L5 6Zm14 0-2.5 6a3.5 3.5 0 0 0 5 0L19 6Z" /></>),
+  atencao: (<><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4m0 3.5v.5" /></>),
+  contraste: (<><path d="M8 7H3m0 0 3-3M3 7l3 3M16 17h5m0 0-3-3m3 3-3 3" /><path d="M12 4v16" strokeDasharray="2.5 3" /></>),
+  passos: (<><circle cx="5" cy="5" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="19" r="2.2" /><path d="M6.8 6.8 10 10m4 4 3.2 3.2" /></>),
+  limite: (<><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3Z" /><path d="m9 9 6 6m0-6-6 6" /></>),
+  relacao: (<><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></>),
+  exemplo: (<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9.5 5 2.5-5 2.5v-5Z" /></>),
+  termo: (<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></>),
+  juris: (<><path d="m13 6 5 5M11 4l5 5-3.5 3.5-5-5L11 4Zm-4 8 5 5M3 21h9" /><path d="m14.5 10.5-6 6" /></>),
+  conclusao: (<><path d="M5 21V4" /><path d="M5 4h13l-2.5 4L18 12H5" /></>),
+  palavra: (<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8M8.5 11h5" /></>),
+  porque: (<><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" /></>),
+  simples: (<><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5.5" /></>),
+  tecnica: (<><path d="M6 3h9l5 5v13H6V3Z" /><path d="M14 3v6h6M9 13h6m-6 4h6" /></>),
+  caso: (<><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5" /></>),
+  decisao: (<><path d="M12 3v3m0 12v3M5 12H2m20 0h-3" /><circle cx="12" cy="12" r="4" /><path d="m10.5 12 1.2 1.2L14 10.8" /></>),
+  importancia: (<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /></>),
+};
+
+const AbaIcon: React.FC<{ kind: IconKind; className?: string }> = ({ kind, className = 'w-[18px] h-[18px]' }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    {ICON_PATHS[kind]}
+  </svg>
+);
+
+const IconBadge: React.FC<{ kind: IconKind; tone?: 'principal' | 'destaque'; pulse?: boolean }> = ({
+  kind,
+  tone = 'principal',
+  pulse = false,
+}) => {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span
+      initial={reduce ? false : { scale: 0.7, opacity: 0 }}
+      whileInView={reduce ? undefined : { scale: 1, opacity: 1 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+      className={`relative shrink-0 w-9 h-9 rounded-xl border flex items-center justify-center ${
+        tone === 'destaque'
+          ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
+          : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+      }`}
+      aria-hidden
+    >
+      {pulse && !reduce && (
+        <motion.span
+          className="absolute inset-0 rounded-xl border border-amber-400/50"
+          animate={{ scale: [1, 1.35], opacity: [0.7, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+        />
+      )}
+      <AbaIcon kind={kind} />
+    </motion.span>
+  );
+};
+
+// Entrada leve ao rolar: sobe poucos pixels e aparece, uma vez só, sem
+// travar a rolagem. Quem pede menos movimento no aparelho não anima.
+const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({
+  children,
+  className,
+  delay = 0,
+}) => {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-30px' }}
+      transition={{ duration: 0.38, delay: Math.min(delay, 4) * 0.05, ease: 'easeOut' }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+// Rótulo de seção com ícone, para pontuar cada bloco das abas.
+const LabelComIcone: React.FC<{
+  kind: IconKind;
+  tone?: 'principal' | 'destaque';
+  children: React.ReactNode;
+}> = ({ kind, tone = 'principal', children }) => (
+  <span className="inline-flex items-center gap-2">
+    <AbaIcon
+      kind={kind}
+      className={`w-4 h-4 ${tone === 'destaque' ? 'text-amber-300' : 'text-rose-400'}`}
+    />
+    <span
+      className={`text-[11px] font-bold uppercase tracking-[0.14em] ${
+        tone === 'destaque' ? 'text-amber-300' : 'text-rose-400'
+      }`}
+    >
+      {children}
+    </span>
+  </span>
+);
 
 const CopyIconButton: React.FC<{ text: string; label: string; toastMsg: string }> = ({
   text,
@@ -64,7 +179,7 @@ const MarkdownText: React.FC<{ children: string; fontSize?: number; className?: 
   className = '',
 }) => (
   <div
-    className={`font-body break-words text-foreground/90 leading-[1.75] [&_strong]:text-amber-200 [&_strong]:font-semibold [&_ul]:my-3 [&_ul]:pl-5 [&_ul]:list-disc [&_li]:my-1.5 [&_li]:marker:text-primary [&_ol]:my-3 [&_ol]:pl-5 [&_ol]:list-decimal [&_a]:text-amber-300 [&_a]:underline [&_a]:underline-offset-2 ${className}`}
+    className={`font-body break-words text-foreground/90 leading-[1.75] [&_ul]:my-3 [&_ul]:pl-5 [&_ul]:list-disc [&_li]:my-1.5 [&_li]:marker:text-primary [&_ol]:my-3 [&_ol]:pl-5 [&_ol]:list-decimal [&_a]:text-amber-300 [&_a]:underline [&_a]:underline-offset-2 ${className}`}
     style={fontSize ? { fontSize: `${fontSize}px` } : undefined}
   >
     <ReactMarkdown
@@ -86,6 +201,17 @@ const MarkdownText: React.FC<{ children: string; fontSize?: number; className?: 
             {bqChildren}
           </blockquote>
         ),
+        strong: ({ children: sChildren }) => (
+          <strong className="font-semibold text-amber-100 bg-[linear-gradient(transparent_58%,rgba(245,158,11,0.38)_58%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+            {sChildren}
+          </strong>
+        ),
+        li: ({ children: liChildren }) => (
+          <li className="my-2 flex gap-2.5 list-none -ml-5">
+            <span className="mt-[9px] w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden />
+            <span className="min-w-0">{liChildren}</span>
+          </li>
+        ),
         h2: ({ children: hChildren }) => (
           <h3 className="font-card font-bold text-rose-400 text-[1.05em] mt-6 mb-2 first:mt-0">
             {hChildren}
@@ -98,7 +224,10 @@ const MarkdownText: React.FC<{ children: string; fontSize?: number; className?: 
         ),
       }}
     >
-      {cleanMarkers(children)}
+      {cleanMarkers(children).replace(
+        /(?<!\*)[“"]([^“”"\n]{12,140})[”"](?!\*)/g,
+        '**“$1”**'
+      )}
     </ReactMarkdown>
   </div>
 );
@@ -118,9 +247,10 @@ const SectionLabel: React.FC<{ children: React.ReactNode; tone?: 'principal' | '
 );
 
 const fadeIn = (idx = 0) => ({
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: 0.2, delay: Math.min(idx, 6) * 0.03 },
+  initial: { opacity: 0, y: 14 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-30px' },
+  transition: { duration: 0.38, delay: Math.min(idx, 4) * 0.05, ease: 'easeOut' as const },
 });
 
 // Navegação por trecho pedida por Mason em 2026-12-16: chips Caput,
@@ -229,17 +359,27 @@ export const IdeiaTabContent: React.FC<IdeiaTabContentProps> = ({
   return (
     <motion.div {...fadeIn()} className="max-w-2xl mx-auto px-1 sm:px-2 py-2 sm:py-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 pt-1">
-          <span className="w-8 h-[3px] rounded-full bg-primary shrink-0" aria-hidden />
+        <div className="flex items-center gap-3.5">
+          <IconBadge kind="ideia" tone="destaque" pulse />
           <SectionLabel>Ideia central{formattedNumero ? ` · ${formattedNumero}` : ''}</SectionLabel>
         </div>
         <CopyIconButton text={content} label="Copiar ideia central" toastMsg="Ideia central copiada!" />
       </div>
       <div
-        className="mt-5 font-title text-foreground leading-[1.55] [&_strong]:font-bold [&_strong]:text-amber-200 [&_p]:my-0"
+        className="mt-5 font-title text-foreground leading-[1.55] [&_p]:my-0"
         style={{ fontSize: `${Math.round(size * 1.28)}px` }}
       >
-        <ReactMarkdown>{cleanMarkers(content)}</ReactMarkdown>
+        <ReactMarkdown
+          components={{
+            strong: ({ children: sChildren }) => (
+              <strong className="font-bold text-amber-100 bg-[linear-gradient(transparent_58%,rgba(245,158,11,0.42)_58%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                {sChildren}
+              </strong>
+            ),
+          }}
+        >
+          {cleanMarkers(content)}
+        </ReactMarkdown>
       </div>
     </motion.div>
   );
@@ -293,6 +433,142 @@ function parseExplicacao(content: string): { intro: string; blocos: ExplicacaoBl
   return { intro, blocos };
 }
 
+
+// Tipo visual de cada bloco da Explicação, derivado do título real da
+// seção. Sem estrutura reconhecida, cai no ícone de regra, sem forçar.
+function tipoBlocoExplicacao(titulo: string, destaque: boolean): { kind: IconKind; rotulo: string } {
+  const t = titulo.toLowerCase();
+  if (destaque || /pegadinha|armadilha|erro/.test(t)) return { kind: 'atencao', rotulo: 'Pegadinha' };
+  if (/contraste|diferen[çc]a|versus|compar/.test(t)) return { kind: 'contraste', rotulo: 'Comparação' };
+  if (/limite|n[ãa]o faz|n[ãa]o se aplica|pro[íi]be|exce[çc][ãa]o/.test(t)) return { kind: 'limite', rotulo: 'Limites' };
+  if (/por que|raz[ãa]o|fundamento/.test(t)) return { kind: 'porque', rotulo: 'Por que existe' };
+  if (/rela[çc][ãa]o|constitui[çc][ãa]o/.test(t)) return { kind: 'relacao', rotulo: 'Relação' };
+  if (/desdobramento|quatro|etapa|passo/.test(t)) return { kind: 'passos', rotulo: 'Passo a passo' };
+  if (/caput|par[áa]grafo|inciso|al[íi]nea|^§/.test(t)) return { kind: 'regra', rotulo: 'Trecho da lei' };
+  return { kind: 'regra', rotulo: 'Explicação' };
+}
+
+const ATENCAO_RE =
+  /pegadinha|ponto decisivo|palavra-chave|repare|n[ãa]o confunda|diferen[çc]a importa|importante separar|aten[çc][ãa]o/i;
+const SEQUENCIA_RE =
+  /^(a primeira|a segunda|a terceira|a quarta|a quinta|primeiro|segundo|terceiro|quarto|quinto|em primeiro lugar|em segundo lugar|em terceiro lugar)\b/i;
+
+// Parágrafo longo vira grupos visuais de até duas frases, só respiro na
+// tela, o texto continua o mesmo e na mesma ordem.
+function quebrarParagrafoLongo(texto: string): string[] {
+  if (texto.length <= 460) return [texto];
+  const frases = texto.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÀÂÊÔÃÕÇ"“])/);
+  if (frases.length < 3) return [texto];
+  const grupos: string[] = [];
+  for (let i = 0; i < frases.length; i += 2) grupos.push(frases.slice(i, i + 2).join(' '));
+  return grupos;
+}
+
+const ParagrafoPontuado: React.FC<{ texto: string; size: number; lead?: boolean }> = ({
+  texto,
+  size,
+  lead = false,
+}) => {
+  if (ATENCAO_RE.test(texto)) {
+    return (
+      <Reveal className="my-5">
+        <div className="flex gap-3.5 border border-amber-400/35 bg-amber-400/[0.06] rounded-2xl px-4 py-4 sm:px-5">
+          <IconBadge kind="atencao" tone="destaque" />
+          <div className="min-w-0">
+            <LabelComIcone kind="atencao" tone="destaque">Ponto de atenção</LabelComIcone>
+            <div className="mt-1.5">
+              <MarkdownText fontSize={size}>{texto}</MarkdownText>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+    );
+  }
+  return (
+    <>
+      {quebrarParagrafoLongo(texto).map((grupo, i) => (
+        <Reveal key={i} className={lead && i === 0 ? 'text-[1.04em]' : undefined}>
+          <MarkdownText fontSize={size}>{grupo}</MarkdownText>
+        </Reveal>
+      ))}
+    </>
+  );
+};
+
+// Corpo da seção pontuado: sequência vira passos numerados com linha do
+// tempo, comparação ganha cartões alternados vermelho e âmbar, o restante
+// ganha respiro, grifo e cartão de atenção onde o texto pede.
+const CorpoExplicacao: React.FC<{ corpo: string; size: number; kind: IconKind }> = ({
+  corpo,
+  size,
+  kind,
+}) => {
+  const paragrafos = corpo.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const seqIdx = paragrafos
+    .map((par, i) => (SEQUENCIA_RE.test(par.replace(/^\*\*/, '')) ? i : -1))
+    .filter((i) => i >= 0);
+
+  if (seqIdx.length >= 2) {
+    const primeiro = seqIdx[0];
+    const ultimo = seqIdx[seqIdx.length - 1];
+    return (
+      <div>
+        {paragrafos.slice(0, primeiro).map((par, i) => (
+          <ParagrafoPontuado key={`pre-${i}`} texto={par} size={size} lead={i === 0} />
+        ))}
+        <ol className="relative my-6 space-y-5 before:absolute before:left-[17px] before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-rose-500/60 before:via-amber-400/40 before:to-rose-500/20">
+          {seqIdx.map((parIdx, passo) => (
+            <Reveal key={parIdx} delay={passo}>
+              <li className="relative flex gap-4 pl-0">
+                <span className="relative z-10 shrink-0 w-9 h-9 rounded-full border border-rose-500/50 bg-background flex items-center justify-center font-card font-bold text-sm text-rose-300">
+                  {passo + 1}
+                </span>
+                <div className="min-w-0 pt-1">
+                  <MarkdownText fontSize={size}>{paragrafos[parIdx]}</MarkdownText>
+                </div>
+              </li>
+            </Reveal>
+          ))}
+        </ol>
+        {paragrafos.slice(ultimo + 1).map((par, i) => (
+          <ParagrafoPontuado key={`pos-${i}`} texto={par} size={size} />
+        ))}
+      </div>
+    );
+  }
+
+  if (kind === 'contraste' && paragrafos.length >= 2) {
+    return (
+      <div className="space-y-4">
+        {paragrafos.map((par, i) => (
+          <Reveal key={i} delay={i}>
+            <div
+              className={`flex gap-3.5 rounded-2xl border px-4 py-4 sm:px-5 ${
+                i % 2 === 0
+                  ? 'border-rose-500/30 bg-rose-500/[0.05]'
+                  : 'border-amber-400/30 bg-amber-400/[0.05] sm:ml-8'
+              }`}
+            >
+              <IconBadge kind="contraste" tone={i % 2 === 0 ? 'principal' : 'destaque'} />
+              <div className="min-w-0">
+                <MarkdownText fontSize={size}>{par}</MarkdownText>
+              </div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {paragrafos.map((par, i) => (
+        <ParagrafoPontuado key={i} texto={par} size={size} lead={i === 0} />
+      ))}
+    </div>
+  );
+};
+
 export const ExplicacaoTabContent: React.FC<ExplicacaoTabContentProps> = ({
   content,
   fontSize = 16,
@@ -309,27 +585,41 @@ export const ExplicacaoTabContent: React.FC<ExplicacaoTabContentProps> = ({
         onSelect={nav.go}
       />
       {intro && (
-        <MarkdownText fontSize={size} className="text-muted-foreground pb-2">
-          {intro.replace(/explica[çc][ãa]o\s+detalhada/gi, 'explicação conceitual e fundamentos')}
-        </MarkdownText>
+        <Reveal>
+          <div className="flex gap-3.5 pb-2">
+            <IconBadge kind="ideia" tone="destaque" />
+            <div className="min-w-0 pt-1">
+              <MarkdownText fontSize={size} className="text-muted-foreground">
+                {intro.replace(/explica[çc][ãa]o\s+detalhada/gi, 'explicação conceitual e fundamentos')}
+              </MarkdownText>
+            </div>
+          </div>
+        </Reveal>
       )}
-      {blocos.map((bloco, idx) => (
+      {blocos.map((bloco, idx) => {
+        const tipo = tipoBlocoExplicacao(bloco.titulo, bloco.destaque);
+        return (
         <motion.section
           key={idx}
           ref={(el) => {
             nav.refs.current[idx] = el;
           }}
           {...fadeIn(idx)}
-          className={`scroll-mt-16 ${idx > 0 || intro ? 'mt-8 pt-7 border-t border-border/50' : 'pt-1'}`}
+          className={`scroll-mt-16 ${idx > 0 || intro ? 'mt-9 pt-8 border-t border-border/50' : 'pt-1'}`}
         >
           {bloco.titulo && (
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <h3 className="font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug flex items-baseline gap-2.5 min-w-0">
-                <span className="text-rose-400 text-sm font-bold shrink-0">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span>{bloco.titulo}</span>
-              </h3>
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="flex items-start gap-3.5 min-w-0">
+                <IconBadge kind={tipo.kind} tone={bloco.destaque ? 'destaque' : 'principal'} />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose-400">
+                    {String(idx + 1).padStart(2, '0')} · {tipo.rotulo}
+                  </p>
+                  <h3 className="mt-0.5 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
+                    {bloco.titulo}
+                  </h3>
+                </div>
+              </div>
               <CopyIconButton
                 text={`${bloco.titulo}\n\n${bloco.corpo}`}
                 label="Copiar trecho da explicação"
@@ -338,14 +628,15 @@ export const ExplicacaoTabContent: React.FC<ExplicacaoTabContentProps> = ({
             </div>
           )}
           {bloco.destaque ? (
-            <div className="border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
-              <MarkdownText fontSize={size}>{bloco.corpo}</MarkdownText>
+            <div className="border border-amber-400/35 bg-amber-400/[0.05] rounded-2xl px-4 py-4 sm:px-5">
+              <CorpoExplicacao corpo={bloco.corpo} size={size} kind={tipo.kind} />
             </div>
           ) : (
-            <MarkdownText fontSize={size}>{bloco.corpo}</MarkdownText>
+            <CorpoExplicacao corpo={bloco.corpo} size={size} kind={tipo.kind} />
           )}
         </motion.section>
-      ))}
+        );
+      })}
     </div>
   );
 };
@@ -479,12 +770,17 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
           className={`scroll-mt-16 ${idx > 0 ? 'mt-10 pt-8 border-t border-border/50' : 'pt-1'}`}
         >
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-card font-bold text-foreground text-lg sm:text-xl leading-snug flex items-baseline gap-2.5 min-w-0">
-              <span className="text-rose-400 text-sm font-bold shrink-0">
-                {String(idx + 1).padStart(2, '0')}
-              </span>
-              <span>{t.title}</span>
-            </h3>
+            <div className="flex items-start gap-3.5 min-w-0">
+              <IconBadge kind="palavra" />
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose-400">
+                  Trecho {String(idx + 1).padStart(2, '0')}
+                </p>
+                <h3 className="mt-0.5 font-card font-bold text-foreground text-lg sm:text-xl leading-snug">
+                  {t.title}
+                </h3>
+              </div>
+            </div>
             <CopyIconButton
               text={copyText(t)}
               label="Copiar análise do trecho"
@@ -494,7 +790,7 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
 
           {t.textoOficial && (
             <blockquote className="mt-4 border-l-2 border-rose-500 bg-rose-500/[0.06] rounded-r-xl px-4 py-3.5">
-              <SectionLabel>Texto oficial</SectionLabel>
+              <LabelComIcone kind="regra">Texto oficial</LabelComIcone>
               <p
                 className="mt-1.5 font-legal italic text-foreground/95 leading-[1.7]"
                 style={{ fontSize: `${size}px` }}
@@ -506,13 +802,16 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
 
           {t.explicacao && (
             <div className="mt-5">
-              <MarkdownText fontSize={size}>{t.explicacao}</MarkdownText>
+              <LabelComIcone kind="ideia" tone="destaque">O que quer dizer</LabelComIcone>
+              <div className="mt-2">
+                <CorpoExplicacao corpo={t.explicacao} size={size} kind="regra" />
+              </div>
             </div>
           )}
 
           {t.porque && (
             <div className="mt-6 border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
-              <SectionLabel tone="destaque">Por que a lei fez assim</SectionLabel>
+              <LabelComIcone kind="porque" tone="destaque">Por que a lei fez assim</LabelComIcone>
               <div className="mt-2">
                 <MarkdownText fontSize={size}>{t.porque}</MarkdownText>
               </div>
@@ -522,7 +821,7 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
           {t.palavras.length > 0 && (
             <div className="mt-7">
               <div className="flex items-baseline justify-between gap-3">
-                <SectionLabel>Palavra por palavra</SectionLabel>
+                <LabelComIcone kind="palavra">Palavra por palavra</LabelComIcone>
                 <span className="text-[11px] font-semibold text-amber-300">
                   {t.palavras.length} {t.palavras.length === 1 ? 'expressão' : 'expressões'}
                 </span>
@@ -530,8 +829,13 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
               <dl className="mt-2 divide-y divide-border/50">
                 {t.palavras.map((p, pIdx) => (
                   <div key={pIdx} className="py-4 first:pt-3 last:pb-0">
-                    <dt className="font-card font-bold text-rose-300 text-[15px] sm:text-base">
-                      {p.termo}
+                    <dt className="flex items-center gap-2.5 font-card font-bold text-rose-300 text-[15px] sm:text-base">
+                      <span className="w-7 h-7 rounded-lg border border-rose-500/35 bg-rose-500/10 flex items-center justify-center shrink-0" aria-hidden>
+                        <AbaIcon kind="palavra" className="w-4 h-4" />
+                      </span>
+                      <span className="bg-[linear-gradient(transparent_62%,rgba(245,158,11,0.30)_62%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                        {p.termo}
+                      </span>
                     </dt>
                     {p.significado && (
                       <dd className="mt-1.5">
@@ -540,8 +844,8 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
                     )}
                     {p.porque && (
                       <dd className="mt-2.5 text-foreground/85">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-amber-300">
-                          Por que esta palavra ·{' '}
+                        <span className="inline-flex items-center gap-1.5 align-middle text-[11px] font-bold uppercase tracking-[0.12em] text-amber-300">
+                          <AbaIcon kind="porque" className="w-3.5 h-3.5" /> Por que esta palavra ·{' '}
                         </span>
                         <span className="font-body leading-[1.7]" style={{ fontSize: `${size}px` }}>
                           {cleanMarkers(p.porque)}
@@ -550,8 +854,8 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
                     )}
                     {p.outra && (
                       <dd className="mt-2 text-foreground/85">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-amber-300">
-                          E se fosse outra ·{' '}
+                        <span className="inline-flex items-center gap-1.5 align-middle text-[11px] font-bold uppercase tracking-[0.12em] text-amber-300">
+                          <AbaIcon kind="contraste" className="w-3.5 h-3.5" /> E se fosse outra ·{' '}
                         </span>
                         <span
                           className="font-body italic leading-[1.7]"
@@ -659,7 +963,7 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
   return (
     <div className="max-w-2xl mx-auto px-1 sm:px-2">
       <div className="flex items-baseline justify-between gap-3 pt-1">
-        <SectionLabel>Precedentes e normas relacionadas</SectionLabel>
+        <LabelComIcone kind="juris">Precedentes e normas relacionadas</LabelComIcone>
         <span className="text-[11px] font-semibold text-amber-300 shrink-0">
           {julgados.length} {julgados.length === 1 ? 'item' : 'itens'}
         </span>
@@ -672,14 +976,19 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
           className="mt-7 pt-7 border-t border-border/50 first:mt-5 first:pt-0 first:border-t-0"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <IconBadge kind="juris" />
+              <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose-400">
                 {j.fonte}
                 {j.ano ? <span className="text-amber-300"> · {j.ano}</span> : null}
               </p>
               <h3 className="mt-1.5 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
-                {j.titulo}
+                <span className="bg-[linear-gradient(transparent_64%,rgba(245,158,11,0.26)_64%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                  {j.titulo}
+                </span>
               </h3>
+              </div>
             </div>
             <CopyIconButton
               text={copyText(j)}
@@ -690,7 +999,7 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
 
           {j.caso && (
             <div className="mt-4">
-              <SectionLabel>O caso</SectionLabel>
+              <LabelComIcone kind="caso">O caso</LabelComIcone>
               <div className="mt-1.5">
                 <MarkdownText fontSize={size}>{j.caso}</MarkdownText>
               </div>
@@ -699,7 +1008,7 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
 
           {j.decisao && (
             <div className="mt-5 border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
-              <SectionLabel tone="destaque">A decisão</SectionLabel>
+              <LabelComIcone kind="decisao" tone="destaque">A decisão</LabelComIcone>
               <div className="mt-1.5">
                 <MarkdownText fontSize={size}>{j.decisao}</MarkdownText>
               </div>
@@ -708,7 +1017,7 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
 
           {j.importancia && (
             <div className="mt-5">
-              <SectionLabel>Por que importa para o artigo</SectionLabel>
+              <LabelComIcone kind="importancia">Por que importa para o artigo</LabelComIcone>
               <div className="mt-1.5">
                 <MarkdownText fontSize={size}>{j.importancia}</MarkdownText>
               </div>
@@ -856,13 +1165,26 @@ export const ExemploTabContent: React.FC<ExemploTabContentProps> = ({
           className="rounded-3xl border border-border/60 bg-card/60 px-5 py-5 sm:px-6 sm:py-6"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose-400">
-                Caso {idx + 1}
-              </p>
-              <h3 className="mt-1.5 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
-                {ex.titulo}
-              </h3>
+            <div className="flex items-start gap-3.5 min-w-0">
+              <IconBadge kind="exemplo" />
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose-400">
+                  Caso {idx + 1} de {exemplos.length}
+                </p>
+                <h3 className="mt-1 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
+                  <span className="bg-[linear-gradient(transparent_64%,rgba(245,158,11,0.26)_64%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                    {ex.titulo}
+                  </span>
+                </h3>
+                <span className="mt-2.5 flex gap-1.5" aria-hidden>
+                  {exemplos.map((_, dot) => (
+                    <span
+                      key={dot}
+                      className={`h-1.5 rounded-full transition-all ${dot === idx ? 'w-6 bg-rose-500' : 'w-1.5 bg-border'}`}
+                    />
+                  ))}
+                </span>
+              </div>
             </div>
             <CopyIconButton
               text={`${ex.titulo}\n\n${ex.cena}${ex.conclusao ? `\n\nConclusão:\n${ex.conclusao}` : ''}`}
@@ -871,13 +1193,16 @@ export const ExemploTabContent: React.FC<ExemploTabContentProps> = ({
             />
           </div>
 
-          <div className="mt-4">
-            <MarkdownText fontSize={size}>{ex.cena}</MarkdownText>
+          <div className="mt-5">
+            <LabelComIcone kind="caso">A cena</LabelComIcone>
+            <div className="mt-2">
+              <CorpoExplicacao corpo={ex.cena} size={size} kind="exemplo" />
+            </div>
           </div>
 
           {ex.conclusao && (
             <div className="mt-5 pt-5 border-t border-border/50">
-              <SectionLabel tone="destaque">Conclusão</SectionLabel>
+              <LabelComIcone kind="conclusao" tone="destaque">Conclusão</LabelComIcone>
               <div className="mt-2 border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
                 <MarkdownText fontSize={size}>{ex.conclusao}</MarkdownText>
               </div>
@@ -936,9 +1261,11 @@ export const TermosTabContent: React.FC<{ content: string; fontSize?: number }> 
         {termos.map((t, idx) => (
           <motion.div key={idx} {...fadeIn(idx)} className="py-6 first:pt-2 last:pb-2">
             <div className="flex items-start justify-between gap-3">
-              <dt className="font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug flex items-baseline gap-2.5 min-w-0">
-                <span className="w-6 h-[3px] rounded-full bg-primary shrink-0 translate-y-[-3px]" aria-hidden />
-                <span>{t.termo}</span>
+              <dt className="font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug flex items-center gap-3.5 min-w-0">
+                <IconBadge kind="termo" />
+                <span className="bg-[linear-gradient(transparent_62%,rgba(245,158,11,0.28)_62%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                  {t.termo}
+                </span>
               </dt>
               <CopyIconButton
                 text={`${t.termo}\n\nDefinição simples: ${t.simples || ''}\n\nDefinição técnica: ${t.tecnica || ''}`}
@@ -948,15 +1275,15 @@ export const TermosTabContent: React.FC<{ content: string; fontSize?: number }> 
             </div>
 
             {t.simples ? (
-              <dd className="mt-3 pl-[34px]">
-                <SectionLabel>Definição simples</SectionLabel>
+              <dd className="mt-3 pl-[50px]">
+                <LabelComIcone kind="simples">Definição simples</LabelComIcone>
                 <div className="mt-1.5">
                   <MarkdownText fontSize={size}>{t.simples}</MarkdownText>
                 </div>
               </dd>
             ) : (
               !t.tecnica && (
-                <dd className="mt-3 pl-[34px]">
+                <dd className="mt-3 pl-[50px]">
                   <MarkdownText fontSize={size}>
                     {t.rawText.replace(/^##[^\n]*\n?/, '')}
                   </MarkdownText>
@@ -965,8 +1292,8 @@ export const TermosTabContent: React.FC<{ content: string; fontSize?: number }> 
             )}
 
             {t.tecnica && (
-              <dd className="mt-4 ml-[34px] border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3">
-                <SectionLabel tone="destaque">Definição técnica</SectionLabel>
+              <dd className="mt-4 ml-[50px] border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3">
+                <LabelComIcone kind="tecnica" tone="destaque">Definição técnica</LabelComIcone>
                 <div className="mt-1.5 text-foreground/90">
                   <MarkdownText fontSize={size}>
                     {t.tecnica}
