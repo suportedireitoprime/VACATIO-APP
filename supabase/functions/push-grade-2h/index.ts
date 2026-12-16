@@ -2,15 +2,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import PILULAS from "./pilulas.json" with { type: "json" };
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type"};
-const SLOTS:Record<number,{slot:string;type:string;title:string;url:string}> = {
- 7:{slot:"07h",type:"lei_nova",title:"Leis novas de hoje",url:"/boletins"},
- 9:{slot:"09h",type:"blog",title:"Artigo para você",url:"/blog"},
- 11:{slot:"11h",type:"pilula",title:"Pílula para escutar",url:"/pilulas"},
- 13:{slot:"13h",type:"boletim_noticias",title:"Boletim de notícias",url:"/boletins-noticias"},
- 15:{slot:"15h",type:"livro",title:"Livro para ler",url:"/biblioteca"},
- 17:{slot:"17h",type:"pilula",title:"Outra pílula para escutar",url:"/pilulas"},
- 19:{slot:"19h",type:"blog",title:"Blog da noite",url:"/blog"},
- 21:{slot:"21h",type:"boletim_noticias",title:"Fechamento do dia",url:"/boletins-noticias"},
+const SLOTS:Record<number,{slot:string;type:string;title:string;url:string;body:(item:string)=>string}> = {
+ 7:{slot:"07h",type:"lei_nova",title:"⚖️ Saiu lei nova. Veja o que muda para você",url:"/boletins",body:(i)=>`${i}. Toque para entender em linguagem simples o que foi publicado e por que importa.`},
+ 9:{slot:"09h",type:"blog",title:"📚 3 minutos que valem por uma aula",url:"/blog",body:(i)=>`"${i}". Leitura rápida e direta ao ponto. Toque para ler agora e sair sabendo.`},
+ 11:{slot:"11h",type:"pilula",title:"🎧 Aprenda um artigo em 2 minutos",url:"/pilulas",body:(i)=>`${i}, explicado para qualquer pessoa entender. Toque e ouça onde estiver.`},
+ 13:{slot:"13h",type:"boletim_noticias",title:"📰 O jurídico de hoje, resumido para você",url:"/boletins-noticias",body:(i)=>`${i}. Toque para ver as principais notícias do dia sem perder tempo.`},
+ 15:{slot:"15h",type:"livro",title:"📖 Um clássico esperando por você",url:"/biblioteca",body:(i)=>`"${i}" está na sua Biblioteca. Toque para abrir e ler um trecho hoje.`},
+ 17:{slot:"17h",type:"pilula",title:"🎧 Fim de tarde, mais um artigo na cabeça",url:"/pilulas",body:(i)=>`${i} em áudio curto e claro. Toque para ouvir e fixar de verdade.`},
+ 19:{slot:"19h",type:"blog",title:"🌙 Para fechar o dia sabendo mais",url:"/blog",body:(i)=>`"${i}". Toque para ler com calma e terminar o dia um passo à frente.`},
+ 21:{slot:"21h",type:"boletim_noticias",title:"🌙 Antes de dormir, fique por dentro",url:"/boletins-noticias",body:(i)=>`${i}. Toque para o resumo do dia e durma atualizado.`},
 };
 type Item={id:string;title:string;url:string;image?:string};
 Deno.serve(async(req)=>{
@@ -43,13 +43,13 @@ Deno.serve(async(req)=>{
     const seen=new Set((hist||[]).map((h:any)=>h.content_id));
     const item=pool.find(p=>!seen.has(p.id));
     if(!item){skipped++;await log({user_id:uid,content_type:cfg.type,slot:cfg.slot,status:"skipped",error_code:"catalogo_esgotado"});continue;}
-    const {data:camp}=await db.from("push_campaigns").insert({title:cfg.title,body:item.title,url:item.url,image_url:item.image||null,tipo:cfg.type,automation_key:`grade-2h-${cfg.slot}`,status:"sending",audience:{user_ids:[uid]}}).select("id").single();
+    const {data:camp}=await db.from("push_campaigns").insert({title:cfg.title,body:cfg.body(item.title),url:item.url,image_url:item.image||null,tipo:cfg.type,automation_key:`grade-2h-${cfg.slot}`,status:"sending",audience:{user_ids:[uid]}}).select("id").single();
     const campaign_id=camp?.id||null;
     const {error:histErr}=await db.from("push_content_history").insert({user_id:uid,content_type:cfg.type,content_id:item.id,content_title:item.title,slot:cfg.slot,campaign_id,status:"sent"});
     if(histErr){skipped++;continue;}
     const res=await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-push`,{method:"POST",
       headers:{"Content-Type":"application/json","Authorization":`Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`},
-      body:JSON.stringify({campaign_id,title:cfg.title,body:item.title,url:item.url,image:item.image,audience:{user_ids:[uid]},data:{content_type:cfg.type,content_id:item.id,slot:cfg.slot}})});
+      body:JSON.stringify({campaign_id,title:cfg.title,body:cfg.body(item.title),url:item.url,image:item.image,audience:{user_ids:[uid]},data:{content_type:cfg.type,content_id:item.id,slot:cfg.slot}})});
     const out=await res.json().catch(()=>({}));
     if(!res.ok||out.failed>0){errors++;
       await db.from("push_content_history").update({status:"error",error_code:String(res.status),error_message:JSON.stringify(out).slice(0,500)}).eq("user_id",uid).eq("content_type",cfg.type).eq("content_id",item.id);
