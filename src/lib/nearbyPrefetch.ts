@@ -17,6 +17,19 @@ const NEARBY: Array<[RegExp, PrefetchKey[]]> = [
   [/^\/perfil/,               ['pessoal']],
 ];
 
+/**
+ * Economia de dados ou conexao lenta do aparelho: nao pre-carregar nada
+ * por conta propria. Pre-carga no toque, foco e hover continua valendo,
+ * porque ali a pessoa ja mostrou intencao.
+ */
+export function conexaoEconomica(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const conn = (navigator as any).connection;
+  if (!conn) return false;
+  if (conn.saveData) return true;
+  return conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g';
+}
+
 function idle(cb: () => void, timeout = 2500) {
   if (typeof window === 'undefined') return;
   const ric = (window as any).requestIdleCallback as
@@ -29,8 +42,11 @@ function idle(cb: () => void, timeout = 2500) {
  * Also inserts <link rel="prefetch"> hints so nearby chunks land in HTTP cache
  * even before the module import runs.
  */
-export function prefetchNearby(path: string): void {
+export function prefetchNearby(path: string, autenticado = false): void {
   if (typeof window === 'undefined') return;
+  // Visitante deslogado nao baixa telas internas do aplicativo.
+  // Era cerca de 1,1 MB de JavaScript na pagina inicial de vendas.
+  if (!autenticado || conexaoEconomica()) return;
   const match = NEARBY.find(([re]) => re.test(path));
   if (!match) return;
   idle(() => {

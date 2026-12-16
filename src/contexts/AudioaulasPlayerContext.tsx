@@ -5,6 +5,7 @@ import { telaAcesa } from '@/lib/nativo/telaAcordada';
 import { fonteDeAudio, estaBaixado } from '@/lib/nativo/audioOffline';
 import { notifyMediaPlay, subscribeMediaPlay } from '@/lib/mediaCoordinator';
 import { toast } from 'sonner';
+import { useLocation } from 'react-router-dom';
 import { getCachedAudioaulas, warmAudioaulasCache } from '@/services/audioaulasWarmup';
 import { capaDaArea } from '@/lib/audioaulasHelper';
 import { salvarProgressoAula, marcarAulaConcluida } from '@/lib/audioaulasProgresso';
@@ -125,6 +126,8 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
   const [favoritos, setFavoritos] = useState<Set<string>>(() => lerFavoritos());
   const [historicoRecentes, setHistoricoRecentes] = useState<AulaAudio[]>(() => lerRecentes());
   const [filaCustom, setFilaCustom] = useState<AulaAudio[] | null>(null);
+  const location = useLocation();
+  const acervoCarregadoRef = useRef(false);
 
   // Musica de fundo lo-fi aposentada por ordem de Mason em 2026-12-16.
   // Limpa preferencias antigas para nao sobrar valor orfao no aparelho.
@@ -154,8 +157,13 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
   }, []);
 
 
-  // Carregamento e cache aquecido das aulas
+  // Carregamento e cache aquecido das aulas, so quando a pessoa entra
+  // nas audioaulas ou usa o player. Na pagina inicial de visitante o
+  // acervo nao baixa, nem a consulta remota nem o pacote embutido.
+  const precisaAcervo = location.pathname.startsWith('/audioaulas') || aberto || atualId !== null;
   useEffect(() => {
+    if (!precisaAcervo || acervoCarregadoRef.current) return;
+    acervoCarregadoRef.current = true;
     let cancelado = false;
     const carregar = async () => {
       try {
@@ -181,7 +189,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
     return () => {
       cancelado = true;
     };
-  }, []);
+  }, [precisaAcervo]);
 
   const alternarFavorito = useCallback((a: AulaAudio) => {
     setFavoritos((prev) => {
