@@ -128,6 +128,9 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
   const capituloAtual = tutorial.capitulos
     ? [...tutorial.capitulos].reverse().find((c) => tempo >= c.inicio) ?? tutorial.capitulos[0]
     : undefined;
+  const passoAtual = tutorial.capitulos && capituloAtual
+    ? tutorial.capitulos.indexOf(capituloAtual) + 1
+    : undefined;
 
   const reiniciar = () => {
     const audio = narracaoRef.current;
@@ -244,6 +247,14 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
             <p className="tutorial-legenda mt-2.5 text-sm font-bold text-[#ffd60a]" style={{ animationDelay: '1.4s' }}>
               {tutorial.fechamento.desafio}
             </p>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); irPara(56.6); }}
+              className="tutorial-legenda pointer-events-auto mt-2.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white"
+              style={{ animationDelay: '1.7s' }}
+            >
+              Rever trecho do termo
+            </button>
           </div>
         )}
         {legenda && legendaLigada && (
@@ -289,7 +300,7 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
         ) : null}
         {capituloAtual && (
           <span className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-white">
-            {capituloAtual.titulo}
+            Passo {passoAtual} de {tutorial.capitulos?.length} · {capituloAtual.titulo}
           </span>
         )}
         <div className="absolute inset-x-0 bottom-0 z-20 flex h-2.5 gap-0.5" onClick={(e) => e.stopPropagation()}>
