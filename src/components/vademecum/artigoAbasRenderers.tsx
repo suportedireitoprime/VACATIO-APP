@@ -1316,3 +1316,147 @@ export const TermosTabContent: React.FC<{ content: string; fontSize?: number }> 
     </div>
   );
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. ABA PEGADINHAS, confusões clássicas que as bancas cobram
+// Pedida por Mason em 2026-12-16: pegadinhas com base nas bancas que mais
+// cobram, pesquisadas de verdade. Conteúdo gerado e salvo em lote no
+// servidor, nunca gerado na abertura da aba pelo cliente. Formato salvo:
+// marcador ---PEGADINHA--- por cartão, título em ##, campos A pegadinha,
+// Por que cai, Resposta certa e Origem com banca, prova e ano, ou
+// pegadinha doutrinária clássica declarada quando não há questão específica.
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface PegadinhaData {
+  titulo: string;
+  pegadinha?: string;
+  porqueCai?: string;
+  resposta?: string;
+  origem?: string;
+  rawText: string;
+}
+
+function parsePegadinhasText(text: string): PegadinhaData[] {
+  if (!text) return [];
+  const normalized = text.replace(/^(?:-{2,4}\s*PEGADINHA\s*-{2,4})/gim, '---SPLIT_PEGADINHA---');
+  const parts = normalized.split('---SPLIT_PEGADINHA---').map((p) => p.trim()).filter(Boolean);
+  const list = parts.length > 0 ? parts : [cleanMarkers(text)];
+
+  return list.map((part, idx) => {
+    const cleanPart = part.replace(/^(?:-{2,4}\s*PEGADINHA\s*-{2,4})\s*/gim, '').trim();
+    const titleLine = cleanPart
+      .split('\n')
+      .find((l) => /^##\s+/i.test(l) || /^\*\*[^*]+\*\*\s*$/.test(l.trim()));
+    const titulo = titleLine
+      ? titleLine.replace(/^##\s*/, '').replace(/^\*\*/, '').replace(/\*\*.*$/, '').trim()
+      : `Pegadinha ${idx + 1}`;
+    return {
+      titulo: titulo || `Pegadinha ${idx + 1}`,
+      pegadinha: fieldAfter(cleanPart, 'A pegadinha') || undefined,
+      porqueCai: fieldAfter(cleanPart, 'Por que cai') || undefined,
+      resposta: fieldAfter(cleanPart, 'Resposta certa') || undefined,
+      origem: fieldAfter(cleanPart, 'Origem') || undefined,
+      rawText: cleanPart,
+    };
+  });
+}
+
+export const PegadinhasTabContent: React.FC<{ content: string; fontSize?: number }> = ({
+  content,
+  fontSize = 15,
+}) => {
+  const size = computedFontSize(fontSize);
+  const pegadinhas = React.useMemo(() => parsePegadinhasText(content), [content]);
+
+  return (
+    <div className="max-w-2xl mx-auto px-1 sm:px-2 space-y-5">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <LabelComIcone kind="atencao" tone="destaque">Pegadinhas de prova</LabelComIcone>
+        <span className="text-[11px] font-semibold text-amber-300/90">
+          {pegadinhas.length} {pegadinhas.length === 1 ? 'cartão' : 'cartões'}
+        </span>
+      </div>
+      {pegadinhas.map((p, idx) => (
+        <motion.article
+          key={idx}
+          {...fadeIn(idx)}
+          className="rounded-3xl border border-amber-400/30 bg-amber-400/[0.05] px-5 py-5 sm:px-6 sm:py-6"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <IconBadge kind="atencao" tone="destaque" />
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
+                  Pegadinha {idx + 1} de {pegadinhas.length}
+                </p>
+                <h3 className="mt-1 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
+                  <span className={GRIFO}>{p.titulo}</span>
+                </h3>
+              </div>
+            </div>
+            <CopyIconButton
+              text={`${p.titulo}\n\nA pegadinha: ${p.pegadinha || ''}\n\nPor que cai: ${p.porqueCai || ''}\n\nResposta certa: ${p.resposta || ''}${p.origem ? `\n\nOrigem: ${p.origem}` : ''}`}
+              label="Copiar pegadinha"
+              toastMsg="Pegadinha copiada!"
+            />
+          </div>
+
+          {p.pegadinha ? (
+            <div className="mt-5">
+              <LabelComIcone kind="atencao" tone="destaque">A pegadinha</LabelComIcone>
+              <div className="mt-2">
+                <MarkdownText fontSize={size}>{p.pegadinha}</MarkdownText>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5">
+              <MarkdownText fontSize={size}>
+                {p.rawText.replace(/^##[^\n]*\n?/, '')}
+              </MarkdownText>
+            </div>
+          )}
+
+          {p.porqueCai && (
+            <div className="mt-5">
+              <LabelComIcone kind="porque" tone="destaque">Por que cai</LabelComIcone>
+              <div className="mt-2">
+                <MarkdownText fontSize={size}>{p.porqueCai}</MarkdownText>
+              </div>
+            </div>
+          )}
+
+          {p.resposta && (
+            <div className="mt-5 pt-5 border-t border-amber-400/20">
+              <LabelComIcone kind="simples">Resposta certa</LabelComIcone>
+              <div className="mt-2 border-l-2 border-rose-500/80 bg-rose-500/[0.05] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
+                <MarkdownText fontSize={size}>{p.resposta}</MarkdownText>
+              </div>
+            </div>
+          )}
+
+          {p.origem && (
+            <p className="mt-4 text-[12px] font-medium text-muted-foreground">
+              Origem: {p.origem.replace(/\*\*/g, '')}
+            </p>
+          )}
+        </motion.article>
+      ))}
+    </div>
+  );
+};
+
+export const PegadinhasVazio: React.FC = () => (
+  <div className="max-w-2xl mx-auto px-1 sm:px-2 py-10 text-center">
+    <div className="flex justify-center">
+      <IconBadge kind="atencao" tone="destaque" />
+    </div>
+    <h3 className="mt-4 font-card font-bold text-foreground text-[17px]">
+      Ainda sem pegadinhas salvas para este artigo
+    </h3>
+    <p className="mt-2 text-sm leading-relaxed text-muted-foreground max-w-md mx-auto">
+      Esta aba só mostra confusões pesquisadas de verdade nas bancas, salvas
+      antes no servidor. Nada é inventado na hora. Quando o lote deste artigo
+      for publicado, os cartões aparecem aqui.
+    </p>
+  </div>
+);

@@ -87,7 +87,9 @@ import {
   ExplicacaoTabContent, 
   DesdobramentoTabContent, 
   ExemploTabContent, 
-  TermosTabContent
+  TermosTabContent,
+  PegadinhasTabContent,
+  PegadinhasVazio
 } from './artigoAbasRenderers';
 import { JurisprudenciaCorpusTab } from './JurisprudenciaCorpusTab';
 
@@ -1949,7 +1951,7 @@ PRECISÃO
     if (!artigo || !tabelaNome) return;
 
     // Pre-fetch all cached modes from DB at once
-    const modes = ['ideia', 'explicacao', 'desdobramento', 'exemplo', 'termos']; // jurisprudencia vem da API do Corpus927, regra de Mason em 2026-12-16
+    const modes = ['ideia', 'explicacao', 'desdobramento', 'exemplo', 'termos', 'pegadinhas']; // jurisprudencia vem da API do Corpus927, regra de Mason em 2026-12-16. Pegadinhas só lê o que foi salvo em lote no servidor, nunca gera na abertura da aba.
     // Hidrata do mirror local / bundle manual primeiro (funciona offline)
     (async () => {
       const { getLocalAiCache } = await import('@/lib/aiCacheLocal');
@@ -2005,7 +2007,7 @@ PRECISÃO
 
   // Fetch AI content: check manual bundle / DB cache first, then generate
   useEffect(() => {
-    if (activeTab === 'artigo' || activeTab === 'jurisprudencia' || !artigo) return;
+    if (activeTab === 'artigo' || activeTab === 'jurisprudencia' || activeTab === 'pegadinhas' || !artigo) return; // pegadinhas: só conteúdo salvo em lote no servidor, estado vazio honesto sem geração no cliente
     if (aiContent[activeTab] || aiLoading[activeTab]) return;
     if (modificationInfo && activeTab !== 'explicacao') return;
 
@@ -2939,6 +2941,7 @@ Separe cada julgado com:
               desdobramento: 'desdobramento',
               exemplo: 'exemplo',
               termos: 'termos',
+              pegadinhas: 'pegadinhas',
               jurisprudencia: 'jurisprudencia',
             };
             const gateKey = keyMap[v] || 'default';
@@ -2969,6 +2972,9 @@ Separe cada julgado com:
                     </TabsTrigger>
                     <TabsTrigger value="termos" className="rounded-xl flex-shrink-0 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 snap-start">
                       Termos
+                    </TabsTrigger>
+                    <TabsTrigger value="pegadinhas" className="rounded-xl flex-shrink-0 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 snap-start">
+                      Pegadinhas
                     </TabsTrigger>
                     <TabsTrigger value="jurisprudencia" className="rounded-xl flex-shrink-0 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 snap-start">
                       Jurisprudência
@@ -3471,6 +3477,19 @@ Separe cada julgado com:
               <TermosTabContent content={aiContent.termos} fontSize={fontSize} />
             ) : (
               <p className="text-muted-foreground text-sm text-center py-8">Carregando termos...</p>
+            )}
+          </TabsContent>
+
+          <TabsContent value="pegadinhas" className="px-5 pb-[calc(8rem+var(--sai-bottom,var(--sai-bottom)))] pt-4">
+            {aiLoading.pegadinhas ? (
+              <div className="flex flex-col items-center justify-center py-12 gap-3">
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                <p className="text-sm text-muted-foreground font-body">Buscando pegadinhas salvas...</p>
+              </div>
+            ) : aiContent.pegadinhas ? (
+              <PegadinhasTabContent content={aiContent.pegadinhas} fontSize={fontSize} />
+            ) : (
+              <PegadinhasVazio />
             )}
           </TabsContent>
 

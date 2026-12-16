@@ -54,7 +54,7 @@ export type PremiumFeatureKey =
   | 'narracao' | 'explicacao' | 'exemplo' | 'termos' | 'perguntar'
   | 'jurisprudencia' | 'videoaula' | 'aulas' | 'pilulas' | 'grafo' | 'mapa_mental' | 'lembretes'
   | 'baixar' | 'anotacoes' | 'grifo' | 'flashcards' | 'questoes'
-  | 'praticar' | 'favorito' | 'ideia' | 'desdobramento' | 'historico'
+  | 'praticar' | 'favorito' | 'ideia' | 'desdobramento' | 'historico' | 'pegadinhas'
   | 'radar' | 'blog' | 'biblioteca' | 'aprender' | 'horus'
   | 'chat_juridico' | 'chat_web' | 'chat_anexo' | 'audioaula' | 'default';
 
@@ -131,6 +131,14 @@ const FEATURE_CONTEXTS: Record<PremiumFeatureKey, FeatureContext> = {
     previewBody: 'A síntese do dispositivo legal em linguagem direta, sem juridiquês.',
     previewFooter: 'Síntese completa liberada no Premium',
     icon: Sparkles,
+  },
+  pegadinhas: {
+    contextLine: 'As pegadinhas de prova fazem parte do plano completo.',
+    headline: 'Não caia na confusão da banca',
+    previewTitle: 'Pegadinhas de prova',
+    previewBody: 'As confusões clássicas que as bancas cobram neste artigo, com a resposta certa em uma frase.',
+    previewFooter: 'Pegadinhas liberadas no Premium',
+    icon: HelpCircle,
   },
   explicacao: {
     contextLine: 'A explicação didática faz parte do plano completo.',
