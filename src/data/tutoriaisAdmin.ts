@@ -9,6 +9,9 @@ export type CenaTutorial = {
   fim: number;
   imagem: string;
   dedo?: { x: number; y: number; toqueEm?: number; apontar?: boolean };
+  // Foco visual no elemento apontado: restante desfocado e escurecido,
+  // círculo animado ao redor. x e y em fração da tela, raio em % da largura.
+  foco?: { x: number; y: number; raio: number };
 };
 
 export type LegendaTutorial = { inicio: number; fim: number; texto: string };
@@ -22,68 +25,107 @@ export type TutorialAdmin = {
   musica?: string;
   cenas?: CenaTutorial[];
   legendas?: LegendaTutorial[];
+  // Sons baixinhos abaixo da narração: clique em cada toque do dedo e
+  // transição leve quando lei ou artigo abre. Tempos em segundos.
+  sons?: { clique: string; transicao: string; toques: number[]; aberturas: number[] };
 };
 
 export type FaseTutoriais = { id: string; titulo: string; tutoriais: TutorialAdmin[] };
 
 const fila = (numero: number, titulo: string): TutorialAdmin => ({ numero, titulo, status: 'fila' });
 
-// Piloto número 3, capturas reais do Vacatio mobile em 390 por 693,
-// dedo nas coordenadas reais dos elementos, narração em faixa única.
+// Piloto número 3, versão refeita com a busca nova por termo.
+// Capturas reais do Vacatio mobile em 390 por 693, dedo nas coordenadas
+// reais dos elementos, narração em faixa única de 94,6 segundos.
+// Pelo termo: furto traz os artigos ordenados por peso com o art. 155
+// no topo e abre direto, briga traz lesão corporal e rixa.
 const comoBuscarUmaLei: TutorialAdmin = {
   numero: 3,
   titulo: 'Como buscar uma lei',
   status: 'pronto',
-  duracao: 79.4,
-  narracao: 'como-buscar-uma-lei/narracao-v2.mp3',
+  duracao: 94.6,
+  narracao: 'como-buscar-uma-lei/narracao-v3.mp3',
   musica: 'fundo.mp3',
+  sons: {
+    clique: 'clique.mp3',
+    transicao: 'transicao.mp3',
+    toques: [16.35, 20.65, 23.4, 29.15, 37.65, 40.15, 41.1, 42.05, 45.15, 51.65, 59.45, 61.05, 63.0, 80.25],
+    aberturas: [29.6, 52.1, 80.4],
+  },
   cenas: [
-    { inicio: 0, fim: 12.6, imagem: 'como-buscar-uma-lei/01-inicio.webp', dedo: { x: 125 / 390, y: 640 / 693, apontar: true } },
-    { inicio: 12.6, fim: 14.6, imagem: 'como-buscar-uma-lei/01-inicio.webp', dedo: { x: 195 / 390, y: 348 / 693, toqueEm: 14 } },
-    { inicio: 14.6, fim: 18.5, imagem: 'como-buscar-uma-lei/02-busca.webp', dedo: { x: 225 / 390, y: 50 / 693, toqueEm: 17.9 } },
-    { inicio: 18.5, fim: 21.5, imagem: 'como-buscar-uma-lei/02b-aba-lei.webp', dedo: { x: 166 / 390, y: 657 / 693, toqueEm: 19.6 } },
-    { inicio: 21.5, fim: 25.8, imagem: 'como-buscar-uma-lei/03-digitando.webp', dedo: { x: 167 / 390, y: 224 / 693, toqueEm: 25 } },
-    { inicio: 25.8, fim: 29.5, imagem: 'como-buscar-uma-lei/04-lei-aberta.webp', dedo: { x: 195 / 390, y: 520 / 693, apontar: true } },
-    { inicio: 29.5, fim: 34.5, imagem: 'como-buscar-uma-lei/06-numero-teclado.webp', dedo: { x: 155 / 390, y: 50 / 693, apontar: true } },
-    { inicio: 34.5, fim: 39.2, imagem: 'como-buscar-uma-lei/07-numero-121.webp', dedo: { x: 195 / 390, y: 415 / 693, toqueEm: 38.4 } },
-    { inicio: 39.2, fim: 44.8, imagem: 'como-buscar-uma-lei/08-numero-resultado.webp', dedo: { x: 195 / 390, y: 308 / 693, toqueEm: 44 } },
-    { inicio: 44.8, fim: 50.8, imagem: 'como-buscar-uma-lei/09-artigo-121.webp', dedo: { x: 195 / 390, y: 500 / 693, apontar: true } },
-    { inicio: 50.8, fim: 54.5, imagem: 'como-buscar-uma-lei/10-aba-palavra.webp', dedo: { x: 311 / 390, y: 50 / 693, toqueEm: 52 } },
-    { inicio: 54.5, fim: 62.5, imagem: 'como-buscar-uma-lei/11-termo-furto.webp', dedo: { x: 167 / 390, y: 224 / 693, toqueEm: 61.5 } },
-    { inicio: 62.5, fim: 71, imagem: 'como-buscar-uma-lei/12-termo-aberto.webp', dedo: { x: 195 / 390, y: 520 / 693, apontar: true } },
-    { inicio: 71, fim: 79.4, imagem: 'como-buscar-uma-lei/05-artigos.webp' },
+    { inicio: 0, fim: 14.9, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.322, y: 0.876, apontar: true }, foco: { x: 0.322, y: 0.923, raio: 17 } },
+    { inicio: 14.9, fim: 16.4, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.5, y: 0.503, toqueEm: 16.35 }, foco: { x: 0.5, y: 0.503, raio: 30 } },
+    { inicio: 16.4, fim: 20.8, imagem: 'como-buscar-uma-lei/02-busca-numero-v3.webp', dedo: { x: 0.599, y: 0.073, toqueEm: 20.65 }, foco: { x: 0.599, y: 0.073, raio: 20 } },
+    { inicio: 20.8, fim: 24.8, imagem: 'como-buscar-uma-lei/03-busca-lei-v3.webp', dedo: { x: 0.426, y: 0.948, toqueEm: 23.4 }, foco: { x: 0.426, y: 0.948, raio: 30 } },
+    { inicio: 24.8, fim: 29.6, imagem: 'como-buscar-uma-lei/04-lei-resultado-v3.webp', dedo: { x: 0.5, y: 0.312, toqueEm: 29.15 }, foco: { x: 0.5, y: 0.312, raio: 34 } },
+    { inicio: 29.6, fim: 37.7, imagem: 'como-buscar-uma-lei/05-lei-aberta-v3.webp', dedo: { x: 0.5, y: 0.565, toqueEm: 37.65 }, foco: { x: 0.5, y: 0.565, raio: 28 } },
+    { inicio: 37.7, fim: 41.9, imagem: 'como-buscar-uma-lei/06-numero-v3.webp', dedo: { x: 0.18, y: 0.685, toqueEm: 40.15 }, foco: { x: 0.419, y: 0.073, raio: 20 } },
+    { inicio: 41.9, fim: 45.5, imagem: 'como-buscar-uma-lei/07-numero-121-v3.webp', dedo: { x: 0.5, y: 0.603, toqueEm: 45.15 }, foco: { x: 0.5, y: 0.603, raio: 30 } },
+    { inicio: 45.5, fim: 52.1, imagem: 'como-buscar-uma-lei/08-numero-resultado-v3.webp', dedo: { x: 0.5, y: 0.445, toqueEm: 51.65 }, foco: { x: 0.5, y: 0.445, raio: 34 } },
+    { inicio: 52.1, fim: 57.9, imagem: 'como-buscar-uma-lei/09-artigo-121-v3.webp', dedo: { x: 0.64, y: 0.66, apontar: true } },
+    { inicio: 57.9, fim: 59.5, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.5, y: 0.503, toqueEm: 59.45 }, foco: { x: 0.5, y: 0.503, raio: 30 } },
+    { inicio: 59.5, fim: 60.5, imagem: 'como-buscar-uma-lei/02-busca-numero-v3.webp', dedo: { x: 0.821, y: 0.073, toqueEm: 61.05 }, foco: { x: 0.821, y: 0.073, raio: 24 } },
+    { inicio: 60.5, fim: 63.7, imagem: 'como-buscar-uma-lei/10-palavra-v3.webp', dedo: { x: 0.426, y: 0.948, toqueEm: 63.0 }, foco: { x: 0.426, y: 0.948, raio: 30 } },
+    { inicio: 63.7, fim: 80.4, imagem: 'como-buscar-uma-lei/11-furto-resultado-v3.webp', dedo: { x: 0.5, y: 0.323, toqueEm: 80.25 }, foco: { x: 0.5, y: 0.323, raio: 36 } },
+    { inicio: 80.4, fim: 83.4, imagem: 'como-buscar-uma-lei/12-furto-aberto-v3.webp', dedo: { x: 0.64, y: 0.66, apontar: true } },
+    { inicio: 83.4, fim: 87.1, imagem: 'como-buscar-uma-lei/13-briga-resultado-v3.webp', dedo: { x: 0.5, y: 0.323, apontar: true }, foco: { x: 0.5, y: 0.323, raio: 36 } },
+    { inicio: 87.1, fim: 94.6, imagem: 'como-buscar-uma-lei/13-briga-resultado-v3.webp', dedo: { x: 0.5, y: 0.448, apontar: true }, foco: { x: 0.5, y: 0.448, raio: 36 } },
   ],
   legendas: [
-    { inicio: 0, fim: 2.6, texto: 'Quer encontrar uma lei no Vacatio?' },
-    { inicio: 2.6, fim: 5.8, texto: 'É rapidinho, e tem três jeitos.' },
-    { inicio: 5.8, fim: 8.6, texto: 'O aplicativo já abre em Leis,' },
-    { inicio: 8.6, fim: 10.4, texto: 'aqui no rodapé.' },
-    { inicio: 10.4, fim: 12.6, texto: 'Você não precisa tocar em nada.' },
-    { inicio: 12.6, fim: 14.6, texto: 'Agora toque na busca.' },
-    { inicio: 14.6, fim: 16.6, texto: 'Primeiro jeito, pela lei:' },
-    { inicio: 16.6, fim: 19.4, texto: 'deixe na aba Lei e digite o nome,' },
-    { inicio: 19.4, fim: 21.5, texto: 'por exemplo, Código Penal.' },
-    { inicio: 21.5, fim: 23.6, texto: 'O resultado aparece aqui embaixo,' },
-    { inicio: 23.6, fim: 25.8, texto: 'é só tocar nele e a lei abre.' },
-    { inicio: 25.8, fim: 29.5, texto: 'Pronta para ler.' },
-    { inicio: 29.5, fim: 32.4, texto: 'Segundo jeito, pelo número do artigo:' },
-    { inicio: 32.4, fim: 34.8, texto: 'fique na aba Número' },
-    { inicio: 34.8, fim: 37.4, texto: 'e digite o número, cento e vinte e um.' },
-    { inicio: 37.4, fim: 39.2, texto: 'Toque em Pesquisar.' },
-    { inicio: 39.2, fim: 42, texto: 'O artigo aparece em várias leis.' },
-    { inicio: 42, fim: 44.8, texto: 'Toque no Código Penal' },
-    { inicio: 44.8, fim: 47.6, texto: 'e o artigo abre direto,' },
-    { inicio: 47.6, fim: 50.8, texto: 'sem rolar a lei inteira.' },
-    { inicio: 50.8, fim: 53.2, texto: 'Terceiro jeito, pelo termo:' },
-    { inicio: 53.2, fim: 56, texto: 'na aba Palavra-chave,' },
-    { inicio: 56, fim: 58.6, texto: 'digite o tema, por exemplo, furto.' },
-    { inicio: 58.6, fim: 61, texto: 'Essa aba encontra a lei do tema.' },
-    { inicio: 61, fim: 63.6, texto: 'Toque no Código Penal e pronto.' },
-    { inicio: 63.6, fim: 66.4, texto: 'Viu como é simples?' },
-    { inicio: 66.4, fim: 71, texto: 'É só lembrar da busca.' },
-    { inicio: 71, fim: 73.8, texto: 'Resumindo: já abre em Leis,' },
-    { inicio: 73.8, fim: 76.8, texto: 'pela lei, pelo número ou pelo termo.' },
-    { inicio: 76.8, fim: 79.4, texto: 'Achou, tocou, abriu.' },
+    { inicio: 0.00, fim: 1.43, texto: 'Quer encontrar uma lei' },
+    { inicio: 1.43, fim: 2.86, texto: 'no Vacatio?' },
+    { inicio: 2.86, fim: 4.25, texto: 'Existem três jeitos' },
+    { inicio: 4.25, fim: 5.65, texto: 'de pesquisar.' },
+    { inicio: 5.65, fim: 6.92, texto: 'Eu vou mostrar todos,' },
+    { inicio: 6.92, fim: 8.20, texto: 'um por um.' },
+    { inicio: 8.20, fim: 9.86, texto: 'Repare: o aplicativo' },
+    { inicio: 9.86, fim: 11.53, texto: 'já abre em Leis,' },
+    { inicio: 11.53, fim: 13.22, texto: 'aqui no rodapé.' },
+    { inicio: 13.22, fim: 14.91, texto: 'Não precisa tocar em nada.' },
+    { inicio: 14.91, fim: 17.10, texto: 'Agora, toque na busca.' },
+    { inicio: 17.10, fim: 18.59, texto: 'Primeiro jeito:' },
+    { inicio: 18.59, fim: 20.09, texto: 'pesquisar pela lei.' },
+    { inicio: 20.09, fim: 21.68, texto: 'Toque na aba Lei' },
+    { inicio: 21.68, fim: 23.61, texto: 'e digite o nome.' },
+    { inicio: 23.61, fim: 25.54, texto: 'Por exemplo, Código Penal.' },
+    { inicio: 25.54, fim: 27.77, texto: 'O resultado aparece aqui.' },
+    { inicio: 27.77, fim: 29.96, texto: 'Toque nele, e pronto:' },
+    { inicio: 29.96, fim: 31.31, texto: 'a lei abre inteira,' },
+    { inicio: 31.31, fim: 32.66, texto: 'do começo.' },
+    { inicio: 32.66, fim: 34.19, texto: 'Segundo jeito:' },
+    { inicio: 34.19, fim: 35.72, texto: 'pelo número do artigo.' },
+    { inicio: 35.72, fim: 37.31, texto: 'Volte para a busca' },
+    { inicio: 37.31, fim: 38.90, texto: 'e toque em Número.' },
+    { inicio: 38.90, fim: 40.86, texto: 'Digite o número no teclado.' },
+    { inicio: 40.86, fim: 42.33, texto: 'Por exemplo,' },
+    { inicio: 42.33, fim: 43.80, texto: 'cento e vinte e um.' },
+    { inicio: 43.80, fim: 46.39, texto: 'Depois, toque em Pesquisar.' },
+    { inicio: 46.39, fim: 48.44, texto: 'Olha só: esse artigo' },
+    { inicio: 48.44, fim: 50.48, texto: 'aparece em várias leis.' },
+    { inicio: 50.48, fim: 52.43, texto: 'Toque na lei que você quer.' },
+    { inicio: 52.43, fim: 54.52, texto: 'Aqui, o Código Penal.' },
+    { inicio: 54.52, fim: 56.60, texto: 'E o artigo abre direto.' },
+    { inicio: 56.60, fim: 58.00, texto: 'Terceiro jeito: pelo termo.' },
+    { inicio: 58.00, fim: 59.91, texto: 'Volte para a busca' },
+    { inicio: 59.91, fim: 61.82, texto: 'e toque em Palavra-chave.' },
+    { inicio: 61.82, fim: 63.00, texto: 'Digite o termo.' },
+    { inicio: 63.00, fim: 65.22, texto: 'Por exemplo, furto.' },
+    { inicio: 65.22, fim: 68.33, texto: 'Aparecem primeiro os artigos' },
+    { inicio: 68.33, fim: 71.44, texto: 'sobre o assunto,' },
+    { inicio: 71.44, fim: 73.97, texto: 'ordenados pelo que mais importa' },
+    { inicio: 73.97, fim: 76.50, texto: 'e mais cai.' },
+    { inicio: 76.50, fim: 78.05, texto: 'O artigo cento e cinquenta e cinco,' },
+    { inicio: 78.05, fim: 79.60, texto: 'do furto, vem no topo.' },
+    { inicio: 79.60, fim: 81.00, texto: 'Toque nele,' },
+    { inicio: 81.00, fim: 82.40, texto: 'e o artigo abre direto.' },
+    { inicio: 82.40, fim: 84.30, texto: 'E pode ser termo do dia a dia:' },
+    { inicio: 84.30, fim: 86.20, texto: 'briga traz lesão corporal,' },
+    { inicio: 86.20, fim: 87.20, texto: 'rixa e os artigos' },
+    { inicio: 87.20, fim: 88.20, texto: 'ligados a isso.' },
+    { inicio: 88.20, fim: 89.15, texto: 'Resumindo: pela lei,' },
+    { inicio: 89.15, fim: 92.14, texto: 'pelo número do artigo,' },
+    { inicio: 92.14, fim: 93.31, texto: 'ou pelo termo.' },
+    { inicio: 93.31, fim: 94.60, texto: 'Três jeitos, uma busca só.' },
   ],
 };
 

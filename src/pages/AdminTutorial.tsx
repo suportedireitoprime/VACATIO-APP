@@ -15,6 +15,7 @@ const formatarTempo = (s: number) => {
 function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
   const narracaoRef = useRef<HTMLAudioElement | null>(null);
   const musicaRef = useRef<HTMLAudioElement | null>(null);
+  const ultimoTempoRef = useRef(0);
   const [tocando, setTocando] = useState(false);
   const [tempo, setTempo] = useState(0);
   const [musicaMuda, setMusicaMuda] = useState(false);
@@ -58,6 +59,22 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
     if (tocar) musica.play().catch(() => {});
     else musica.pause();
   };
+
+  // Clique em cada toque do dedo e transição leve ao abrir lei ou
+  // artigo, baixinhos abaixo da narração. Só dispara com o tempo
+  // avançando, então pausa junto e não toca ao reiniciar ou voltar.
+  useEffect(() => {
+    const anterior = ultimoTempoRef.current;
+    ultimoTempoRef.current = tempo;
+    if (!tocando || !tutorial.sons || tempo <= anterior || tempo - anterior > 1) return;
+    const tocarSom = (arquivo: string, volume: number) => {
+      const som = new Audio(`${TUTORIAL_MEDIA_BASE}${arquivo}`);
+      som.volume = volume;
+      som.play().catch(() => {});
+    };
+    if (tutorial.sons.toques.some((t) => anterior < t && tempo >= t)) tocarSom(tutorial.sons.clique, 0.22);
+    if (tutorial.sons.aberturas.some((t) => anterior < t && tempo >= t)) tocarSom(tutorial.sons.transicao, 0.14);
+  }, [tempo, tocando, tutorial.sons]);
 
   useEffect(() => {
     if (tocando) aplicarMusica(true);
@@ -104,6 +121,20 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
 
   return (
     <div className="mx-auto w-full max-w-[360px]">
+      <style>{`
+        @keyframes tutorial-legenda-entra {
+          0% { opacity: 0; transform: translateY(9px) scale(0.96); filter: brightness(1.7); }
+          55% { opacity: 1; transform: translateY(0) scale(1.02); filter: brightness(1.25); }
+          100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+        }
+        .tutorial-legenda { animation: tutorial-legenda-entra 0.38s ease-out both; }
+        @keyframes tutorial-foco-pulso {
+          0% { opacity: 0; box-shadow: 0 0 0 0 rgba(252, 211, 77, 0.45); }
+          35% { opacity: 1; }
+          100% { opacity: 0.85; box-shadow: 0 0 0 14px rgba(252, 211, 77, 0); }
+        }
+        .tutorial-foco-anel { animation: tutorial-foco-pulso 1.6s ease-out infinite; }
+      `}</style>
       <div
         role="button"
         aria-label={tocando ? 'Pausar tutorial' : 'Tocar tutorial'}
@@ -118,6 +149,30 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
             className="absolute inset-0 h-full w-full object-cover"
             draggable={false}
           />
+        )}
+        {cena?.foco && (
+          <>
+            <div
+              className="pointer-events-none absolute inset-0 z-[5]"
+              style={{
+                backdropFilter: 'blur(3px) brightness(0.55)',
+                WebkitBackdropFilter: 'blur(3px) brightness(0.55)',
+                maskImage: `radial-gradient(circle at ${cena.foco.x * 100}% ${cena.foco.y * 100}%, transparent ${cena.foco.raio * 0.72}%, black ${cena.foco.raio}%)`,
+                WebkitMaskImage: `radial-gradient(circle at ${cena.foco.x * 100}% ${cena.foco.y * 100}%, transparent ${cena.foco.raio * 0.72}%, black ${cena.foco.raio}%)`,
+              }}
+            />
+            <span
+              key={`${cena.inicio}-${cena.foco.x}-${cena.foco.y}`}
+              className="tutorial-foco-anel pointer-events-none absolute z-[6] rounded-full border-2 border-amber-300/90"
+              style={{
+                left: `${cena.foco.x * 100}%`,
+                top: `${cena.foco.y * 100}%`,
+                width: `${cena.foco.raio * 1.5}%`,
+                aspectRatio: '1',
+                transform: 'translate(-50%, -50%)',
+              }}
+            />
+          </>
         )}
         {dedo && (
           <div
@@ -135,9 +190,25 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
           </div>
         )}
         {legenda && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-16 z-10 flex justify-center">
-            <p className="max-w-full truncate rounded-full bg-black/75 px-4 py-1.5 text-center text-[15px] font-semibold text-white">
-              {legenda.texto}
+          <div className="pointer-events-none absolute inset-x-2 bottom-14 z-10 flex justify-center">
+            <p
+              key={`${legenda.inicio}-${legenda.texto}`}
+              className="tutorial-legenda max-w-full truncate px-2 py-1 text-center text-[16px] font-extrabold leading-tight text-[#ffd60a]"
+              style={{ textShadow: '0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 2px 6px rgba(0,0,0,0.9)' }}
+            >
+              {legenda.texto.split(' ').map((palavra, i, todas) => {
+                const progresso = legenda.fim > legenda.inicio ? (tempo - legenda.inicio) / (legenda.fim - legenda.inicio) : 1;
+                const falada = i < Math.floor(progresso * todas.length);
+                const atual = i === Math.floor(progresso * todas.length);
+                return (
+                  <span
+                    key={i}
+                    className={atual ? 'text-white underline decoration-[#ffd60a] decoration-2 underline-offset-4' : falada ? 'text-[#ffe970]' : undefined}
+                  >
+                    {palavra}{i < todas.length - 1 ? ' ' : ''}
+                  </span>
+                );
+              })}
             </p>
           </div>
         )}
