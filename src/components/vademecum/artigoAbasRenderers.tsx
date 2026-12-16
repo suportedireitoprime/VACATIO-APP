@@ -315,11 +315,12 @@ const TrechoChips: React.FC<{
   labels: string[];
   active: number;
   onSelect: (idx: number) => void;
-}> = ({ labels, active, onSelect }) => {
+  ariaLabel?: string;
+}> = ({ labels, active, onSelect, ariaLabel = 'Ir direto ao trecho' }) => {
   if (labels.length < 2) return null;
   return (
     <nav
-      aria-label="Ir direto ao trecho"
+      aria-label={ariaLabel}
       className="sticky top-0 z-20 -mx-1 px-1 py-2.5 bg-background/95 backdrop-blur-sm"
     >
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
@@ -1164,14 +1165,25 @@ export const ExemploTabContent: React.FC<ExemploTabContentProps> = ({
 }) => {
   const size = computedFontSize(fontSize);
   const exemplos = React.useMemo(() => parseExemploText(content), [content]);
+  const nav = useTrechoNav(exemplos.length);
 
   return (
-    <div className="max-w-2xl mx-auto px-1 sm:px-2 space-y-5">
+    <div className="max-w-2xl mx-auto px-1 sm:px-2">
+      <TrechoChips
+        labels={exemplos.map((_, idx) => `Caso ${idx + 1}`)}
+        active={nav.active}
+        onSelect={nav.go}
+        ariaLabel="Ir direto ao caso"
+      />
+      <div className="space-y-5">
       {exemplos.map((ex, idx) => (
         <motion.article
           key={idx}
+          ref={(el) => {
+            nav.refs.current[idx] = el;
+          }}
           {...fadeIn(idx)}
-          className="rounded-3xl border border-border/60 bg-card/60 px-5 py-5 sm:px-6 sm:py-6"
+          className="scroll-mt-16 rounded-3xl border border-border/60 bg-card/60 px-5 py-5 sm:px-6 sm:py-6"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3.5 min-w-0">
@@ -1185,14 +1197,6 @@ export const ExemploTabContent: React.FC<ExemploTabContentProps> = ({
                     {ex.titulo}
                   </span>
                 </h3>
-                <span className="mt-2.5 flex gap-1.5" aria-hidden>
-                  {exemplos.map((_, dot) => (
-                    <span
-                      key={dot}
-                      className={`h-1.5 rounded-full transition-all ${dot === idx ? 'w-6 bg-rose-500' : 'w-1.5 bg-border'}`}
-                    />
-                  ))}
-                </span>
               </div>
             </div>
             <CopyIconButton
@@ -1219,6 +1223,7 @@ export const ExemploTabContent: React.FC<ExemploTabContentProps> = ({
           )}
         </motion.article>
       ))}
+      </div>
     </div>
   );
 };
