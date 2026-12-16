@@ -6,9 +6,10 @@ import { toast } from 'sonner';
 import { haptic } from '@/lib/nativeHaptics';
 
 // Apresentação das abas do artigo, sistema único aprovado por Mason em
-// 2026-12-16: leitura elegante e organizada, cor da área só como filete
-// fino, sem degradê, sem arco-íris e sem caixa dentro de caixa.
-// O conteúdo gravado e os marcadores internos não mudam, só a apresentação.
+// 2026-12-16, com hierarquia de cor pedida no mesmo dia: vermelho no nível
+// principal, rótulos de seção e títulos, e amarelo âmbar no destaque
+// secundário, notas e conclusões. Sem degradê na Ideia, sem arco-íris e
+// sem caixa dentro de caixa. Conteúdo e marcadores não mudam.
 
 const MARKER_LINE = /^\s*-{2,4}\s*[A-ZÁÉÍÓÚÇ_]+\s*-{2,4}\s*$/gim;
 
@@ -63,7 +64,7 @@ const MarkdownText: React.FC<{ children: string; fontSize?: number; className?: 
   className = '',
 }) => (
   <div
-    className={`font-body break-words text-foreground/90 leading-[1.75] [&_strong]:text-foreground [&_strong]:font-semibold [&_ul]:my-3 [&_ul]:pl-5 [&_ul]:list-disc [&_li]:my-1.5 [&_li]:marker:text-primary [&_ol]:my-3 [&_ol]:pl-5 [&_ol]:list-decimal [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 ${className}`}
+    className={`font-body break-words text-foreground/90 leading-[1.75] [&_strong]:text-amber-200 [&_strong]:font-semibold [&_ul]:my-3 [&_ul]:pl-5 [&_ul]:list-disc [&_li]:my-1.5 [&_li]:marker:text-primary [&_ol]:my-3 [&_ol]:pl-5 [&_ol]:list-decimal [&_a]:text-amber-300 [&_a]:underline [&_a]:underline-offset-2 ${className}`}
     style={fontSize ? { fontSize: `${fontSize}px` } : undefined}
   >
     <ReactMarkdown
@@ -86,12 +87,12 @@ const MarkdownText: React.FC<{ children: string; fontSize?: number; className?: 
           </blockquote>
         ),
         h2: ({ children: hChildren }) => (
-          <h3 className="font-card font-bold text-foreground text-[1.05em] mt-6 mb-2 first:mt-0">
+          <h3 className="font-card font-bold text-rose-400 text-[1.05em] mt-6 mb-2 first:mt-0">
             {hChildren}
           </h3>
         ),
         h3: ({ children: hChildren }) => (
-          <h4 className="font-card font-semibold text-foreground text-[1em] mt-5 mb-1.5 first:mt-0">
+          <h4 className="font-card font-semibold text-amber-300 text-[1em] mt-5 mb-1.5 first:mt-0">
             {hChildren}
           </h4>
         ),
@@ -102,8 +103,16 @@ const MarkdownText: React.FC<{ children: string; fontSize?: number; className?: 
   </div>
 );
 
-const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+// Hierarquia de cor das abas: vermelho principal, âmbar destaque secundário.
+const SectionLabel: React.FC<{ children: React.ReactNode; tone?: 'principal' | 'destaque' }> = ({
+  children,
+  tone = 'principal',
+}) => (
+  <span
+    className={`text-[11px] font-bold uppercase tracking-[0.14em] ${
+      tone === 'destaque' ? 'text-amber-300' : 'text-rose-400'
+    }`}
+  >
     {children}
   </span>
 );
@@ -113,6 +122,87 @@ const fadeIn = (idx = 0) => ({
   animate: { opacity: 1 },
   transition: { duration: 0.2, delay: Math.min(idx, 6) * 0.03 },
 });
+
+// Navegação por trecho pedida por Mason em 2026-12-16: chips Caput,
+// Parágrafo 1º, Parágrafo 2º e demais trechos reais do artigo, incisos
+// incluídos, no topo da Explicação e do Raio-X. Toque rola suave até o
+// trecho, chip do trecho visível em vermelho, fileira rolável na horizontal.
+function rotuloTrecho(titulo: string, idx: number): string {
+  const t = (titulo || '').trim();
+  if (!t) return `Trecho ${idx + 1}`;
+  const paragrafo = t.match(/^§\s*(\d+)\s*º?/);
+  if (paragrafo) return `Parágrafo ${paragrafo[1]}º`;
+  if (/^par[áa]grafo\s+[úu]nico/i.test(t)) return 'Parágrafo único';
+  if (/^caput/i.test(t)) return 'Caput';
+  const inciso = t.match(/^inciso\s+([IVXLCDM]+|\d+)/i);
+  if (inciso) return `Inciso ${inciso[1].toUpperCase()}`;
+  const alinea = t.match(/^al[íi]nea\s+["']?([a-z])/i);
+  if (alinea) return `Alínea ${alinea[1].toLowerCase()}`;
+  return t.length > 30 ? `${t.slice(0, 29).trimEnd()}…` : t;
+}
+
+function useTrechoNav(count: number) {
+  const refs = React.useRef<Array<HTMLElement | null>>([]);
+  const [active, setActive] = useState(0);
+
+  React.useEffect(() => {
+    setActive(0);
+    const els = refs.current.slice(0, count).filter(Boolean) as HTMLElement[];
+    if (els.length < 2 || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = refs.current.indexOf(entry.target as HTMLElement);
+            if (idx >= 0) setActive(idx);
+          }
+        });
+      },
+      { rootMargin: '-18% 0px -68% 0px', threshold: 0 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [count]);
+
+  const go = (idx: number) => {
+    setActive(idx);
+    refs.current[idx]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return { refs, active, go };
+}
+
+const TrechoChips: React.FC<{
+  labels: string[];
+  active: number;
+  onSelect: (idx: number) => void;
+}> = ({ labels, active, onSelect }) => {
+  if (labels.length < 2) return null;
+  return (
+    <nav
+      aria-label="Ir direto ao trecho"
+      className="sticky top-0 z-20 -mx-1 px-1 py-2.5 bg-background/95 backdrop-blur-sm"
+    >
+      <div className="flex gap-2 overflow-x-auto no-scrollbar">
+        {labels.map((label, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => onSelect(idx)}
+            aria-current={idx === active ? 'true' : undefined}
+            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold whitespace-nowrap transition-colors ${
+              idx === active
+                ? 'border-rose-500 bg-rose-600 text-white'
+                : 'border-border/70 bg-secondary/40 text-foreground/80 hover:border-amber-400/60 hover:text-amber-200'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. ABA IDEIA, frase de impacto limpa, sem degradê
@@ -146,7 +236,7 @@ export const IdeiaTabContent: React.FC<IdeiaTabContentProps> = ({
         <CopyIconButton text={content} label="Copiar ideia central" toastMsg="Ideia central copiada!" />
       </div>
       <div
-        className="mt-5 font-title text-foreground leading-[1.55] [&_strong]:font-bold [&_p]:my-0"
+        className="mt-5 font-title text-foreground leading-[1.55] [&_strong]:font-bold [&_strong]:text-amber-200 [&_p]:my-0"
         style={{ fontSize: `${Math.round(size * 1.28)}px` }}
       >
         <ReactMarkdown>{cleanMarkers(content)}</ReactMarkdown>
@@ -209,9 +299,15 @@ export const ExplicacaoTabContent: React.FC<ExplicacaoTabContentProps> = ({
 }) => {
   const size = computedFontSize(fontSize);
   const { intro, blocos } = React.useMemo(() => parseExplicacao(content), [content]);
+  const nav = useTrechoNav(blocos.length);
 
   return (
     <div className="max-w-2xl mx-auto px-1 sm:px-2">
+      <TrechoChips
+        labels={blocos.map((b, i) => rotuloTrecho(b.titulo, i))}
+        active={nav.active}
+        onSelect={nav.go}
+      />
       {intro && (
         <MarkdownText fontSize={size} className="text-muted-foreground pb-2">
           {intro.replace(/explica[çc][ãa]o\s+detalhada/gi, 'explicação conceitual e fundamentos')}
@@ -220,13 +316,16 @@ export const ExplicacaoTabContent: React.FC<ExplicacaoTabContentProps> = ({
       {blocos.map((bloco, idx) => (
         <motion.section
           key={idx}
+          ref={(el) => {
+            nav.refs.current[idx] = el;
+          }}
           {...fadeIn(idx)}
-          className={idx > 0 || intro ? 'mt-8 pt-7 border-t border-border/50' : 'pt-1'}
+          className={`scroll-mt-16 ${idx > 0 || intro ? 'mt-8 pt-7 border-t border-border/50' : 'pt-1'}`}
         >
           {bloco.titulo && (
             <div className="flex items-start justify-between gap-3 mb-3">
               <h3 className="font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug flex items-baseline gap-2.5 min-w-0">
-                <span className="text-primary text-sm font-bold shrink-0">
+                <span className="text-rose-400 text-sm font-bold shrink-0">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
                 <span>{bloco.titulo}</span>
@@ -239,7 +338,7 @@ export const ExplicacaoTabContent: React.FC<ExplicacaoTabContentProps> = ({
             </div>
           )}
           {bloco.destaque ? (
-            <div className="border-l-2 border-primary/70 pl-4 sm:pl-5">
+            <div className="border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
               <MarkdownText fontSize={size}>{bloco.corpo}</MarkdownText>
             </div>
           ) : (
@@ -336,6 +435,7 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
 }) => {
   const size = computedFontSize(fontSize);
   const trechos = React.useMemo(() => parseDesdobramentoText(content), [content]);
+  const nav = useTrechoNav(trechos.length);
 
   const copyText = (t: TrechoData) => {
     const parts: string[] = [t.title];
@@ -364,15 +464,23 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
 
   return (
     <div className="max-w-2xl mx-auto px-1 sm:px-2">
+      <TrechoChips
+        labels={trechos.map((t, i) => rotuloTrecho(t.title, i))}
+        active={nav.active}
+        onSelect={nav.go}
+      />
       {trechos.map((t, idx) => (
         <motion.section
           key={idx}
+          ref={(el) => {
+            nav.refs.current[idx] = el;
+          }}
           {...fadeIn(idx)}
-          className={idx > 0 ? 'mt-10 pt-8 border-t border-border/50' : 'pt-1'}
+          className={`scroll-mt-16 ${idx > 0 ? 'mt-10 pt-8 border-t border-border/50' : 'pt-1'}`}
         >
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-card font-bold text-foreground text-lg sm:text-xl leading-snug flex items-baseline gap-2.5 min-w-0">
-              <span className="text-primary text-sm font-bold shrink-0">
+              <span className="text-rose-400 text-sm font-bold shrink-0">
                 {String(idx + 1).padStart(2, '0')}
               </span>
               <span>{t.title}</span>
@@ -385,7 +493,7 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
           </div>
 
           {t.textoOficial && (
-            <blockquote className="mt-4 border-l-2 border-primary/70 bg-secondary/30 rounded-r-xl px-4 py-3.5">
+            <blockquote className="mt-4 border-l-2 border-rose-500 bg-rose-500/[0.06] rounded-r-xl px-4 py-3.5">
               <SectionLabel>Texto oficial</SectionLabel>
               <p
                 className="mt-1.5 font-legal italic text-foreground/95 leading-[1.7]"
@@ -403,8 +511,8 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
           )}
 
           {t.porque && (
-            <div className="mt-6">
-              <SectionLabel>Por que a lei fez assim</SectionLabel>
+            <div className="mt-6 border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
+              <SectionLabel tone="destaque">Por que a lei fez assim</SectionLabel>
               <div className="mt-2">
                 <MarkdownText fontSize={size}>{t.porque}</MarkdownText>
               </div>
@@ -415,14 +523,14 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
             <div className="mt-7">
               <div className="flex items-baseline justify-between gap-3">
                 <SectionLabel>Palavra por palavra</SectionLabel>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[11px] font-semibold text-amber-300">
                   {t.palavras.length} {t.palavras.length === 1 ? 'expressão' : 'expressões'}
                 </span>
               </div>
               <dl className="mt-2 divide-y divide-border/50">
                 {t.palavras.map((p, pIdx) => (
                   <div key={pIdx} className="py-4 first:pt-3 last:pb-0">
-                    <dt className="font-card font-bold text-foreground text-[15px] sm:text-base">
+                    <dt className="font-card font-bold text-rose-300 text-[15px] sm:text-base">
                       {p.termo}
                     </dt>
                     {p.significado && (
@@ -431,8 +539,8 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
                       </dd>
                     )}
                     {p.porque && (
-                      <dd className="mt-2.5 text-muted-foreground">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+                      <dd className="mt-2.5 text-foreground/85">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-amber-300">
                           Por que esta palavra ·{' '}
                         </span>
                         <span className="font-body leading-[1.7]" style={{ fontSize: `${size}px` }}>
@@ -441,8 +549,8 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
                       </dd>
                     )}
                     {p.outra && (
-                      <dd className="mt-2 text-muted-foreground">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+                      <dd className="mt-2 text-foreground/85">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-amber-300">
                           E se fosse outra ·{' '}
                         </span>
                         <span
@@ -552,7 +660,7 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
     <div className="max-w-2xl mx-auto px-1 sm:px-2">
       <div className="flex items-baseline justify-between gap-3 pt-1">
         <SectionLabel>Precedentes e normas relacionadas</SectionLabel>
-        <span className="text-[11px] text-muted-foreground shrink-0">
+        <span className="text-[11px] font-semibold text-amber-300 shrink-0">
           {julgados.length} {julgados.length === 1 ? 'item' : 'itens'}
         </span>
       </div>
@@ -565,9 +673,9 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose-400">
                 {j.fonte}
-                {j.ano ? <span className="text-muted-foreground"> · {j.ano}</span> : null}
+                {j.ano ? <span className="text-amber-300"> · {j.ano}</span> : null}
               </p>
               <h3 className="mt-1.5 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
                 {j.titulo}
@@ -590,8 +698,8 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
           )}
 
           {j.decisao && (
-            <div className="mt-5 border-l-2 border-primary/70 pl-4 sm:pl-5">
-              <SectionLabel>A decisão</SectionLabel>
+            <div className="mt-5 border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
+              <SectionLabel tone="destaque">A decisão</SectionLabel>
               <div className="mt-1.5">
                 <MarkdownText fontSize={size}>{j.decisao}</MarkdownText>
               </div>
@@ -609,7 +717,7 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
 
           {j.fonteOficial && (
             <p className="mt-5 text-[13px] leading-relaxed text-muted-foreground">
-              <span className="font-semibold text-foreground/70">Fonte oficial: </span>
+              <span className="font-bold text-amber-300">Fonte oficial: </span>
               {j.link ? (
                 <>
                   {cleanMarkers(j.fonteOficial.replace(j.link, '').trim())}{' '}
@@ -617,7 +725,7 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
                     href={j.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-primary font-medium hover:underline underline-offset-2"
+                    className="inline-flex items-center gap-1 text-amber-300 font-semibold hover:underline underline-offset-2"
                   >
                     Ler a fonte <ExternalLink className="w-3.5 h-3.5" />
                   </a>
@@ -749,7 +857,7 @@ export const ExemploTabContent: React.FC<ExemploTabContentProps> = ({
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose-400">
                 Caso {idx + 1}
               </p>
               <h3 className="mt-1.5 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
@@ -769,8 +877,8 @@ export const ExemploTabContent: React.FC<ExemploTabContentProps> = ({
 
           {ex.conclusao && (
             <div className="mt-5 pt-5 border-t border-border/50">
-              <SectionLabel>Conclusão</SectionLabel>
-              <div className="mt-2 border-l-2 border-primary/70 pl-4 sm:pl-5">
+              <SectionLabel tone="destaque">Conclusão</SectionLabel>
+              <div className="mt-2 border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3 sm:pl-5">
                 <MarkdownText fontSize={size}>{ex.conclusao}</MarkdownText>
               </div>
             </div>
@@ -841,7 +949,10 @@ export const TermosTabContent: React.FC<{ content: string; fontSize?: number }> 
 
             {t.simples ? (
               <dd className="mt-3 pl-[34px]">
-                <MarkdownText fontSize={size}>{t.simples}</MarkdownText>
+                <SectionLabel>Definição simples</SectionLabel>
+                <div className="mt-1.5">
+                  <MarkdownText fontSize={size}>{t.simples}</MarkdownText>
+                </div>
               </dd>
             ) : (
               !t.tecnica && (
@@ -854,10 +965,10 @@ export const TermosTabContent: React.FC<{ content: string; fontSize?: number }> 
             )}
 
             {t.tecnica && (
-              <dd className="mt-4 pl-[34px]">
-                <SectionLabel>Definição técnica</SectionLabel>
-                <div className="mt-1.5 text-muted-foreground">
-                  <MarkdownText fontSize={size} className="text-muted-foreground">
+              <dd className="mt-4 ml-[34px] border-l-2 border-amber-400/80 bg-amber-400/[0.04] rounded-r-xl pl-4 pr-3 py-3">
+                <SectionLabel tone="destaque">Definição técnica</SectionLabel>
+                <div className="mt-1.5 text-foreground/90">
+                  <MarkdownText fontSize={size}>
                     {t.tecnica}
                   </MarkdownText>
                 </div>
