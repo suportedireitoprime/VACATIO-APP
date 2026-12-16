@@ -1,3 +1,7 @@
+/*
+  Content-Security-Policy: default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss:; media-src 'self' https: data: blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://*.vacatio.com.br
+  X-Content-Type-Options: nosniff
+
 # Long-term caching for hashed build assets (Vite emits content-hashed
 # filenames under /assets/), plus static media. HTML stays no-cache so a
 # new deploy is picked up immediately.
