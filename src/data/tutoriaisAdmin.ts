@@ -12,6 +12,8 @@ export type CenaTutorial = {
   // Foco visual no elemento apontado: restante desfocado e escurecido,
   // círculo animado ao redor. x e y em fração da tela, raio em % da largura.
   foco?: { x: number; y: number; raio: number };
+  // Rótulo curto do passo, junto do foco.
+  rotulo?: string;
 };
 
 export type LegendaTutorial = { inicio: number; fim: number; texto: string };
@@ -28,6 +30,15 @@ export type TutorialAdmin = {
   // Sons baixinhos abaixo da narração: clique em cada toque do dedo e
   // transição leve quando lei ou artigo abre. Tempos em segundos.
   sons?: { clique: string; transicao: string; toques: number[]; aberturas: number[] };
+  // Camada profissional: capa com objetivo, resultado e nível, capítulos
+  // clicáveis na barra de progresso, aviso de erro comum e fechamento
+  // com checklist e desafio.
+  objetivo?: string;
+  resultado?: string;
+  nivel?: string;
+  capitulos?: { inicio: number; titulo: string }[];
+  avisoErro?: { inicio: number; fim: number; texto: string };
+  fechamento?: { inicio: number; checklist: string[]; desafio: string };
 };
 
 export type FaseTutoriais = { id: string; titulo: string; tutoriais: TutorialAdmin[] };
@@ -46,6 +57,26 @@ const comoBuscarUmaLei: TutorialAdmin = {
   duracao: 94.6,
   narracao: 'como-buscar-uma-lei/narracao-v3.mp3',
   musica: 'fundo.mp3',
+  objetivo: 'Achar qualquer lei ou artigo em segundos',
+  resultado: 'Você sai sabendo os três jeitos de pesquisar',
+  nivel: 'Iniciante',
+  capitulos: [
+    { inicio: 0, titulo: 'Começo' },
+    { inicio: 17.1, titulo: 'Pela lei' },
+    { inicio: 32.66, titulo: 'Pelo número' },
+    { inicio: 56.6, titulo: 'Pelo termo' },
+    { inicio: 88.2, titulo: 'Resumo' },
+  ],
+  avisoErro: {
+    inicio: 63.7,
+    fim: 71.4,
+    texto: 'Erro comum: digitar o termo na aba Lei. Termo vai em Palavra-chave.',
+  },
+  fechamento: {
+    inicio: 88.2,
+    checklist: ['Pela lei, nome no resultado', 'Pelo número, artigo direto', 'Pelo termo, artigos por peso'],
+    desafio: 'Tente você agora: busque briga em Palavra-chave.',
+  },
   sons: {
     clique: 'clique.mp3',
     transicao: 'transicao.mp3',
@@ -53,23 +84,23 @@ const comoBuscarUmaLei: TutorialAdmin = {
     aberturas: [29.6, 52.1, 80.4],
   },
   cenas: [
-    { inicio: 0, fim: 14.9, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.322, y: 0.876, apontar: true }, foco: { x: 0.322, y: 0.923, raio: 17 } },
-    { inicio: 14.9, fim: 16.4, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.5, y: 0.503, toqueEm: 16.35 }, foco: { x: 0.5, y: 0.503, raio: 30 } },
-    { inicio: 16.4, fim: 20.8, imagem: 'como-buscar-uma-lei/02-busca-numero-v3.webp', dedo: { x: 0.599, y: 0.073, toqueEm: 20.65 }, foco: { x: 0.599, y: 0.073, raio: 20 } },
-    { inicio: 20.8, fim: 24.8, imagem: 'como-buscar-uma-lei/03-busca-lei-v3.webp', dedo: { x: 0.426, y: 0.948, toqueEm: 23.4 }, foco: { x: 0.426, y: 0.948, raio: 30 } },
-    { inicio: 24.8, fim: 29.6, imagem: 'como-buscar-uma-lei/04-lei-resultado-v3.webp', dedo: { x: 0.5, y: 0.312, toqueEm: 29.15 }, foco: { x: 0.5, y: 0.312, raio: 34 } },
-    { inicio: 29.6, fim: 37.7, imagem: 'como-buscar-uma-lei/05-lei-aberta-v3.webp', dedo: { x: 0.5, y: 0.565, toqueEm: 37.65 }, foco: { x: 0.5, y: 0.565, raio: 28 } },
-    { inicio: 37.7, fim: 41.9, imagem: 'como-buscar-uma-lei/06-numero-v3.webp', dedo: { x: 0.18, y: 0.685, toqueEm: 40.15 }, foco: { x: 0.419, y: 0.073, raio: 20 } },
-    { inicio: 41.9, fim: 45.5, imagem: 'como-buscar-uma-lei/07-numero-121-v3.webp', dedo: { x: 0.5, y: 0.603, toqueEm: 45.15 }, foco: { x: 0.5, y: 0.603, raio: 30 } },
-    { inicio: 45.5, fim: 52.1, imagem: 'como-buscar-uma-lei/08-numero-resultado-v3.webp', dedo: { x: 0.5, y: 0.445, toqueEm: 51.65 }, foco: { x: 0.5, y: 0.445, raio: 34 } },
-    { inicio: 52.1, fim: 57.9, imagem: 'como-buscar-uma-lei/09-artigo-121-v3.webp', dedo: { x: 0.64, y: 0.66, apontar: true } },
-    { inicio: 57.9, fim: 59.5, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.5, y: 0.503, toqueEm: 59.45 }, foco: { x: 0.5, y: 0.503, raio: 30 } },
-    { inicio: 59.5, fim: 60.5, imagem: 'como-buscar-uma-lei/02-busca-numero-v3.webp', dedo: { x: 0.821, y: 0.073, toqueEm: 61.05 }, foco: { x: 0.821, y: 0.073, raio: 24 } },
-    { inicio: 60.5, fim: 63.7, imagem: 'como-buscar-uma-lei/10-palavra-v3.webp', dedo: { x: 0.426, y: 0.948, toqueEm: 63.0 }, foco: { x: 0.426, y: 0.948, raio: 30 } },
-    { inicio: 63.7, fim: 80.4, imagem: 'como-buscar-uma-lei/11-furto-resultado-v3.webp', dedo: { x: 0.5, y: 0.323, toqueEm: 80.25 }, foco: { x: 0.5, y: 0.323, raio: 36 } },
-    { inicio: 80.4, fim: 83.4, imagem: 'como-buscar-uma-lei/12-furto-aberto-v3.webp', dedo: { x: 0.64, y: 0.66, apontar: true } },
-    { inicio: 83.4, fim: 87.1, imagem: 'como-buscar-uma-lei/13-briga-resultado-v3.webp', dedo: { x: 0.5, y: 0.323, apontar: true }, foco: { x: 0.5, y: 0.323, raio: 36 } },
-    { inicio: 87.1, fim: 94.6, imagem: 'como-buscar-uma-lei/13-briga-resultado-v3.webp', dedo: { x: 0.5, y: 0.448, apontar: true }, foco: { x: 0.5, y: 0.448, raio: 36 } },
+    { inicio: 0, fim: 14.9, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.322, y: 0.876, apontar: true, rotulo: 'Já abre em Leis' }, foco: { x: 0.322, y: 0.923, raio: 17 } },
+    { inicio: 14.9, fim: 16.4, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.5, y: 0.503, toqueEm: 16.35, rotulo: 'Toque na busca' }, foco: { x: 0.5, y: 0.503, raio: 30 } },
+    { inicio: 16.4, fim: 20.8, imagem: 'como-buscar-uma-lei/02-busca-numero-v3.webp', dedo: { x: 0.599, y: 0.073, toqueEm: 20.65, rotulo: 'Aba Lei' }, foco: { x: 0.599, y: 0.073, raio: 20 } },
+    { inicio: 20.8, fim: 24.8, imagem: 'como-buscar-uma-lei/03-busca-lei-v3.webp', dedo: { x: 0.426, y: 0.948, toqueEm: 23.4, rotulo: 'Digite o nome' }, foco: { x: 0.426, y: 0.948, raio: 30 } },
+    { inicio: 24.8, fim: 29.6, imagem: 'como-buscar-uma-lei/04-lei-resultado-v3.webp', dedo: { x: 0.5, y: 0.312, toqueEm: 29.15, rotulo: 'Toque no resultado' }, foco: { x: 0.5, y: 0.312, raio: 34 } },
+    { inicio: 29.6, fim: 37.7, imagem: 'como-buscar-uma-lei/05-lei-aberta-v3.webp', dedo: { x: 0.5, y: 0.565, toqueEm: 37.65, rotulo: 'Lei aberta' }, foco: { x: 0.5, y: 0.565, raio: 28 } },
+    { inicio: 37.7, fim: 41.9, imagem: 'como-buscar-uma-lei/06-numero-v3.webp', dedo: { x: 0.18, y: 0.685, toqueEm: 40.15, rotulo: 'Aba Número' }, foco: { x: 0.419, y: 0.073, raio: 20 } },
+    { inicio: 41.9, fim: 45.5, imagem: 'como-buscar-uma-lei/07-numero-121-v3.webp', dedo: { x: 0.5, y: 0.603, toqueEm: 45.15, rotulo: 'Toque em Pesquisar' }, foco: { x: 0.5, y: 0.603, raio: 30 } },
+    { inicio: 45.5, fim: 52.1, imagem: 'como-buscar-uma-lei/08-numero-resultado-v3.webp', dedo: { x: 0.5, y: 0.445, toqueEm: 51.65, rotulo: 'Escolha a lei' }, foco: { x: 0.5, y: 0.445, raio: 34 } },
+    { inicio: 52.1, fim: 57.9, imagem: 'como-buscar-uma-lei/09-artigo-121-v3.webp', dedo: { x: 0.64, y: 0.66, apontar: true }, rotulo: 'Artigo aberto' },
+    { inicio: 57.9, fim: 59.5, imagem: 'como-buscar-uma-lei/01-leis-v3.webp', dedo: { x: 0.5, y: 0.503, toqueEm: 59.45, rotulo: 'Volte para a busca' }, foco: { x: 0.5, y: 0.503, raio: 30 } },
+    { inicio: 59.5, fim: 60.5, imagem: 'como-buscar-uma-lei/02-busca-numero-v3.webp', dedo: { x: 0.821, y: 0.073, toqueEm: 61.05, rotulo: 'Aba Palavra-chave' }, foco: { x: 0.821, y: 0.073, raio: 24 } },
+    { inicio: 60.5, fim: 63.7, imagem: 'como-buscar-uma-lei/10-palavra-v3.webp', dedo: { x: 0.426, y: 0.948, toqueEm: 63.0, rotulo: 'Digite o termo' }, foco: { x: 0.426, y: 0.948, raio: 30 } },
+    { inicio: 63.7, fim: 80.4, imagem: 'como-buscar-uma-lei/11-furto-resultado-v3.webp', dedo: { x: 0.5, y: 0.323, toqueEm: 80.25, rotulo: 'Artigos por peso' }, foco: { x: 0.5, y: 0.323, raio: 36 } },
+    { inicio: 80.4, fim: 83.4, imagem: 'como-buscar-uma-lei/12-furto-aberto-v3.webp', dedo: { x: 0.64, y: 0.66, apontar: true }, rotulo: 'Artigo 155 aberto' },
+    { inicio: 83.4, fim: 87.1, imagem: 'como-buscar-uma-lei/13-briga-resultado-v3.webp', dedo: { x: 0.5, y: 0.323, apontar: true, rotulo: 'Briga: lesão corporal' }, foco: { x: 0.5, y: 0.323, raio: 36 } },
+    { inicio: 87.1, fim: 94.6, imagem: 'como-buscar-uma-lei/13-briga-resultado-v3.webp', dedo: { x: 0.5, y: 0.448, apontar: true, rotulo: 'Briga: rixa' }, foco: { x: 0.5, y: 0.448, raio: 36 } },
   ],
   legendas: [
     { inicio: 0.00, fim: 1.43, texto: 'Quer encontrar uma lei' },

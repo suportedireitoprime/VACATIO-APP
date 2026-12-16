@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Clock3, Music, Pause, Play, RotateCcw, ShieldAlert, VolumeX } from 'lucide-react';
+import { Captions, CaptionsOff, Check, Clock3, Gauge, Music, Pause, Play, Rewind, RotateCcw, ShieldAlert, TriangleAlert, VolumeX } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { isAdminEmail } from '@/lib/adminEmails';
@@ -20,6 +20,8 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
   const [tempo, setTempo] = useState(0);
   const [musicaMuda, setMusicaMuda] = useState(false);
   const [erroAudio, setErroAudio] = useState(false);
+  const [velocidade, setVelocidade] = useState(1);
+  const [legendaLigada, setLegendaLigada] = useState(true);
   const duracao = tutorial.duracao ?? 0;
 
   const cena = useMemo(
@@ -107,6 +109,26 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
     }
   };
 
+  const irPara = (t: number) => {
+    const audio = narracaoRef.current;
+    if (!audio) return;
+    const destino = Math.max(0, Math.min(duracao - 0.05, t));
+    audio.currentTime = destino;
+    ultimoTempoRef.current = destino;
+    setTempo(destino);
+  };
+
+  const alternarVelocidade = () => {
+    const proxima = velocidade === 1 ? 1.25 : velocidade === 1.25 ? 1.5 : 1;
+    setVelocidade(proxima);
+    if (narracaoRef.current) narracaoRef.current.playbackRate = proxima;
+    if (musicaRef.current) musicaRef.current.playbackRate = proxima;
+  };
+
+  const capituloAtual = tutorial.capitulos
+    ? [...tutorial.capitulos].reverse().find((c) => tempo >= c.inicio) ?? tutorial.capitulos[0]
+    : undefined;
+
   const reiniciar = () => {
     const audio = narracaoRef.current;
     if (!audio) return;
@@ -189,7 +211,42 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
             </span>
           </div>
         )}
-        {legenda && (
+        {cena?.rotulo && tocando && (
+          <span
+            key={`rotulo-${cena.inicio}`}
+            className="tutorial-legenda pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-amber-200"
+          >
+            {cena.rotulo}
+          </span>
+        )}
+        {tutorial.avisoErro && tempo >= tutorial.avisoErro.inicio && tempo < tutorial.avisoErro.fim && (
+          <div className="tutorial-legenda pointer-events-none absolute inset-x-4 top-12 z-10 flex items-start gap-2 rounded-2xl bg-amber-400/95 px-3 py-2 text-[13px] font-semibold leading-snug text-zinc-900 shadow-lg">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{tutorial.avisoErro.texto}</span>
+          </div>
+        )}
+        {tutorial.fechamento && tempo >= tutorial.fechamento.inicio && (
+          <div className="pointer-events-none absolute inset-x-4 bottom-24 z-10 rounded-2xl bg-black/80 px-4 py-3 shadow-xl">
+            <ul className="space-y-1.5">
+              {tutorial.fechamento.checklist.map((item, i) => (
+                <li
+                  key={item}
+                  className="tutorial-legenda flex items-center gap-2 text-sm font-semibold text-white"
+                  style={{ animationDelay: `${i * 0.45}s` }}
+                >
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="tutorial-legenda mt-2.5 text-sm font-bold text-[#ffd60a]" style={{ animationDelay: '1.4s' }}>
+              {tutorial.fechamento.desafio}
+            </p>
+          </div>
+        )}
+        {legenda && legendaLigada && (
           <div className="pointer-events-none absolute inset-x-2 bottom-14 z-10 flex justify-center">
             <p
               key={`${legenda.inicio}-${legenda.texto}`}
@@ -212,15 +269,48 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
             </p>
           </div>
         )}
-        {!tocando && (
+        {!tocando && tempo < 0.3 && tutorial.objetivo ? (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/55 px-7 text-center">
+            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-zinc-100">
+              {tutorial.nivel} · {formatarTempo(duracao)}
+            </span>
+            <p className="mt-4 text-xl font-extrabold leading-tight text-white">{tutorial.objetivo}</p>
+            <p className="mt-2 text-sm leading-snug text-zinc-200">{tutorial.resultado}</p>
+            <span className="mt-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-600 text-white shadow-xl">
+              <Play className="ml-1 h-10 w-10" fill="currentColor" />
+            </span>
+          </div>
+        ) : !tocando ? (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/35">
             <span className="flex h-20 w-20 items-center justify-center rounded-full bg-red-600 text-white shadow-xl">
               <Play className="ml-1 h-10 w-10" fill="currentColor" />
             </span>
           </div>
+        ) : null}
+        {capituloAtual && (
+          <span className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-white">
+            {capituloAtual.titulo}
+          </span>
         )}
-        <div className="absolute inset-x-0 bottom-0 z-20 h-1.5 bg-white/20">
-          <div className="h-full bg-red-600 transition-[width] duration-150" style={{ width: `${duracao ? Math.min(100, (tempo / duracao) * 100) : 0}%` }} />
+        <div className="absolute inset-x-0 bottom-0 z-20 flex h-2.5 gap-0.5" onClick={(e) => e.stopPropagation()}>
+          {(tutorial.capitulos ?? [{ inicio: 0, titulo: tutorial.titulo }]).map((cap, i, todos) => {
+            const fim = i + 1 < todos.length ? todos[i + 1].inicio : duracao;
+            const largura = duracao ? ((fim - cap.inicio) / duracao) * 100 : 100;
+            const preenchido = Math.max(0, Math.min(1, (tempo - cap.inicio) / Math.max(0.01, fim - cap.inicio)));
+            return (
+              <button
+                key={cap.titulo}
+                type="button"
+                aria-label={`Ir para o capítulo ${cap.titulo}`}
+                title={cap.titulo}
+                onClick={() => irPara(cap.inicio + 0.01)}
+                className="relative h-full overflow-hidden bg-white/25"
+                style={{ width: `${largura}%` }}
+              >
+                <span className="absolute inset-y-0 left-0 bg-red-600" style={{ width: `${preenchido * 100}%` }} />
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -230,12 +320,27 @@ function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
         </p>
       )}
 
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
         <button type="button" onClick={() => void alternar()} className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white" aria-label={tocando ? 'Pausar' : 'Tocar'}>
           {tocando ? <Pause className="h-6 w-6" fill="currentColor" /> : <Play className="ml-0.5 h-6 w-6" fill="currentColor" />}
         </button>
+        <button type="button" onClick={() => irPara(tempo - 10)} className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white" aria-label="Voltar 10 segundos">
+          <Rewind className="h-5 w-5" />
+        </button>
         <button type="button" onClick={reiniciar} className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white" aria-label="Reiniciar">
           <RotateCcw className="h-5 w-5" />
+        </button>
+        <button type="button" onClick={alternarVelocidade} className="flex h-12 min-w-12 items-center justify-center gap-1 rounded-full bg-white/10 px-2 text-sm font-bold text-white" aria-label={`Velocidade ${velocidade}x, tocar para mudar`}>
+          <Gauge className="h-4 w-4" />
+          {String(velocidade).replace('.', ',')}x
+        </button>
+        <button
+          type="button"
+          onClick={() => setLegendaLigada((v) => !v)}
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white"
+          aria-label={legendaLigada ? 'Desligar legenda' : 'Ligar legenda'}
+        >
+          {legendaLigada ? <Captions className="h-5 w-5" /> : <CaptionsOff className="h-5 w-5" />}
         </button>
         <span className="min-w-[92px] text-center text-sm tabular-nums text-zinc-300">
           {formatarTempo(tempo)} de {formatarTempo(duracao)}
