@@ -216,7 +216,7 @@ export default function TematicaJuridica() {
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar por título..."
-                className="pl-9 h-11 rounded-xl bg-black/30 border-red-200/20 text-red-50 placeholder:text-red-200/50 backdrop-blur"
+                className="pl-9 h-11 rounded-xl bg-black/30 border-red-200/20 text-red-50 placeholder:text-red-200/50"
               />
             </div>
           </CinemaPanel>
@@ -231,7 +231,7 @@ export default function TematicaJuridica() {
                   key={a.id}
                   onClick={() => setAtalho(a.id)}
                   className={cn(
-                    "flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm font-medium whitespace-nowrap transition-all shrink-0",
+                    "flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm font-medium whitespace-nowrap transition-[transform,opacity] shrink-0",
                     active
                       ? "bg-red-600 text-white shadow-sm"
                       : "bg-card border border-border text-muted-foreground hover:text-foreground"
@@ -408,7 +408,7 @@ export default function TematicaJuridica() {
                             </div>
                           )}
                           {obra.nota ? (
-                            <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-black/80 backdrop-blur text-amber-300 text-[10px] font-bold">
+                            <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-black/80 text-amber-300 text-[10px] font-bold">
                               <Star className="w-2.5 h-2.5 fill-amber-400" strokeWidth={0} />
                               {obra.nota.toFixed(1)}
                             </div>

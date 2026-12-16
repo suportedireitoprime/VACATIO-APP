@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
+import { isLeiRemovida } from '@/lib/leisRemovidas';
 
 export type LeiRecente = {
   tipo: string;
@@ -69,7 +70,7 @@ export function getRecentes(): LeiRecente[] {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     let needsRewrite = false;
-    const sanitized: LeiRecente[] = parsed.map((item: any) => {
+    const sanitized: LeiRecente[] = parsed.filter((item: any) => !isLeiRemovida(item.leiId) && !isLeiRemovida(item.tabela_nome)).map((item: any) => {
       const cleaned = cleanArtigoNumero(item.artigoNumero);
       if (item.artigoNumero && item.artigoNumero !== cleaned) {
         needsRewrite = true;
@@ -325,7 +326,7 @@ export function notifyRecentesUpdated() {
 
 // Adiciona no cache local e envia para o Supabase assincronamente
 export function pushRecente(lei: Omit<LeiRecente, 'openedAt'>) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isLeiRemovida(lei.leiId) || isLeiRemovida(lei.tabela_nome)) return;
   try {
     const list = getRecentes();
     const cleanNovo = cleanArtigoNumero(lei.artigoNumero);

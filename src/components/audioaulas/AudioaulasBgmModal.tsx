@@ -14,6 +14,7 @@ import {
 import { BGM_TRACKS } from '@/lib/audioaulasBgm';
 import { useAudioaulasPlayer } from '@/contexts/AudioaulasPlayerContext';
 import { haptic } from '@/lib/nativeHaptics';
+import { useOverlayRegistration, Z_LAYERS } from '@/lib/overlayStack';
 
 interface AudioaulasBgmModalProps {
   isOpen: boolean;
@@ -30,6 +31,8 @@ export const AudioaulasBgmModal: React.FC<AudioaulasBgmModalProps> = ({ isOpen, 
     setBgmVolume,
     salvarBgmComoPadrao,
   } = useAudioaulasPlayer();
+
+  useOverlayRegistration(isOpen, onClose, { lockScroll: true, manageFocus: false });
 
   if (!isOpen) return null;
 
@@ -54,7 +57,7 @@ export const AudioaulasBgmModal: React.FC<AudioaulasBgmModalProps> = ({ isOpen, 
 
   const modalNode = (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[130] flex items-end sm:items-center justify-center p-0 sm:p-4 select-none">
+      <div role="dialog" aria-modal="true" aria-label="Música de fundo" style={{ zIndex: Z_LAYERS.overlay }} className="fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 select-none">
         {/* Backdrop escurecido com blur */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -70,7 +73,7 @@ export const AudioaulasBgmModal: React.FC<AudioaulasBgmModalProps> = ({ isOpen, 
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0.8 }}
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-          className="relative w-full max-w-lg bg-zinc-950 border border-white/10 rounded-t-[2.2rem] sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col z-10 text-white"
+          className="relative w-full max-w-lg bg-zinc-950 border border-white/10 rounded-t-[2.2rem] sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col z-10 text-white"
         >
           {/* Header estilizado */}
           <div className="p-5 sm:p-6 pb-4 border-b border-white/10 bg-gradient-to-r from-blue-950/60 via-zinc-900 to-black relative">
@@ -188,7 +191,7 @@ export const AudioaulasBgmModal: React.FC<AudioaulasBgmModalProps> = ({ isOpen, 
                       key={track.id}
                       type="button"
                       onClick={() => handleSelectTrack(track.id)}
-                      className={`group w-full p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 active:scale-[0.99] ${
+                      className={`group w-full p-3.5 rounded-2xl border text-left transition-[transform,opacity] flex items-center justify-between gap-3 active:scale-[0.99] ${
                         isSelected
                           ? 'bg-blue-600/15 border-blue-500/50 shadow-lg shadow-blue-900/20'
                           : 'bg-white/[0.03] border-white/10 hover:border-white/20 hover:bg-white/[0.06]'
@@ -225,7 +228,7 @@ export const AudioaulasBgmModal: React.FC<AudioaulasBgmModalProps> = ({ isOpen, 
           </div>
 
           {/* Rodapé: Botão Salvar como Padrão Para Sempre */}
-          <div className="p-4 sm:p-5 border-t border-white/10 bg-black/60 backdrop-blur-md flex flex-col sm:flex-row gap-2.5">
+          <div className="p-4 sm:p-5 border-t border-white/10 bg-black/60 flex flex-col sm:flex-row gap-2.5">
             <button
               type="button"
               onClick={handleSalvarPadrao}

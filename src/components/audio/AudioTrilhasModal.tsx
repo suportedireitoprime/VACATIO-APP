@@ -13,7 +13,6 @@ import {
   ChevronRight,
   GraduationCap,
 } from 'lucide-react';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
 
 interface AudioTrilhasModalProps {
@@ -148,19 +147,6 @@ export const AudioTrilhasModal: React.FC<AudioTrilhasModalProps> = ({
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="flex-1 flex flex-col min-h-0 relative overflow-hidden bg-[#070b14]"
         >
-          {/* Fundo com ShapeGrid animado */}
-          <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-            <ShapeGrid
-              speed={0.4}
-              squareSize={42}
-              direction="diagonal"
-              borderColor="rgba(255, 255, 255, 0.04)"
-              hoverFillColor={isPurple ? 'rgba(168, 85, 247, 0.15)' : 'rgba(59, 130, 246, 0.15)'}
-              shape="square"
-              hoverTrailAmount={5}
-            />
-          </div>
-
           {/* Top Bar Fixa com botão Voltar circular */}
           <div
             className="relative z-10 shrink-0 px-4 sm:px-6 pt-[calc(env(safe-area-inset-top,12px)+16px)] pb-4 border-b border-white/[0.08]"
@@ -177,7 +163,7 @@ export const AudioTrilhasModal: React.FC<AudioTrilhasModalProps> = ({
                   haptic.light();
                   onClose();
                 }}
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                 aria-label="Voltar"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
@@ -290,7 +276,7 @@ export const AudioTrilhasModal: React.FC<AudioTrilhasModalProps> = ({
                 return (
                   <div
                     key={trilha.id}
-                    className={`group p-4 sm:p-5 rounded-2xl border transition-all ${
+                    className={`group p-4 sm:p-5 rounded-2xl border transition-[transform,opacity] ${
                       isConcluida
                         ? 'bg-emerald-950/20 border-emerald-500/30'
                         : 'bg-white/[0.03] border-white/10 hover:border-white/20'
@@ -352,7 +338,7 @@ export const AudioTrilhasModal: React.FC<AudioTrilhasModalProps> = ({
 
                       <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${
+                          className={`h-full rounded-full transition-[transform,opacity] duration-500 ${
                             isConcluida
                               ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
                               : isPurple

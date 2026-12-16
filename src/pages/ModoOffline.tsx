@@ -14,9 +14,11 @@ import { estimateAudiosSize, removeAllAudios } from '@/services/audioDownloadSer
 import { formatBytes } from '@/data/offlineCatalog';
 import { listCachedPdfs } from '@/services/bibliotecaPdfCache';
 import { RECURSOS_ONLINE } from '@/lib/offlineFeatures';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 export default function ModoOffline() {
   const navigate = useNavigate();
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const [audioStats, setAudioStats] = useState({ count: 0, bytes: 0 });
   const [pdfs, setPdfs] = useState<{ name: string; uri: string; size: number }[]>([]);
   const [estimate, setEstimate] = useState({ usage: 0, quota: 0, percent: 0 });
@@ -51,7 +53,7 @@ export default function ModoOffline() {
   ];
 
   const handleClearAudios = async () => {
-    if (!confirm('Remover todos os áudios baixados?')) return;
+    if (!(await confirmar({ titulo: 'Remover todos os áudios baixados?', descricao: 'Você poderá baixá-los novamente quando quiser.', confirmarLabel: 'Remover', destrutivo: true }))) return;
     await removeAllAudios();
     toast.success('Áudios removidos');
     refresh();
@@ -96,7 +98,7 @@ export default function ModoOffline() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
               onClick={() => navigate(c.to)}
-              className="w-full min-h-[104px] flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 hover:bg-muted/40 active:scale-[0.99] transition-all text-left"
+              className="w-full min-h-[104px] flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 hover:bg-muted/40 active:scale-[0.99] transition-[transform,opacity] text-left"
             >
               <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: c.color + '1f' }}>
                 <c.icon className="w-6 h-6" style={{ color: c.color }} />
@@ -214,6 +216,7 @@ export default function ModoOffline() {
           </AnimatePresence>
         </motion.section>
       </div>
+      {confirmacaoNode}
     </DesktopPageLayout>
   );
 }

@@ -75,7 +75,7 @@ export default function DesktopNewsGrid() {
               src={directImg(mainNews.imagem_url, 800)}
               alt={mainNews.titulo}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
+             loading="lazy" decoding="async" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
           <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6">
@@ -112,7 +112,7 @@ export default function DesktopNewsGrid() {
                     src={directImg(news.imagem_url, 300)}
                     alt={news.titulo}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                   loading="lazy" decoding="async" />
                 </div>
               )}
               <div className="px-3 py-2 flex-1 min-w-0">

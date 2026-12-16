@@ -276,7 +276,7 @@ const EstadoDetalhe = () => {
                   />
                 </div>
                 <Icon className="absolute bottom-2 right-2 w-8 h-8 text-white opacity-15 pointer-events-none" />
-                <div className="w-9 h-9 rounded-lg bg-white/15 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center">
                   <Icon className="w-4 h-4 text-white" />
                 </div>
                 <div className="mt-auto text-left">

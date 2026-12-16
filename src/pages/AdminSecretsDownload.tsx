@@ -257,7 +257,7 @@ export default function AdminSecretsDownload() {
             <button
               key={p}
               onClick={() => { setPlatform(p); setSyncResult(null); }}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-body text-xs sm:text-sm font-semibold transition-all ${
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-body text-xs sm:text-sm font-semibold transition-[transform,opacity] ${
                 active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
               }`}
             >

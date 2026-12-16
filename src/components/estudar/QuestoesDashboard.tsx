@@ -124,7 +124,7 @@ export default function QuestoesDashboard({ onSelectLei, onNavigateDesempenho, o
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               onClick={item.onClick}
-              className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all group"
+              className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] group"
             >
               <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center`}>
                 <item.icon className="w-5 h-5 text-white" />
@@ -182,7 +182,7 @@ export default function QuestoesDashboard({ onSelectLei, onNavigateDesempenho, o
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.03 }}
                 onClick={() => { setSelectedCat(cat); setView('leis'); }}
-                className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all group relative overflow-hidden"
+                className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] group relative overflow-hidden"
               >
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${cat.gradient} flex items-center justify-center`}>
                   <cat.icon className="w-6 h-6 text-white" />
@@ -227,7 +227,7 @@ export default function QuestoesDashboard({ onSelectLei, onNavigateDesempenho, o
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.03 }}
                 onClick={() => onSelectLei({ id: lei.id, nome: lei.nome, sigla: lei.sigla, tabela: lei.tabela_nome })}
-                className="flex flex-col items-start gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all text-left group"
+                className="flex flex-col items-start gap-2 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left group"
               >
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: lei.iconColor + '22' }}>
                   <span className="text-xs font-bold" style={{ color: lei.iconColor }}>{lei.sigla}</span>

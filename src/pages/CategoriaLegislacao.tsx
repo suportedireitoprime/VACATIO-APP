@@ -84,9 +84,9 @@ function faixaArtigosLabel(artigos: ArtigoLei[]): string {
   return primeiro === ultimo ? `Art. ${primeiro}` : `Art. ${primeiro} a ${ultimo}`;
 }
 
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { slugToTipo, tipoToSlug, leiToSlug, leiPath, findLeiBySlug, CATEGORIAS_FIXAS } from '@/lib/legislacaoSlugs';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
+import { isLeiRemovida } from '@/lib/leisRemovidas';
 import { parseStructuralHeading, formatCapituloDisplay } from '@/lib/capituloFormat';
 import { Navigate } from 'react-router-dom';
 import { track } from '@/lib/analyticsEvents';
@@ -153,6 +153,16 @@ const CategoriaLegislacao = () => {
   const tipo = rawTipo ? slugToTipo(rawTipo) : rawTipo;
   const navigate = useNavigate();
   const location = useLocation();
+  // Lei revogada retirada: link antigo nao abre texto morto.
+  // Pregao cai na Nova Lei de Licitacoes, as outras voltam para a lista.
+  useEffect(() => {
+    if (!leiSlugParam || !isLeiRemovida(leiSlugParam)) return;
+    if (leiSlugParam.toLowerCase() === 'lei-pregao') {
+      navigate('/legislacao/leis-especiais/nova-lei-de-licitacoes', { replace: true });
+    } else {
+      navigate('/legislacao/estatutos', { replace: true });
+    }
+  }, [leiSlugParam, navigate]);
   // Mobile/tablet não têm telas de lista intermediárias por categoria — as
   // categorias abrem por bottom-sheet a partir da home. Então o botão voltar
   // de qualquer lei (Constituição, Códigos, Estatutos, Leis Ordinárias, Lei
@@ -281,6 +291,43 @@ const CategoriaLegislacao = () => {
   
   const { focusMode, setFocusMode, fontSizeScale, setFontSizeScale } = useLeituraStore();
 
+  // Modo compactado preso a lei aberta: trocar de lei, sair para lista ou
+  // desmontar a tela desliga na hora, sem vazar para inicio nem outra lei.
+  const focusLeiRef = useRef<string | null>(selectedLeiId);
+  useEffect(() => {
+    if (focusLeiRef.current !== selectedLeiId) {
+      focusLeiRef.current = selectedLeiId;
+      setFocusMode(false);
+    }
+  }, [selectedLeiId, setFocusMode]);
+  useEffect(() => {
+    const leiAberta = /^\/legislacao\/[^/]+\/[^/]+/.test(location.pathname)
+      || location.pathname === '/legislacao/constituicao';
+    if (!leiAberta) setFocusMode(false);
+  }, [location.pathname, setFocusMode]);
+  useEffect(() => () => setFocusMode(false), [setFocusMode]);
+
+  // Reflexo dos controles de leitura pausa fora da tela ou com a aba oculta.
+  const controlesLeituraRef = useRef<HTMLDivElement | null>(null);
+  const [controlesVisiveis, setControlesVisiveis] = useState(true);
+  useEffect(() => {
+    const el = controlesLeituraRef.current;
+    if (!el) return;
+    let intersectando = true;
+    const atualizar = () => setControlesVisiveis(intersectando && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      intersectando = entry.isIntersecting;
+      atualizar();
+    });
+    observer.observe(el);
+    document.addEventListener('visibilitychange', atualizar);
+    atualizar();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', atualizar);
+    };
+  }, [isDesktop, selectedLeiId]);
+
   // Garante que o scroll do body/html esteja sempre liberado quando nenhum modal ou sheet estiver aberto
   useEffect(() => {
     const isAnyModalActive = Boolean(
@@ -378,6 +425,7 @@ const CategoriaLegislacao = () => {
     setTimeout(() => handleSearch(text), 0);
   });
   const [expandedTitulo, setExpandedTitulo] = useState<string | null>(null);
+  const [capituloFilter, setCapituloFilter] = useState('');
   // Playlist state
   const [playlistNarracoes, setPlaylistNarracoes] = useState<Record<string, string>>({});
   const [loadingPlaylist, setLoadingPlaylist] = useState(false);
@@ -952,7 +1000,13 @@ const CategoriaLegislacao = () => {
       setLoadingArtigos(false);
       // Revalida em background (sem bloquear UI).
       fetchArtigosPaginado(tabelaAtual, 0, 10000).then((fresh) => {
-        if (!cancelled && fresh.length > 0) {
+        // Só troca a lista se mudou de verdade. Trocar igual rerenderiza
+        // mil artigos e faz a abertura engasgar sem ganho nenhum.
+        const igual = fresh.length === cached.length
+          && String(fresh[0]?.id) === String(cached[0]?.id)
+          && String(fresh[fresh.length - 1]?.id) === String(cached[cached.length - 1]?.id)
+          && fresh[fresh.length - 1]?.caput === cached[cached.length - 1]?.caput;
+        if (!cancelled && fresh.length > 0 && !igual) {
           startTransition(() => setArtigos(fresh));
         }
       }).catch(() => {});
@@ -1295,6 +1349,11 @@ const CategoriaLegislacao = () => {
     return capituloGroups.reduce((sum, g) => sum + g.capitulos.length, 0);
   }, [capituloGroups]);
 
+  // Trocar de lei limpa o filtro da lateral de capítulos.
+  useEffect(() => {
+    setCapituloFilter('');
+  }, [selectedLeiId]);
+
   useEffect(() => {
     if (!isDesktop || capituloGroups.length === 0) return;
 
@@ -1420,13 +1479,13 @@ const CategoriaLegislacao = () => {
                 <button
                   onClick={() => { setSelectedAno(null); setSearchLeisOrd(''); }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                   <FileText className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -1462,7 +1521,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.015 }}
                     onClick={() => setOpenLeiOrd(lei)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden min-h-[82px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden min-h-[82px]"
                   >
                     <div className="w-1.5 bg-primary rounded-l-2xl shrink-0" />
                     <div className="flex items-center gap-3 p-4 flex-1 min-w-0">
@@ -1507,13 +1566,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                 <FileText className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -1533,7 +1592,7 @@ const CategoriaLegislacao = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => setSelectedAno(ano)}
-                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-all group flex items-center gap-4"
+                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-[transform,opacity] group flex items-center gap-4"
                 style={{ borderLeft: '3px solid hsl(var(--primary))' }}
               >
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -1574,13 +1633,13 @@ const CategoriaLegislacao = () => {
                 <button
                   onClick={() => { setSelectedAnoDecreto(null); setSearchDecretos(''); }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                   <ScrollText className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -1616,7 +1675,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.015 }}
                     onClick={() => setOpenDecreto(dec)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden min-h-[82px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden min-h-[82px]"
                   >
                     <div className="w-1.5 bg-primary rounded-l-2xl shrink-0" />
                     <div className="flex items-center gap-3 p-4 flex-1 min-w-0">
@@ -1661,13 +1720,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                 <ScrollText className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -1687,7 +1746,7 @@ const CategoriaLegislacao = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => setSelectedAnoDecreto(ano)}
-                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-all group flex items-center gap-4"
+                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-[transform,opacity] group flex items-center gap-4"
                 style={{ borderLeft: '3px solid hsl(var(--primary))' }}
               >
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -1721,13 +1780,13 @@ const CategoriaLegislacao = () => {
                 <button
                   onClick={() => { setSelectedTribunal(null); setSearchSumulas(''); }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                   <Gavel className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -1763,7 +1822,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: Math.min(i * 0.01, 0.5) }}
                     onClick={() => setOpenSumula(sumula)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden min-h-[82px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden min-h-[82px]"
                   >
                     <div
                       className="w-1.5 rounded-l-2xl shrink-0"
@@ -1839,13 +1898,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                 <Gavel className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -1865,7 +1924,7 @@ const CategoriaLegislacao = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => setSelectedTribunal(trib.id)}
-                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-all group flex items-center gap-4"
+                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-[transform,opacity] group flex items-center gap-4"
                 style={{ borderLeft: `3px solid ${trib.iconColor}` }}
               >
                 <div
@@ -1895,28 +1954,99 @@ const CategoriaLegislacao = () => {
     const leiAccent = getLeiColor(selectedLeiId, tipo);
 
     // Desktop: chapters sidebar + articles
+    // Filtro rápido da lateral: casa sem acento com título, capítulo e faixa
+    // de artigos. O capítulo ativo continua visível mesmo fora do filtro,
+    // para a pessoa nunca perder onde está na lei.
+    const normalizeCapFilter = (value: string) =>
+      value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const capituloFilterTerms = normalizeCapFilter(capituloFilter).split(/\s+/).filter(Boolean);
+    let capitulosFiltradosCount = 0;
+    const filteredCapituloGroups = capituloGroups
+      .map((tGroup) => ({
+        ...tGroup,
+        capitulos: tGroup.capitulos.filter((capGroup) => {
+          if (capituloFilterTerms.length === 0) return true;
+          const f = formatCapituloDisplay(capGroup.capitulo, tGroup.titulo);
+          const haystack = normalizeCapFilter(
+            `${tGroup.titulo} ${capGroup.capitulo} ${f.tag} ${f.title} ${faixaArtigosLabel(capGroup.artigos)}`,
+          );
+          const matches = capituloFilterTerms.every((term) => haystack.includes(term));
+          if (matches) capitulosFiltradosCount += 1;
+          return matches || expandedTitulo === `${tGroup.titulo}__${capGroup.capitulo}`;
+        }),
+      }))
+      .filter((tGroup) => tGroup.capitulos.length > 0);
+
     const chaptersPanel = (
       <div className="flex h-full min-h-0 flex-col">
-        <p className="shrink-0 px-4 pb-2 pt-3 text-[10px] font-body font-semibold text-muted-foreground uppercase tracking-wider">
-          Capítulos ({totalCapitulos})
-        </p>
+        <div className="shrink-0 space-y-3 border-b border-white/[0.07] px-4 pb-3 pt-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[11px] font-body font-bold text-muted-foreground uppercase tracking-[0.16em]">
+              Capítulos ({totalCapitulos})
+            </p>
+            {capituloFilterTerms.length > 0 && (
+              <p aria-live="polite" className="shrink-0 text-[11px] font-body text-muted-foreground">
+                {capitulosFiltradosCount} de {totalCapitulos}
+              </p>
+            )}
+          </div>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input
+              type="text"
+              value={capituloFilter}
+              onChange={(e) => setCapituloFilter(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setCapituloFilter('');
+              }}
+              placeholder="Filtrar título ou capítulo..."
+              aria-label="Filtrar capítulos da lei"
+              className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-9 pr-9 font-body text-[13px] text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-primary/25"
+            />
+            {capituloFilter && (
+              <button
+                type="button"
+                onClick={() => setCapituloFilter('')}
+                aria-label="Limpar filtro de capítulos"
+                className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <XIcon className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
         {loadingArtigos && (
           <p className="px-4 py-3 text-xs text-muted-foreground">Carregando capítulos...</p>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto scroll-smooth px-3 pb-3 [scrollbar-width:thin]">
-        {capituloGroups.map((tGroup, ti) => (
+        <div className="min-h-0 flex-1 overflow-y-auto scroll-smooth px-3 pb-3 pt-1 [scrollbar-width:thin]">
+        {capituloFilterTerms.length > 0 && capitulosFiltradosCount === 0 && !loadingArtigos && (
+          <div className="px-3 py-4 text-center">
+            <p className="font-body text-[13px] leading-snug text-muted-foreground">
+              Nenhum capítulo com esse filtro.
+              {filteredCapituloGroups.length > 0 && ' O capítulo atual continua visível abaixo.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setCapituloFilter('')}
+              className="mt-3 rounded-full bg-primary px-4 py-1.5 font-body text-xs font-semibold text-primary-foreground transition hover:brightness-110 cursor-pointer"
+            >
+              Limpar filtro
+            </button>
+          </div>
+        )}
+        {filteredCapituloGroups.map((tGroup, ti) => (
           <div key={ti}>
             {showTitulos && (
-              <div className="mb-1 mt-3 first:mt-0">
-                <span className="text-primary-light text-[9px] font-bold uppercase tracking-wider">{stripRedacaoFn(tGroup.titulo)}</span>
+              <div className="mb-1.5 mt-4 px-3 first:mt-2">
+                <span className="line-clamp-2 font-body text-[11px] font-extrabold uppercase leading-snug tracking-[0.12em] text-primary-light">{stripRedacaoFn(tGroup.titulo)}</span>
               </div>
             )}
             {tGroup.capitulos.map((capGroup, ci) => {
               const capKey = `${tGroup.titulo}__${capGroup.capitulo}`;
               const isExpanded = expandedTitulo === capKey;
               const f = formatCapituloDisplay(capGroup.capitulo, tGroup.titulo);
-              const displayCap = f.tag ? `${f.tag} - ${f.title}` : f.title;
               const faixa = faixaArtigosLabel(capGroup.artigos);
+              const tagParts = (f.tag || '').split(' \u2192 ').filter(Boolean);
               return (
                 <button
                   key={ci}
@@ -1930,14 +2060,37 @@ const CategoriaLegislacao = () => {
                       }
                     }
                   }}
-                  className={`flex h-[88px] w-full flex-col text-left px-3 py-2.5 rounded-lg text-xs font-body transition-colors border-b border-white/10 ${
-                    isExpanded ? 'bg-primary/15 text-primary font-semibold' : 'text-foreground/70 hover:bg-secondary'
+                  aria-current={isExpanded ? 'true' : undefined}
+                  style={isExpanded ? { boxShadow: `inset 3px 0 0 ${leiAccent}` } : undefined}
+                  className={`flex h-[96px] w-full flex-col text-left px-3.5 py-3 rounded-lg font-body transition-colors border-b border-white/10 ${
+                    isExpanded ? 'bg-primary/15' : 'hover:bg-secondary'
                   }`}
                 >
-                  <span className="line-clamp-3 leading-snug">{displayCap}</span>
-                  {faixa && (
-                    <span className="mt-auto pt-1 text-[11px] font-bold tracking-wide text-red-400">{faixa}</span>
+                  {tagParts.length > 0 && (
+                    <span className="block truncate text-[10px] font-extrabold uppercase leading-tight tracking-[0.14em] text-foreground">
+                      {tagParts.map((part, pi) => (
+                        <span key={pi}>
+                          {pi > 0 && <span className="mx-1 font-extrabold text-red-400" aria-hidden="true">{'\u2192'}</span>}
+                          {part}
+                        </span>
+                      ))}
+                    </span>
                   )}
+                  <span className={`mt-1 line-clamp-2 text-[13px] leading-snug ${isExpanded ? 'font-semibold text-white' : 'text-foreground/75'}`}>
+                    {f.title}
+                  </span>
+                  <span className="mt-auto flex items-center justify-between gap-2 pt-1.5">
+                    {faixa ? (
+                      <span className="text-[11px] font-bold tracking-wide text-red-400">{faixa}</span>
+                    ) : (
+                      <span />
+                    )}
+                    <ChevronRight
+                      className={`h-4 w-4 shrink-0 transition-transform ${isExpanded ? 'rotate-90 text-primary' : 'text-muted-foreground/60'}`}
+                      strokeWidth={2.6}
+                      aria-hidden="true"
+                    />
+                  </span>
                 </button>
               );
             })}
@@ -2050,7 +2203,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: ci * 0.02 }}
                     onClick={() => setExpandedTitulo(isCapExpanded ? null : capKey)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden h-[112px] md:h-[120px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] flex overflow-hidden h-[112px] md:h-[120px]"
                   >
                     <div className="w-2 rounded-l-2xl shrink-0" style={{ background: leiAccent }} />
                     <div className="p-4 md:p-5 flex-1 min-w-0 flex flex-col justify-center">
@@ -2098,7 +2251,7 @@ const CategoriaLegislacao = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: ti * 0.02 }}
                   onClick={() => setExpandedTitulo(isTitExpanded ? null : titKey)}
-                  className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden h-[124px] md:h-[132px]"
+                  className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] flex overflow-hidden h-[124px] md:h-[132px]"
                 >
                   <div className="w-2 rounded-l-2xl shrink-0" style={{ background: leiAccent }} />
                   <div className="p-4 md:p-5 flex-1 min-w-0 flex flex-col justify-center">
@@ -2135,7 +2288,7 @@ const CategoriaLegislacao = () => {
                           <div key={ci}>
                             <button
                               onClick={() => setExpandedTitulo(isCapExpanded ? titKey : capKey)}
-                              className="w-full text-left rounded-xl bg-card/70 hover:bg-secondary/60 transition-all flex overflow-hidden border border-border/40 h-[104px] md:h-[112px]"
+                              className="w-full text-left rounded-xl bg-card/70 hover:bg-secondary/60 transition-[transform,opacity] flex overflow-hidden border border-border/40 h-[104px] md:h-[112px]"
                             >
                               <div className="p-3 md:p-4 flex-1 min-w-0">
                                 {f.tag ? (
@@ -2200,7 +2353,7 @@ const CategoriaLegislacao = () => {
                     <button
                       key={a.id}
                       onClick={() => openArtigoWithRecent(a)}
-                      className="aspect-square rounded-xl bg-secondary/70 hover:bg-primary hover:text-primary-foreground active:scale-95 transition-all text-foreground font-bold text-sm md:text-base flex items-center justify-center border border-border/40"
+                      className="aspect-square rounded-xl bg-secondary/70 hover:bg-primary hover:text-primary-foreground active:scale-95 transition-[transform,opacity] text-foreground font-bold text-sm md:text-base flex items-center justify-center border border-border/40"
                       title={`Art. ${a.numero}`}
                     >
                       {formatNumero(a.numero)}
@@ -2232,7 +2385,7 @@ const CategoriaLegislacao = () => {
                         <button
                           key={a.id}
                           onClick={() => openArtigoWithRecent(a)}
-                          className="aspect-square rounded-xl bg-secondary/70 hover:bg-primary hover:text-primary-foreground active:scale-95 transition-all text-foreground font-bold text-sm md:text-base flex items-center justify-center border border-border/40"
+                          className="aspect-square rounded-xl bg-secondary/70 hover:bg-primary hover:text-primary-foreground active:scale-95 transition-[transform,opacity] text-foreground font-bold text-sm md:text-base flex items-center justify-center border border-border/40"
                           title={`Art. ${a.numero}`}
                         >
                           {formatNumero(a.numero)}
@@ -2302,13 +2455,13 @@ const CategoriaLegislacao = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.02 }}
-                className="rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden"
+                className="rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] flex overflow-hidden"
               >
                 <div className="w-1.5 bg-primary rounded-l-2xl shrink-0" />
                 <div className="flex items-center gap-3 p-3.5 flex-1 min-w-0">
                   <button
                     onClick={() => togglePlayAudio(audioUrl)}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-[transform,opacity] ${
                       isPlaying
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-primary/15 text-primary hover:bg-primary/25'
@@ -2475,7 +2628,7 @@ const CategoriaLegislacao = () => {
             <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 onClick={() => setActiveNovidadesYear(null)}
-                className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${activeNovidadesYear === null ? 'bg-primary text-primary-foreground' : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
+                className={`filter-chip shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${activeNovidadesYear === null ? 'bg-primary text-primary-foreground' : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
               >
                 Todos
               </button>
@@ -2483,7 +2636,7 @@ const CategoriaLegislacao = () => {
                 <button
                   key={year}
                   onClick={() => setActiveNovidadesYear(year)}
-                  className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${activeNovidadesYear === year ? 'bg-primary text-primary-foreground' : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
+                  className={`filter-chip shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${activeNovidadesYear === year ? 'bg-primary text-primary-foreground' : 'bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
                 >
                   {year > 0 ? year : 'Sem data'}
                 </button>
@@ -2521,7 +2674,7 @@ const CategoriaLegislacao = () => {
                           textoAnterior: (item as any).textoAnterior
                         });
                       }}
-                      className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden h-[120px]"
+                      className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden h-[120px]"
                     >
                       <div className="w-1.5 bg-primary rounded-l-2xl shrink-0" />
                       <div className="flex flex-col flex-1 min-w-0 p-4 justify-center">
@@ -2611,7 +2764,7 @@ const CategoriaLegislacao = () => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setOverlayPanel(null)}
-              className="fixed inset-0 z-[59] bg-background/60 backdrop-blur-md"
+              className="fixed inset-0 z-[59] bg-background/60 "
             />
             <motion.div
               key={overlayPanel}
@@ -2634,7 +2787,7 @@ const CategoriaLegislacao = () => {
               )}
               <div className="flex-1 overflow-y-auto pb-[calc(1rem+var(--sai-bottom,0px))] overscroll-contain">
                 {/* Header */}
-                <div className="flex items-center justify-between gap-3 px-4 md:px-6 py-3 border-b border-white/5 shrink-0 bg-background/95 backdrop-blur-sm sticky top-0 z-10 rounded-t-2xl">
+                <div className="flex items-center justify-between gap-3 px-4 md:px-6 py-3 border-b border-white/5 shrink-0 bg-background/95  sticky top-0 z-10 rounded-t-2xl">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     {!isDesktop && (
                       <button onClick={() => setOverlayPanel(null)} className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center">
@@ -2846,11 +2999,11 @@ const CategoriaLegislacao = () => {
   );
 
   return (
-      <div className={`min-h-dvh bg-background lg:pb-0 ${focusMode ? 'pb-8' : 'pb-8 lg:pl-[320px]'}`}>
+      <div className={`min-h-dvh bg-background lg:pb-0 ${focusMode ? 'pb-8' : 'pb-8 lg:pl-[340px] xl:pl-[360px]'}`}>
         {/* Desktop dentro da lei: capitulos ocupando a esquerda inteira
             ate a base, sem faixa de icones e sem o menu padrao */}
         {!focusMode && createPortal(
-          <aside aria-label="Capítulos da lei" className="fixed inset-y-0 left-0 z-40 hidden w-[320px] border-r border-border bg-card lg:block">
+          <aside aria-label="Capítulos da lei" className="fixed inset-y-0 left-0 z-40 hidden w-[340px] xl:w-[360px] border-r border-border bg-card lg:block">
             {chaptersPanel}
           </aside>,
           document.body,
@@ -2860,10 +3013,10 @@ const CategoriaLegislacao = () => {
           type="button"
           onClick={goBack}
           aria-label="Voltar"
-          className={`fixed left-[calc(1rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-50 w-12 h-12 rounded-full flex lg:hidden items-center justify-center active:scale-95 transition-all duration-300 touch-manipulation select-none overflow-hidden ${
+          className={`fixed left-[calc(1rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-50 w-12 h-12 rounded-full flex lg:hidden items-center justify-center active:scale-95 transition-[transform,opacity] duration-300 touch-manipulation select-none overflow-hidden ${
             isScrolled
               ? 'bg-black/85 backdrop-blur-2xl border border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.75)] ring-1 ring-white/20 scale-[1.02]'
-              : 'bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
+              : 'bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
           }`}
         >
           <ArrowLeft className="w-6 h-6 text-white drop-shadow relative z-10" />
@@ -2942,8 +3095,8 @@ const CategoriaLegislacao = () => {
               {/* Desktop: mesma linguagem do painel do inicio, imagem da lei ofuscada e integrada ao fundo na cor da lei */}
               <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden lg:block" aria-hidden="true">
                 <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${shade(baseColor, -0.82)} 0%, ${shade(baseColor, -0.66)} 46%, ${shade(baseColor, -0.5)} 100%)` }} />
-                <img src={getLeiDesktopImage(selectedLeiId, tipo)} srcSet={getLeiDesktopImageSrcSet(selectedLeiId, tipo)} sizes="(min-width: 1600px) 1600px, 100vw" alt="" loading="eager" decoding="async" fetchPriority="high" style={isLeiDesktopPilot(selectedLeiId) ? { objectPosition: '72% 42%' } : undefined} className={`absolute inset-0 h-full w-full object-cover object-center select-none ${isLeiDesktopPilot(selectedLeiId) ? 'opacity-[0.82]' : 'opacity-[0.55]'}`} />
-                <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${shade(baseColor, -0.82)}F5 0%, ${shade(baseColor, -0.72)}E0 38%, ${shade(baseColor, -0.58)}80 72%, ${shade(baseColor, -0.75)}A6 100%)` }} />
+                <img src={getLeiDesktopImage(selectedLeiId, tipo)} srcSet={getLeiDesktopImageSrcSet(selectedLeiId, tipo)} sizes="(min-width: 1600px) 1600px, 100vw" alt="" loading="eager" decoding="async" fetchPriority="high" style={isLeiDesktopPilot(selectedLeiId) ? { objectPosition: '72% 42%' } : undefined} className={`absolute inset-0 h-full w-full object-cover object-center select-none ${isLeiDesktopPilot(selectedLeiId) ? 'opacity-[0.92]' : 'opacity-[0.68]'}`} />
+                <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${shade(baseColor, -0.82)}D9 0%, ${shade(baseColor, -0.72)}A6 38%, ${shade(baseColor, -0.58)}40 72%, ${shade(baseColor, -0.75)}59 100%)` }} />
               </div>
 
               {/* Desktop: brilho subindo de baixo para cima com icones de direito surgindo, mesma animacao do inicio na cor da lei */}
@@ -3072,7 +3225,7 @@ const CategoriaLegislacao = () => {
         })()}
 
         <Dialog open={showEmentaDialog} onOpenChange={setShowEmentaDialog}>
-          <DialogContent className="max-w-lg border-red-400/30 bg-gradient-to-b from-red-950/60 to-background/95 backdrop-blur-xl shadow-2xl">
+          <DialogContent className="max-w-lg border-red-400/30 bg-gradient-to-b from-red-950/60 to-background/95  shadow-2xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-red-200 font-bold tracking-wide">
                 <ScrollText className="w-4 h-4 text-red-400" />
@@ -3089,7 +3242,7 @@ const CategoriaLegislacao = () => {
 
 
         {/* Status bar blur shield durante a rolagem dos artigos */}
-        <div className="fixed top-0 left-0 right-0 h-[var(--sai-top,0px)] bg-background/95 backdrop-blur-md z-30 pointer-events-none" aria-hidden="true" />
+        <div className="fixed top-0 left-0 right-0 h-[var(--sai-top,0px)] bg-background/95  z-30 pointer-events-none" aria-hidden="true" />
 
         <div id="lei-conteudo" className={`mx-auto px-2 sm:px-4 md:px-6 pt-4 pb-[calc(2.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] space-y-5 scroll-mt-2 ${isDesktop ? 'max-w-[1080px]' : 'max-w-5xl'}`} style={{ fontSize: `${fontSizeScale || 1}rem` }}>
 
@@ -3099,24 +3252,31 @@ const CategoriaLegislacao = () => {
             {/* Bloco Cinza de Busca encaixado atrás do painel (com Recentes integrados) */}
             <div ref={searchBarRef} className="relative overflow-hidden -mx-2 sm:-mx-4 md:-mx-6 -mt-12 px-4 sm:px-6 pt-14 pb-4 bg-[#141416] rounded-b-[2rem]">
               <HomeAmbientGlow variant="silver" active={glowReady} className="z-0" />
-              <button
-                type="button"
-                onClick={() => setIsLocalSearchOpen(true)}
-                aria-label="Pesquisar nesta legislação"
-                className="relative z-10 overflow-hidden w-full flex items-center gap-3 px-4 py-3 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-left hover:bg-black active:scale-[0.98] transition-transform cursor-pointer"
-              >
-                <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
-                  <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
-                </span>
-                <span className="font-body text-sm text-white/65 truncate">
-                  Pesquisar artigo, inciso ou tema...
-                </span>
-              </button>
+              <div className="relative z-10 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div className="min-w-0">
+                  <h2 className="font-body text-[16px] font-medium tracking-wide text-white/95">Tudo do Direito, em segundos</h2>
+                  <p className="mt-0.5 font-body text-[12.5px] text-white/50">Busque rapidamente por número do artigo, sigla do código ou palavra-chave</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsLocalSearchOpen(true)}
+                  aria-label="Pesquisar nesta legislação"
+                  className="flex w-full items-center justify-between gap-3 overflow-hidden rounded-full border border-white/15 bg-[#09090B] px-4 py-3 text-left shadow-lg transition-transform hover:border-white/30 active:scale-[0.98] cursor-pointer md:max-w-[520px]"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary shadow-sm">
+                      <Search className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} />
+                    </span>
+                    <span className="truncate font-body text-[13.5px] text-white/60">Digite lei, artigo ou tema...</span>
+                  </span>
+                  <span className="hidden shrink-0 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 font-mono text-[11px] text-white/45 sm:block">Ctrl + K</span>
+                </button>
+              </div>
 
               {/* Recentes integrados dentro do bloco de busca */}
               {recentIds.length > 0 && (
-                <div className="relative z-10 mt-3 -mx-4 sm:-mx-6">
-                  <div className="flex items-center gap-2 overflow-x-auto px-4 sm:px-6 no-scrollbar snap-x snap-mandatory">
+                <div className="relative z-10 mt-3 -ml-4 -mr-4 sm:-ml-6 sm:-mr-6">
+                  <div className="flex items-center gap-2 overflow-x-auto pl-4 pr-0 sm:pl-6 sm:pr-0 no-scrollbar snap-x snap-mandatory">
                     <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5">
                       Recentes:
                     </span>
@@ -3171,7 +3331,7 @@ const CategoriaLegislacao = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('art')}
-                    className={`min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold whitespace-nowrap transition-[transform,opacity] cursor-pointer ${
                       activeTab !== 'cap'
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-white/70 hover:text-white'
@@ -3186,7 +3346,7 @@ const CategoriaLegislacao = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('cap')}
-                    className={`min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold whitespace-nowrap transition-[transform,opacity] cursor-pointer ${
                       activeTab === 'cap'
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-white/70 hover:text-white'
@@ -3198,7 +3358,7 @@ const CategoriaLegislacao = () => {
                   <button
                     type="button"
                     onClick={() => setShowEmentaDialog(true)}
-                    className="min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold text-white/75 hover:text-white hover:bg-white/[0.06] whitespace-nowrap active:scale-95 transition-all cursor-pointer"
+                    className="min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold text-white/75 hover:text-white hover:bg-white/[0.06] whitespace-nowrap active:scale-95 transition-[transform,opacity] cursor-pointer"
                   >
                     <ScrollText className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">Ementa</span>
@@ -3219,7 +3379,7 @@ const CategoriaLegislacao = () => {
           {createPortal(
             <div
               aria-hidden={!stickySearch}
-              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] lg:top-[62px] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[344px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
+              className={`fixed inset-x-0 top-[calc(var(--sai-top,0px)+10px)] lg:top-[62px] z-[80] px-4 pointer-events-none ${focusMode ? 'lg:left-6' : 'lg:left-[364px] xl:left-[384px]'} lg:right-6 lg:px-0 transition-[opacity,transform] duration-150 ease-out will-change-transform ${stickySearch ? 'translate-y-0 opacity-100' : '-translate-y-2.5 opacity-0'}`}
             >
               <button
                 type="button"
@@ -3266,11 +3426,11 @@ const CategoriaLegislacao = () => {
         )}
 
         {isDesktop && (
-          <div className="fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-all">
-            <div className="flex bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl rounded-full overflow-hidden">
+          <div ref={controlesLeituraRef} className={`fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-[transform,opacity] ${controlesVisiveis ? '' : 'lei-controles-pausados'}`}>
+            <div className="flex bg-[#161618]/90  border border-white/15 shadow-xl rounded-full overflow-hidden">
               <button
                 onClick={() => setFontSizeScale(Math.max(0.8, (fontSizeScale || 1) - 0.1))}
-                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-xs cursor-pointer"
+                className="lei-controle-shine w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-[transform,opacity] font-display font-bold text-xs cursor-pointer"
                 title="Diminuir Fonte"
               >
                 A-
@@ -3278,7 +3438,7 @@ const CategoriaLegislacao = () => {
               <div className="w-px bg-white/10" />
               <button
                 onClick={() => setFontSizeScale(Math.min(1.5, (fontSizeScale || 1) + 0.1))}
-                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-sm cursor-pointer"
+                className="lei-controle-shine lei-controle-shine-atraso-1 w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-[transform,opacity] font-display font-bold text-sm cursor-pointer"
                 title="Aumentar Fonte"
               >
                 A+
@@ -3287,7 +3447,7 @@ const CategoriaLegislacao = () => {
             <button
               onClick={() => setFocusMode(!focusMode)}
               title={focusMode ? "Sair do Modo Compacto" : "Modo Compacto"}
-              className="w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl text-white hover:bg-white/15 transition-all cursor-pointer"
+              className="lei-controle-shine lei-controle-shine-atraso-2 w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90  border border-white/15 shadow-xl text-white hover:bg-white/15 transition-[transform,opacity] cursor-pointer"
             >
               {focusMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>

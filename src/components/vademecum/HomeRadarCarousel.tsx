@@ -105,7 +105,7 @@ export default function HomeRadarCarousel() {
       <button
         type="button"
         onClick={() => navigate('/radar-360')}
-        className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-card hover:bg-muted/80 px-3 py-1.5 text-[12px] font-semibold text-foreground active:scale-[0.96] transition-all shadow-sm"
+        className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-card hover:bg-muted/80 px-3 py-1.5 text-[12px] font-semibold text-foreground active:scale-[0.96] transition-[transform,opacity] shadow-sm"
       >
         <span>Ver radar</span>
         <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -150,7 +150,7 @@ export default function HomeRadarCarousel() {
               className="snap-center shrink-0 w-[85%] md:w-[46%] lg:w-[31%] active:scale-[0.99] text-left"
             >
               <div
-                className={`relative w-full h-[140px] overflow-hidden rounded-2xl bg-[#1C1C1E] border border-white/5 transition-all duration-300 flex flex-col p-4 ${
+                className={`relative w-full h-[140px] overflow-hidden rounded-2xl bg-[#1C1C1E] border border-white/5 transition-[transform,opacity] duration-300 flex flex-col p-4 ${
                   isActive ? 'opacity-100 scale-100 shadow-lg border-white/10' : 'opacity-60 scale-[0.94]'
                 }`}
               >
@@ -183,7 +183,7 @@ export default function HomeRadarCarousel() {
           {leis.slice(0, Math.min(leis.length, 8)).map((_, i) => (
             <span
               key={i}
-              className={`h-1.5 rounded-full transition-all ${
+              className={`h-1.5 rounded-full transition-[transform,opacity] ${
                 i === activeIndex ? 'w-5 bg-[#FACC15]' : 'w-1.5 bg-muted-foreground/30'
               }`}
             />

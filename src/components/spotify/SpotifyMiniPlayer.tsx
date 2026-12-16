@@ -1,6 +1,8 @@
 import React from 'react';
 import { Play, Pause, SkipForward, Heart, X, Headphones } from 'lucide-react';
 import { useSpotifyAudioStore } from '@/stores/useSpotifyAudioStore';
+import { useBottomNavOffset, useMiniPlayerStackOffset } from '@/lib/miniPlayerCoordinator';
+import { useHasOpenOverlay, Z_LAYERS } from '@/lib/overlayStack';
 
 export const SpotifyMiniPlayer: React.FC = () => {
   const {
@@ -16,44 +18,33 @@ export const SpotifyMiniPlayer: React.FC = () => {
     closePlayer,
   } = useSpotifyAudioStore();
 
-  const [navHeight, setNavHeight] = React.useState(0);
+  const navOffset = useBottomNavOffset();
+  const overlayAberto = useHasOpenOverlay();
+  const stackOffset = useMiniPlayerStackOffset('spotify', !!currentTrack && !overlayAberto);
 
-  React.useEffect(() => {
-    const medir = () => {
-      const nav = document.querySelector<HTMLElement>('[data-bottom-nav]');
-      setNavHeight(nav ? nav.getBoundingClientRect().height : 0);
-    };
-    medir();
-    window.addEventListener('resize', medir);
-    const t = window.setTimeout(medir, 300);
-    return () => {
-      window.removeEventListener('resize', medir);
-      window.clearTimeout(t);
-    };
-  }, []);
-
-  if (!currentTrack) return null;
+  if (!currentTrack || overlayAberto) return null;
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
   const isFav = isFavorito(currentTrack.id);
 
   return (
     <div
-      className="fixed left-0 right-0 z-[80] px-3 max-w-md mx-auto sm:max-w-xl md:max-w-2xl transition-all duration-300"
+      className="fixed left-0 right-0 px-3 max-w-md mx-auto sm:max-w-xl md:max-w-2xl transition-[transform,opacity] duration-300"
       style={{
-        bottom: navHeight
-          ? `${navHeight + 14}px`
-          : `calc(6.5rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)))`,
+        zIndex: Z_LAYERS.miniPlayer,
+        bottom: navOffset
+          ? `${navOffset + stackOffset}px`
+          : `calc(1rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + ${stackOffset}px)`,
       }}
     >
       <div
         onClick={() => setExpanded(true)}
-        className="relative overflow-hidden rounded-2xl bg-zinc-900/95 border border-white/10 backdrop-blur-xl shadow-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer select-none transition-all hover:bg-zinc-800/90 hover:border-white/20 active:scale-[0.99]"
+        className="relative overflow-hidden rounded-2xl bg-zinc-900/95 border border-white/10 backdrop-blur-xl shadow-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer select-none transition-[transform,opacity] hover:bg-zinc-800/90 hover:border-white/20 active:scale-[0.99]"
       >
         {/* Barra de Progresso no topo do Mini-Player */}
         <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-white/10">
           <div
-            className="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-150"
+            className="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-[transform,opacity] duration-150"
             style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
           />
         </div>

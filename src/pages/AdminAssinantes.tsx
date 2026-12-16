@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { isAdminEmail } from '@/lib/adminEmails';
+import FunilAssinatura from '@/components/admin/FunilAssinatura';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -214,7 +215,7 @@ const AdminAssinantes = () => {
         }
       />
 
-      <div className="max-w-4xl mx-auto px-4 py-4 space-y-6">
+      <div className="max-w-4xl mx-auto px-4 py-4 space-y-6"><FunilAssinatura />
         {error && (
           <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             {error}
@@ -499,7 +500,7 @@ function StatCard({ icon: Icon, label, value, tint }: { icon: any; label: string
 
 function RevenueCard({ label, value, hint, accent }: { label: string; value: string; hint?: string; accent: string }) {
   return (
-    <div className="relative rounded-xl border border-border bg-background/60 backdrop-blur p-3 overflow-hidden">
+    <div className="relative rounded-xl border border-border bg-background/60 p-3 overflow-hidden">
       <div className={`absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${accent}`} />
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="text-lg md:text-xl font-bold mt-1 tabular-nums">{value}</div>

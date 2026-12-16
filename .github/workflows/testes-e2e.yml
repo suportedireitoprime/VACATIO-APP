@@ -1,24 +1,29 @@
 name: Testes E2E Playwright
 
 # Roda separado do deploy, sem travar publicacao.
+# Padrao: compila este commit e testa contra preview local no runner.
 # Manual pelo botao Run workflow, e sozinho quando os testes mudam.
+# base_url externo continua opcional para conferir um site ja publicado.
 on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: 'Endereco para testar'
+        description: 'Endereco externo opcional. Vazio testa preview local deste commit'
         required: false
-        default: 'https://vacatio.com.br'
+        default: ''
   push:
     paths:
       - 'e2e/**'
       - 'playwright.config.ts'
       - '.github/workflows/testes-e2e.yml'
 
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
 jobs:
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,9 +34,27 @@ jobs:
         run: npm ci --ignore-scripts || npm install --ignore-scripts
       - name: Instalar navegador do Playwright
         run: npx playwright install --with-deps chromium
-      - name: Rodar testes clicando no site
+      - name: Compilar aplicativo para preview local
+        if: ${{ inputs.base_url == '' }}
         env:
-          E2E_BASE_URL: ${{ inputs.base_url || 'https://vacatio.com.br' }}
+          VITE_BASE_URL: /
+        run: npm run build
+      - name: Subir preview local
+        if: ${{ inputs.base_url == '' }}
+        run: |
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/vacatio-preview.log 2>&1 &
+          echo $! > /tmp/vacatio-preview.pid
+          for tentativa in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/vacatio-preview.log
+          exit 1
+      - name: Rodar testes clicando no aplicativo
+        env:
+          E2E_BASE_URL: ${{ inputs.base_url || 'http://127.0.0.1:4173/' }}
         run: npx playwright test
       - name: Guardar relatorio, prints e traces
         if: always()
@@ -42,3 +65,9 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+      - name: Parar preview local
+        if: always() && inputs.base_url == ''
+        run: |
+          if [ -f /tmp/vacatio-preview.pid ]; then
+            kill "$(cat /tmp/vacatio-preview.pid)" || true
+          fi

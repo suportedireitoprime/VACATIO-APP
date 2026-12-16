@@ -74,7 +74,7 @@ export default function PraticarHeroPanel({
 
 function Metric({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
   return (
-    <div className="rounded-xl bg-black/25 backdrop-blur-sm border border-white/20 px-2 py-2">
+    <div className="rounded-xl bg-black/25 border border-white/20 px-2 py-2">
       <div className="flex items-center justify-center gap-1 text-white/90">
         {icon}
         <span className="font-display text-lg font-black leading-none tabular-nums">{value}</span>

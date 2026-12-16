@@ -35,7 +35,7 @@ export const BibliotecaMobileContent: React.FC<BibliotecaMobileContentProps> = (
       {/* Bloco cinza com barra de pesquisa logo abaixo do painel */}
       <BibliotecaSearchSpotlight onOpenSearch={() => setSearchOpen(true)} />
 
-      <div className="max-w-3xl mx-auto w-full space-y-5 mt-2 pb-8">
+      <div className="max-w-3xl lg:max-w-none mx-auto w-full space-y-5 mt-2 pb-8">
         {/* Carrossel Em Alta no lugar do antigo Dia a Dia */}
         <BibliotecaEmAltaCarousel onAbrirLivro={onAbrirLivro} />
 
@@ -45,17 +45,17 @@ export const BibliotecaMobileContent: React.FC<BibliotecaMobileContentProps> = (
           onAbrirCustomPdf={onAbrirCustomPdf}
         />
 
-        <div className="h-px bg-white/10 mx-4 sm:mx-6" aria-hidden="true" />
+        <div className="h-px bg-white/10 mx-6 sm:mx-8 lg:mx-14" aria-hidden="true" />
 
         {/* Explorar Catálogo com as áreas disponíveis */}
         <BibliotecaExplorarAreas counts={counts} />
 
-        <div className="h-px bg-white/10 mx-4 sm:mx-6" aria-hidden="true" />
+        <div className="h-px bg-white/10 mx-6 sm:mx-8 lg:mx-14" aria-hidden="true" />
 
         {/* Selecionados para você */}
         <RecomendacoesCarousel onAbrirLivro={onAbrirLivro} />
 
-        <div className="h-px bg-white/10 mx-4 sm:mx-6" aria-hidden="true" />
+        <div className="h-px bg-white/10 mx-6 sm:mx-8 lg:mx-14" aria-hidden="true" />
 
         {/* Lista de Áreas do Direito (abre sheet de baixo para cima) */}
         <BibliotecaAreasList materias={materias} onSelectArea={onAbrirMateria} />

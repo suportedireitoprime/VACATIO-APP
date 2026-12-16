@@ -83,7 +83,7 @@ const MeExpliqueConfigSheet = ({ open, onClose, configAtual, onSave }: Props) =>
                 <button
                   key={v}
                   onClick={() => { void haptic.light(); setConfig({ ...config, voz: v }) }}
-                  className={`relative flex items-center justify-center py-3.5 rounded-2xl border-2 transition-all ${
+                  className={`relative flex items-center justify-center py-3.5 rounded-2xl border-2 transition-[transform,opacity] ${
                     config.voz === v
                       ? 'border-primary bg-primary/10 text-primary font-bold'
                       : 'border-border text-muted-foreground hover:border-primary/50'
@@ -106,7 +106,7 @@ const MeExpliqueConfigSheet = ({ open, onClose, configAtual, onSave }: Props) =>
               value={config.nome}
               onChange={(e) => setConfig({ ...config, nome: e.target.value })}
               placeholder="Ex: Professora Maria"
-              className="w-full h-14 bg-muted/50 border border-border rounded-2xl px-4 text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+              className="w-full h-14 bg-muted/50 border border-border rounded-2xl px-4 text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-[transform,opacity]"
             />
             <p className="text-[11px] text-muted-foreground ml-1">
               A IA agirá de acordo com o nome escolhido durante a chamada.
@@ -123,7 +123,7 @@ const MeExpliqueConfigSheet = ({ open, onClose, configAtual, onSave }: Props) =>
                 <button
                   key={f}
                   onClick={() => { void haptic.light(); setConfig({ ...config, formatoRelatorio: f }) }}
-                  className={`flex items-center justify-between px-4 py-3.5 rounded-2xl border transition-all ${
+                  className={`flex items-center justify-between px-4 py-3.5 rounded-2xl border transition-[transform,opacity] ${
                     config.formatoRelatorio === f
                       ? 'border-primary bg-primary/5 text-primary font-bold'
                       : 'border-border bg-card text-foreground hover:bg-muted/50'

@@ -111,7 +111,7 @@ const InAppWebView = ({ url, titulo, onClose, autoFallback = false }: InAppWebVi
         }}
       >
         {/* Header */}
-        <div className="flex items-center gap-2 px-3 h-14 border-b border-border/60 bg-background/95 backdrop-blur">
+        <div className="flex items-center gap-2 px-3 h-14 border-b border-border/60 bg-background/95">
           <button
             onClick={onClose}
             aria-label="Voltar"

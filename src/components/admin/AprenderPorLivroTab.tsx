@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, BookOpen, Sparkles, CheckCircle2, ListTree, Play, Zap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
+import { directImg } from '@/lib/cdnImg';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { toast } from 'sonner';
 
@@ -368,7 +369,7 @@ export default function AprenderPorLivroTab({ area }: { area: string }) {
                     <div className="relative shrink-0">
                       {l.capa_livro ? (
                         <img
-                          src={l.capa_livro}
+                          src={directImg(l.capa_livro, 160)}
                           alt=""
                           loading="lazy"
                           className={`h-[72px] w-[52px] sm:h-20 sm:w-14 rounded-md object-cover bg-muted ${
@@ -410,7 +411,7 @@ export default function AprenderPorLivroTab({ area }: { area: string }) {
                       {processando && ocr && (
                         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                           <div
-                            className="h-full bg-primary transition-all"
+                            className="h-full bg-primary transition-[transform,opacity]"
                             style={{ width: `${ocrPercent(ocr)}%` }}
                           />
                         </div>
@@ -418,7 +419,7 @@ export default function AprenderPorLivroTab({ area }: { area: string }) {
                       {pronto && !concluido && sum && sum.total > 0 && (
                         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                           <div
-                            className="h-full bg-emerald-500 transition-all"
+                            className="h-full bg-emerald-500 transition-[transform,opacity]"
                             style={{ width: `${Math.round((sum.comAula / sum.total) * 100)}%` }}
                           />
                         </div>
@@ -507,7 +508,7 @@ export default function AprenderPorLivroTab({ area }: { area: string }) {
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full bg-primary transition-all"
+                    className="h-full bg-primary transition-[transform,opacity]"
                     style={{ width: `${loteInfo.total === 0 ? 0 : Math.round((loteInfo.feitas / loteInfo.total) * 100)}%` }}
                   />
                 </div>

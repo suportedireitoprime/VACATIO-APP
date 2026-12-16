@@ -81,7 +81,7 @@ export default function AdminFeedbacks() {
         <div className="flex bg-secondary/50 rounded-xl p-1 mb-4 border border-border/50">
           <button
             onClick={() => setActiveTab('opiniao')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-[transform,opacity] ${
               activeTab === 'opiniao' 
                 ? 'bg-background text-foreground shadow-sm' 
                 : 'text-muted-foreground hover:text-foreground hover:bg-secondary/80'
@@ -92,7 +92,7 @@ export default function AdminFeedbacks() {
           </button>
           <button
             onClick={() => setActiveTab('suporte')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-[transform,opacity] ${
               activeTab === 'suporte' 
                 ? 'bg-background text-foreground shadow-sm' 
                 : 'text-muted-foreground hover:text-foreground hover:bg-secondary/80'

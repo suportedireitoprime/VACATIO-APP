@@ -73,7 +73,7 @@ export default function MeusLivrosPage() {
   }) =>
     items.length === 0 ? null : (
       <section>
-        <div className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-background/85 backdrop-blur">
+        <div className="sticky top-[calc(var(--app-header-height,3.5rem)+var(--sai-top,env(safe-area-inset-top,0px)))] z-20 -mx-4 px-4 py-2 bg-background/85 backdrop-blur">
           <h2 className="font-display text-xs uppercase tracking-wider text-muted-foreground font-bold flex items-center gap-2">
             <Icon className={`w-3.5 h-3.5 ${accent}`} /> {title} · {items.length}
           </h2>

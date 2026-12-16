@@ -1,0 +1,713 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Accessibility, ArrowLeft, Baby, BookOpen, Briefcase, Building2, Car, ChevronRight, Clock3,
+  Coins, FileText, Flame, Gavel, GraduationCap, Headphones, HeartPulse, Landmark, Leaf,
+  Pause, Play, Radio, RotateCcw, RotateCw, Scale, ScrollText, Search, Shield, ShoppingBag,
+  Siren, Sparkles, TreePine, Users, Vote, Wallet, X, type LucideIcon,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
+import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
+import { PILULAS_AREAS, PILULAS_LEI_AREA, PILULA_CP5_CORNELL, type PilulaArtigo } from '@/data/pilulas';
+import { LEIS_CATALOG, leisDaCategoriaCatalogo, type CategoriaCatalogo, type LeiCatalogItem } from '@/data/leisCatalog';
+import { haptic } from '@/lib/nativeHaptics';
+
+const fmt = (s: number) => {
+  if (!Number.isFinite(s) || s < 0) s = 0;
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+};
+
+const rotuloArtigo = (numero: number) => (numero <= 9 ? `Art. ${numero}º` : `Art. ${numero}`);
+
+/** Busca sem acento e sem pontuação, para 11.343 casar com 11343. */
+const normalizarBusca = (texto: string) =>
+  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+const leiCasaBusca = (lei: LeiCatalogItem, busca: string) => {
+  const termos = normalizarBusca(busca).split(' ').filter(Boolean);
+  if (termos.length === 0) return true;
+  const alvo = normalizarBusca([lei.nome, lei.sigla, lei.descricao, ...(lei.tags ?? [])].join(' '));
+  const alvoCompacto = alvo.replace(/ /g, '');
+  return termos.every((termo) => alvo.includes(termo) || alvoCompacto.includes(termo));
+};
+
+const ICONES_LEI: Record<string, LucideIcon> = {
+  cp: Gavel, cc: Scale, cpc: FileText, cpp: Shield, ctn: Wallet, cdc: ShoppingBag,
+  clt: Briefcase, ctb: Car, ce: Vote, cpm: Shield, cppm: Shield, cflor: TreePine,
+  ccom: Building2, cba: Radio, cagua: Leaf, cmin: Coins, ctel: Radio,
+  cf88: Landmark, eca: Baby, ei: Users, epd: Accessibility, eir: Users, ec: Building2,
+  ed: Siren, eoab: Scale, ej: GraduationCap, em: Shield, eind: Leaf, eterra: TreePine,
+  emig: Users, eref: HeartPulse, epc: HeartPulse, l8112: Building2, lbps: HeartPulse,
+  'lei-meio-ambiente': Leaf, lca: Leaf,
+};
+
+const CATEGORIAS: { id: CategoriaCatalogo; rotulo: string; Icone: LucideIcon; formato: 'quadrado' | 'retangulo' | 'lista' }[] = [
+  { id: 'codigos', rotulo: 'Códigos', Icone: BookOpen, formato: 'quadrado' },
+  { id: 'estatutos', rotulo: 'Estatutos', Icone: ScrollText, formato: 'retangulo' },
+  { id: 'constituicoes', rotulo: 'Constituições', Icone: Landmark, formato: 'lista' },
+  { id: 'leis-penais', rotulo: 'Leis Penais', Icone: Gavel, formato: 'lista' },
+  { id: 'leis-especiais', rotulo: 'Leis Especiais', Icone: Sparkles, formato: 'lista' },
+  { id: 'ordinarias', rotulo: 'Leis Ordinárias', Icone: FileText, formato: 'lista' },
+  { id: 'complementares', rotulo: 'Leis Complementares', Icone: FileText, formato: 'lista' },
+  { id: 'decretos-leis', rotulo: 'Decretos-Leis', Icone: ScrollText, formato: 'lista' },
+  { id: 'decretos', rotulo: 'Decretos', Icone: ScrollText, formato: 'lista' },
+  { id: 'medidas-provisorias', rotulo: 'Medidas Provisórias', Icone: Clock3, formato: 'lista' },
+  { id: 'oab', rotulo: 'OAB', Icone: Scale, formato: 'lista' },
+];
+
+const EM_ALTA: { leiId: string; artigo: string; detalhe: string; cor: string; Icone: LucideIcon; disponivel?: boolean }[] = [
+  { leiId: 'cp', artigo: 'Art. 5º · Territorialidade', detalhe: 'Código Penal · 2 min 16 s', cor: '#FF2E55', Icone: Gavel, disponivel: true },
+  { leiId: 'cc', artigo: 'Art. 186 · Ato ilícito', detalhe: 'Código Civil · Em breve', cor: '#3B82F6', Icone: Scale },
+  { leiId: 'cf88', artigo: 'Art. 5º · Direitos e garantias', detalhe: 'Constituição Federal · Em breve', cor: '#22C55E', Icone: Landmark },
+  { leiId: 'cdc', artigo: 'Art. 6º · Direitos do consumidor', detalhe: 'Código de Defesa do Consumidor · Em breve', cor: '#F97316', Icone: ShoppingBag },
+  { leiId: 'clt', artigo: 'Art. 3º · Empregado', detalhe: 'CLT · Em breve', cor: '#2DD4BF', Icone: Briefcase },
+];
+
+/** Ícones jurídicos com brilho subindo, atrás do título do painel e dos cards. */
+const BrilhoJuridico = ({ compacto = false }: { compacto?: boolean }) => (
+  <>
+    <span className="pilulas-icone-subindo pointer-events-none absolute bottom-4 right-[30%] text-amber-200 [animation-delay:0s]" aria-hidden="true">
+      <Scale className={compacto ? 'h-4 w-4' : 'h-5 w-5'} strokeWidth={1.2} />
+    </span>
+    <span className="pilulas-icone-subindo pointer-events-none absolute bottom-3 right-[19%] text-white [animation-delay:1.8s]" aria-hidden="true">
+      <BookOpen className={compacto ? 'h-4 w-4' : 'h-5 w-5'} strokeWidth={1.2} />
+    </span>
+    <span className="pilulas-icone-subindo pointer-events-none absolute bottom-5 right-[9%] text-amber-200 [animation-delay:3.4s]" aria-hidden="true">
+      <Gavel className={compacto ? 'h-4 w-4' : 'h-5 w-5'} strokeWidth={1.2} />
+    </span>
+    {!compacto && (
+      <span className="pilulas-icone-subindo pointer-events-none absolute bottom-4 right-[42%] hidden text-white [animation-delay:5s] sm:block" aria-hidden="true">
+        <Landmark className="h-5 w-5" strokeWidth={1.2} />
+      </span>
+    )}
+  </>
+);
+
+const Pilulas = () => {
+  const navigate = useNavigate();
+  const [leiId, setLeiId] = useState<string | null>(null);
+  const [aberta, setAberta] = useState(false);
+  const [artigoAberto, setArtigoAberto] = useState<PilulaArtigo | null>(null);
+  const [tituloId, setTituloId] = useState('');
+  const [limiteArtigos, setLimiteArtigos] = useState(60);
+  const [busca, setBusca] = useState('');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [tocando, setTocando] = useState(false);
+  const [tempo, setTempo] = useState(0);
+  const [duracao, setDuracao] = useState(135.821);
+  const [velocidade, setVelocidade] = useState(1);
+
+  const lei = useMemo(() => LEIS_CATALOG.find((l) => l.id === leiId) ?? null, [leiId]);
+  const area = useMemo(
+    () => (lei ? PILULAS_AREAS.find((a) => a.id === PILULAS_LEI_AREA[lei.id]) ?? null : null),
+    [lei],
+  );
+  const corPainel = area?.cor ?? lei?.iconColor ?? '#5B3DF0';
+  const IconePainel = lei ? ICONES_LEI[lei.id] ?? Headphones : Headphones;
+  const disponivel = artigoAberto ?? area?.artigos.find((a) => a.id === 'cp-5') ?? area?.artigos.find((a) => a.disponivel);
+  const tituloAtual = area?.titulos.find((t) => t.id === tituloId) ?? area?.titulos[0];
+
+  const artigoDaFaixa = (numero: number, tituloDoArtigo: string): PilulaArtigo =>
+    area?.artigos.find((a) => Number(a.artigo.replace(/\D/g, '')) === numero) ?? {
+      id: `${area?.id}-${numero}`,
+      artigo: rotuloArtigo(numero),
+      titulo: 'Pílula em produção',
+      disponivel: false,
+      tituloId: tituloDoArtigo,
+    };
+
+  // Artigos em ordem cronológica: na busca, a lei inteira; sem busca, a faixa do título escolhido.
+  const artigosCronologicos: PilulaArtigo[] = useMemo(() => {
+    if (!area || !tituloAtual) return [];
+    const termo = normalizarBusca(busca);
+    if (termo) {
+      const inicio = Math.min(...area.titulos.map((t) => t.inicio));
+      const fim = Math.max(...area.titulos.map((t) => t.fim));
+      const todos: PilulaArtigo[] = [];
+      const numeroBuscado = /^(?:art )?(\d+)$/.exec(termo)?.[1];
+      for (let numero = inicio; numero <= fim; numero += 1) {
+        const artigo = artigoDaFaixa(numero, tituloAtual.id);
+        const casa = numeroBuscado
+          ? numero === Number(numeroBuscado)
+          : normalizarBusca(`${artigo.artigo} ${artigo.titulo}`).includes(termo);
+        if (casa) todos.push(artigo);
+      }
+      return todos;
+    }
+    const daFaixa: PilulaArtigo[] = [];
+    for (let numero = tituloAtual.inicio; numero <= tituloAtual.fim; numero += 1) {
+      daFaixa.push(artigoDaFaixa(numero, tituloAtual.id));
+    }
+    return daFaixa;
+    // artigoDaFaixa deriva de area/tituloAtual, já cobertos pelas dependências abaixo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [area, tituloAtual, busca]);
+  const artigosVisiveis = artigosCronologicos.slice(0, limiteArtigos);
+
+  const categoriasVisiveis = useMemo(
+    () =>
+      CATEGORIAS.map((categoria) => ({
+        ...categoria,
+        leis: leisDaCategoriaCatalogo(categoria.id).filter((item) => leiCasaBusca(item, busca)),
+      })).filter((categoria) => categoria.leis.length > 0),
+    [busca],
+  );
+
+
+  // Secao fora da tela nao anima: 35 cards com icones subindo ao mesmo tempo
+  // competiam com a rolagem no mobile. Pausa sem mudar o visual de quem ve.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const secoes = document.querySelectorAll('[data-pilulas-secao]');
+    const io = new IntersectionObserver(
+      (entradas) => entradas.forEach((e) => e.target.classList.toggle('pilulas-fora-da-tela', !e.isIntersecting)),
+      { rootMargin: '120px' },
+    );
+    secoes.forEach((secao) => io.observe(secao));
+    return () => io.disconnect();
+  }, [categoriasVisiveis, lei]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = velocidade;
+  }, [velocidade, aberta]);
+
+  const fechar = () => {
+    audioRef.current?.pause();
+    setTocando(false);
+    setAberta(false);
+  };
+
+  useEffect(() => {
+    if (!aberta) return;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape') fechar(); };
+    window.addEventListener('keydown', aoTeclar);
+    const t = window.setTimeout(() => {
+      void audioRef.current?.play().catch(() => setTocando(false));
+    }, 320);
+    return () => {
+      document.body.style.overflow = anterior;
+      window.removeEventListener('keydown', aoTeclar);
+      window.clearTimeout(t);
+    };
+  }, [aberta]);
+
+  const abrirLei = (item: LeiCatalogItem) => {
+    haptic.light();
+    const areaDaLei = PILULAS_AREAS.find((a) => a.id === PILULAS_LEI_AREA[item.id]);
+    setLeiId(item.id);
+    setTituloId(areaDaLei?.titulos[0]?.id ?? '');
+    setLimiteArtigos(60);
+    setBusca('');
+    setAberta(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const voltar = () => {
+    haptic.light();
+    if (lei) {
+      setLeiId(null);
+      setBusca('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      navigate(-1);
+    }
+  };
+
+  const abrirPlayer = (artigo?: PilulaArtigo) => {
+    const codigoPenal = LEIS_CATALOG.find((l) => l.id === 'cp');
+    if (codigoPenal && leiId !== 'cp') {
+      setLeiId('cp');
+      setTituloId('pg-i');
+    }
+    setArtigoAberto(artigo?.disponivel ? artigo : null);
+    setTempo(0); setTocando(false);
+    setAberta(true);
+  };
+
+  const aoBuscar = (valor: string) => {
+    setBusca(valor);
+    setLimiteArtigos(60);
+    // Na área em breve não há artigo para filtrar: a busca volta para a lista de leis já filtrada.
+    if (lei && !area && valor.trim()) setLeiId(null);
+  };
+
+  const alternar = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    haptic.light();
+    if (audio.paused) void audio.play().catch(() => setTocando(false));
+    else audio.pause();
+  };
+
+  const pular = (delta: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = Math.min(Math.max(audio.currentTime + delta, 0), duracao || audio.duration || 0);
+  };
+
+  const textoBusca = lei
+    ? area
+      ? { titulo: `Artigos de ${lei.nome}`, subtitulo: 'Busque pelo número do artigo ou escolha um título', placeholder: 'Digite o número do artigo…' }
+      : { titulo: `Pílulas de ${lei.nome}`, subtitulo: 'Busque outra lei, sigla, número ou tema', placeholder: 'Digite lei, sigla ou tema…' }
+    : { titulo: 'Encontre a lei da sua pílula', subtitulo: 'Busque por lei, sigla, número ou palavra-chave', placeholder: 'Digite lei, sigla ou tema…' };
+
+  return (
+    <div className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-nav-safe text-foreground">
+      <style>{`@keyframes pilulas-icone-subindo { 0% { transform: translateY(16px); opacity: 0; } 18% { opacity: .8; } 78% { opacity: .35; } 100% { transform: translateY(-62px); opacity: 0; } } .pilulas-icone-subindo { animation: pilulas-icone-subindo 7s ease-in-out infinite; } @keyframes pilulas-brilho-icone { 0%, 100% { opacity: .82; } 50% { opacity: 1; } } .pilulas-brilho-icone { filter: drop-shadow(0 0 7px rgba(251,191,36,.65)); animation: pilulas-brilho-icone 3.2s ease-in-out infinite; } .pilulas-fora-da-tela .pilulas-icone-subindo, .pilulas-fora-da-tela .pilulas-brilho-icone { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { .pilulas-icone-subindo, .pilulas-brilho-icone { animation: none; opacity: .25; } }`}</style>
+
+      {/* Fluidez mobile: brilho e icones subindo animam so transform e opacity, compostos na GPU. Animar filter drop-shadow em cada card repintava a tela a cada quadro e travava a rolagem no Galaxy. O brilho fica estatico, pintado uma vez. */}
+      {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel. */}
+      <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
+        <div
+          className="absolute inset-0"
+          style={{ background: lei ? `linear-gradient(120deg, ${corPainel} 0%, #17142A 84%)` : 'linear-gradient(135deg, #241a5e, #3d24b8 55%, #17102f)' }}
+        />
+        <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border-[34px] border-white/10" aria-hidden="true" />
+        <HeroAnimatedWave themeColor={lei ? corPainel : '#8B74FF'} />
+        <Landmark className="absolute right-8 top-7 hidden h-20 w-20 text-white/[0.07] sm:block" aria-hidden="true" />
+        <BrilhoJuridico />
+        <div className="relative z-10 flex flex-1 flex-col px-6 pb-10 pt-4 sm:px-8 lg:px-14">
+          <button
+            type="button"
+            onClick={voltar}
+            aria-label={lei ? 'Voltar para todas as leis' : 'Voltar'}
+            className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 text-[13px] font-bold text-white transition-transform active:scale-95"
+          >
+            <ArrowLeft className="h-4 w-4" /> {lei ? 'Todas as leis' : 'Voltar'}
+          </button>
+          <div className="mt-auto pt-5">
+            <IconePainel className="pilulas-brilho-icone h-9 w-9 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+            <h1 className="mt-2.5 font-serif text-[32px] font-bold italic leading-[1.05] text-white sm:text-[40px]">
+              {lei ? lei.nome : 'Pílulas'}
+            </h1>
+            <div className="mt-3 flex max-w-xl items-stretch gap-2.5">
+              <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
+              <p className="font-serif text-[14px] italic leading-relaxed text-white/85 sm:text-[15px]">
+                {lei
+                  ? `${lei.descricao} · Pílulas em áudio, um artigo por vez`
+                  : 'Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Faixa clara de busca igual à do início, abaixo do painel: texto à esquerda, busca à direita. */}
+      <div className="relative z-10 -mt-8 overflow-hidden rounded-b-[2rem] bg-[#141416] px-6 pb-5 pt-11 shadow-lg sm:px-8 lg:px-14">
+        <HomeAmbientGlow variant="silver" className="z-0" />
+        <div className="relative z-10 mx-auto flex w-full max-w-[1360px] flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
+            <h2 className="font-body text-[16px] font-medium tracking-wide text-white/95">{textoBusca.titulo}</h2>
+            <p className="mt-0.5 font-body text-[12.5px] text-white/50">{textoBusca.subtitulo}</p>
+          </div>
+          <div className="relative w-full md:max-w-[520px]">
+            <span className="pointer-events-none absolute left-4 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-primary shadow-sm">
+              <Search className="h-4 w-4 text-primary-foreground" strokeWidth={2.4} />
+            </span>
+            <input
+              type="text"
+              value={busca}
+              onChange={(e) => aoBuscar(e.target.value)}
+              placeholder={textoBusca.placeholder}
+              aria-label={textoBusca.titulo}
+              className="h-[54px] w-full rounded-full border border-white/15 bg-[#09090B] pl-[60px] pr-11 font-body text-sm text-white shadow-lg placeholder:text-white/65 focus:border-white/35 focus:outline-none"
+            />
+            {busca && (
+              <button type="button" onClick={() => aoBuscar('')} aria-label="Limpar pesquisa" className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-white/70 hover:text-white">
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <main className="mx-auto w-full max-w-[1360px] px-6 py-6 sm:px-8 lg:px-14 lg:py-8">
+        {!lei ? (
+          <>
+            {!busca.trim() && (
+              <section aria-labelledby="pilulas-em-alta">
+                <div className="flex items-center gap-2 px-1">
+                  <Flame className="h-5 w-5 text-amber-400" />
+                  <h2 id="pilulas-em-alta" className="font-display text-xl font-bold text-white">Em alta</h2>
+                </div>
+                {/* Carrossel compacto sangrando até a borda direita, sem margem no fim. */}
+                <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-2 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
+                  {EM_ALTA.map((item) => {
+                    const leiDoItem = LEIS_CATALOG.find((l) => l.id === item.leiId);
+                    return (
+                      <button
+                        key={`${item.leiId}-${item.artigo}`}
+                        type="button"
+                        onClick={() => (item.disponivel ? abrirPlayer() : leiDoItem && abrirLei(leiDoItem))}
+                        className="group relative h-[104px] w-[232px] shrink-0 snap-start overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98] sm:w-[252px]"
+                        style={{ background: `linear-gradient(135deg, ${item.cor} 0%, #17142A 88%)` }}
+                      >
+                        <item.Icone className="pilulas-brilho-icone h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+                        <span className="mt-2 block truncate font-display text-[16px] font-black leading-tight text-white">{item.artigo}</span>
+                        <span className="mt-1 block truncate pr-11 text-[12.5px] font-semibold text-white/75">{item.detalhe}</span>
+                        <span className="absolute bottom-3.5 right-3.5 grid h-9 w-9 place-items-center rounded-full bg-white text-neutral-900 transition-transform group-hover:scale-105">
+                          {item.disponivel ? <Play className="ml-0.5 h-5 w-5 fill-current" /> : <Clock3 className="h-5 w-5" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {categoriasVisiveis.length === 0 ? (
+              <section className="mt-8 rounded-[24px] border border-white/10 bg-white/[0.035] p-8 text-center">
+                <Search className="mx-auto h-9 w-9 text-white/40" />
+                <h2 className="mt-3 font-display text-lg font-bold text-white">Nenhuma lei encontrada</h2>
+                <p className="mt-1 text-sm text-white/55">Tente a sigla, o número da lei ou outro tema.</p>
+                <button type="button" onClick={() => aoBuscar('')} className="mt-4 min-h-[44px] rounded-full border border-white/20 px-5 text-sm font-bold text-white">
+                  Limpar busca
+                </button>
+              </section>
+            ) : (
+              categoriasVisiveis.map((categoria) => (
+                <section key={categoria.id} data-pilulas-secao className="mt-8" aria-labelledby={`pilulas-cat-${categoria.id}`}>
+                  <div className="flex items-center gap-2 px-1">
+                    <categoria.Icone className="h-5 w-5 text-violet-300" />
+                    <h2 id={`pilulas-cat-${categoria.id}`} className="font-display text-xl font-bold text-white">{categoria.rotulo}</h2>
+                  </div>
+
+                  {categoria.formato === 'quadrado' && (
+                    <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                      {categoria.leis.map((item) => {
+                        const Icone = ICONES_LEI[item.id] ?? BookOpen;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => abrirLei(item)}
+                            className="group relative flex aspect-square flex-col overflow-hidden rounded-[24px] border border-white/10 p-4 text-left transition-transform hover:border-white/30 active:scale-[0.98]"
+                            style={{ background: `linear-gradient(145deg, ${item.iconColor ?? '#5B3DF0'} 0%, #17142A 80%)` }}
+                          >
+                            <BrilhoJuridico compacto />
+                            <Icone className="pilulas-brilho-icone relative z-10 h-9 w-9 text-amber-200" strokeWidth={1.3} aria-hidden="true" />
+                            <span className="relative z-10 mt-auto block pt-3">
+                              <span className="block font-display text-[15px] font-black leading-tight text-white">{item.nome}</span>
+                              <span className="mt-1 block text-[12px] font-semibold leading-snug text-white/70">{item.descricao}</span>
+                            </span>
+                            {item.id === 'cp' && (
+                              <span className="absolute right-3.5 top-3.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-white text-neutral-900">
+                                <Play className="ml-0.5 h-4 w-4 fill-current" />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {categoria.formato === 'retangulo' && (
+                    <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
+                      {categoria.leis.map((item) => {
+                        const Icone = ICONES_LEI[item.id] ?? ScrollText;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => abrirLei(item)}
+                            className="relative flex h-[104px] flex-col overflow-hidden rounded-[20px] border border-white/10 p-3.5 text-left transition-transform hover:border-white/30 active:scale-[0.98] sm:h-[112px]"
+                            style={{ background: `linear-gradient(145deg, ${item.iconColor ?? '#5B3DF0'} 0%, #17142A 82%)` }}
+                          >
+                            <BrilhoJuridico compacto />
+                            <Icone className="pilulas-brilho-icone relative z-10 h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+                            <span className="relative z-10 mt-auto block">
+                              <span className="line-clamp-2 block font-display text-[13.5px] font-black leading-tight text-white">{item.nome}</span>
+                              <span className="mt-0.5 block truncate text-[11.5px] font-semibold text-white/70">{item.descricao}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {categoria.formato === 'lista' && (
+                    <div className="mt-4 grid gap-2.5 lg:grid-cols-2">
+                      {categoria.leis.map((item) => {
+                        const Icone = ICONES_LEI[item.id] ?? categoria.Icone;
+                        const cor = item.iconColor ?? '#8B74FF';
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => abrirLei(item)}
+                            className="flex min-h-[64px] items-center gap-3 rounded-2xl [content-visibility:auto] [contain-intrinsic-size:auto_64px] border border-white/[0.08] bg-white/[0.035] px-3.5 py-2.5 text-left transition-transform hover:border-white/25 active:scale-[0.99]"
+                          >
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${cor}26` }}>
+                              <Icone className="h-5 w-5" style={{ color: cor }} strokeWidth={1.6} aria-hidden="true" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="line-clamp-2 block text-[14px] font-bold leading-snug text-white">{item.nome}</span>
+                              <span className="mt-0.5 block truncate text-[12px] font-medium text-white/55">{item.descricao}</span>
+                            </span>
+                            <ChevronRight className="h-4 w-4 shrink-0 text-white/35" aria-hidden="true" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              ))
+            )}
+          </>
+        ) : area && tituloAtual ? (
+          <section aria-labelledby="pilulas-titulos">
+            <div className="flex items-center gap-2 px-1">
+              <BookOpen className="h-5 w-5" style={{ color: area.cor }} />
+              <h2 id="pilulas-titulos" className="font-display text-xl font-bold text-white">Títulos</h2>
+            </div>
+            {/* Títulos em alternância compacta, carrossel sangrando até a borda direita. */}
+            <nav
+              className="-mr-6 mt-3 flex snap-x gap-2.5 overflow-x-auto pb-2 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14"
+              aria-label={`Títulos de ${lei.nome}`}
+            >
+              {area.titulos.map((titulo, indice) => {
+                const ativo = titulo.id === tituloAtual.id && !busca.trim();
+                return (
+                  <button
+                    key={titulo.id}
+                    type="button"
+                    aria-pressed={ativo}
+                    onClick={() => { haptic.light(); setTituloId(titulo.id); setBusca(''); setLimiteArtigos(60); }}
+                    className={`min-h-[64px] w-[148px] shrink-0 snap-start rounded-2xl border p-3 text-left transition-transform active:scale-[0.98] sm:w-[168px] ${
+                      ativo
+                        ? 'border-white/70 text-white shadow-lg'
+                        : indice % 2 === 0
+                          ? 'border-white/10 bg-white/[0.055] text-white/80 hover:border-white/30'
+                          : 'border-white/[0.06] bg-white/[0.02] text-white/65 hover:border-white/30'
+                    }`}
+                    style={ativo ? { background: `linear-gradient(145deg, ${area.cor} 0%, #17142A 84%)` } : undefined}
+                  >
+                    <span className="block text-[10.5px] font-bold uppercase tracking-[0.12em] opacity-75">{titulo.rotulo}</span>
+                    <span className="mt-0.5 line-clamp-2 block font-display text-[13px] font-black leading-tight">{titulo.nome}</span>
+                    <span className="mt-1 block text-[11px] font-bold opacity-70">{titulo.faixa}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <h3 className="mt-5 px-1 font-display text-[16px] font-bold text-white">
+              {busca.trim() ? 'Artigos encontrados' : `${tituloAtual.rotulo} · ${tituloAtual.nome}`}
+            </h3>
+            {artigosVisiveis.length === 0 ? (
+              <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.035] p-5 text-sm text-white/60">
+                Nenhum artigo com esse número em {lei.nome}. Confira o número e tente de novo.
+              </p>
+            ) : (
+              <div className="mt-3 grid gap-2">
+                {artigosVisiveis.map((artigo, indice) => (
+                  <button
+                    key={artigo.id}
+                    type="button"
+                    disabled={!artigo.disponivel}
+                    onClick={() => abrirPlayer(artigo)}
+                    className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left [content-visibility:auto] [contain-intrinsic-size:auto_56px] ${
+                      artigo.disponivel
+                        ? 'border-white/25 bg-white/[0.07] hover:border-white/45'
+                        : indice % 2 === 0
+                          ? 'cursor-default border-white/[0.07] bg-white/[0.04]'
+                          : 'cursor-default border-white/[0.05] bg-white/[0.015]'
+                    }`}
+                  >
+                    <span
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white"
+                      style={{ backgroundColor: artigo.disponivel ? area.cor : '#26262B' }}
+                    >
+                      {artigo.disponivel ? <Play className="ml-0.5 h-4 w-4 fill-white" /> : <Clock3 className="h-4 w-4 text-white/55" />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-[14.5px] font-bold text-white">
+                        {artigo.disponivel ? `${artigo.artigo} · ${artigo.titulo}` : artigo.artigo}
+                      </span>
+                      {artigo.disponivel && <span className="mt-0.5 block text-[12px] text-white/55">{artigo.duracao} · Só escutar</span>}
+                    </span>
+                    {artigo.disponivel ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-white">
+                        Ouvir <ChevronRight className="h-4 w-4" />
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-white/45">Em breve</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+            {limiteArtigos < artigosCronologicos.length && (
+              <button
+                type="button"
+                onClick={() => setLimiteArtigos((limite) => limite + 60)}
+                className="mt-4 min-h-[48px] w-full rounded-2xl border border-white/15 bg-white/[0.05] px-4 text-sm font-bold text-white"
+              >
+                Mostrar mais artigos
+              </button>
+            )}
+          </section>
+        ) : (
+          <section className="grid place-items-center rounded-[28px] border border-white/10 bg-[#141416] px-6 py-12 text-center">
+            <div className="relative">
+              <IconePainel className="pilulas-brilho-icone mx-auto h-11 w-11 text-amber-200" strokeWidth={1.3} aria-hidden="true" />
+              <h2 className="mt-4 font-display text-2xl font-black text-white">Pílulas em breve</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/60">
+                As pílulas de {lei.nome} ({lei.descricao}) estão em produção, um artigo por vez.
+                Enquanto isso, ouça o artigo 5º do Código Penal.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button type="button" onClick={() => abrirPlayer()} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FF2E55] px-5 text-sm font-bold text-white transition-transform active:scale-95">
+                  <Play className="h-4 w-4 fill-white" /> Ouvir o art. 5º do Código Penal
+                </button>
+                <button type="button" onClick={voltar} className="min-h-[48px] rounded-full border border-white/20 px-5 text-sm font-bold text-white transition-transform active:scale-95">
+                  Todas as leis
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      <AnimatePresence>
+        {aberta && disponivel?.audioUrl && (
+          <motion.div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={`Pílula do ${disponivel.artigo} do Código Penal`}>
+            <motion.button type="button" aria-label="Fechar pílula" onClick={fechar} className="absolute inset-0 h-full w-full bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />
+            <motion.section
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 260, mass: 0.9 }}
+              className="absolute inset-x-0 bottom-0 h-[96dvh] overflow-y-auto overscroll-contain rounded-t-[2rem] bg-[#141416] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl shadow-black lg:inset-x-6 lg:mx-auto lg:max-w-[1100px]"
+            >
+              {/* Player dentro do painel, na cor da área: Penal vermelho. Sem tags, sem capítulos.
+                  O degradê termina no mesmo cinza da tabela, junção harmônica sem sobreposição. */}
+              <div
+                className="relative overflow-hidden px-5 pb-5 pt-3 text-white sm:px-8 sm:pb-6"
+                style={{ background: `linear-gradient(160deg, ${area?.cor ?? '#FF2E55'} 0%, #7A0C26 48%, #2A1220 78%, #141416 100%)` }}
+              >
+                <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" />
+                <HeroAnimatedWave themeColor={area?.cor ?? '#FF2E55'} />
+                <BrilhoJuridico />
+                <div className="relative z-10">
+                  <button
+                    type="button"
+                    onClick={fechar}
+                    aria-label="Fechar e voltar"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 text-[13px] font-bold text-white transition-transform active:scale-95"
+                  >
+                    <ArrowLeft className="h-4 w-4" /> Voltar
+                  </button>
+                  <div className="mx-auto mt-2 max-w-[860px]">
+                    <Gavel className="pilulas-brilho-icone h-7 w-7 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+                    <h2 className="mt-1.5 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">{disponivel.artigo.replace('Art.', 'Artigo')} do Código Penal</h2>
+                    <p className="mt-1 text-[15px] font-bold text-white/85">{disponivel.titulo}</p>
+
+                    <input
+                      type="range"
+                      min={0}
+                      max={duracao || 135.821}
+                      step={0.1}
+                      value={Math.min(tempo, duracao || 135.821)}
+                      onChange={(e) => { if (audioRef.current) audioRef.current.currentTime = Number(e.target.value); }}
+                      aria-label="Progresso da pílula"
+                      className="mt-4 w-full accent-white"
+                    />
+                    <div className="mt-1.5 flex justify-between font-mono text-[13px] font-semibold text-white/70">
+                      <span className="text-white">{fmt(tempo)}</span>
+                      <span>{fmt(duracao)}</span>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-center gap-4">
+                      <button type="button" onClick={() => pular(-10)} aria-label="Voltar 10 segundos" className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-white/30 bg-black/20 text-[10px] font-bold text-white/80 transition-transform active:scale-95">
+                        <RotateCcw className="h-5 w-5 text-white" />10 s
+                      </button>
+                      <button type="button" onClick={alternar} aria-label={tocando ? 'Pausar pílula' : 'Ouvir pílula'} className="grid h-[60px] w-[60px] place-items-center rounded-full bg-white shadow-xl shadow-black/40 transition-transform active:scale-95" style={{ color: area?.cor ?? '#FF2E55' }}>
+                        {tocando ? <Pause className="h-8 w-8 fill-current" /> : <Play className="ml-1 h-8 w-8 fill-current" />}
+                      </button>
+                      <button type="button" onClick={() => pular(10)} aria-label="Avançar 10 segundos" className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-white/30 bg-black/20 text-[10px] font-bold text-white/80 transition-transform active:scale-95">
+                        <RotateCw className="h-5 w-5 text-white" />10 s
+                      </button>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setVelocidade((v) => (v === 1 ? 1.25 : v === 1.25 ? 1.5 : v === 1.5 ? 2 : 1))}
+                        aria-label="Velocidade de reprodução"
+                        className="min-h-[40px] min-w-[68px] rounded-full border border-white/30 bg-black/20 px-4 font-mono text-sm font-semibold text-white"
+                      >
+                        {velocidade.toFixed(2).replace('.', ',').replace(/0$/, '')}x
+                      </button>
+                      <span className="text-right text-[12.5px] font-semibold leading-snug text-white/75">Entender hoje,<br />lembrar amanhã</span>
+                    </div>
+                  </div>
+                </div>
+                <audio
+                  ref={audioRef}
+                  src={disponivel.audioUrl}
+                  preload="metadata"
+                  onPlay={() => setTocando(true)}
+                  onPause={() => setTocando(false)}
+                  onEnded={() => setTocando(false)}
+                  onTimeUpdate={(e) => setTempo(e.currentTarget.currentTime)}
+                  onLoadedMetadata={(e) => setDuracao(e.currentTarget.duration || 135.821)}
+                  onError={(e) => {
+                    const caminho = disponivel.audioUrl?.split('/pilulas/')[1] ?? 'codigo-penal/artigo-5.mp3'; const reserva = `${import.meta.env.BASE_URL}pilulas/${caminho}`;
+                    if (!e.currentTarget.src.endsWith(reserva)) e.currentTarget.src = reserva;
+                  }}
+                />
+              </div>
+
+              {/* Cornell no fundo cinza inteiro, abaixo do vermelho, sem sobrepor e sem laterais sobrando.
+                  Tabela quase de ponta a ponta, só a margem de segurança igual dos dois lados. */}
+              <section
+                className="relative bg-[#141416] px-5 pb-2 pt-5 sm:px-8 sm:pt-6 lg:px-10"
+                aria-labelledby="pilula-cornell-title"
+              >
+                <h2 id="pilula-cornell-title" className="font-display text-[22px] font-black leading-tight text-white sm:text-[25px]">{`O ${disponivel.artigo.replace('Art.', 'artigo')} em tabela`}</h2>
+                <p className="mt-2 max-w-3xl text-[15px] font-medium leading-relaxed text-white/60">
+                  No método Cornell, à esquerda ficam as perguntas e à direita as respostas curtas. Para revisar amanhã, cubra a coluna da direita e tente responder só olhando a pergunta.
+                </p>
+
+                <div className="mt-4 overflow-hidden rounded-2xl border border-white/10">
+                  <table className="w-full table-fixed border-collapse">
+                    <thead>
+                      <tr
+                        className="text-left text-[12px] font-bold uppercase tracking-[0.1em] text-white"
+                        style={{ background: `linear-gradient(90deg, ${area?.cor ?? '#FF2E55'} 0%, #17142A 90%)` }}
+                      >
+                        <th scope="col" className="w-[38%] px-4 py-3.5">Pergunta</th>
+                        <th scope="col" className="px-4 py-3.5">Resposta curta</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(disponivel.cornell ?? PILULA_CP5_CORNELL).map((linha) => (
+                        <tr key={linha.pergunta} className="border-t border-white/10 align-top">
+                          <td className="border-r border-white/10 bg-white/[0.04] px-3 py-3.5 text-[13.5px] font-bold leading-relaxed text-white sm:px-4 sm:py-4 sm:text-[15px]">{linha.pergunta}</td>
+                          <td className="px-3 py-3.5 text-[13.5px] leading-relaxed text-white/70 sm:px-4 sm:py-4 sm:text-[15px]">{linha.resposta}</td>
+                        </tr>
+                      ))}
+                      <tr className="bg-amber-400 align-top text-amber-950">
+                        <td colSpan={2} className="px-4 py-4 text-[14px] font-bold leading-relaxed sm:text-[15px]">
+                          {disponivel.resumo ?? 'Resumo em uma frase: dentro da casa, regra da casa.'}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-4 text-[14px] font-medium leading-relaxed text-white/55">
+                  Revisão rápida: leia só as perguntas, responda de cabeça e confira nas respostas. Onde travar, volte naquele pedaço da pílula.
+                </p>
+              </section>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default Pilulas;

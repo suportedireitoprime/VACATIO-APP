@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Plus, Sparkles, Loader2, Trash2, Mic, Square, Play, Pause, FileText } from 'lucide-react';
+import { ArrowLeft, Plus, Sparkles, Loader2, Trash2, Mic, Square, Play, Pause, FileText, Save, RotateCcw } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useKeyboardHeight } from '@/hooks/useKeyboardListeners';
@@ -133,6 +133,34 @@ function fmtDuration(ms: number | null) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+interface PendingAudio {
+  blob: Blob;
+  mimeType: string;
+  durationMs: number;
+  url: string;
+}
+
+function audioExtension(mimeType: string) {
+  if (mimeType.includes('mp4') || mimeType.includes('m4a')) return 'm4a';
+  if (mimeType.includes('aac')) return 'aac';
+  if (mimeType.includes('ogg')) return 'ogg';
+  if (mimeType.includes('mpeg') || mimeType.includes('mp3')) return 'mp3';
+  if (mimeType.includes('wav')) return 'wav';
+  return 'webm';
+}
+
+function supportedWebMimeType() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus',
+    'audio/ogg',
+  ];
+  return candidates.find((mime) => MediaRecorder.isTypeSupported(mime)) || '';
+}
+
 import { useSubscription } from '@/hooks/useSubscription';
 import PremiumGate from '@/components/PremiumGate';
 
@@ -147,12 +175,72 @@ const AnotacoesSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto, 
   const [sugestoes, setSugestoes] = useState<string[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
+  const [recordingMs, setRecordingMs] = useState(0);
+  const [pendingAudio, setPendingAudio] = useState<PendingAudio | null>(null);
   const [uploading, setUploading] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
   const [composerOpen, setComposerOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const webRecorderRef = useRef<MediaRecorder | null>(null);
+  const webStreamRef = useRef<MediaStream | null>(null);
+  const webChunksRef = useRef<BlobPart[]>([]);
+  const recordingStartedAtRef = useRef(0);
+  const recordingSourceRef = useRef<'native' | 'web' | null>(null);
+  const discardRecordingRef = useRef(false);
+  const pendingAudioRef = useRef<PendingAudio | null>(null);
   const keyboardHeight = useKeyboardHeight();
+
+  useEffect(() => { pendingAudioRef.current = pendingAudio; }, [pendingAudio]);
+
+  useEffect(() => {
+    if (!recording) return;
+    const timer = window.setInterval(() => {
+      setRecordingMs(Date.now() - recordingStartedAtRef.current);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [recording]);
+
+  const clearPendingAudio = useCallback(() => {
+    setPendingAudio((current) => {
+      if (current) URL.revokeObjectURL(current.url);
+      return null;
+    });
+  }, []);
+
+  const stopWebTracks = useCallback(() => {
+    webStreamRef.current?.getTracks().forEach((track) => track.stop());
+    webStreamRef.current = null;
+    webRecorderRef.current = null;
+    webChunksRef.current = [];
+  }, []);
+
+  const cancelRecording = useCallback(async () => {
+    discardRecordingRef.current = true;
+    if (recordingSourceRef.current === 'web') {
+      const recorder = webRecorderRef.current;
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      else stopWebTracks();
+    } else if (recordingSourceRef.current === 'native') {
+      await voiceRecorder.stop().catch(() => undefined);
+    }
+    recordingSourceRef.current = null;
+    setRecording(false);
+    setRecordingMs(0);
+  }, [stopWebTracks]);
+
+  useEffect(() => {
+    if (!open && recording) void cancelRecording();
+  }, [open, recording, cancelRecording]);
+
+  useEffect(() => () => {
+    audioRef.current?.pause();
+    discardRecordingRef.current = true;
+    const recorder = webRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    webStreamRef.current?.getTracks().forEach((track) => track.stop());
+    if (pendingAudioRef.current) URL.revokeObjectURL(pendingAudioRef.current.url);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
@@ -263,46 +351,143 @@ const AnotacoesSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto, 
     setSugerindo(true); setSugestoes([]);
     try {
       const { data, error } = await invocarAssistenteJuridica({ mode: 'sugerir-anotacoes', artigoTexto, artigoNumero, leiNome: tabelaNome });
-      if (!error && data?.reply) {
-        const lines = data.reply.split('\n')
-          .map((l: string) => l.replace(/^\d+[.)]\s*/, '').replace(/^\*\*/, '').replace(/\*\*$/, '').replace(/^[-•]\s*/, '').trim())
-          .filter((l: string) => l.length > 10);
-        setSugestoes(lines.slice(0, 6));
+      const reply = data?.reply || data?.resposta || data?.text || '';
+      const lines = String(reply).split('\n')
+        .map((l: string) => l.replace(/^\d+[.)]\s*/, '').replace(/^\*\*/, '').replace(/\*\*$/, '').replace(/^[-•]\s*/, '').trim())
+        .filter((l: string) => l.length > 10 && !/^(desculpe[,! ]*)?(não|nao) consegui/i.test(l));
+      if (error || !lines.length) {
+        toast.error('Não consegui gerar sugestões agora. Tente de novo em instantes.');
+        return;
       }
-    } catch (e) { console.error(e); }
+      setSugestoes(lines.slice(0, 6));
+    } catch (e) {
+      console.error(e);
+      toast.error('Não consegui gerar sugestões agora. Tente de novo em instantes.');
+    }
     finally { setSugerindo(false); }
   };
 
   // ============ Áudio ============
   const startRecording = async () => {
-    if (!voiceRecorder.isAvailable()) {
-      toast.info('Gravação de áudio disponível apenas no app');
+    if (!userId) { toast.error('Faça login para gravar áudio'); return; }
+    clearPendingAudio();
+    discardRecordingRef.current = false;
+    setRecordingMs(0);
+
+    if (voiceRecorder.isAvailable()) {
+      const res = await voiceRecorder.start();
+      if (!res.ok) {
+        if (res.reason === 'permission_denied') toast.error('Permissão de microfone negada');
+        else toast.error('Não foi possível iniciar a gravação');
+        return;
+      }
+      recordingSourceRef.current = 'native';
+      recordingStartedAtRef.current = Date.now();
+      haptic.medium();
+      setRecording(true);
       return;
     }
-    const res = await voiceRecorder.start();
-    if (!res.ok) {
-      if (res.reason === 'permission_denied') toast.error('Permissão de microfone negada');
-      else toast.error('Não foi possível iniciar a gravação');
+
+    if (!window.isSecureContext) {
+      toast.error('A gravação no navegador precisa de uma página segura, com HTTPS');
       return;
     }
-    haptic.medium();
-    setRecording(true);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      toast.error('Este navegador não oferece gravação de áudio');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      const mimeType = supportedWebMimeType();
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      webStreamRef.current = stream;
+      webRecorderRef.current = recorder;
+      webChunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) webChunksRef.current.push(event.data);
+      };
+      recorder.onerror = () => {
+        stopWebTracks();
+        recordingSourceRef.current = null;
+        setRecording(false);
+        toast.error('A gravação foi interrompida pelo navegador');
+      };
+      recorder.onstop = () => {
+        const durationMs = Math.max(0, Date.now() - recordingStartedAtRef.current);
+        const finalMime = recorder.mimeType || mimeType || 'audio/webm';
+        const blob = new Blob(webChunksRef.current, { type: finalMime });
+        const shouldDiscard = discardRecordingRef.current;
+        stopWebTracks();
+        recordingSourceRef.current = null;
+        setRecording(false);
+        setRecordingMs(0);
+        if (shouldDiscard) return;
+        if (!blob.size) { toast.error('Nenhum áudio foi gravado'); return; }
+        setPendingAudio({ blob, mimeType: finalMime, durationMs, url: URL.createObjectURL(blob) });
+      };
+      recordingSourceRef.current = 'web';
+      recordingStartedAtRef.current = Date.now();
+      recorder.start(250);
+      setRecording(true);
+    } catch (error) {
+      stopWebTracks();
+      recordingSourceRef.current = null;
+      const name = error instanceof DOMException ? error.name : '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        toast.error('Permissão de microfone negada. Libere o microfone nas configurações do navegador');
+      } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+        toast.error('Nenhum microfone foi encontrado neste aparelho');
+      } else if (name === 'NotReadableError') {
+        toast.error('O microfone está ocupado por outro programa');
+      } else {
+        toast.error('Não foi possível iniciar a gravação');
+      }
+    }
   };
 
   const stopRecording = async () => {
-    setRecording(false);
-    const res = await voiceRecorder.stop();
-    if (!res.ok || !res.base64) { toast.error('Falha ao encerrar gravação'); return; }
-    if (!userId) { toast.error('Faça login pra salvar áudio'); return; }
-    haptic.success();
+    if (recordingSourceRef.current === 'web') {
+      const recorder = webRecorderRef.current;
+      if (!recorder || recorder.state === 'inactive') {
+        stopWebTracks();
+        recordingSourceRef.current = null;
+        setRecording(false);
+        toast.error('Falha ao encerrar gravação');
+        return;
+      }
+      recorder.stop();
+      return;
+    }
 
+    setRecording(false);
+    setRecordingMs(0);
+    const res = await voiceRecorder.stop();
+    recordingSourceRef.current = null;
+    if (!res.ok || !res.base64) { toast.error('Falha ao encerrar gravação'); return; }
+    const mimeType = res.mimeType ?? 'audio/aac';
+    const blob = b64toBlob(res.base64, mimeType);
+    if (!blob.size) { toast.error('Nenhum áudio foi gravado'); return; }
+    haptic.success();
+    setPendingAudio({
+      blob,
+      mimeType,
+      durationMs: res.duration ?? Math.max(0, Date.now() - recordingStartedAtRef.current),
+      url: URL.createObjectURL(blob),
+    });
+  };
+
+  const savePendingAudio = async () => {
+    if (!pendingAudio) return;
+    if (!userId) { toast.error('Faça login pra salvar áudio'); return; }
     setUploading(true);
     try {
-      const mime = res.mimeType ?? 'audio/aac';
-      const ext = mime.includes('mp4') || mime.includes('m4a') ? 'm4a' : (mime.includes('aac') ? 'aac' : 'webm');
-      const path = `${userId}/${Date.now()}.${ext}`;
-      const blob = b64toBlob(res.base64, mime);
-      const { error: upErr } = await supabase.storage.from(AUDIO_BUCKET).upload(path, blob, { contentType: mime });
+      const path = `${userId}/${Date.now()}.${audioExtension(pendingAudio.mimeType)}`;
+      const { error: upErr } = await supabase.storage
+        .from(AUDIO_BUCKET)
+        .upload(path, pendingAudio.blob, { contentType: pendingAudio.mimeType });
       if (upErr) throw upErr;
 
       const { data, error } = await supabase.from('artigos_anotacoes').insert({
@@ -312,16 +497,22 @@ const AnotacoesSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto, 
         artigo_id: `${tabelaNome}::${artigoNumero}`,
         anotacao: null,
         audio_url: path,
-        audio_duration_ms: res.duration ?? null,
+        audio_duration_ms: pendingAudio.durationMs || null,
       }).select('id, anotacao, audio_url, audio_duration_ms, created_at').single();
-      if (error) throw error;
+      if (error) {
+        await supabase.storage.from(AUDIO_BUCKET).remove([path]).catch(() => undefined);
+        throw error;
+      }
       if (data) setNotas(prev => {
         const next = mergeNotes([...prev, data as Anotacao], []);
         onCountChange?.(next.length);
         return next;
       });
       invalidateCache(anotacoesKey(tabelaNome, artigoNumero, userId));
+      window.dispatchEvent(new CustomEvent('artigos:anotacoes:changed'));
+      clearPendingAudio();
       setComposerOpen(false);
+      toast.success('Anotação em áudio salva');
     } catch (e) {
       console.error(e); toast.error('Erro ao salvar áudio');
     } finally {
@@ -350,7 +541,6 @@ const AnotacoesSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto, 
     a.play().then(() => setPlayingId(nota.id)).catch(() => toast.error('Erro ao reproduzir'));
   };
 
-  useEffect(() => () => { audioRef.current?.pause(); }, []);
 
   if (!open) return null;
 
@@ -416,7 +606,32 @@ const AnotacoesSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto, 
                     <Plus /> Salvar texto
                   </Button>
                 </div>
-                {recording && <p className="text-xs text-destructive text-center animate-pulse">● Gravando… toque em “Parar áudio” para salvar</p>}
+                {recording && (
+                  <p className="text-xs text-destructive text-center animate-pulse" role="status">
+                    ● Gravando {fmtDuration(recordingMs) || '0:00'}… toque em “Parar áudio” para ouvir antes de salvar
+                  </p>
+                )}
+                {pendingAudio && !recording && (
+                  <div className="rounded-lg border border-border bg-secondary/30 p-3 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-xs font-semibold text-foreground">Ouça antes de salvar</p>
+                      <span className="text-xs text-muted-foreground">{fmtDuration(pendingAudio.durationMs)}</span>
+                    </div>
+                    <audio controls preload="metadata" src={pendingAudio.url} className="w-full" aria-label="Ouvir gravação antes de salvar" />
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button variant="secondary" onClick={startRecording} disabled={uploading}>
+                        <RotateCcw /> Gravar de novo
+                      </Button>
+                      <Button onClick={savePendingAudio} disabled={uploading}>
+                        {uploading ? <Loader2 className="animate-spin" /> : <Save />}
+                        {uploading ? 'Salvando…' : 'Salvar áudio'}
+                      </Button>
+                    </div>
+                    <Button variant="ghost" className="w-full text-muted-foreground" onClick={clearPendingAudio} disabled={uploading}>
+                      <Trash2 /> Descartar gravação
+                    </Button>
+                  </div>
+                )}
                 <Button variant="outline" className="w-full border-primary/40 text-primary" onClick={handleSugerir} disabled={sugerindo}>
                   {sugerindo ? <Loader2 className="animate-spin" /> : <Sparkles />}
                   {sugerindo ? 'Gerando sugestões...' : 'Sugerir anotação com IA'}

@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import { COLECOES, normalizeLivro, type LivroNormalizado } from '@/lib/bibliotecaColecoes';
 import { supabase } from '@/integrations/supabase/client';
-import { withBundleFallback, bundle } from '@/services/offlineBundle';
+import { bundleFirst, bundle } from '@/services/offlineBundle';
 
 const STALE = 10 * 60 * 1000;
 const LOTE = 4;
@@ -44,7 +44,7 @@ async function prefetchColecoes(qc: QueryClient) {
               let q: any = supabase.from(colecao.table as any).select(colecao.select);
               if (colecao.orderBy) q = q.order(colecao.orderBy, { ascending: true, nullsFirst: false });
               
-              const data = await withBundleFallback(
+              const data = await bundleFirst(
                 q.limit(20).then((res: any) => {
                   if (res.error) throw res.error;
                   return res.data;

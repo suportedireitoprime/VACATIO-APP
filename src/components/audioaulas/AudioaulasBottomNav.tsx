@@ -40,7 +40,7 @@ const AudioaulasBottomNav = ({
                 haptic.selection();
                 onSelect(tab.id);
               }}
-              className={`relative flex flex-col items-center justify-end gap-1 py-1 px-3 rounded-2xl transition-colors ${
+              className={`module-nav-item relative flex flex-col items-center justify-end gap-1 py-1 px-3 rounded-2xl transition-colors ${
                 active ? 'text-white' : 'text-zinc-400 hover:text-white'
               }`}
               aria-label={tab.label}

@@ -260,7 +260,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
           </div>
 
           {/* Ferramentas de Zoom */}
-          <div className="flex items-center gap-1 bg-zinc-900/90 border border-white/10 rounded-full p-1 shadow-lg backdrop-blur-md">
+          <div className="flex items-center gap-1 bg-zinc-900/90 border border-white/10 rounded-full p-1 shadow-lg">
             <button
               onClick={zoomOut}
               disabled={scale <= MIN_ZOOM}
@@ -332,7 +332,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
                 alt={alt}
                 draggable={false}
                 className="max-w-[95vw] max-h-[80vh] object-contain rounded-lg shadow-2xl pointer-events-none select-none"
-              />
+               loading="lazy" decoding="async" />
             </motion.div>
           ) : (
             <div className="text-sm text-zinc-500">Imagem indisponível</div>

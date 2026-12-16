@@ -19,6 +19,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { haptic } from '@/lib/nativeHaptics';
 import { syncUserPreference } from '@/lib/userPreferencesSync';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { Capacitor } from '@capacitor/core';
 
 // Gate premium fora do chunk do diálogo: o card de opções abre sem
 // esperar esse código, ele só baixa se a pessoa sem assinatura tocar.
@@ -122,9 +123,14 @@ const LerAgoraDialog = ({
     savePdfPrefs(next);
   };
 
+  // Mobile e tela estreita: PDF só rola, sem opção de folhear.
+  // A preferência salva do desktop não é apagada, só não vale aqui.
+  const telaEstreita =
+    Capacitor.isNativePlatform() ||
+    (typeof window !== 'undefined' && window.innerWidth < 1024);
   const effectiveOpts: PdfLeituraOpcoes = {
     edicao: hasDualEdition ? prefs.edicao : 'claro',
-    navegacao: prefs.navegacao,
+    navegacao: telaEstreita ? 'scrollar' : prefs.navegacao,
   };
 
   const handleSelect = (modo: LerModo) => {
@@ -235,15 +241,17 @@ const LerAgoraDialog = ({
                           ]}
                         />
                       )}
-                      <Segmented
-                        label="Navegação"
-                        value={prefs.navegacao}
-                        onChange={(v) => updateNavegacao(v as PdfNavegacaoModo)}
-                        options={[
-                          { value: 'folhear', label: 'Folhear' },
-                          { value: 'scrollar', label: 'Rolar' },
-                        ]}
-                      />
+                      {!telaEstreita && (
+                        <Segmented
+                          label="Navegação"
+                          value={prefs.navegacao}
+                          onChange={(v) => updateNavegacao(v as PdfNavegacaoModo)}
+                          options={[
+                            { value: 'folhear', label: 'Folhear' },
+                            { value: 'scrollar', label: 'Rolar' },
+                          ]}
+                        />
+                      )}
                     </div>
 
                     {/* Extras discretos */}
@@ -256,7 +264,7 @@ const LerAgoraDialog = ({
                           </div>
                           <div className="mt-2 h-1.5 bg-white/10 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-primary transition-all"
+                              className="h-full bg-primary transition-[transform,opacity]"
                               style={{ width: `${downloadProgress}%` }}
                             />
                           </div>

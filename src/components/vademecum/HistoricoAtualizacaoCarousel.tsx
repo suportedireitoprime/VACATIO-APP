@@ -119,7 +119,7 @@ export default function HistoricoAtualizacaoCarousel({
           <button
             type="button"
             onClick={onViewAll}
-            className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-card hover:bg-muted/80 px-3 py-1.5 text-[12px] font-semibold text-foreground active:scale-[0.96] transition-all shadow-sm"
+            className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-card hover:bg-muted/80 px-3 py-1.5 text-[12px] font-semibold text-foreground active:scale-[0.96] transition-[transform,opacity] shadow-sm"
           >
             <span>Ver tudo</span>
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -150,7 +150,7 @@ export default function HistoricoAtualizacaoCarousel({
               onClick={() => onOpenNovidade(item)}
               className="snap-center shrink-0 w-[70%] sm:w-[60%] md:w-[45%] lg:w-[30%] text-left cursor-pointer"
             >
-              <div className="w-full h-[140px] flex flex-col p-4 rounded-2xl transition-all duration-300 bg-card hover:bg-secondary/60 shadow-sm border border-white/5 group-active:scale-[0.98]">
+              <div className="w-full h-[140px] flex flex-col p-4 rounded-2xl transition-[transform,opacity] duration-300 bg-card hover:bg-secondary/60 shadow-sm border border-white/5 group-active:scale-[0.98]">
                 <div className="flex items-center justify-between mb-2">
                   <span className={`inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${typeColor.replace('/10', '/20')}`}>
                     {item.tipo} {item.ano ? `EM ${item.ano}` : ''}

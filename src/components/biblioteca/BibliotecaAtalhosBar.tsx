@@ -413,7 +413,7 @@ function LeituraRow({ snap, index, total, percent, readTimeMs, etaMs, hasReminde
             </div>
             <div className="h-1.5 rounded-full bg-secondary/60 overflow-hidden">
               <div
-                className="h-full bg-primary transition-all"
+                className="h-full bg-primary transition-[transform,opacity]"
                 style={{ width: `${Math.max(2, percent)}%` }}
               />
             </div>
@@ -795,7 +795,7 @@ function PersonalizadoLista({ onOpen }: { onOpen: (titulo: string, url: string) 
       {gate.gateNode}
 
       <Dialog open={modalOpen} onOpenChange={(o) => !o && resetModal()}>
-        <DialogContent className="sm:max-w-md w-[90vw] rounded-2xl p-6 border-border/60 bg-background/95 backdrop-blur-xl">
+        <DialogContent className="sm:max-w-md w-[90vw] rounded-2xl p-6 border-border/60 bg-background/95">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold">Salvar na Nuvem</DialogTitle>
             <DialogDescription className="text-[13px] text-muted-foreground">
@@ -806,7 +806,7 @@ function PersonalizadoLista({ onOpen }: { onOpen: (titulo: string, url: string) 
           <div className="flex gap-4 items-start py-4">
             <div className="w-20 h-28 shrink-0 rounded-lg overflow-hidden bg-muted border border-border/50 relative flex flex-col items-center justify-center shadow-inner">
               {coverPreview ? (
-                <img src={coverPreview} alt="Capa" className="w-full h-full object-cover" />
+                <img src={coverPreview} alt="Capa" className="w-full h-full object-cover"  loading="lazy" decoding="async" />
               ) : (
                 <>
                   {isProcessing ? <Loader2 className="w-6 h-6 text-muted-foreground animate-spin mb-2" /> : <BookOpen className="w-6 h-6 text-muted-foreground mb-2" />}

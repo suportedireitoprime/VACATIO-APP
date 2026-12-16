@@ -218,7 +218,7 @@ export const SpotifyExplorarTab: React.FC<SpotifyExplorarTabProps> = ({
             categoria: lei.categoriaFormatada || lei.categoria,
           });
         }}
-        className="group relative w-[165px] sm:w-[195px] md:w-[215px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/20 border border-white/10 focus-visible:outline-none snap-start bg-zinc-900 select-none cursor-pointer"
+        className="group relative w-[165px] sm:w-[195px] md:w-[215px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-[transform,opacity] duration-300 hover:shadow-2xl hover:shadow-purple-500/20 border border-white/10 focus-visible:outline-none snap-start bg-zinc-900 select-none cursor-pointer"
       >
         <img
           src={cover}
@@ -246,7 +246,7 @@ export const SpotifyExplorarTab: React.FC<SpotifyExplorarTabProps> = ({
               {sigla}
             </span>
 
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur-md text-[10px] font-bold text-white border border-white/15">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/60 text-[10px] font-bold text-white border border-white/15">
               <Headphones className="w-3 h-3 text-purple-300" />
               <span>{totalAudios > 0 ? `${totalAudios.toLocaleString('pt-BR')}` : `${totalArts}`}</span>
             </span>
@@ -264,7 +264,7 @@ export const SpotifyExplorarTab: React.FC<SpotifyExplorarTabProps> = ({
               </p>
             </div>
 
-            <span className="shrink-0 h-8 w-8 grid place-items-center rounded-full bg-white/20 text-white backdrop-blur group-hover:bg-purple-600 group-hover:text-white transition shadow-lg">
+            <span className="shrink-0 h-8 w-8 grid place-items-center rounded-full bg-white/20 text-white group-hover:bg-purple-600 group-hover:text-white transition shadow-lg">
               <Play className="h-4 w-4 ml-0.5 fill-current" />
             </span>
           </div>

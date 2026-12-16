@@ -615,7 +615,7 @@ export default function JurisprudenciaArtigo() {
                 type="button"
                 onClick={voice.toggle}
                 aria-label={voice.listening ? 'Parar gravação' : 'Buscar por voz'}
-                className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-[transform,opacity] ${
                   voice.listening
                     ? 'bg-red-500 text-white animate-pulse'
                     : 'bg-hero-yellow text-black'
@@ -671,7 +671,7 @@ export default function JurisprudenciaArtigo() {
                               <li key={cat.codigo}>
                                 <button
                                   onClick={() => setCatAberta(cat)}
-                                  className="w-full text-left rounded-2xl border border-border/60 bg-card hover:bg-card/80 hover:border-border transition-all p-3.5 flex items-center gap-3 active:scale-[0.99]"
+                                  className="w-full text-left rounded-2xl border border-border/60 bg-card hover:bg-card/80 hover:border-border transition-[transform,opacity] p-3.5 flex items-center gap-3 active:scale-[0.99]"
                                 >
                                   <div className="flex-1 min-w-0">
                                     <div className="font-body text-[15px] font-semibold text-foreground leading-snug line-clamp-1">

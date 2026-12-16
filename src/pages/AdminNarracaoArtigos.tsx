@@ -523,7 +523,7 @@ export default function AdminNarracaoArtigos() {
                     value={buscaLei}
                     onChange={e => setBuscaLei(e.target.value)}
                     placeholder="Buscar por nome da lei (ex: Processo Penal, Civil, CLT, OAB)..."
-                    className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl pl-10 pr-4 py-2.5 text-xs font-medium text-slate-100 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500 transition-all"
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl pl-10 pr-4 py-2.5 text-xs font-medium text-slate-100 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500 transition-[transform,opacity]"
                   />
                 </div>
 
@@ -550,7 +550,7 @@ export default function AdminNarracaoArtigos() {
                     <button
                       key={cat.id}
                       onClick={() => setCategoriaAtiva(cat.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2 border transition-all ${
+                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2 border transition-[transform,opacity] ${
                         ativa
                           ? 'bg-cyan-500/20 border-cyan-500 text-cyan-300 shadow-lg shadow-cyan-500/10'
                           : 'bg-slate-950/80 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
@@ -595,7 +595,7 @@ export default function AdminNarracaoArtigos() {
                     <div
                       key={lei.id}
                       onClick={() => setLeiSelecionada(lei)}
-                      className={`group relative bg-slate-900/90 hover:bg-slate-900 border rounded-2xl p-5 shadow-lg hover:shadow-cyan-500/5 transition-all cursor-pointer flex flex-col justify-between space-y-4 ${
+                      className={`group relative bg-slate-900/90 hover:bg-slate-900 border rounded-2xl p-5 shadow-lg hover:shadow-cyan-500/5 transition-[transform,opacity] cursor-pointer flex flex-col justify-between space-y-4 ${
                         isCPP
                           ? 'border-cyan-500/60 ring-1 ring-cyan-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/20'
                           : 'border-slate-800 hover:border-slate-700'
@@ -654,7 +654,7 @@ export default function AdminNarracaoArtigos() {
                         {/* Barra */}
                         <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden border border-slate-800">
                           <div
-                            className="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full rounded-full transition-all duration-300"
+                            className="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full rounded-full transition-[transform,opacity] duration-300"
                             style={{ width: `${lei.percentual}%` }}
                           />
                         </div>
@@ -683,11 +683,11 @@ export default function AdminNarracaoArtigos() {
         /* ══════════════════════════════════════════════════════════════════ */
         <div>
           {/* Cabeçalho com botão para voltar à lista de leis */}
-          <div className="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur-md">
+          <div className="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 ">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
               <button
                 onClick={() => setLeiSelecionada(null)}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700 transition-all"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700 transition-[transform,opacity]"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Voltar para as Leis
@@ -717,13 +717,13 @@ export default function AdminNarracaoArtigos() {
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-16 space-y-6">
             {/* MENU DE ALTERNÂNCIA MINIMALISTA (SEGMENTED CONTROL / TABS) */}
-            <div className="bg-slate-900/90 border border-slate-800 p-1 rounded-2xl shadow-lg backdrop-blur-md">
+            <div className="bg-slate-900/90 border border-slate-800 p-1 rounded-2xl shadow-lg ">
               <div className="grid grid-cols-3 gap-1">
                 {/* Aba 1: Pasta & Estatísticas */}
                 <button
                   type="button"
                   onClick={() => setSecaoDetalhe('pasta')}
-                  className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all ${
+                  className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-[transform,opacity] ${
                     secaoDetalhe === 'pasta'
                       ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent'
@@ -743,7 +743,7 @@ export default function AdminNarracaoArtigos() {
                 <button
                   type="button"
                   onClick={() => setSecaoDetalhe('cron')}
-                  className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all ${
+                  className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-[transform,opacity] ${
                     secaoDetalhe === 'cron'
                       ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent'
@@ -762,7 +762,7 @@ export default function AdminNarracaoArtigos() {
                 <button
                   type="button"
                   onClick={() => setSecaoDetalhe('artigos')}
-                  className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all ${
+                  className={`py-2 px-2 sm:px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-[transform,opacity] ${
                     secaoDetalhe === 'artigos'
                       ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent'
@@ -829,7 +829,7 @@ export default function AdminNarracaoArtigos() {
                       />
                       <button
                         onClick={handleSalvarDriveUrl}
-                        className="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md shadow-cyan-600/20 whitespace-nowrap flex items-center gap-1.5"
+                        className="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-semibold transition-[transform,opacity] shadow-md shadow-cyan-600/20 whitespace-nowrap flex items-center gap-1.5"
                       >
                         <Check className="w-3.5 h-3.5" /> Salvar Link
                       </button>
@@ -894,7 +894,7 @@ export default function AdminNarracaoArtigos() {
                       </span>
                       <div className="w-full bg-slate-800 rounded-full h-1.5 mt-2 overflow-hidden">
                         <div
-                          className="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full rounded-full transition-all duration-300"
+                          className="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full rounded-full transition-[transform,opacity] duration-300"
                           style={{
                             width: `${
                               artigos.length > 0
@@ -933,7 +933,7 @@ export default function AdminNarracaoArtigos() {
                         processarArquivosAudio(e.dataTransfer.files);
                       }
                     }}
-                    className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${
+                    className={`border-2 border-dashed rounded-xl p-8 text-center transition-[transform,opacity] ${
                       isDragging
                         ? 'border-cyan-400 bg-cyan-950/20'
                         : 'border-slate-800 hover:border-slate-700 bg-slate-950/40'
@@ -1015,7 +1015,7 @@ export default function AdminNarracaoArtigos() {
                       <button
                         onClick={executarCicloSincronizacao}
                         disabled={isSyncing}
-                        className="w-full py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-600/20 disabled:opacity-50"
+                        className="w-full py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-[transform,opacity] shadow-md shadow-cyan-600/20 disabled:opacity-50"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
                         {isSyncing ? 'Verificando Agora...' : 'Sincronizar Agora'}
@@ -1107,7 +1107,7 @@ export default function AdminNarracaoArtigos() {
                   <div className="flex items-center gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800 self-start">
                     <button
                       onClick={() => setAbaArtigo('faltando')}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-[transform,opacity] flex items-center gap-1.5 ${
                         abaArtigo === 'faltando'
                           ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                           : 'text-slate-400 hover:text-slate-200'
@@ -1119,7 +1119,7 @@ export default function AdminNarracaoArtigos() {
 
                     <button
                       onClick={() => setAbaArtigo('com_audio')}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-[transform,opacity] flex items-center gap-1.5 ${
                         abaArtigo === 'com_audio'
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                           : 'text-slate-400 hover:text-slate-200'
@@ -1131,7 +1131,7 @@ export default function AdminNarracaoArtigos() {
 
                     <button
                       onClick={() => setAbaArtigo('todos')}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-[transform,opacity] flex items-center gap-1.5 ${
                         abaArtigo === 'todos'
                           ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
                           : 'text-slate-400 hover:text-slate-200'
@@ -1204,7 +1204,7 @@ export default function AdminNarracaoArtigos() {
                           {artigo.temAudio && (
                             <button
                               onClick={() => handleTogglePlay(artigo.id, artigo.narracao_url)}
-                              className={`p-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                              className={`p-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-[transform,opacity] ${
                                 audioTocandoId === artigo.id
                                   ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30'
                                   : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
@@ -1250,7 +1250,7 @@ export default function AdminNarracaoArtigos() {
 
           {/* MINI-PLAYER FLUTUANTE DE ÁUDIO QUANDO ESTIVER REPRODUZINDO */}
           {audioTocandoId && (
-            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border border-cyan-500/50 shadow-2xl shadow-cyan-950/80 rounded-2xl px-5 py-3 flex items-center gap-4 backdrop-blur-md animate-in slide-in-from-bottom-5 duration-200">
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border border-cyan-500/50 shadow-2xl shadow-cyan-950/80 rounded-2xl px-5 py-3 flex items-center gap-4  animate-in slide-in-from-bottom-5 duration-200">
               <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
               <div className="text-xs">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Reproduzindo Narração</span>

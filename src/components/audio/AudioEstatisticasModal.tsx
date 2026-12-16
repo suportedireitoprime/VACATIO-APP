@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { getAudioStats, type TrackPlayStat } from '@/services/audioStatsService';
 import { useSpotifyAudioStore, type SpotifyTrack } from '@/stores/useSpotifyAudioStore';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
 
 interface AudioEstatisticasModalProps {
@@ -93,22 +92,9 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="flex-1 flex flex-col min-h-0 relative overflow-hidden bg-[#070b14]"
         >
-          {/* Fundo com ShapeGrid animado */}
-          <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-            <ShapeGrid
-              speed={0.4}
-              squareSize={42}
-              direction="diagonal"
-              borderColor="rgba(255, 255, 255, 0.04)"
-              hoverFillColor={isPurple ? 'rgba(168, 85, 247, 0.15)' : 'rgba(59, 130, 246, 0.15)'}
-              shape="square"
-              hoverTrailAmount={5}
-            />
-          </div>
-
           {/* Topbar com Glassmorphism e Safe Area */}
           <header
-            className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] backdrop-blur-xl shadow-lg ${
+            className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08]  shadow-lg ${
               isPurple
                 ? 'bg-gradient-to-r from-purple-950/70 via-[#0a0715]/95 to-black'
                 : 'bg-gradient-to-r from-blue-950/70 via-[#070d1a]/95 to-black'
@@ -124,7 +110,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                     onClose();
                   }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
                 </button>
@@ -151,7 +137,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 shadow-sm backdrop-blur-md font-card">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 shadow-sm  font-card">
                   <BarChart3 className={`w-3.5 h-3.5 ${isPurple ? 'text-purple-400' : 'text-sky-400'}`} />
                   <span>{totalHoras}h dedicadas</span>
                 </span>
@@ -168,7 +154,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
               {/* Cards de Métricas Principais */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                 {/* Tempo Total */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between backdrop-blur-md">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between ">
                   <div className="flex items-center justify-between text-zinc-400 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider">Tempo Total</span>
                     <Clock className="w-4 h-4 text-purple-400" />
@@ -180,7 +166,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                 </div>
 
                 {/* Meta Diária */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between backdrop-blur-md">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between ">
                   <div className="flex items-center justify-between text-zinc-400 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider">Meta Hoje</span>
                     <Target className="w-4 h-4 text-emerald-400" />
@@ -192,7 +178,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                     </div>
                     <div className="w-full bg-white/10 rounded-full h-1.5 mt-2 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500"
+                        className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-[transform,opacity] duration-500"
                         style={{ width: `${metaProgresso}%` }}
                       />
                     </div>
@@ -200,7 +186,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                 </div>
 
                 {/* Sequência (Streak) */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between backdrop-blur-md">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between ">
                   <div className="flex items-center justify-between text-zinc-400 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider">Ofensiva</span>
                     <Flame className="w-4 h-4 text-orange-400" />
@@ -214,7 +200,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                 </div>
 
                 {/* Artigos Concluídos */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between backdrop-blur-md">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between ">
                   <div className="flex items-center justify-between text-zinc-400 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider">Fixados</span>
                     <Headphones className="w-4 h-4 text-zinc-300" />
@@ -227,7 +213,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
               </div>
 
               {/* Top Conteúdos Mais Ouvidos */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
+              <div className="p-4 sm:p-5 rounded-3xl bg-white/[0.03] border border-white/10 ">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
                     <Zap className="w-4 h-4 text-amber-400" />
@@ -248,7 +234,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                         <div
                           key={item.id}
                           onClick={() => handleTocarItem(item)}
-                          className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 transition-all cursor-pointer group"
+                          className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 transition-[transform,opacity] cursor-pointer group"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span className="w-6 text-center text-xs font-bold text-zinc-500 group-hover:text-white">
@@ -287,7 +273,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-2.5 backdrop-blur-md">
+                  <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-2.5 ">
                     <span className="text-2xl">🥇</span>
                     <div>
                       <div className="text-xs font-bold text-white">Primeira Hora</div>
@@ -295,7 +281,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center gap-2.5 backdrop-blur-md">
+                  <div className="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center gap-2.5 ">
                     <span className="text-2xl">⚡</span>
                     <div>
                       <div className="text-xs font-bold text-white">Velocista</div>
@@ -303,7 +289,7 @@ export const AudioEstatisticasModal: React.FC<AudioEstatisticasModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2.5 col-span-2 sm:col-span-1 backdrop-blur-md">
+                  <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2.5 col-span-2 sm:col-span-1 ">
                     <span className="text-2xl">🎯</span>
                     <div>
                       <div className="text-xs font-bold text-white">Foco Total</div>

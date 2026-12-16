@@ -16,12 +16,13 @@ import { AudioaulasListaFiltradaView } from '@/components/audioaulas/home/Audioa
 import { AudioAppBottomNav } from '@/components/audio/AudioAppBottomNav';
 import { audioIdOf } from '@/contexts/AudioaulasPlayerContext';
 import { motion } from 'framer-motion';
+import { ErrorState } from '@/components/ui/states';
+import { warmAudioaulasCache } from '@/services/audioaulasWarmup';
 
 import AudioaulasAreaView from '@/components/audioaulas/area/AudioaulasAreaView';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
 // Componentes secundários carregados com retry resiliente
-const ShapeGrid = lazyWithRetry(() => import('@/components/ui/ShapeGrid'));
 const AudioaulasPlaylistsView = lazyWithRetry(() => import('@/components/audioaulas/home/AudioaulasPlaylistsView').then(m => ({ default: m.AudioaulasPlaylistsView || m.default })));
 const AudioaulasPlayerModal = lazyWithRetry(() => import('@/components/audioaulas/home/AudioaulasPlayerModal').then(m => ({ default: m.AudioaulasPlayerModal || m.default })));
 
@@ -39,17 +40,6 @@ const Audioaulas = () => {
   // Filtro de alternância superior (Todos, Em alta, Recentes, Mais Ouvidas, Favoritas)
   const [filtroHome, setFiltroHome] = useState<AudioaulasFiltroMenu>('todos');
 
-  // Adia o ShapeGrid animado para não competir com o primeiro paint da tela
-  const [mountedGrid, setMountedGrid] = useState(false);
-  useEffect(() => {
-    const ric = (window as any).requestIdleCallback;
-    if (typeof ric === 'function') {
-      const id = ric(() => setMountedGrid(true), { timeout: 1000 });
-      return () => (window as any).cancelIdleCallback?.(id);
-    }
-    const t = setTimeout(() => setMountedGrid(true), 400);
-    return () => clearTimeout(t);
-  }, []);
 
   // Listas computadas para as opções do menu de alternância
   const aulasEmAlta = useMemo(() => {
@@ -114,22 +104,6 @@ const Audioaulas = () => {
           : 'calc(11rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)))',
       }}
     >
-      <div className="absolute inset-0 z-0 opacity-60">
-        {mountedGrid && (
-          <React.Suspense fallback={null}>
-            <ShapeGrid 
-              speed={0.5} 
-              squareSize={40}
-              direction='diagonal'
-              borderColor='rgba(255, 255, 255, 0.05)'
-              hoverFillColor='rgba(255, 255, 255, 0.1)'
-              shape='square'
-              hoverTrailAmount={5}
-            />
-          </React.Suspense>
-        )}
-      </div>
-
       <div className="relative z-10">
         {state.gateNodes}
 
@@ -208,6 +182,19 @@ const Audioaulas = () => {
             {state.loading ? (
               <div className="py-20 grid place-items-center text-muted-foreground">
                 <Loader2 className="h-7 w-7 animate-spin text-primary" />
+              </div>
+            ) : state.aulas.length === 0 ? (
+              /* Catálogo vazio depois de carregar é falha, não "sem aulas":
+                 o acervo tem fallback embutido, então vazio = não carregou. */
+              <div className="px-4 py-10">
+                <ErrorState
+                  title="Não foi possível carregar as audioaulas"
+                  description="O catálogo não veio. Verifique sua conexão e tente de novo."
+                  onRetry={async () => {
+                    const data = await warmAudioaulasCache().catch(() => []);
+                    if (data.length > 0) window.location.reload();
+                  }}
+                />
               </div>
             ) : state.aba === 'aulas' ? (
           /* ───────── VISÃO PRINCIPAL DE AUDIOAULAS ───────── */

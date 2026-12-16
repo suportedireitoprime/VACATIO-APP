@@ -45,7 +45,7 @@ export const SpotifyRecentTracks: React.FC = () => {
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => handleCardClick(track)}
-              className={`group relative flex-shrink-0 w-36 sm:w-44 aspect-square rounded-2xl overflow-hidden border transition-all cursor-pointer shadow-lg select-none ${
+              className={`group relative flex-shrink-0 w-36 sm:w-44 aspect-square rounded-2xl overflow-hidden border transition-[transform,opacity] cursor-pointer shadow-lg select-none ${
                 isSelected
                   ? 'border-purple-500 shadow-purple-900/40 ring-2 ring-purple-500/40'
                   : 'border-white/10 hover:border-white/25 hover:shadow-xl'
@@ -64,7 +64,7 @@ export const SpotifyRecentTracks: React.FC = () => {
 
               {/* Botão Play Flutuante */}
               <div
-                className={`absolute top-2.5 right-2.5 z-10 transition-all duration-200 ${
+                className={`absolute top-2.5 right-2.5 z-10 transition-[transform,opacity] duration-200 ${
                   isThisPlaying
                     ? 'opacity-100 scale-100'
                     : 'opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100'

@@ -43,7 +43,7 @@ const HomeCardImpl = ({
     data-track={dataTrack}
     data-track-name={dataTrackName}
     data-track-section={dataTrackSection}
-    className={`group relative flex flex-col justify-between w-full min-h-[118px] sm:min-h-[124px] h-auto p-3.5 sm:p-4 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-primary/40 shadow-sm hover:shadow-xl hover:-translate-y-[2px] active:scale-[0.98] transition-all duration-300 text-left overflow-hidden ${className}`}
+    className={`group relative flex flex-col justify-between w-full min-h-[118px] sm:min-h-[124px] h-auto p-3.5 sm:p-4 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-primary/40 shadow-sm hover:shadow-xl hover:-translate-y-[2px] active:scale-[0.98] transition-[transform,opacity] duration-300 text-left overflow-hidden ${className}`}
   >
     {statusBadge && (
       <div className="absolute top-2.5 right-3 px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold uppercase tracking-wider hidden sm:block">
@@ -75,7 +75,7 @@ const HomeCardImpl = ({
               </p>
             )}
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground/40 shrink-0 group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
+          <ChevronRight className="w-4 h-4 text-muted-foreground/40 shrink-0 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,opacity]" />
         </div>
       </>
     ) : (
@@ -89,7 +89,7 @@ const HomeCardImpl = ({
             }}
             strokeWidth={1.5}
           />
-          <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+          <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0" />
         </div>
         <div className="w-full min-w-0 mt-auto">
           <p className="font-card text-foreground font-medium text-[14px] sm:text-[15px] tracking-[-0.01em] leading-snug line-clamp-1">

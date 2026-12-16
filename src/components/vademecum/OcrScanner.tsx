@@ -232,7 +232,7 @@ const OcrScanner = ({ open, onClose, leiNome, leiSlug, onArtigoSelect }: OcrScan
               {result && !processing && (
                 <div className="max-w-md mx-auto space-y-4">
                   <div className="flex gap-3 items-start">
-                    <img src={result.thumb} alt="Imagem enviada" className="w-20 h-20 rounded-xl object-cover border border-border shrink-0" />
+                    <img src={result.thumb} alt="Imagem enviada" className="w-20 h-20 rounded-xl object-cover border border-border shrink-0"  loading="lazy" decoding="async" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-muted-foreground">Foram encontradas</p>
                       <p className="font-display text-lg font-bold">
@@ -268,7 +268,7 @@ const OcrScanner = ({ open, onClose, leiNome, leiSlug, onArtigoSelect }: OcrScan
                   {history.map((h) => (
                     <div key={h.id} className="rounded-2xl bg-secondary/50 border border-border overflow-hidden">
                       <div className="flex gap-3 p-3">
-                        <img src={h.thumbnail} alt="Scan" className="w-16 h-16 rounded-lg object-cover shrink-0" />
+                        <img src={h.thumbnail} alt="Scan" className="w-16 h-16 rounded-lg object-cover shrink-0"  loading="lazy" decoding="async" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-muted-foreground">
                             {new Date(h.createdAt).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}

@@ -91,7 +91,7 @@ const AdminLembretesBiblioteca = () => {
                   return (
                     <div key={h} className="flex-1 flex flex-col items-center gap-1">
                       <div
-                        className="w-full bg-primary/70 rounded-t transition-all"
+                        className="w-full bg-primary/70 rounded-t transition-[transform,opacity]"
                         style={{ height: `${(total / maxHora) * 100}%`, minHeight: total ? 2 : 0 }}
                         title={`${h}h: ${total}`}
                       />
@@ -163,7 +163,7 @@ const AdminLembretesBiblioteca = () => {
                 <li key={l.livro_id} className="flex items-center gap-3 py-2">
                   <span className="text-xs w-5 text-muted-foreground">{i + 1}</span>
                   {l.livro_capa ? (
-                    <img src={l.livro_capa} alt="" className="w-9 h-12 object-cover rounded" />
+                    <img src={l.livro_capa} alt="" className="w-9 h-12 object-cover rounded"  loading="lazy" decoding="async" />
                   ) : (
                     <div className="w-9 h-12 rounded bg-muted flex items-center justify-center"><BookOpen className="w-4 h-4 text-muted-foreground" /></div>
                   )}

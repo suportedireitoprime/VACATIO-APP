@@ -56,7 +56,7 @@ export default function ModoChooserModal({ open, onClose, onSelectCamera, onSele
                 void haptic.light();
                 onClose();
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white active:scale-95 transition-all"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white active:scale-95 transition-[transform,opacity]"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" />
@@ -73,7 +73,7 @@ export default function ModoChooserModal({ open, onClose, onSelectCamera, onSele
                 void haptic.medium();
                 onSelectCamera();
               }}
-              className="w-full flex items-start gap-4 p-4 rounded-2xl bg-zinc-900/90 hover:bg-zinc-900 border border-zinc-800 hover:border-amber-400/40 text-left transition-all group relative overflow-hidden shadow-sm"
+              className="w-full flex items-start gap-4 p-4 rounded-2xl bg-zinc-900/90 hover:bg-zinc-900 border border-zinc-800 hover:border-amber-400/40 text-left transition-[transform,opacity] group relative overflow-hidden shadow-sm"
             >
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/25 to-yellow-600/15 border border-amber-500/30 text-amber-400 group-hover:scale-105 transition-transform">
                 <Camera className="h-6 w-6" strokeWidth={1.75} />
@@ -93,7 +93,7 @@ export default function ModoChooserModal({ open, onClose, onSelectCamera, onSele
                 </p>
               </div>
 
-              <ChevronRight className="h-5 w-5 text-zinc-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-3" />
+              <ChevronRight className="h-5 w-5 text-zinc-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0 mt-3" />
             </motion.button>
 
             {/* Opção 2: Leis e Artigos */}
@@ -104,7 +104,7 @@ export default function ModoChooserModal({ open, onClose, onSelectCamera, onSele
                 void haptic.medium();
                 onSelectLeis();
               }}
-              className="w-full flex items-start gap-4 p-4 rounded-2xl bg-zinc-900/90 hover:bg-zinc-900 border border-zinc-800 hover:border-primary/40 text-left transition-all group relative overflow-hidden shadow-sm"
+              className="w-full flex items-start gap-4 p-4 rounded-2xl bg-zinc-900/90 hover:bg-zinc-900 border border-zinc-800 hover:border-primary/40 text-left transition-[transform,opacity] group relative overflow-hidden shadow-sm"
             >
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/25 to-emerald-600/15 border border-primary/30 text-primary group-hover:scale-105 transition-transform">
                 <Scale className="h-6 w-6" strokeWidth={1.75} />
@@ -124,7 +124,7 @@ export default function ModoChooserModal({ open, onClose, onSelectCamera, onSele
                 </p>
               </div>
 
-              <ChevronRight className="h-5 w-5 text-zinc-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 mt-3" />
+              <ChevronRight className="h-5 w-5 text-zinc-500 group-hover:text-primary group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0 mt-3" />
             </motion.button>
           </div>
 

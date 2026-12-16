@@ -213,7 +213,7 @@ export const SpotifyExpandedPlayer: React.FC = () => {
                   src={currentTrack.coverUrl}
                   alt={currentTrack.leiNome}
                   className="w-full h-full object-cover select-none"
-                />
+                 loading="lazy" decoding="async" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                 <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-[10px] font-bold text-zinc-200 border border-white/10">
                   {currentTrack.numeroFormatado || currentTrack.artigoNumero}
@@ -281,7 +281,7 @@ export const SpotifyExpandedPlayer: React.FC = () => {
                 max={duration || 100}
                 value={currentTime}
                 onChange={(e) => seekTo(Number(e.target.value))}
-                className="w-full h-1.5 bg-zinc-700/80 rounded-lg appearance-none cursor-pointer accent-emerald-500 hover:h-2 transition-all"
+                className="w-full h-1.5 bg-zinc-700/80 rounded-lg appearance-none cursor-pointer accent-emerald-500 hover:h-2 transition-[transform,opacity]"
               />
             </div>
             <div className="flex items-center justify-between text-[11px] font-medium text-zinc-400">

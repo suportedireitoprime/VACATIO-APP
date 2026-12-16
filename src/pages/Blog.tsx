@@ -10,23 +10,24 @@ import {
   Search,
   BookOpen,
   ChevronRight,
-  Check,
   X,
   Share2,
   Copy,
 } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
-import { PageHeader } from '@/components/vademecum/PageHeader';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import {
   BLOG_CATEGORIAS,
-  getTemaColor,
   type BlogPost,
 } from '@/data/blogPosts';
 import BlogPostSheet from '@/components/vademecum/BlogPostSheet';
 import BlogCoverImage from '@/components/BlogCoverImage';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
+import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
+import { ArrowLeft } from 'lucide-react';
 import { blogThumb } from '@/lib/blogImg';
 import { useBlogPostsCache } from '@/hooks/useBlogPostsCache';
+import { useBlogLidos } from '@/hooks/useBlogLidos';
+import { NoticiaLidaTag } from '@/components/vademecum/NoticiaLidaTag';
 import { useFeatureLimit } from '@/hooks/useFeatureLimit';
 import { useSubscription } from '@/hooks/useSubscription';
 import PremiumGate from '@/components/PremiumGate';
@@ -41,6 +42,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { recordActivity } from '@/lib/continuity';
+import blogFilosofoRoxo from '@/assets/blog-filosofo-roxo.webp';
 import { supabase } from '@/integrations/supabase/client';
 
 function formatDate(iso: string) {
@@ -71,8 +73,8 @@ const Blog = () => {
   const location = useLocation();
   const isDesktop = useIsDesktop();
 
-  // Aba ativa do menu de alternância ('todos' | id da categoria | 'em-alta')
-  const [activeTab, setActiveTab] = useState<string>('todos');
+  // Blog abre em História das Leis. Não lidos substitui a antiga aba Todos.
+  const [activeTab, setActiveTab] = useState<string>(BLOG_CATEGORIAS[0]?.id || 'nao-lidos');
   const [searchQuery, setSearchQuery] = useState('');
   const [displayLimit, setDisplayLimit] = useState(25);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
@@ -158,43 +160,8 @@ const Blog = () => {
     };
   }, []);
 
-  // Controle de artigos lidos/concluídos
-  const [readPostIds, setReadPostIds] = useState<Set<string>>(() => {
-    const set = new Set<string>();
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('blog_concluido_') && localStorage.getItem(key) === '1') {
-          set.add(key.replace('blog_concluido_', ''));
-        }
-      }
-    } catch {}
-    return set;
-  });
-
-  useEffect(() => {
-    const handleStatusSync = () => {
-      const set = new Set<string>();
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith('blog_concluido_') && localStorage.getItem(key) === '1') {
-            set.add(key.replace('blog_concluido_', ''));
-          }
-        }
-      } catch {}
-      setReadPostIds(set);
-    };
-
-    window.addEventListener('blog_status_updated', handleStatusSync);
-    window.addEventListener('storage', handleStatusSync);
-    return () => {
-      window.removeEventListener('blog_status_updated', handleStatusSync);
-      window.removeEventListener('storage', handleStatusSync);
-    };
-  }, []);
-
-  const isPostRead = (id: string) => readPostIds.has(id);
+  // Tag Lido / Não lido por pessoa, igual notícias, marcada ao abrir
+  const { isRead: isPostRead, markRead: markPostRead } = useBlogLidos();
 
   const { isPremium } = useSubscription();
   const { register } = useFeatureLimit('blog_read');
@@ -271,46 +238,38 @@ const Blog = () => {
     return result;
   }, [safePosts, trendingPostIds]);
 
-  // Montagem das abas idênticas ao estilo do início do app:
-  // Todos, depois História das Leis, e depois as demais matérias
+  const naoLidosCount = useMemo(
+    () => safePosts.filter((post) => !isPostRead(post.id)).length,
+    [safePosts, isPostRead],
+  );
+
+  // Não lidos ocupa o lugar de Todos. História das Leis continua sendo
+  // a primeira categoria e a aba aberta ao entrar no blog.
   const tabsList = useMemo(() => {
-    const list: Array<{
-      id: string;
-      label: string;
-    }> = [
-      {
-        id: 'todos',
-        label: 'Todos',
-      },
+    const list: Array<{ id: string; label: string }> = [
+      { id: 'nao-lidos', label: `Não lidos (${naoLidosCount})` },
     ];
-
-    // Adiciona as categorias na ordem definida (História das Leis é a 1ª)
     for (const cat of BLOG_CATEGORIAS) {
-      list.push({
-        id: cat.id,
-        label: cat.titulo,
-      });
+      list.push({ id: cat.id, label: cat.titulo });
     }
-
-    // Adiciona também a opção Em Alta
-    list.push({
-      id: 'em-alta',
-      label: 'Em Alta',
-    });
-
+    list.push({ id: 'em-alta', label: 'Em Alta' });
     return list;
-  }, []);
+  }, [naoLidosCount]);
 
   // Filtragem dos artigos conforme a aba ativa e a busca por texto
   const filteredPosts = useMemo(() => {
     let list: BlogPost[] = [];
 
-    if (activeTab === 'todos') {
-      list = safePosts;
+    if (activeTab === 'nao-lidos') {
+      list = safePosts.filter((post) => !isPostRead(post.id));
     } else if (activeTab === 'em-alta') {
       list = trendingPosts;
     } else {
-      list = safePosts.filter((p) => p.tema === activeTab);
+      // Dentro da categoria, ordem cronológica, do primeiro ao mais recente
+      list = safePosts
+        .filter((p) => p.tema === activeTab)
+        .slice()
+        .sort((a, b) => new Date(a.data_publicacao).getTime() - new Date(b.data_publicacao).getTime());
     }
 
     if (searchQuery.trim()) {
@@ -323,7 +282,7 @@ const Blog = () => {
     }
 
     return list;
-  }, [safePosts, activeTab, trendingPosts, searchQuery]);
+  }, [safePosts, activeTab, trendingPosts, searchQuery, isPostRead]);
 
   // Artigos paginados para rolagem 60 FPS
   const displayedPosts = useMemo(() => {
@@ -342,58 +301,64 @@ const Blog = () => {
       return;
     }
     setSelectedPost(post);
+    markPostRead(post.id);
     register(post.id);
     recordActivity({ path: `/blog?post=${post.id}`, label: post.titulo, kind: 'blog' });
   };
 
   // Nome amigável da aba selecionada para o cabeçalho
   const activeTabLabel = useMemo(() => {
-    if (activeTab === 'todos') return 'Todas as Matérias';
+    if (activeTab === 'nao-lidos') return 'Artigos não lidos';
     if (activeTab === 'em-alta') return 'Artigos Em Alta';
     return tabsList.find((t) => t.id === activeTab)?.label || 'Matérias';
   }, [activeTab, tabsList]);
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(7rem+var(--sai-bottom,0px))] lg:pb-12 text-foreground relative overflow-hidden">
-      {/* Fundo animado de quadrados */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <ShapeGrid 
-          speed={0.5} 
-          squareSize={40}
-          direction="diagonal"
-          borderColor="rgba(255, 255, 255, 0.05)"
-          hoverFillColor="rgba(255, 255, 255, 0.1)"
-          shape="square"
-          hoverTrailAmount={5}
-        />
-      </div>
-
-      <div className="relative z-10">
-        {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
-          <div className="max-w-4xl mx-auto px-4">
-            <PageHeader
-              title="Blog Jurídico"
-              subtitle="Artigos, conceitos e bastidores do Direito"
-              onBack={() => navigate(-1)}
-              rightAction={
-                <button
-                  onClick={() => setInfoOpen((v) => !v)}
-                  aria-expanded={infoOpen}
-                  aria-label="Sobre o Blog"
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                    infoOpen
-                      ? 'bg-primary text-primary-foreground shadow-md'
-                      : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80'
-                  }`}
-                >
-                  <Info className="w-4 h-4" />
-                </button>
-              }
-            />
+    <div className="min-h-dvh bg-[#0B0B0D] pb-nav-safe text-foreground relative overflow-x-clip">
+      {/* Painel grudado em cima, mesmo estilo e altura da Biblioteca Jurídica */}
+      <section className="bg-hero-panel relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]" style={{ transform: 'translateZ(0)', backgroundColor: '#050505' }}>
+        <div className="pointer-events-none absolute -top-[1200px] left-0 right-0 h-[1200px] z-0" style={{ backgroundColor: '#050505' }} aria-hidden="true" />
+        <img src={blogFilosofoRoxo} alt="Filósofo em biblioteca em tonalidade roxa" className="absolute inset-0 w-full h-full object-cover object-[72%_center] z-0 pointer-events-none select-none" loading="eager" />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#2e1065]/85 via-transparent to-transparent" />
+        <HeroAnimatedWave themeColor="#7C3AED" />
+        <header className="absolute top-0 right-0 left-0 z-30 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
+          <div className="pointer-events-auto px-4 lg:px-8 pb-2 pt-2 flex items-center justify-between">
+            <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className="lg:hidden grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-black/40 border border-white/10 text-white transition-colors hover:bg-black/60 active:opacity-70 cursor-pointer">
+              <ArrowLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
+            </button>
+            <span className="hidden lg:block" />
+            <button type="button" onClick={() => setInfoOpen((v) => !v)} aria-expanded={infoOpen} aria-label="Sobre o Blog" className={`grid w-12 h-12 shrink-0 place-items-center rounded-full border transition-colors cursor-pointer ${infoOpen ? 'bg-primary text-white border-primary' : 'bg-black/40 border-white/10 text-white hover:bg-black/60'}`}>
+              <Info className="w-5 h-5" />
+            </button>
           </div>
         </header>
+        <div className="relative z-10 mt-auto px-5 sm:px-6 lg:px-10 pb-9 lg:pb-8 pt-24">
+          <h1 className="font-serif italic text-white text-[26px] sm:text-[30px] lg:text-[34px] leading-[1.05] font-bold tracking-tight drop-shadow-md">Blog Jurídico</h1>
+          <div className="mt-2.5 flex items-stretch gap-2.5 max-w-md">
+            <div className="w-[2px] bg-white/40 rounded-full shrink-0" />
+            <p className="font-serif italic text-white/90 text-[12px] sm:text-[13px] leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+              Artigos, conceitos e bastidores do Direito, em <span className="text-violet-300 font-bold not-italic">{BLOG_CATEGORIAS.length} trilhas</span> e <span className="text-violet-300 font-bold not-italic">{safePosts.length} artigos</span> com narração.
+            </p>
+          </div>
+        </div>
+      </section>
 
+      {/* Busca abaixo, separada, igual Biblioteca e início */}
+      <div className="relative overflow-hidden -mt-8 pt-11 pb-5 px-4 sm:px-6 lg:px-8 bg-[#141416] rounded-b-[2rem] z-10 shadow-lg">
+        <HomeAmbientGlow variant="silver" className="z-0" />
+        <div className="relative z-10 max-w-3xl lg:max-w-[1360px] mx-auto w-full">
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm pointer-events-none">
+              <Search className="w-4 h-4 text-primary-foreground" strokeWidth={2.4} />
+            </span>
+            <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setDisplayLimit(25); }} placeholder="Digite artigo, tema ou palavra-chave…" aria-label="Pesquisar artigos do blog" className="w-full h-[54px] pl-[60px] pr-11 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-sm text-white placeholder:text-white/65 font-body focus:outline-none focus:border-white/35" />
+            {searchQuery && (<button type="button" onClick={() => setSearchQuery('')} aria-label="Limpar pesquisa" className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1 cursor-pointer"><X className="w-4 h-4" /></button>)}
+          </div>
+        </div>
+      </div>
+
+      <div className="relative z-10 lg:max-w-[1360px] lg:mx-auto w-full px-4 lg:px-8">
         {/* Info Drawer Panel */}
         <AnimatePresence initial={false}>
           {infoOpen && (
@@ -403,15 +368,15 @@ const Blog = () => {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-              className="overflow-hidden max-w-4xl mx-auto px-4"
+              className="overflow-hidden"
             >
-              <div className="mt-3 mb-2 rounded-2xl border border-primary/30 bg-card/70 backdrop-blur-md p-4 space-y-2 shadow-lg">
+              <div className="mt-3 mb-2 rounded-2xl border border-primary/30 bg-card/70 p-4 space-y-2 shadow-lg">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-primary" />
                   <h3 className="font-card text-sm font-bold text-foreground">Como funciona o Blog Jurídico</h3>
                 </div>
                 <p className="font-card text-xs leading-relaxed text-muted-foreground">
-                  Artigos profundos, didáticos e sem juridiquês, divididos em <strong className="text-foreground">10 trilhas fundamentais</strong>.
+                  Artigos profundos, didáticos e sem juridiquês, divididos em <strong className="text-foreground">11 trilhas fundamentais</strong>.
                   Cada trilha reúne dezenas de artigos com tabelas comparativas, exemplos práticos e análises dos bastidores do poder.
                 </p>
               </div>
@@ -419,7 +384,7 @@ const Blog = () => {
           )}
         </AnimatePresence>
 
-        <main className="max-w-4xl mx-auto px-4 py-5 space-y-7">
+        <main className="py-5 space-y-7">
           {/* 1. SEÇÃO EM ALTA (CARROSSEL HORIZONTAL) */}
           <section className="space-y-3.5">
             <div className="flex items-center justify-between px-1">
@@ -440,7 +405,7 @@ const Blog = () => {
                 type="button"
                 onClick={() => handleTabChange('em-alta')}
                 aria-label="Ver todos os artigos em alta"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-card font-semibold bg-secondary/80 hover:bg-secondary text-foreground border border-border/50 shadow-sm transition-all active:scale-95 cursor-pointer touch-manipulation shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-card font-semibold bg-secondary/80 hover:bg-secondary text-foreground border border-border/50 shadow-sm transition-[transform,opacity] active:scale-95 cursor-pointer touch-manipulation shrink-0"
               >
                 <span>Ver todos</span>
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground stroke-[2.5]" />
@@ -448,20 +413,18 @@ const Blog = () => {
             </div>
 
             {/* Carrossel Horizontal com Snap */}
-            <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 snap-x snap-mandatory">
-              {trendingPosts.map((post) => {
-                const themeColor = getTemaColor(post.tema);
+            <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -ml-4 -mr-4 pl-4 pr-0 lg:-ml-8 lg:-mr-8 lg:pl-8 lg:pr-0 snap-x snap-mandatory">
+              {trendingPosts.map((post, rank) => {
                 const isRead = isPostRead(post.id);
                 const fallbackImg = firstImageByCategory.get(post.tema) || '';
                 const cover = post.imagem_url || fallbackImg;
                 const cleanTitle = formatTitleReadable(post.titulo);
-                const cleanTema = post.tema.replace(/^[0-9]{2}\s*-\s*/, '');
 
                 return (
                   <div
                     key={post.id}
                     onClick={() => openPost(post)}
-                    className="snap-start shrink-0 w-[270px] sm:w-[300px] rounded-2xl border border-border/50 bg-card/70 backdrop-blur-md overflow-hidden hover:border-primary/40 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-between"
+                    className="snap-start shrink-0 w-[228px] sm:w-[252px] lg:w-[292px] rounded-[20px] border border-white/10 bg-[#141416] overflow-hidden hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-[transform,opacity] duration-300 cursor-pointer group flex flex-col justify-between"
                   >
                     <div className="aspect-[16/9] w-full relative overflow-hidden bg-black/50">
                       <BlogCoverImage
@@ -473,45 +436,22 @@ const Blog = () => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
-                      {/* Badge de categoria no topo */}
-                      <div className="absolute top-2.5 left-2.5 z-10">
-                        <span
-                          className="px-2 py-0.5 rounded-md text-[10px] font-card font-bold tracking-wide uppercase shadow-md backdrop-blur-md"
-                          style={{ background: themeColor.chip, color: themeColor.chipText }}
-                        >
-                          {cleanTema}
-                        </span>
-                      </div>
-
-                      {/* Tag Lido / Não lido */}
+                      <div className="absolute top-2.5 left-2.5 z-10"><span className="inline-flex min-w-8 h-7 px-2 items-center justify-center rounded-full bg-violet-700/90 border border-violet-300/40 font-display text-white text-[13px] sm:text-sm font-bold shadow-lg">{rank + 1}</span></div>
+                      {/* Tag Lido / Não lido visível */}
                       <div className="absolute bottom-2.5 left-2.5 z-10">
-                        {isRead ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-card font-bold text-white bg-emerald-600/95 backdrop-blur-md px-2 py-0.5 rounded-md shadow-md">
-                            <Check className="w-3 h-3 stroke-[3]" />
-                            Lido
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-card font-medium text-zinc-300 bg-zinc-900/85 border border-white/10 backdrop-blur-md px-2 py-0.5 rounded-md shadow-sm">
-                            Não lido
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Tempo de leitura */}
-                      <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1 text-[11px] font-card font-medium text-white/90 bg-black/50 backdrop-blur-md px-2 py-0.5 rounded-md">
-                        <Clock className="w-3 h-3 text-primary" />
-                        {post.tempo_leitura_min} min
+                        <NoticiaLidaTag lida={isRead} />
                       </div>
                     </div>
 
-                    <div className="p-3.5 pb-2.5 flex-1 flex items-start">
-                      <h3 className="font-card text-[14.5px] sm:text-[15.5px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors tracking-tight">
+                    <div className="p-4 pb-3 flex-1">
+                      <h3 className="font-card text-[14.5px] lg:text-[15.5px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors tracking-tight">
                         {cleanTitle}
                       </h3>
+                      {post.resumo && <p className="mt-1.5 text-[12.5px] text-muted-foreground line-clamp-1 font-card leading-relaxed">{post.resumo}</p>}
                     </div>
 
                     <div className="px-3.5 py-2.5 bg-muted/40 dark:bg-zinc-800/40 border-t border-border/40 flex items-center justify-between text-[11.5px] font-card text-muted-foreground">
-                      <span>{formatDate(post.data_publicacao)}</span>
+                      <span className="inline-flex items-center gap-1 font-medium text-foreground/85"><Clock className="w-3.5 h-3.5 text-primary" />{post.tempo_leitura_min} min</span>
                       <span className="inline-flex items-center gap-0.5 text-primary font-semibold group-hover:translate-x-0.5 transition-transform text-xs">
                         Ler artigo <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
                       </span>
@@ -522,10 +462,53 @@ const Blog = () => {
             </div>
           </section>
 
+          {/* CAPAS DAS CATEGORIAS, estilo biblioteca */}
+          <section className="space-y-3.5">
+            <div className="flex items-center gap-2 px-1">
+              <span className="w-1.5 h-5 rounded-full bg-primary shrink-0" />
+              <h2 className="font-card text-base sm:text-lg font-bold text-foreground leading-tight tracking-tight">
+                Categorias
+              </h2>
+            </div>
+            <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-1 -ml-4 -mr-4 pl-4 pr-0 lg:-ml-8 lg:-mr-8 lg:pl-8 lg:pr-0 snap-x">
+              {BLOG_CATEGORIAS.map((cat) => {
+                const cover = firstImageByCategory.get(cat.id) || '';
+                const count = countsByCategory.get(cat.id) || 0;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => handleTabChange(cat.id)}
+                    className={`snap-start shrink-0 w-[132px] sm:w-[148px] lg:w-[168px] aspect-[3/4] rounded-2xl overflow-hidden relative text-left border transition-[transform,opacity] active:scale-95 cursor-pointer group ${activeTab === cat.id ? 'border-primary ring-2 ring-primary/40' : 'border-border/50 hover:border-primary/40'}`}
+                  >
+                    {cover ? (
+                      <BlogCoverImage
+                        postId={cat.id}
+                        remoteUrl={blogThumb(cover)}
+                        alt={cat.titulo}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className={`absolute inset-0 bg-gradient-to-br ${cat.colorGradient}`} />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-3">
+                      <p className="font-card text-[13px] font-bold text-white leading-snug">{cat.titulo}</p>
+                      <p className="text-[11px] font-card text-white/75 mt-0.5">
+                        {count} {count === 1 ? 'artigo' : 'artigos'}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           {/* 2. SEÇÃO DE MATÉRIAS: TÍTULO + MENU DE ALTERNÂNCIA (IGUAL INÍCIO DO APP) + LISTA */}
           <section className="space-y-4 pt-1">
             {/* Menu de Alternância (Exatamente como o do Início do App) */}
-            <div className="flex gap-2 overflow-x-auto scrollbar-none px-4 -mx-4 pb-1 pt-1 snap-x">
+            <div className="flex gap-2 overflow-x-auto scrollbar-none pl-4 pr-0 -ml-4 -mr-4 lg:pl-8 lg:pr-0 lg:-ml-8 lg:-mr-8 pb-1 pt-1 snap-x">
               {tabsList.map((tab) => {
                 const isSelected = activeTab === tab.id;
                 return (
@@ -533,7 +516,7 @@ const Blog = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => handleTabChange(tab.id)}
-                    className={`snap-start min-h-[44px] px-5 py-2.5 rounded-full text-[13.5px] font-card font-medium flex items-center justify-center whitespace-nowrap transition-all active:scale-95 touch-manipulation cursor-pointer ${
+                    className={`snap-start min-h-[44px] px-5 py-2.5 rounded-full text-[13.5px] font-card font-medium flex items-center justify-center whitespace-nowrap transition-[transform,opacity] active:scale-95 touch-manipulation cursor-pointer ${
                       isSelected
                         ? 'bg-primary text-white shadow-md shadow-primary/25 font-semibold'
                         : 'bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary hover:text-foreground'
@@ -559,41 +542,14 @@ const Blog = () => {
               </span>
             </div>
 
-            {/* Campo de Busca Rápida Estilizado */}
-            <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setDisplayLimit(25);
-                }}
-                placeholder="Pesquisar artigos por tema ou palavra-chave..."
-                className="w-full h-11 pl-10 pr-9 rounded-2xl bg-secondary/40 border border-border/60 text-xs sm:text-sm text-foreground font-card placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary/60 focus:bg-secondary/70 focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Limpar pesquisa"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-
             {/* Lista no estilo Notícia Jurídica: Capa à Esquerda | Detalhes à Direita com Tipografia Legível */}
-            <div className="space-y-3.5 pt-1">
+            <div className="grid grid-cols-1 gap-3.5 pt-1 items-stretch">
               {displayedPosts.length > 0 ? (
                 displayedPosts.map((post, idx) => {
-                  const themeColor = getTemaColor(post.tema);
                   const isRead = isPostRead(post.id);
                   const fallbackCatImg = firstImageByCategory.get(post.tema) || '';
                   const coverUrl = post.imagem_url || fallbackCatImg;
                   const cleanTitle = formatTitleReadable(post.titulo);
-                  const cleanTema = post.tema.replace(/^[0-9]{2}\s*-\s*/, '');
 
                   const cardItem = (
                     <motion.div
@@ -603,7 +559,7 @@ const Blog = () => {
                       transition={{ delay: Math.min(idx, 8) * 0.02, duration: 0.2 }}
                       onClick={() => openPost(post)}
                       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 148px' }}
-                      className="group relative flex items-stretch bg-card/75 backdrop-blur-md border border-border/50 rounded-2xl hover:border-primary/40 active:bg-secondary/30 transition-all cursor-pointer overflow-hidden shadow-sm hover:shadow-md"
+                      className="group relative flex items-stretch bg-card/75 border border-border/50 rounded-2xl hover:border-primary/40 active:bg-secondary/30 transition-[transform,opacity] cursor-pointer overflow-hidden shadow-sm hover:shadow-md"
                     >
                       {/* Capa do lado esquerdo */}
                       <div className="w-28 sm:w-36 shrink-0 relative overflow-hidden bg-black/40 border-r border-border/30">
@@ -616,33 +572,15 @@ const Blog = () => {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
-                        {/* Tag Lido / Não lido */}
+                        {/* Tag Lido / Não lido visível */}
                         <div className="absolute bottom-1.5 left-1.5 z-10">
-                          {isRead ? (
-                            <span className="inline-flex items-center gap-0.5 text-[9px] font-card font-bold text-white bg-emerald-600/90 backdrop-blur-md px-1.5 py-0.5 rounded-md shadow-sm">
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                              Lido
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center text-[9px] font-card font-medium text-zinc-300 bg-zinc-950/80 backdrop-blur-md px-1.5 py-0.5 rounded-md border border-white/10 shadow-sm">
-                              Não lido
-                            </span>
-                          )}
+                          <NoticiaLidaTag lida={isRead} />
                         </div>
                       </div>
 
                       {/* Conteúdo do lado direito com tipografia font-card altamente legível */}
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5 p-3.5 sm:p-4">
                         <div>
-                          {/* Badge da matéria */}
-                          <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                            <span
-                              className="text-[10px] font-card font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
-                              style={{ background: themeColor.chip, color: themeColor.chipText }}
-                            >
-                              {cleanTema}
-                            </span>
-                          </div>
 
                           {/* Título com tipografia font-card (Plus Jakarta Sans) de leitura fluida */}
                           <h3 className="font-card text-[15px] sm:text-[16px] font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors tracking-tight">
@@ -657,15 +595,13 @@ const Blog = () => {
                           )}
                         </div>
 
-                        {/* Rodapé com tempo de leitura, data e 'Ler artigo' */}
+                        {/* Rodapé com tempo de leitura e 'Ler artigo' */}
                         <div className="flex items-center justify-between text-xs font-card text-muted-foreground pt-2 border-t border-border/30">
                           <div className="flex items-center gap-2">
                             <span className="inline-flex items-center gap-1 font-medium text-foreground/85">
                               <Clock className="w-3.5 h-3.5 text-primary" />
                               {post.tempo_leitura_min} min
                             </span>
-                            <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
-                            <span className="text-[11.5px]">{formatDate(post.data_publicacao)}</span>
                           </div>
                           <span className="inline-flex items-center gap-0.5 text-primary font-semibold group-hover:translate-x-0.5 transition-transform text-xs">
                             Ler artigo <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -710,8 +646,8 @@ const Blog = () => {
                 })
               ) : (
                 <EmptyState
-                  title="Nenhum artigo encontrado"
-                  description="Não encontramos artigos correspondentes ao filtro ou busca selecionada."
+                  title={activeTab === 'nao-lidos' && !searchQuery.trim() ? 'Tudo lido por aqui' : 'Nenhum artigo encontrado'}
+                  description={activeTab === 'nao-lidos' && !searchQuery.trim() ? 'Você já leu todos os artigos do blog.' : 'Não encontramos artigos correspondentes ao filtro ou busca selecionada.'}
                 />
               )}
 

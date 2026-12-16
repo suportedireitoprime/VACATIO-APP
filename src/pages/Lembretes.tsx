@@ -170,7 +170,7 @@ const Lembretes = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
+    <div className="min-h-dvh bg-background pb-nav-safe">
       <AppHeader
         title={
           <span className="flex items-center gap-1.5">
@@ -226,7 +226,7 @@ const Lembretes = () => {
                   key={d.id}
                   disabled={!ativo}
                   onClick={() => toggleDia(d.id)}
-                  className={`flex-1 aspect-square rounded-lg font-body font-bold text-sm transition-all disabled:opacity-40 ${
+                  className={`flex-1 aspect-square rounded-lg font-body font-bold text-sm transition-[transform,opacity] disabled:opacity-40 ${
                     active
                       ? 'bg-primary text-primary-foreground shadow'
                       : 'bg-secondary text-muted-foreground'
@@ -248,7 +248,7 @@ const Lembretes = () => {
                 key={t}
                 disabled={!ativo}
                 onClick={() => setMensagemTipo(t)}
-                className={`px-4 py-2.5 rounded-lg font-body text-sm text-left transition-all disabled:opacity-40 ${
+                className={`px-4 py-2.5 rounded-lg font-body text-sm text-left transition-[transform,opacity] disabled:opacity-40 ${
                   mensagemTipo === t
                     ? 'bg-primary/15 border border-primary text-foreground'
                     : 'bg-secondary border border-transparent text-muted-foreground'

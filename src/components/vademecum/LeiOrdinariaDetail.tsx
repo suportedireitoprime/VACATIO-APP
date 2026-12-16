@@ -343,7 +343,7 @@ const LeiOrdinariaDetail = ({ lei, onBack }: LeiOrdinariaDetailProps) => {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.02 }}
                           onClick={() => setOpenArtigo(art)}
-                          className={`w-full text-left rounded-2xl transition-all duration-300 group flex overflow-hidden min-h-[68px] ${
+                          className={`w-full text-left rounded-2xl transition-[transform,opacity] duration-300 group flex overflow-hidden min-h-[68px] ${
                             focusMode 
                               ? isFocused 
                                 ? 'bg-card scale-[1.02] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-primary/30 z-10 relative' 
@@ -438,7 +438,7 @@ const LeiOrdinariaDetail = ({ lei, onBack }: LeiOrdinariaDetailProps) => {
                 href={fullUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 p-4 rounded-2xl bg-card hover:bg-secondary/60 transition-all group mt-6"
+                className="flex items-center gap-3 p-4 rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group mt-6"
               >
                 <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
                   <ExternalLink className="w-5 h-5 text-primary" />
@@ -461,7 +461,7 @@ const LeiOrdinariaDetail = ({ lei, onBack }: LeiOrdinariaDetailProps) => {
       {/* Régua de Foco FAB */}
       <button
         onClick={() => setFocusMode(!focusMode)}
-        className={`fixed bottom-24 right-4 md:right-8 z-40 w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all ${
+        className={`fixed bottom-24 right-4 md:right-8 z-40 w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-[transform,opacity] ${
           focusMode ? 'bg-primary text-primary-foreground scale-110 shadow-primary/30' : 'bg-secondary text-foreground hover:bg-secondary/80'
         }`}
         title="Modo Foco"
@@ -607,7 +607,7 @@ Escreva em linguagem fluida, precisa e acessível, com formatação rica em mark
       </div>
       <button
         onClick={gerar}
-        className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-display text-sm font-semibold shadow-lg shadow-primary/20 hover:opacity-90 active:scale-[0.98] transition-all"
+        className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-display text-sm font-semibold shadow-lg shadow-primary/20 hover:opacity-90 active:scale-[0.98] transition-[transform,opacity]"
       >
         <Sparkles className="w-4 h-4" />
         Gerar explicação

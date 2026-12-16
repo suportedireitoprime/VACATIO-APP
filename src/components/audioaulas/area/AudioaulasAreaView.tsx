@@ -15,7 +15,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { type AulaAudio, audioIdOf, useAudioaulasPlayer } from '@/contexts/AudioaulasPlayerContext';
 import { capaDaArea } from '@/lib/audioaulasHelper';
 import { CapaOtimizada } from '@/components/audioaulas/home/CapaOtimizada';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
 import { getAreaTheme } from '@/lib/audioaulasThemes';
 import { useAudioaulasProgresso, calcularProgressoMateria } from '@/lib/audioaulasProgresso';
@@ -141,22 +140,9 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
       <div
         className="flex-1 flex flex-col min-h-0 bg-[#070b14] relative overflow-hidden"
       >
-        {/* Fundo de Quadrados Animados com cor sutil da capa */}
-        <div className="absolute inset-0 z-0 opacity-45 pointer-events-none">
-          <ShapeGrid
-            speed={0.5}
-            squareSize={40}
-            direction="diagonal"
-            borderColor="rgba(255, 255, 255, 0.05)"
-            hoverFillColor={theme.primaryAlpha25}
-            shape="square"
-            hoverTrailAmount={5}
-          />
-        </div>
-
         {/* Topbar com Glassmorphism, Safe Area e Acentos da Capa */}
         <header
-          className="relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 backdrop-blur-xl shadow-lg"
+          className="relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 shadow-lg"
           style={{ paddingTop: 'max(1.25rem, calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 0.85rem))' }}
         >
           <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-3">
@@ -168,7 +154,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                   onVoltar();
                 }}
                 aria-label="Voltar para Audioaulas"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
               </button>
@@ -194,12 +180,12 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
 
             {/* Badges de Contagem com Acento da Capa */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 shadow-sm backdrop-blur-md font-card">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 shadow-sm font-card">
                 <Layers className="w-3.5 h-3.5" style={{ color: theme.primaryLight }} />
                 <span>{temas.length} matérias</span>
               </span>
               <span
-                className="tag-narracoes-shine inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-md backdrop-blur-md font-card border"
+                className="tag-narracoes-shine inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-md font-card border"
                 style={{
                   backgroundColor: theme.primaryAlpha15,
                   borderColor: theme.primaryAlpha40,
@@ -224,7 +210,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                 value={buscaMaterias}
                 onChange={(e) => setBuscaMaterias(e.target.value)}
                 placeholder={`Buscar matéria em ${formatarTituloMateria(area)}...`}
-                className="w-full h-12 sm:h-13 min-h-[48px] sm:min-h-[52px] pl-11 sm:pl-12 pr-11 py-3 text-sm sm:text-base font-card font-medium bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/12 rounded-2xl text-white placeholder-zinc-400 outline-none shadow-lg backdrop-blur-md transition-all duration-200"
+                className="w-full h-12 sm:h-13 min-h-[48px] sm:min-h-[52px] pl-11 sm:pl-12 pr-11 py-3 text-sm sm:text-base font-card font-medium bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/12 rounded-2xl text-white placeholder-zinc-400 outline-none shadow-lg transition-[transform,opacity] duration-200"
                 style={{
                   borderColor: buscaMaterias ? theme.primaryAlpha60 : undefined,
                 }}
@@ -323,7 +309,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                       borderColor: temTocando ? theme.primaryAlpha60 : undefined,
                       boxShadow: temTocando ? theme.glowShadow : undefined,
                     }}
-                    className={`w-full group rounded-2xl sm:rounded-3xl border transition-all duration-300 text-left cursor-pointer backdrop-blur-md shadow-md h-[86px] sm:h-[92px] min-h-[86px] sm:min-h-[92px] max-h-[86px] sm:max-h-[92px] px-3.5 sm:px-5 flex items-center justify-between gap-3 overflow-hidden ${
+                    className={`w-full group rounded-2xl sm:rounded-3xl border transition-[transform,opacity] duration-300 text-left cursor-pointer backdrop-blur-md shadow-md h-[86px] sm:h-[92px] min-h-[86px] sm:min-h-[92px] max-h-[86px] sm:max-h-[92px] px-3.5 sm:px-5 flex items-center justify-between gap-3 overflow-hidden ${
                       temTocando
                         ? 'ring-1'
                         : 'bg-gradient-to-r from-white/[0.05] via-white/[0.03] to-white/[0.02] hover:bg-white/[0.08] border-white/10 hover:border-white/25'
@@ -332,7 +318,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                     <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1 h-full py-1">
                       {/* Badge numérico com a cor da capa */}
                       <div
-                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center font-card font-bold text-sm sm:text-base shrink-0 border transition-all duration-300"
+                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center font-card font-bold text-sm sm:text-base shrink-0 border transition-[transform,opacity] duration-300"
                         style={{
                           backgroundColor: temTocando ? theme.primary : theme.primaryAlpha15,
                           borderColor: temTocando ? theme.primaryLight : theme.primaryAlpha30,
@@ -374,7 +360,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                         {/* Barra de Progresso da Matéria */}
                         <div className="mt-1.5 w-full h-1 bg-white/[0.08] rounded-full overflow-hidden relative">
                           <div
-                            className="h-full rounded-full transition-all duration-500 ease-out"
+                            className="h-full rounded-full transition-[transform,opacity] duration-500 ease-out"
                             style={{
                               width: `${Math.max(0, progressoMat.percent)}%`,
                               background: `linear-gradient(90deg, ${theme.primary}, ${theme.primaryLight})`,
@@ -390,7 +376,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                         Ver aulas
                       </span>
                       <div
-                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 border border-white/10 text-zinc-400 group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md group-hover:border-transparent"
+                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 border border-white/10 text-zinc-400 group-hover:text-white flex items-center justify-center transition-[transform,opacity] duration-300 shadow-md group-hover:border-transparent"
                         style={{
                           backgroundColor: undefined,
                         }}
@@ -413,22 +399,9 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
           <div
             className="fixed inset-0 z-50 bg-[#070b14] text-white flex flex-col overflow-hidden"
           >
-            {/* Fundo de Quadrados Animados com cor sutil da capa */}
-            <div className="absolute inset-0 z-0 opacity-45 pointer-events-none">
-              <ShapeGrid
-                speed={0.5}
-                squareSize={40}
-                direction="diagonal"
-                borderColor="rgba(255, 255, 255, 0.05)"
-                hoverFillColor={theme.primaryAlpha25}
-                shape="square"
-                hoverTrailAmount={5}
-              />
-            </div>
-
             {/* Topbar da Matéria com Glassmorphism e Acentos da Capa */}
             <header
-              className="relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 backdrop-blur-xl shadow-lg"
+              className="relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 shadow-lg"
               style={{ paddingTop: 'max(1.25rem, calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 0.85rem))' }}
             >
               <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-3">
@@ -440,7 +413,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                       setMateriaSelecionada(null);
                     }}
                     aria-label="Voltar para matérias"
-                    className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                    className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                   >
                     <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
                   </button>
@@ -490,7 +463,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                     value={buscaAulas}
                     onChange={(e) => setBuscaAulas(e.target.value)}
                     placeholder="Buscar aula ou termo..."
-                    className="w-full h-12 sm:h-13 min-h-[48px] sm:min-h-[52px] pl-11 sm:pl-12 pr-11 py-3 text-sm sm:text-base font-card font-medium bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/12 rounded-2xl text-white placeholder-zinc-400 outline-none shadow-lg backdrop-blur-md transition-all duration-200"
+                    className="w-full h-12 sm:h-13 min-h-[48px] sm:min-h-[52px] pl-11 sm:pl-12 pr-11 py-3 text-sm sm:text-base font-card font-medium bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/12 rounded-2xl text-white placeholder-zinc-400 outline-none shadow-lg transition-[transform,opacity] duration-200"
                     style={{
                       borderColor: buscaAulas ? theme.primaryAlpha60 : undefined,
                     }}
@@ -508,7 +481,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                 </div>
 
                 <div
-                  className="h-12 sm:h-13 min-h-[48px] sm:min-h-[52px] px-3.5 sm:px-4 rounded-2xl border flex items-center text-xs sm:text-sm font-card font-semibold shrink-0 shadow-md backdrop-blur-md"
+                  className="h-12 sm:h-13 min-h-[48px] sm:min-h-[52px] px-3.5 sm:px-4 rounded-2xl border flex items-center text-xs sm:text-sm font-card font-semibold shrink-0 shadow-md"
                   style={{
                     backgroundColor: theme.primaryAlpha15,
                     borderColor: theme.primaryAlpha30,

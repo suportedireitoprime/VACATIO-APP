@@ -334,7 +334,7 @@ const AssistenteHorus = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground pb-10">
+    <div className="min-h-dvh bg-background text-foreground pb-nav-safe">
       <HorusOnboardingOverlay
         open={showOnboarding}
         initialName={profileName}

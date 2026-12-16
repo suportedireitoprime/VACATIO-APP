@@ -6,7 +6,7 @@ import {
   Rss, Palette, Users, GitBranch, Github, ImageIcon, KeyRound, Bug, Newspaper,
   Quote, Monitor, Send, RefreshCcw, Lock, Wrench, FileText, Crown, Search, Target, MapPin, PlayCircle,
   Sparkles, UserPlus, GraduationCap, Scale, Store, Mail, FileSignature, User, Server, NotebookText, Layers, Globe,
-  Headphones,
+  Headphones, Route as RouteIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -16,6 +16,8 @@ import { AdminHojeCards } from '@/components/admin/AdminHojeCards';
 
 // Prefetch map
 const PREFETCH: Record<string, () => Promise<unknown>> = {
+  '/admin-rotas': () => import('./AdminRotas'),
+  '/aulas': () => import('./Aulas'),
   '/admin-audio-aulas': () => import('./AdminAudioAulas'),
   '/audio-aulas': () => import('./AudioAulas'),
   '/admin-narracao-artigos': () => import('./AdminNarracaoArtigos'),
@@ -27,6 +29,7 @@ const PREFETCH: Record<string, () => Promise<unknown>> = {
   '/admin-horus': () => import('./AdminHorus'),
   '/admin-triagem': () => import('./AdminTriagem'),
   '/admin-triagem-entrada': () => import('./AdminTriagemEntrada'),
+  '/admin-laboratorio/triagem-cadastro': () => import('./AdminLaboratorioTriagem'),
   '/teste-push': () => import('./TestePush'),
   '/admin-secrets': () => import('./AdminSecretsDownload'),
   '/admin-blog-edicao': () => import('./AdminBlogEdicao'),
@@ -106,6 +109,36 @@ type Category = {
 };
 
 const CATEGORIES: Category[] = [
+  {
+    id: 'laboratorio',
+    title: 'Laboratório',
+    desc: 'Prévias em teste, só admin vê',
+    icon: Sparkles,
+    color: '#E61942',
+    items: [
+      { id: 'laboratorio-triagem-cadastro', label: 'Triagem de cadastro', icon: UserPlus, desc: 'Professor e Luna, perguntas e planos, sem cadastrar nada', route: '/admin-laboratorio/triagem-cadastro' },
+    ],
+  },
+  {
+    id: 'aulas-admin',
+    title: 'Aulas',
+    desc: 'Aula do artigo em ajuste, só admin vê por enquanto',
+    icon: GraduationCap,
+    color: '#E61942',
+    items: [
+      { id: 'aulas', label: 'Aulas', icon: GraduationCap, desc: 'Um exemplo prático e o artigo destrinchado, em ajuste', route: '/aulas' },
+    ],
+  },
+  {
+    id: 'rotas',
+    title: 'Rotas',
+    desc: 'Todas as rotas para conferir uma a uma, desktop e mobile',
+    icon: RouteIcon,
+    color: '#E61942',
+    items: [
+      { id: 'admin-rotas', label: 'Rotas', icon: RouteIcon, desc: 'Antigas, duplicadas, internas e quebradas, marcar Sai, Fica ou Depois', route: '/admin-rotas' },
+    ],
+  },
   {
     id: 'push',
     title: 'Notificações Push',

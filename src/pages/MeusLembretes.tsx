@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, Plus, Clock, BookOpen, Smartphone, MessageCircle, Loader2, Sparkles, MapPin, Trash2, Home, GraduationCap, Briefcase, Building2, Map, Layers, AlarmClock, Grid2x2 } from 'lucide-react';
+import { Bell, Plus, Clock, BookOpen, Smartphone, MessageCircle, Loader2, Sparkles, Trash2, Layers, AlarmClock, Grid2x2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import {
@@ -18,7 +18,7 @@ import LembreteSheet from '@/components/lembretes/LembreteSheet';
 import { toast } from 'sonner';
 
 interface UnifiedReminder {
-  _type: 'reading' | 'location';
+  _type: 'reading';
   id: string;
   enabled: boolean;
   title: string;
@@ -38,15 +38,12 @@ const MeusLembretes = () => {
   const [rows, setRows] = useState<UnifiedReminder[]>([]);
   const [editing, setEditing] = useState<any | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [filter, setFilter] = useState<'all' | 'time' | 'reading' | 'location'>('all');
+  const [filter, setFilter] = useState<'all' | 'time' | 'reading'>('all');
   const [reminderToDelete, setReminderToDelete] = useState<UnifiedReminder | null>(null);
 
   const load = async () => {
     if (!user) return;
-    const [{ data: rData }, { data: lData }] = await Promise.all([
-      supabase.from('reading_reminders').select('*').eq('user_id', user.id),
-      supabase.from('location_reminders').select('*').eq('user_id', user.id)
-    ]);
+    const { data: rData } = await supabase.from('reading_reminders').select('*').eq('user_id', user.id);
 
     const readMap = (rData || []).map((r: any) => ({
       _type: 'reading' as const,
@@ -60,28 +57,7 @@ const MeusLembretes = () => {
       created_at: r.created_at || ''
     }));
 
-    const locMap = (lData || []).map((l: any) => {
-      let Icon = MapPin;
-      const lbl = (l.label || '').toLowerCase();
-      if (lbl.includes('casa')) Icon = Home;
-      else if (lbl.includes('faculdade') || lbl.includes('universidade')) Icon = GraduationCap;
-      else if (lbl.includes('trabalho') || lbl.includes('escritório')) Icon = Briefcase;
-      else if (lbl.includes('fórum') || lbl.includes('tribunal')) Icon = Building2;
-      
-      return {
-        _type: 'location' as const,
-        id: l.id,
-        enabled: l.active,
-        title: l.label || 'Localização',
-        subtitle: l.address,
-        message: l.message,
-        icon: Icon,
-        raw: l,
-        created_at: l.created_at || ''
-      };
-    });
-
-    const unified = [...readMap, ...locMap].sort((a, b) => {
+    const unified = [...readMap].sort((a, b) => {
        return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
     });
 
@@ -93,15 +69,9 @@ const MeusLembretes = () => {
   useEffect(() => { if (!sheetOpen) load();   }, [sheetOpen]);
 
   const toggleEnabled = async (r: UnifiedReminder) => {
-    if (r._type === 'reading') {
-      const { error } = await supabase.from('reading_reminders').update({ enabled: !r.enabled, next_fire_at: null }).eq('id', r.id);
-      if (error) toast.error(error.message);
-      else load();
-    } else {
-      const { error } = await supabase.from('location_reminders').update({ active: !r.enabled }).eq('id', r.id);
-      if (error) toast.error(error.message);
-      else load();
-    }
+    const { error } = await supabase.from('reading_reminders').update({ enabled: !r.enabled, next_fire_at: null }).eq('id', r.id);
+    if (error) toast.error(error.message);
+    else load();
   };
 
   const removeReminder = (r: UnifiedReminder) => {
@@ -112,43 +82,31 @@ const MeusLembretes = () => {
     if (!reminderToDelete) return;
     const r = reminderToDelete;
     setReminderToDelete(null);
-    if (r._type === 'reading') {
-      const { error } = await supabase.from('reading_reminders').delete().eq('id', r.id);
-      if (error) toast.error(error.message);
-      else { toast.success('Lembrete removido'); load(); }
-    } else {
-      const { error } = await supabase.from('location_reminders').delete().eq('id', r.id);
-      if (error) toast.error(error.message);
-      else { toast.success('Lembrete removido'); load(); }
-    }
+    const { error } = await supabase.from('reading_reminders').delete().eq('id', r.id);
+    if (error) toast.error(error.message);
+    else { toast.success('Lembrete removido'); load(); }
   };
 
   const filteredRows = rows.filter(r => {
     if (filter === 'all') return true;
-    if (filter === 'location') return r._type === 'location';
     if (filter === 'reading') return r._type === 'reading' && r.raw.livro_id;
     if (filter === 'time') return r._type === 'reading' && !r.raw.livro_id;
     return true;
   });
 
   const getButtonClasses = () => {
-    if (filter === 'location') return "border-emerald-500/50 bg-emerald-500/5 text-emerald-500 hover:bg-emerald-500/10";
     if (filter === 'reading') return "border-blue-500/50 bg-blue-500/5 text-blue-500 hover:bg-blue-500/10";
     return "border-primary/50 bg-primary/5 text-primary hover:bg-primary/10";
   };
 
   const handleNovoLembrete = () => {
-    if (filter === 'location') {
-      navigate('/lembretes/local');
-    } else {
-      setEditing(null);
-      setSheetOpen(true);
-    }
+    setEditing(null);
+    setSheetOpen(true);
   };
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
-      <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md">
+    <div className="min-h-dvh bg-background pb-nav-safe">
+      <header className="relative z-30">
         <div className="max-w-3xl mx-auto">
           <PageHeader
             title="Meus Lembretes"
@@ -158,7 +116,7 @@ const MeusLembretes = () => {
         </div>
       </header>
 
-      <div className="p-4 lg:p-8 max-w-2xl lg:max-w-4xl mx-auto space-y-3 pb-32 mt-2">
+      <div className="p-4 lg:p-8 max-w-2xl lg:max-w-4xl mx-auto space-y-3 mt-2">
         <button
           onClick={handleNovoLembrete}
           className={`w-full h-14 rounded-2xl border-2 border-dashed font-body font-semibold flex items-center justify-center gap-2 transition ${getButtonClasses()}`}
@@ -180,17 +138,11 @@ const MeusLembretes = () => {
           filteredRows.map(r => (
             <div key={r.id} className="rounded-2xl bg-card border border-border overflow-hidden">
               <button
-                onClick={() => { 
-                  if (r._type === 'reading') {
-                    setEditing(r.raw); setSheetOpen(true); 
-                  } else {
-                    navigate('/lembretes/local');
-                  }
-                }}
+                onClick={() => { setEditing(r.raw); setSheetOpen(true); }}
                 className="w-full p-4 flex gap-3 text-left hover:bg-secondary/30 transition-colors"
               >
                 {r.image ? (
-                  <img src={r.image} alt="" className="w-14 h-20 rounded-lg object-cover" />
+                  <img src={r.image} alt="" className="w-14 h-20 rounded-lg object-cover"  loading="lazy" decoding="async" />
                 ) : (
                   <div className="w-14 h-20 rounded-lg bg-secondary/60 flex items-center justify-center text-muted-foreground">
                     <r.icon className="w-6 h-6" />
@@ -201,25 +153,14 @@ const MeusLembretes = () => {
                     <p className="font-body font-bold text-[15px] text-foreground truncate">
                       {r.title}
                     </p>
-                    {r._type === 'location' && (
-                      <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wide shrink-0">
-                        {r.title}
-                      </span>
-                    )}
                   </div>
                   
-                  {r._type === 'location' && r.raw.message && (
-                    <p className="text-[13.5px] text-foreground/90 font-medium mt-0.5 line-clamp-2 leading-tight">
-                      {r.raw.message}
-                    </p>
-                  )}
-                  
                   <p className="text-[12.5px] text-muted-foreground mt-1 flex items-center gap-1.5 line-clamp-2 leading-snug">
-                    {r._type === 'reading' ? <Clock className="w-3.5 h-3.5 shrink-0" /> : <MapPin className="w-3 h-3 shrink-0" />}
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
                     {r.subtitle}
                   </p>
                   
-                  {r._type === 'reading' && r.raw.days_of_week && (
+                  {r.raw.days_of_week && (
                     <div className="flex gap-1 mt-2.5">
                       {DAYS_SHORT.map((d, i) => (
                         <span
@@ -251,7 +192,7 @@ const MeusLembretes = () => {
                   </button>
                   <span className="text-[11px] text-muted-foreground font-medium">
                     {r.enabled 
-                      ? (r.raw.next_fire_at ? `Próximo: ${new Date(r.raw.next_fire_at).toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : (r._type === 'location' ? 'Monitorando localização' : 'Agendando…')) 
+                      ? (r.raw.next_fire_at ? `Próximo: ${new Date(r.raw.next_fire_at).toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Agendando…') 
                       : 'Desativado'}
                   </span>
                 </div>
@@ -270,10 +211,9 @@ const MeusLembretes = () => {
       {/* Bottom Menu (App Style - 100% igual ao inicio) */}
       <div className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
         <div className="pointer-events-auto bg-card/95 backdrop-blur-md border-t border-border rounded-t-3xl shadow-lg shadow-black/10 pb-[var(--sai-bottom,var(--sai-bottom))] md:border md:rounded-full md:shadow-2xl md:shadow-black/30 md:pb-0">
-          <div className="grid grid-cols-5 items-end px-1 pt-3.5 pb-3.5 max-w-lg mx-auto md:gap-2 md:px-4 md:py-2">
+          <div className="grid grid-cols-4 items-end px-1 pt-3.5 pb-3.5 max-w-lg mx-auto md:gap-2 md:px-4 md:py-2">
             <FilterTab icon={Grid2x2} label="Todos" active={filter === 'all'} onClick={() => setFilter('all')} />
             <FilterTab icon={AlarmClock} label="Horário" active={filter === 'time'} onClick={() => setFilter('time')} />
-            <FilterTab icon={Map} label="Geolocalização" active={filter === 'location'} onClick={() => setFilter('location')} color="emerald" />
             <FilterTab icon={BookOpen} label="Leitura" active={filter === 'reading'} onClick={() => setFilter('reading')} color="blue" />
             <FilterTab icon={Layers} label="Áreas" active={false} onClick={() => navigate('/biblioteca')} />
           </div>
@@ -330,18 +270,16 @@ function FilterTab({
   label: string; 
   active: boolean; 
   onClick: () => void;
-  color?: 'primary' | 'emerald' | 'blue';
+  color?: 'primary' | 'blue';
 }) {
   const getActiveTextClass = () => {
     if (!active) return 'text-foreground hover:text-primary';
-    if (color === 'emerald') return 'text-emerald-500';
     if (color === 'blue') return 'text-blue-500';
     return 'text-primary';
   };
 
   const getActiveGlowClass = () => {
     if (!active) return '';
-    if (color === 'emerald') return 'bg-emerald-500/10';
     if (color === 'blue') return 'bg-blue-500/10';
     return 'bg-primary/10';
   };

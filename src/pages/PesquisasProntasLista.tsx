@@ -92,7 +92,7 @@ export default function PesquisasProntasLista() {
           <button
             onClick={() => navigate(-1)}
             aria-label="Voltar"
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
+            className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
           >
             <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
           </button>
@@ -108,7 +108,7 @@ export default function PesquisasProntasLista() {
         </div>
 
         <div className="relative px-6 pb-8 pt-4 flex flex-col items-center text-center">
-          <div className="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm flex items-center justify-center shadow-xl shadow-emerald-900/40">
+          <div className="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shadow-xl shadow-emerald-900/40">
             <Sparkles className="w-7 h-7 text-white" strokeWidth={2.2} />
           </div>
           <h2 className="mt-3 font-display uppercase tracking-wider text-white text-xl font-bold drop-shadow px-4">

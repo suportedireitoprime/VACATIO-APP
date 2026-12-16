@@ -191,12 +191,12 @@ export default function ImageZoomModal({ src, alt, onClose }: ImageZoomModalProp
             </div>
 
             {/* Ações de Zoom e Fechar */}
-            <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md rounded-full p-1 border border-white/15">
+            <div className="flex items-center gap-1.5 bg-white/10 rounded-full p-1 border border-white/15">
               <button
                 type="button"
                 onClick={zoomOut}
                 disabled={scale <= 1}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent transition-all cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent transition-[transform,opacity] cursor-pointer"
                 title="Diminuir zoom"
                 aria-label="Diminuir zoom"
               >
@@ -207,7 +207,7 @@ export default function ImageZoomModal({ src, alt, onClose }: ImageZoomModalProp
                 type="button"
                 onClick={resetZoom}
                 disabled={scale === 1 && position.x === 0 && position.y === 0}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent transition-all cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent transition-[transform,opacity] cursor-pointer"
                 title="Redefinir zoom"
                 aria-label="Redefinir zoom"
               >
@@ -218,7 +218,7 @@ export default function ImageZoomModal({ src, alt, onClose }: ImageZoomModalProp
                 type="button"
                 onClick={zoomIn}
                 disabled={scale >= 5}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent transition-all cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent transition-[transform,opacity] cursor-pointer"
                 title="Aumentar zoom"
                 aria-label="Aumentar zoom"
               >
@@ -264,7 +264,7 @@ export default function ImageZoomModal({ src, alt, onClose }: ImageZoomModalProp
 
           {/* Barra Inferior com Dica de Uso */}
           <div className="w-full flex items-center justify-center p-3 z-20 pointer-events-none">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[11px] text-white/80">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 border border-white/10 text-[11px] text-white/80">
               <Move className="w-3.5 h-3.5 text-primary" />
               <span>
                 {scale > 1 ? 'Arraste para navegar na imagem' : 'Toque duas vezes ou use pinça para dar zoom'}

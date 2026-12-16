@@ -9,6 +9,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 import { useAuth } from '@/hooks/useAuth';
 import { haptic } from '@/lib/nativeHaptics';
 
@@ -348,15 +349,9 @@ export default function PremiumGate({
     }
   };
 
-  // Fecha com Escape quando aberto
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  // Pilha central: Escape e voltar do Android fecham só o portão (topo),
+  // sem fechar o painel de baixo junto.
+  useOverlayRegistration(open, onClose, { lockScroll: false, manageFocus: false });
 
   if (!open) return null;
 
@@ -515,7 +510,7 @@ export default function PremiumGate({
                     onClose();
                     navigate('/assinatura');
                   }}
-                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-extrabold text-sm sm:text-base tracking-wide shadow-[0_0_30px_rgba(251,191,36,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 group relative overflow-hidden cursor-pointer"
+                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-extrabold text-sm sm:text-base tracking-wide shadow-[0_0_30px_rgba(251,191,36,0.35)] active:scale-[0.98] transition-[transform,opacity] flex items-center justify-center gap-2.5 group relative overflow-hidden cursor-pointer"
                 >
                   <Crown className="w-5 h-5 text-black shrink-0" />
                   <span>Assinar agora · R$ 22,90/mês</span>
@@ -540,7 +535,7 @@ export default function PremiumGate({
                 <button
                   type="button"
                   onClick={() => setStep('detail')}
-                  className="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs sm:text-sm tracking-wide active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs sm:text-sm tracking-wide active:scale-[0.98] transition-[transform,opacity] flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Ver tudo que está incluído</span>
                 </button>
@@ -614,7 +609,7 @@ export default function PremiumGate({
                     onClose();
                     navigate('/assinatura');
                   }}
-                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-extrabold text-base tracking-wide shadow-[0_0_35px_rgba(251,191,36,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 select-none cursor-pointer"
+                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-extrabold text-base tracking-wide shadow-[0_0_35px_rgba(251,191,36,0.4)] active:scale-[0.98] transition-[transform,opacity] flex items-center justify-center gap-2 select-none cursor-pointer"
                 >
                   <Crown className="w-5 h-5 text-black" />
                   <span>Assinar agora · R$ 22,90/mês</span>

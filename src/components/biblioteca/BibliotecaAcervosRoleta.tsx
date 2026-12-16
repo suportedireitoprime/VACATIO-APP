@@ -43,7 +43,7 @@ export const BibliotecaAcervosRoleta: React.FC<BibliotecaAcervosRoletaProps> = (
                   navigate(`/bibliotecas/${c.id}`);
                 }
               }}
-              className="group flex items-center gap-3.5 p-3 rounded-2xl bg-zinc-900/70 hover:bg-zinc-800/80 border border-white/10 hover:border-white/20 transition-all duration-200 cursor-pointer shadow-lg active:scale-[0.99]"
+              className="group flex items-center gap-3.5 p-3 rounded-2xl bg-zinc-900/70 hover:bg-zinc-800/80 border border-white/10 hover:border-white/20 transition-[transform,opacity] duration-200 cursor-pointer shadow-lg active:scale-[0.99]"
             >
               {/* Capa do lado esquerdo */}
               <div className="w-[70px] sm:w-[82px] h-[100px] sm:h-[116px] rounded-xl overflow-hidden shrink-0 bg-zinc-950 border border-white/10 shadow-md shadow-black/50">
@@ -76,7 +76,7 @@ export const BibliotecaAcervosRoleta: React.FC<BibliotecaAcervosRoletaProps> = (
               </div>
 
               {/* Ícone seta para direita */}
-              <div className="w-8 h-8 rounded-full bg-white/5 group-hover:bg-primary/20 flex items-center justify-center text-zinc-400 group-hover:text-white transition-all shrink-0">
+              <div className="w-8 h-8 rounded-full bg-white/5 group-hover:bg-primary/20 flex items-center justify-center text-zinc-400 group-hover:text-white transition-[transform,opacity] shrink-0">
                 <ChevronRight className="w-4 h-4" />
               </div>
             </div>

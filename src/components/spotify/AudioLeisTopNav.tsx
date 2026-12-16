@@ -24,7 +24,7 @@ export const AudioLeisTopNav: React.FC = () => {
 
   return (
     <div className="mb-6 -mt-2">
-      <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md overflow-x-auto scrollbar-none shadow-lg">
+      <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 overflow-x-auto scrollbar-none shadow-lg">
         {items.map((item) => {
           const active = activeTab === item.id;
           const Icon = item.icon;
@@ -37,7 +37,7 @@ export const AudioLeisTopNav: React.FC = () => {
                 haptic.selection();
                 setActiveTab(item.id);
               }}
-              className={`relative flex items-center justify-center gap-2 py-2.5 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 flex-1 select-none ${
+              className={`relative flex items-center justify-center gap-2 py-2.5 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-[transform,opacity] shrink-0 flex-1 select-none ${
                 active ? 'text-white' : 'text-zinc-400 hover:text-white hover:bg-white/5'
               }`}
             >

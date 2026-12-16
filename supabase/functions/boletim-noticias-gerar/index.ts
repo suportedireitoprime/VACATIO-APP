@@ -9,16 +9,21 @@
 // 4. Reaproveita `imagem_url` da notícia (quando existir) ou busca no Openverse.
 // 5. Persiste em `boletins_juridicos` com tipo='noticias'.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.100.0";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { geminiFetch } from "../_shared/geminiFetch.ts";
-import {
-  buscarImagemOpenverse,
-  gerarTermoBusca,
-  baixarImagem,
-} from "../_shared/openverse.ts";
-import { notificarBoletimPronto } from "../_shared/boletimNotify.ts";
-import { logAiCall } from "../_shared/ai-log.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
+// Autossuficiente: sem _shared, a copia antiga na VPS quebrava na carga (WORKER_ERROR).
+async function geminiFetch(url: string, init?: RequestInit): Promise<Response> {
+  const keys = [Deno.env.get("GEMINI_API_KEY"), Deno.env.get("GEMINI_API_KEY_RESERVA")].filter(Boolean) as string[];
+  let last: Response | null = null;
+  for (const k of keys.length ? keys : [""]) {
+    const u = url.replace(/([?&])key=[^&]*/, `$1key=${encodeURIComponent(k)}`);
+    last = await fetch(u, init);
+    if (last.ok) return last;
+    if (![401,403,429].includes(last.status)) return last;
+  }
+  return last!;
+}
+const logAiCall = async (_a: any) => {};
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -118,18 +123,19 @@ async function selecionarERescrever(
     .map((x, i) => `[${i}] (${x.fonte}) ${x.titulo}${x.categoria ? ` — ${x.categoria}` : ""}`)
     .join("\n");
 
-  const prompt = `Você é editor-chefe do "Boletim de Notícias Jurídicas" — um mini-podcast noturno que DEVE caber entre 2 e 2 minutos e 30 segundos de áudio total.
+  const prompt = `Você é editor-chefe do "Boletim de Notícias Jurídicas" — um boletim diario narrado, explicando cada noticia.
 Abaixo, ${noticias.length} manchetes de hoje. Escolha as ${n} MAIS relevantes para o público jurídico brasileiro (advogados, estudantes, concurseiros).
 
 Priorize: decisões do STF/STJ, novas leis/MPs, mudanças em códigos (CPC/CPP/CLT/CDC), OAB, concursos, temas que afetam a rotina do operador do Direito. Ignore fofocas, notas político-partidárias e conteúdo repetido.
 
-Para cada notícia escolhida, escreva um lead em português brasileiro, MUITO ENXUTO, com 15 a 22 palavras (limite rígido — nunca ultrapasse 22), tom de podcast noturno, EXATAMENTE nesta estrutura:
+Para cada notícia escolhida, escreva um lead em português brasileiro, MUITO ENXUTO, com 35 a 55 palavras, explicando a noticia para leigo, tom de podcast noturno, EXATAMENTE nesta estrutura:
 - 1ª frase: FATO — o que aconteceu hoje (quem + o quê), verbo forte no início.
-- 2ª frase (curtíssima): LEITURA — por que importa (efeito prático em uma linha).
+- 2ª frase: EXPLICACAO — o que significa na pratica, quem e afetado e o que muda.
+- 3ª frase curta: por que importa hoje.
 - Sem CTA de link, sem "clique", sem markdown, sem repetir o nome do órgão duas vezes, sem emenda pra próxima manchete.
 
 Retorne SOMENTE JSON válido:
-{ "escolhidas": [ { "index": <numero>, "titulo": "manchete curta reescrita (máx 8 palavras)", "resumo": "lead 15-22 palavras" } ] }
+{ "escolhidas": [ { "index": <numero>, "titulo": "manchete curta reescrita (máx 8 palavras)", "resumo": "explicacao 35-55 palavras" } ] }
 
 MANCHETES:
 ${lista}`;
@@ -187,7 +193,7 @@ Deno.serve(async (req) => {
     const voz = cfg?.noticias_voz_id || cfg?.voz_id || "Kore";
     const promptExtra = cfg?.noticias_prompt_tts_extra ||
       "Locutor de telejornal jurídico. Tom persuasivo e envolvente, ritmo dinâmico de rádio, ênfase em verbos fortes e nomes próprios.";
-    const n = Math.max(3, Math.min(15, cfg?.noticias_max_itens || 8));
+    const n = 10; // definicao Mason: dez principais do dia
 
     // Notícias das últimas 36h
     const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
@@ -218,7 +224,7 @@ Deno.serve(async (req) => {
         data_ref: dataRef,
         tipo: "noticias",
         titulo,
-        subtitulo: `${escolhidas.length} manchetes do dia`,
+        subtitulo: `${escolhidas.length} principais do dia e novas leis do DOU`,
         status: "gerando",
         gerado_por: triggeredBy,
         roteiro_json: [],
@@ -249,6 +255,14 @@ Deno.serve(async (req) => {
         fonte: src.fonte,
       });
     }
+    // Novas leis do DOU do dia (resenha_diaria)
+    const { data: dou } = await supa.from("resenha_diaria")
+      .select("tipo_ato,numero_ato,ementa,url,data_publicacao")
+      .eq("data_publicacao", dataRef).not("ementa", "is", null).neq("ementa", "")
+      .order("created_at", { ascending: false }).limit(12);
+    const leis = (dou || []).filter((x: any) => /\d/.test(x.numero_ato || "") && !(x.tipo_ato || "").toLowerCase().includes("projeto")).slice(0, 5);
+    scenes.push({ kind: "intro", tipo: "lei", titulo: "Novas leis no Diario Oficial", texto: leis.length ? `Agora, as novas leis e normas publicadas hoje no Diario Oficial da Uniao. Sao ${leis.length} destaques.` : "Hoje nao houve nova lei de destaque publicada no Diario Oficial da Uniao." });
+    for (const l of leis) scenes.push({ kind: "norma", tipo: "lei", titulo: `${l.tipo_ato} ${l.numero_ato}`, texto: `${l.tipo_ato} ${l.numero_ato}. ${(l.ementa || "").slice(0, 420)}`, url_fonte: l.url, fonte: "Diario Oficial da Uniao" });
     scenes.push({
       kind: "outro",
       tipo: "noticia",
@@ -278,36 +292,6 @@ Deno.serve(async (req) => {
       if (s._noticia_imagem) {
         imagemUrl = s._noticia_imagem;
         imagemFonte = "noticia";
-      } else {
-        try {
-          let termo: { ptBR: string; en: string };
-          if (s.kind === "norma") {
-            termo = await gerarTermoBusca(s.titulo || "", s.texto || "");
-          } else if (s.kind === "intro") {
-            termo = { ptBR: "jornal notícias manchete", en: "newspaper headlines morning news" };
-          } else {
-            termo = { ptBR: "café da manhã leitura jornal", en: "morning coffee newspaper reading" };
-          }
-          const hit = await buscarImagemOpenverse(termo);
-          if (hit) {
-            const dl = await baixarImagem(hit.url);
-            if (dl) {
-              const ext = (dl.contentType.split("/")[1] || "jpg").split(";")[0].replace("jpeg", "jpg");
-              const imgPath = `${boletimId}/${String(i).padStart(2, "0")}-slide.${ext}`;
-              const upImg = await supa.storage.from(BUCKET_IMG).upload(imgPath, dl.bytes, { contentType: dl.contentType, upsert: true });
-              if (!upImg.error) {
-                const { data: sImg } = await supa.storage.from(BUCKET_IMG).createSignedUrl(imgPath, 60 * 60 * 24 * 30);
-                if (sImg?.signedUrl) {
-                  imagemUrl = sImg.signedUrl;
-                  imagemFonte = "openverse";
-                  imagemCredito = { autor: hit.creator, licenca: hit.license, fonte_url: hit.foreign_landing_url, titulo: hit.title };
-                }
-              }
-            }
-          }
-        } catch (e) {
-          console.warn(`[boletim-noticias] cena ${i} — imagem falhou:`, e);
-        }
       }
       s.imagem_url = imagemUrl;
       s.imagem_fonte = imagemFonte;
@@ -321,24 +305,12 @@ Deno.serve(async (req) => {
     const duracaoTotal = scenes.reduce((acc, s) => acc + (s.duracao_s || 0), 0);
     await supa.from("boletins_juridicos").update({
       status: "pronto",
+      thumbnail_url: scenes.find((x: any) => x.imagem_url)?.imagem_url || null,
       roteiro_json: scenes,
       audio_urls: audioUrls,
       duracao_s: Math.round(duracaoTotal),
     }).eq("id", boletimId);
 
-    if (cfg?.enviar_push !== false) {
-      await notificarBoletimPronto({
-        supa,
-        boletimId,
-        tipo: "noticias",
-        titulo,
-        totalCenas: escolhidas.length,
-        duracaoS: duracaoTotal,
-        automationKey: "boletim_noticias_diario",
-        pushEmoji: "📰",
-        labelUnidade: escolhidas.length === 1 ? "manchete" : "manchetes",
-      });
-    }
 
     return new Response(
       JSON.stringify({ boletim_id: boletimId, duracao_s: Math.round(duracaoTotal), cenas: scenes.length }),

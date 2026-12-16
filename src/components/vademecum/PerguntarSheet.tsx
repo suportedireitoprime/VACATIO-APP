@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useDragControls } from 'framer-motion';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 import { X, Send, Loader2, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ReactMarkdown from 'react-markdown';
 import { supabase } from '@/integrations/supabase/client';
+import { useKeyboardHeight, scrollCampoParaVisivel } from '@/hooks/useKeyboardListeners';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -26,6 +28,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const keyboardHeight = useKeyboardHeight(open);
 
   // Load suggested questions: cache-first, then fallback to AI
   useEffect(() => {
@@ -131,6 +134,11 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
     sendMessage(q);
   };
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
+  // Pilha central: voltar/Escape fecham o Perguntar antes do artigo.
+  useOverlayRegistration(open, onClose, { containerRef: panelRef });
+
   if (!open) return null;
 
   return (
@@ -143,14 +151,31 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
         onClick={onClose}
       />
       <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Perguntar"
+        tabIndex={-1}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-        className="fixed bottom-0 left-0 right-0 z-[61] bg-card rounded-t-3xl border-t border-border flex flex-col md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-6 md:top-auto md:w-[92vw] md:max-w-2xl md:rounded-3xl md:border md:border-border md:shadow-2xl"
-        style={{ maxHeight: '85vh' }}
+        drag="y"
+        dragListener={false}
+        dragControls={dragControls}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={0.2}
+        onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 500) onClose(); }}
+        className="fixed bottom-0 left-0 right-0 z-[61] bg-card rounded-t-3xl border-t border-border flex flex-col outline-none md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-6 md:top-auto md:w-[92vw] md:max-w-2xl md:rounded-3xl md:border md:border-border md:shadow-2xl"
+        style={{ maxHeight: `calc(92dvh - ${keyboardHeight}px)`, marginBottom: keyboardHeight }}
       >
-        <div className="w-10 h-1 rounded-full bg-muted-foreground/30 mx-auto mt-3 mb-2" />
+        <div
+          className="mx-auto flex w-full cursor-grab touch-none justify-center pb-2 pt-3 active:cursor-grabbing"
+          onPointerDown={(e) => dragControls.start(e)}
+          aria-hidden
+        >
+          <div className="h-1 w-10 rounded-full bg-muted-foreground/30" />
+        </div>
         
         {/* Header */}
         <div className="px-5 pb-3 flex items-center justify-between border-b border-border">
@@ -158,7 +183,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
             <h3 className="text-lg font-bold text-foreground font-display">Perguntar</h3>
             <p className="text-xs text-muted-foreground">Art. {artigoNumero} — tire suas dúvidas</p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
+          <button onClick={onClose} aria-label="Fechar" className="w-11 h-11 rounded-full bg-secondary flex items-center justify-center shrink-0">
             <X className="w-4 h-4 text-foreground" />
           </button>
         </div>
@@ -183,7 +208,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
                     <button
                       key={i}
                       onClick={() => handleSuggestedClick(q)}
-                      className="text-left px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 hover:border-primary/40 text-sm text-foreground/90 transition-all leading-snug"
+                      className="text-left px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 hover:border-primary/40 text-sm text-foreground/90 transition-[transform,opacity] leading-snug"
                     >
                       {q}
                     </button>
@@ -237,6 +262,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
           >
             <Input
               value={input}
+              onFocus={scrollCampoParaVisivel}
               onChange={e => setInput(e.target.value)}
               placeholder="Digite sua pergunta..."
               className="rounded-xl bg-secondary/50 border-border"

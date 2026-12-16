@@ -15,6 +15,7 @@ import {
   type EspacamentoId,
 } from '@/hooks/useLeitorPrefs';
 import BuscaNoLivro from './BuscaNoLivro';
+import { Capacitor } from '@capacitor/core';
 
 type TabId = 'temas' | 'texto' | 'brilho' | 'pagina' | 'busca';
 
@@ -374,7 +375,12 @@ function PainelPagina({
   update: Props['update'];
   tema: Tema;
 }) {
-  const ids = Object.keys(PAGE_MODES) as PageMode[];
+  const semFolhear =
+    Capacitor.isNativePlatform() ||
+    (typeof window !== 'undefined' && window.innerWidth < 1024);
+  const ids = (Object.keys(PAGE_MODES) as PageMode[]).filter(
+    (id) => !(semFolhear && id === 'curl'),
+  );
   return (
     <div>
       <SectionTitle tema={tema}>Como virar a página</SectionTitle>
@@ -402,9 +408,11 @@ function PainelPagina({
           );
         })}
       </div>
-      <p className="text-[11px] opacity-50 mt-3">
-        O modo <strong>Folhear</strong> traz uma animação 3D estilo livro; <strong>Rolar</strong> desliga a paginação animada.
-      </p>
+      {!semFolhear && (
+        <p className="text-[11px] opacity-50 mt-3">
+          O modo <strong>Folhear</strong> traz uma animação 3D estilo livro; <strong>Rolar</strong> desliga a paginação animada.
+        </p>
+      )}
     </div>
   );
 }

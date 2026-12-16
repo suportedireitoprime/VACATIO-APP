@@ -16,6 +16,15 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Crown,
+  Radar,
+  Clapperboard,
+  ScrollText,
+  GraduationCap,
+  Target,
+  Gavel,
+  Headphones,
+  NotebookText,
+  Pill,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -124,41 +133,116 @@ export const DesktopSidebar = () => {
       id: "leis",
       label: "Leis",
       icon: Scale,
-      color: "#E61942",
+      color: "#FF2E55",
       path: "/",
       matchPrefixes: ["/legislacao"],
-    },
-    {
-      id: "feed",
-      label: "Feed",
-      icon: Newspaper,
-      color: "#F59E0B",
-      path: "/feed",
-      matchPrefixes: ["/feed", "/noticias"],
     },
     {
       id: "biblioteca",
       label: "Biblioteca",
       icon: BookOpen,
-      color: "#3B82F6",
+      color: "#FF2E55",
       path: "/biblioteca",
       matchPrefixes: ["/biblioteca", "/bibliotecas"],
+    },
+    {
+      id: "pilulas",
+      label: "Pílulas",
+      icon: Pill,
+      color: "#FF2E55",
+      path: "/pilulas",
+      matchPrefixes: ["/pilulas"],
     },
     {
       id: "chat",
       label: "Chat IA",
       icon: MessageCircle,
-      color: "#A855F7",
+      color: "#FF2E55",
       path: "/chat-juridico",
       matchPrefixes: ["/chat-juridico"],
+    },
+    {
+      id: "blog",
+      label: "Blog Jurídico",
+      icon: ScrollText,
+      color: "#FF2E55",
+      path: "/blog",
+      matchPrefixes: ["/blog"],
+    },
+    {
+      id: "feed",
+      label: "Feed",
+      icon: Newspaper,
+      color: "#FF2E55",
+      path: "/feed",
+      matchPrefixes: ["/feed", "/noticias"],
+    },
+    {
+      id: "radar",
+      label: "Radar",
+      icon: Radar,
+      color: "#FF2E55",
+      path: "/radar-360",
+      matchPrefixes: ["/radar-360", "/radar", "/radares", "/novidades"],
+    },
+    {
+      id: "boletins",
+      label: "Boletins",
+      icon: Clapperboard,
+      color: "#FF2E55",
+      path: "/boletins",
+      matchPrefixes: ["/boletins", "/boletins-noticias"],
     },
     {
       id: "ferramentas",
       label: "Ferramentas",
       icon: Wrench,
-      color: "#10B981",
+      color: "#FF2E55",
       path: "/ferramentas",
-      matchPrefixes: ["/ferramentas", "/radar", "/jurisprudencia", "/praticar", "/aprender"],
+      matchPrefixes: ["/ferramentas", "/tematica-juridica", "/modo-offline"],
+    },
+  ];
+
+  const studyNav: NavItem[] = [
+    {
+      id: "aprender",
+      label: "Aprender",
+      icon: GraduationCap,
+      color: "#FF2E55",
+      path: "/aprender",
+      matchPrefixes: ["/aprender", "/estudos"],
+    },
+    {
+      id: "praticar",
+      label: "Praticar",
+      icon: Target,
+      color: "#FF2E55",
+      path: "/praticar",
+      matchPrefixes: ["/praticar"],
+    },
+    {
+      id: "jurisprudencia",
+      label: "Jurisprudência",
+      icon: Gavel,
+      color: "#FF2E55",
+      path: "/jurisprudencia",
+      matchPrefixes: ["/jurisprudencia"],
+    },
+    {
+      id: "audioaulas",
+      label: "Audioaulas",
+      icon: Headphones,
+      color: "#FF2E55",
+      path: "/audioaulas",
+      matchPrefixes: ["/audioaulas", "/audio-aulas", "/audio-leis", "/audioleis"],
+    },
+    {
+      id: "resumos",
+      label: "Resumos Jurídicos",
+      icon: NotebookText,
+      color: "#FF2E55",
+      path: "/resumos-juridicos",
+      matchPrefixes: ["/resumos-juridicos", "/resumos"],
     },
   ];
 
@@ -167,7 +251,7 @@ export const DesktopSidebar = () => {
       id: "busca",
       label: "Pesquisar",
       icon: Search,
-      color: "#38BDF8",
+      color: "#FF2E55",
       shortcut: "Ctrl+K",
       onClick: () => {
         if (location.pathname === "/") {
@@ -184,7 +268,7 @@ export const DesktopSidebar = () => {
       id: "favoritos",
       label: "Favoritos",
       icon: Heart,
-      color: "#F43F5E",
+      color: "#FF2E55",
       path: "/pessoal/favoritos",
       matchPrefixes: ["/pessoal/favoritos", "/favoritos"],
     },
@@ -192,7 +276,7 @@ export const DesktopSidebar = () => {
       id: "anotacoes",
       label: "Anotações",
       icon: FileEdit,
-      color: "#06B6D4",
+      color: "#FF2E55",
       path: "/pessoal/anotacoes",
       matchPrefixes: ["/pessoal/anotacoes", "/anotacoes"],
     },
@@ -205,7 +289,7 @@ export const DesktopSidebar = () => {
             id: "admin",
             label: "Funções Admin",
             icon: ShieldCheck,
-            color: "#FACC15",
+            color: "#FF2E55",
             path: "/admin-funcoes",
             matchPrefixes: ["/admin"],
           },
@@ -215,7 +299,7 @@ export const DesktopSidebar = () => {
       id: "configuracoes",
       label: "Configurações",
       icon: Settings,
-      color: "#94A3B8",
+      color: "#FF2E55",
       path: "/configuracoes",
       matchPrefixes: ["/configuracoes", "/ajustes"],
     },
@@ -234,6 +318,7 @@ export const DesktopSidebar = () => {
 
   const renderItem = (item: NavItem) => {
     const active = isItemActive(item);
+    const isLeis = item.id === "leis";
     const Icon = item.icon;
     const btn = (
       <button
@@ -245,34 +330,32 @@ export const DesktopSidebar = () => {
         }}
         className={`relative w-full flex items-center ${
           collapsed ? "justify-center px-2 py-2.5" : "justify-between px-3 py-2.5"
-        } rounded-xl transition-all duration-200 cursor-pointer group ${
-          active
-            ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-            : "text-white/65 hover:text-white hover:bg-white/[0.04]"
+        } rounded-xl cursor-pointer group ${
+          isLeis
+            ? "bg-[#FF2E55]/15 text-white"
+            : active
+              ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200"
+              : "text-white/65 hover:text-white hover:bg-white/[0.04] transition-colors duration-200"
         }`}
       >
-        {active && (
+        {(active || isLeis) && (
           <span
             className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full"
             style={{ backgroundColor: item.color }}
           />
         )}
         <div className="flex items-center gap-3 min-w-0">
-          <span
-            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
-              active ? "bg-white/[0.08]" : "bg-white/[0.03]"
-            }`}
-          >
+          <span className={`w-8 h-8 flex items-center justify-center shrink-0 ${isLeis ? "" : "transition-transform duration-200 group-hover:scale-110"}`}>
             <Icon
-              className="w-[18px] h-[18px] shrink-0"
-              strokeWidth={active ? 2.1 : 1.75}
-              style={{ color: active ? item.color : item.color + "CC" }}
+              className="w-[21px] h-[21px] shrink-0"
+              strokeWidth={active || isLeis ? 1.7 : 1.5}
+style={{ color: item.color }}
             />
           </span>
           {!collapsed && (
             <span
               className={`font-card text-[13.5px] truncate ${
-                active ? "font-semibold text-white" : "font-medium"
+                active || isLeis ? "font-semibold text-white" : "font-medium"
               }`}
             >
               {item.label}
@@ -349,7 +432,7 @@ export const DesktopSidebar = () => {
             aria-label="Recolher menu lateral"
             className="w-8 h-8 rounded-lg text-white/45 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <PanelLeftClose className="w-4 h-4" />
+            <PanelLeftClose className="w-4 h-4 text-[#FF2E55]" strokeWidth={1.5} />
           </button>
         )}
       </div>
@@ -363,7 +446,7 @@ export const DesktopSidebar = () => {
             aria-label="Expandir menu lateral"
             className="w-9 h-9 rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <PanelLeftOpen className="w-4 h-4" />
+            <PanelLeftOpen className="w-4 h-4 text-[#FF2E55]" strokeWidth={1.5} />
           </button>
         </div>
       )}
@@ -377,6 +460,15 @@ export const DesktopSidebar = () => {
             </p>
           )}
           {mainNav.map(renderItem)}
+        </div>
+
+        <div className="space-y-1 pt-2 border-t border-white/[0.06]">
+          {!collapsed && (
+            <p className="px-3 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">
+              Estudar
+            </p>
+          )}
+          {studyNav.map(renderItem)}
         </div>
 
         <div className="space-y-1 pt-2 border-t border-white/[0.06]">
@@ -417,7 +509,7 @@ export const DesktopSidebar = () => {
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <User2 className="w-4 h-4 text-white/75" />
+              <User2 className="w-4 h-4 text-[#FF2E55]" strokeWidth={1.5} />
             )}
           </div>
           {!collapsed && (

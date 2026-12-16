@@ -38,6 +38,7 @@ import {
   Heart,
   Feather,
   Headphones,
+  Pill,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 const MentorOverlay = lazy(() => import("./MentorOverlay"));
@@ -443,10 +444,10 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="leis"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-white/75 hover:text-white"
+                    : "bg-[#FF2E55]/15 text-white"
                 }`}
                 aria-label="Leis"
               >
@@ -454,7 +455,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                   className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
                   strokeWidth={active ? 2.2 : 1.7}
                 />
-                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                <span className="font-body text-[11px] leading-none truncate font-semibold">
                   Leis
                 </span>
               </button>
@@ -490,7 +491,36 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             );
           })()}
 
-          {/* 4. Chat */}
+          {/* 4. Pílulas */}
+          {(() => {
+            const active = path.startsWith("/pilulas");
+            return (
+              <button
+                onClick={() => {
+                  haptic.selection();
+                  navigate("/pilulas");
+                }}
+                data-track="bottom_nav_click"
+                data-track-destino="pilulas"
+                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
+                  active
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-white/75 hover:text-white"
+                }`}
+                aria-label="Pílulas"
+              >
+                <Pill
+                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
+                  strokeWidth={active ? 2.2 : 1.7}
+                />
+                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
+                  Pílulas
+                </span>
+              </button>
+            );
+          })()}
+
+          {/* 5. Chat */}
           <button
             onClick={() => {
               haptic.selection();
@@ -506,35 +536,6 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
               Chat
             </span>
           </button>
-
-          {/* 5. Ferramentas (inclui Áudio Leis e Audioaulas) */}
-          {(() => {
-            const active = path.startsWith("/ferramentas") || path.startsWith("/audio");
-            return (
-              <button
-                onClick={() => {
-                  haptic.selection();
-                  navigate("/ferramentas");
-                }}
-                data-track="bottom_nav_click"
-                data-track-destino="ferramentas"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
-                  active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-white/75 hover:text-white"
-                }`}
-                aria-label="Ferramentas"
-              >
-                <Gavel
-                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
-                  strokeWidth={active ? 2.2 : 1.7}
-                />
-                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
-                  Ferramentas
-                </span>
-              </button>
-            );
-          })()}
         </div>
       </nav>
 
@@ -558,7 +559,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
               exit={{ y: "100%" }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               style={{ willChange: "transform", transform: "translateZ(0)" }}
-              className="fixed bottom-0 left-0 right-0 z-[80] bg-card border-t border-border rounded-t-2xl pb-[var(--sai-bottom,var(--sai-bottom))] lg:hidden"
+              className="fixed bottom-0 left-0 right-0 z-[80] bg-card border-t border-border rounded-t-2xl pb-[var(--sai-bottom,var(--sai-bottom))] lg:hidden max-h-[92dvh] flex flex-col"
             >
               <div className="flex items-center justify-center pt-2 pb-1">
                 <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
@@ -578,7 +579,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                   <X className="w-4 h-4 text-foreground" aria-hidden="true" />
                 </button>
               </div>
-              <div className="px-4 pb-8 flex flex-col gap-3">
+              <div className="px-4 pb-8 flex flex-col gap-3 overflow-y-auto min-h-0">
                 {ESTUDOS_ITENS.map((f, i) => {
                   const Icon = f.icon;
                   return (
@@ -597,7 +598,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                       data-track="estudo_abrir"
                       data-estudo-id={f.id}
                       data-estudo-nome={f.label}
-                      className="group flex items-center gap-4 p-4 min-h-[76px] rounded-xl bg-secondary/50 border border-border hover:border-primary/40 hover:bg-secondary transition-all text-left"
+                      className="group flex items-center gap-4 p-4 min-h-[76px] rounded-xl bg-secondary/50 border border-border hover:border-primary/40 hover:bg-secondary transition-[transform,opacity] text-left"
                     >
                       <Icon className="w-6 h-6 text-primary stroke-[1.5] shrink-0" />
                       <div className="flex-1 min-w-0">
@@ -718,7 +719,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                         setHorusView("chooser");
                         setMentorOpen(true);
                       }}
-                      className="group flex items-center gap-4 p-4 min-h-[80px] rounded-2xl bg-secondary/50 border border-border hover:border-primary/40 transition-all text-left"
+                      className="group flex items-center gap-4 p-4 min-h-[80px] rounded-2xl bg-secondary/50 border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
                     >
                       <div className="w-12 h-12 rounded-xl bg-primary/20 ring-1 ring-primary/40 flex items-center justify-center shrink-0">
                         <Scale className="w-6 h-6 text-primary" />
@@ -742,7 +743,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                         haptic.selection();
                         setHorusView("main");
                       }}
-                      className="group flex items-center gap-4 p-4 min-h-[80px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-all text-left"
+                      className="group flex items-center gap-4 p-4 min-h-[80px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-[transform,opacity] text-left"
                     >
                       <div className="w-12 h-12 rounded-xl bg-emerald-500/20 ring-1 ring-emerald-400/40 flex items-center justify-center shrink-0">
                         <WhatsAppIcon className="w-6 h-6 text-emerald-400" />
@@ -777,7 +778,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                           src={vacatioLogo}
                           alt="Vacatio"
                           className="w-14 h-14 object-contain"
-                        />
+                         loading="lazy" decoding="async" />
                       </motion.div>
 
                       <motion.div
@@ -849,7 +850,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                           haptic.selection();
                           setHorusView("funcoes");
                         }}
-                        className="group flex items-center gap-4 p-4 min-h-[76px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-all text-left"
+                        className="group flex items-center gap-4 p-4 min-h-[76px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-[transform,opacity] text-left"
                       >
                         <div className="w-12 h-12 rounded-xl bg-emerald-500/20 ring-1 ring-emerald-400/40 flex items-center justify-center shrink-0">
                           <Sparkles className="w-6 h-6 text-emerald-400" />
@@ -873,7 +874,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                           haptic.selection();
                           setHorusView("notificacoes");
                         }}
-                        className="group flex items-center gap-4 p-4 min-h-[76px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-all text-left"
+                        className="group flex items-center gap-4 p-4 min-h-[76px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-[transform,opacity] text-left"
                       >
                         <div className="w-12 h-12 rounded-xl bg-amber-500/20 ring-1 ring-amber-400/40 flex items-center justify-center shrink-0">
                           <Bell className="w-6 h-6 text-amber-400" />

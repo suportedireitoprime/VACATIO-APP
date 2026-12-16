@@ -16,7 +16,7 @@ const CarouselDots = ({ total, activeIndex }: CarouselDotsProps) => {
       {items.map((_, i) => (
         <span
           key={i}
-          className={`h-1.5 rounded-full transition-all ${
+          className={`h-1.5 rounded-full transition-[transform,opacity] ${
             i === activeIndex ? 'w-5 bg-primary' : 'w-1.5 bg-muted-foreground/30'
           }`}
         />

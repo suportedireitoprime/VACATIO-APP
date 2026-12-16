@@ -173,7 +173,7 @@ export const ContraRelogioView: React.FC<ContraRelogioViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 ">
         <div>
           <span className="text-[11px] font-semibold text-orange-500 uppercase tracking-wider block">
             Praticar • Desafio Contra o Relógio
@@ -233,7 +233,7 @@ export const ContraRelogioView: React.FC<ContraRelogioViewProps> = ({
             {/* Barra de Tempo Regressiva */}
             <div className="w-full h-2 rounded-full bg-secondary overflow-hidden border border-border">
               <div
-                className={`h-full transition-all duration-1000 ${
+                className={`h-full transition-[transform,opacity] duration-1000 ${
                   tempoRestante <= 5 ? 'bg-rose-500' : 'bg-orange-500'
                 }`}
                 style={{ width: `${pctTempo}%` }}
@@ -262,7 +262,7 @@ export const ContraRelogioView: React.FC<ContraRelogioViewProps> = ({
                     key={i}
                     disabled={respondida || emPausa}
                     onClick={() => handleResponder(opcao)}
-                    className={`w-full p-4 rounded-xl text-left transition-all border flex items-center justify-between text-xs sm:text-sm font-medium ${
+                    className={`w-full p-4 rounded-xl text-left transition-[transform,opacity] border flex items-center justify-between text-xs sm:text-sm font-medium ${
                       respondida
                         ? isCorreta
                           ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold'

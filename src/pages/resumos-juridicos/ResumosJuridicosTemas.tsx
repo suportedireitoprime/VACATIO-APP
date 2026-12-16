@@ -220,7 +220,7 @@ export default function ResumosJuridicosTemas() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(i * 0.015, 0.25) }}
                   onClick={() => openSubtemas(r.tema)}
-                  className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-all text-left"
+                  className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
                 >
                   <div className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${c.bg}`}>
                     <Icon className={`w-5 h-5 ${c.text}`} />
@@ -299,7 +299,7 @@ export default function ResumosJuridicosTemas() {
                             setSelected(r);
                             setOpenTema(null);
                           }}
-                          className="flex items-center gap-3 p-3 rounded-xl bg-secondary/40 border border-border hover:border-primary/40 transition-all text-left"
+                          className="flex items-center gap-3 p-3 rounded-xl bg-secondary/40 border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
                         >
                           <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${c.bg}`}>
                             <Icon className={`w-5 h-5 ${c.text}`} />

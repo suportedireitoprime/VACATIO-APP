@@ -357,7 +357,7 @@ const AprenderAula = () => {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       {/*
-        Header no padrao unico do app (56px + safe area), igual ao PageHeader.
+        Header no padrao unico do app (64px + safe area), igual ao PageHeader.
         Alvos de toque seguem Apple HIG (44pt) e Material 3 (48dp).
       */}
       <header
@@ -367,7 +367,7 @@ const AprenderAula = () => {
         }}
       >
         <div
-          className="mx-auto flex h-14 max-w-3xl items-center gap-3"
+          className="mx-auto flex h-[var(--app-header-height)] max-w-3xl items-center gap-3"
           style={{
             paddingLeft: 'calc(1rem + var(--sai-left, env(safe-area-inset-left, 0px)))',
             paddingRight: 'calc(1rem + var(--sai-right, env(safe-area-inset-right, 0px)))',
@@ -376,7 +376,7 @@ const AprenderAula = () => {
           <button
             onClick={() => navigate(-1)}
             aria-label="Voltar"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-accent active:scale-95 transition-transform"
+            className="flex h-[var(--app-header-action-size)] w-[var(--app-header-action-size)] shrink-0 items-center justify-center rounded-full bg-muted hover:bg-accent active:scale-95 transition-transform"
           >
             <ArrowLeft className="h-[22px] w-[22px]" />
           </button>

@@ -66,3 +66,26 @@ export function prefetchHeroRoutesIdle(): void {
 export function prefetchRoute(key: PrefetchKey): void {
   try { routePrefetch[key](); } catch { /* noop */ }
 }
+
+const intentMap: Array<[RegExp, PrefetchKey]> = [
+  [/biblioteca/, 'biblioteca'], [/blog/, 'blog'], [/noticia|feed/, 'noticias'],
+  [/boletim/, 'boletins'], [/radar/, 'radares'], [/pilula|audioaula/, 'audioaulas'],
+  [/chat|horus/, 'assistenteHorus'], [/perfil|pessoal/, 'perfil'],
+  [/praticar|questo/, 'praticar'], [/aprender|estudar/, 'aprender'],
+  [/ferramenta/, 'ferramentas'], [/lei|categoria|legislacao/, 'categoriaLegislacao'],
+];
+let intentInstalled = false;
+export function installRoutePrefetchOnIntent(): void {
+  if (intentInstalled || typeof document === 'undefined') return;
+  intentInstalled = true;
+  const fire = (e: Event) => {
+    const el = (e.target as HTMLElement)?.closest?.('a[href],button[data-route],[data-prefetch]') as HTMLElement | null;
+    if (!el) return;
+    const raw = el.getAttribute('data-prefetch') || el.getAttribute('data-route') || el.getAttribute('href') || '';
+    const hit = intentMap.find(([re]) => re.test(raw.toLowerCase()));
+    if (hit) prefetchRoute(hit[1]);
+  };
+  document.addEventListener('pointerdown', fire, { passive: true, capture: true });
+  document.addEventListener('focusin', fire, { capture: true });
+  document.addEventListener('mouseover', fire, { passive: true, capture: true });
+}

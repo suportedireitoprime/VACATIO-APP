@@ -1,4 +1,4 @@
-/* Fontes movidas para index.html (preconnect + preload async) para não bloquear render. */
+/* Fontes locais woff2 (latin) em public/fonts/fonts.css, ligadas no index.html. */
 
 @tailwind base;
 @tailwind components;
@@ -20,10 +20,53 @@
   --active-mini-player-offset: 0px;
   /* Padrao unico de cabecalho de navegacao mobile e desktop.
      Altura do conteudo sem safe area, titulo, subtitulo e alvo de toque. */
-  --app-header-height: 3.5rem;
+  --app-header-height: 4rem;
   --app-header-title-size: 1.0625rem;
   --app-header-subtitle-size: 0.75rem;
-  --app-header-action-size: 2.75rem;
+  --app-header-action-size: 3rem; /* 48px, voltar e acoes */
+
+  /* ==========================================================
+   * Sistema unico mobile (padronizacao 2026-12-14, bloco B).
+   * Fonte unica de metrica; primitivos e telas consomem estes
+   * tokens ou as classes utilitarias abaixo, nao valores soltos.
+   * ========================================================== */
+  /* Toque e controles */
+  --touch-min: 2.75rem;            /* 44px, alvo minimo */
+  --control-height: 3rem;          /* 48px, campo/selecao/CTA compacto */
+  --cta-height: 3.5rem;            /* 56px, CTA principal de tela */
+  --module-nav-item-height: 3.5rem; /* 56px, item de barra de modulo */
+  /* Raio: controle 12, cartao 16, destaque/sheet 24.
+     Pill (rounded-full) fica so para flutuante, player e chip. */
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-highlight: 1.5rem;
+  /* Margem e ritmo */
+  --page-margin: 1rem;             /* 16px lateral de tela */
+  --card-gap: 0.75rem;             /* 12px entre cartoes */
+  --section-gap: 1.5rem;           /* 24px entre secoes */
+  /* Respiro inferior: fonte unica em .pb-nav-safe / .pb-page-safe */
+  --bottom-nav-clearance: 6.5rem;  /* barra principal + folga */
+  --page-bottom-clearance: 1.5rem; /* sem barra inferior */
+  /* Tipografia curta: 11/12/13/15/17/20/24.
+     11 metadado, 12 condicao/instrucao, 13 apoio, 15 corpo,
+     17 titulo de barra/cartao, 20 titulo de secao, 24 destaque.
+     Espelhada no tailwind.config (text-meta/caption/body-sm/
+     body/title-md/heading/display). */
+  --text-meta: 0.6875rem;
+  --text-caption: 0.75rem;
+  --text-body-sm: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-title: 1.0625rem;
+  --text-heading: 1.25rem;
+  --text-display: 1.5rem;
+  /* Camadas fora de overlay. Faixas de overlay/sheet/dialogo e
+     mini player sao do bloco A; aqui so o que nao conflita:
+     conteudo < subbarra fixa < cabecalho (z-40) < barra inferior. */
+  --z-content: 0;
+  --z-raised: 10;
+  --z-subheader: 20;
+  --z-header: 40;
+  --z-bottom-nav: 50;
 }
 
 /* No Android WebView com edge-to-edge, env(safe-area-inset-*) NÃO é propagado
@@ -56,10 +99,8 @@ body {
 #root {
   min-height: 100dvh;
   overflow-x: clip;
-  /* Reserva a área da barra de navegação (Android edge-to-edge / iOS home indicator)
-   * como padding do container em fluxo. Não afeta elementos position:fixed,
-   * que continuam usando env(safe-area-inset-*) diretamente. */
-  padding-bottom: var(--sai-bottom, env(safe-area-inset-bottom, 0px));
+  /* Safe area de base numa fonte so: classes pb-nav-safe e pb-page-safe.
+     Root sem padding para nao contar o inset duas vezes. */
 }
 
 /* Utilitários de safe-area (Android + iOS). */
@@ -68,10 +109,46 @@ body {
 .pl-safe { padding-left: var(--sai-left, env(safe-area-inset-left, 0px)); }
 .pr-safe { padding-right: var(--sai-right, env(safe-area-inset-right, 0px)); }
 
-/* Utilitário para páginas com barra de navegação inferior e suporte a mini-player ativo */
+/* Respiro inferior, fonte unica. Decisao conservadora (achado 17):
+ * a barra principal continua so em Home e Radar; pagina com barra
+ * usa .pb-nav-safe, pagina sem barra usa .pb-page-safe. As duas
+ * somam safe area e o offset do mini player ativo, entao o ultimo
+ * item nunca fica coberto. Nao inventar pb-* solto por tela. */
 .pb-nav-safe,
 .safe-page-bottom {
-  padding-bottom: calc(6.5rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + var(--active-mini-player-offset, 0px)) !important;
+  padding-bottom: calc(var(--bottom-nav-clearance) + var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + var(--active-mini-player-offset, 0px)) !important;
+}
+.pb-page-safe,
+.safe-page-bottom-plain {
+  padding-bottom: calc(var(--page-bottom-clearance) + var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + var(--active-mini-player-offset, 0px)) !important;
+}
+@media (min-width: 1024px) {
+  .pb-nav-safe,
+  .safe-page-bottom {
+    padding-bottom: calc(2.5rem + var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + var(--active-mini-player-offset, 0px)) !important;
+  }
+}
+
+/* Margem lateral de tela: 16px + safe area (landscape/notch). */
+.px-page-safe {
+  padding-left: calc(var(--page-margin) + var(--sai-left, env(safe-area-inset-left, 0px)));
+  padding-right: calc(var(--page-margin) + var(--sai-right, env(safe-area-inset-right, 0px)));
+}
+
+/* Chip de filtro: alvo minimo de 44px sem mudar cor/raio da tela.
+ * Somar a classe ao chip existente; o visual continua da tela. */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  touch-action: manipulation;
+}
+
+/* Item de barra inferior de modulo: metrica unica 56px, rotulo
+ * minimo de 11px fica na tela; cor/identidade do modulo intactas. */
+.module-nav-item {
+  min-height: var(--module-nav-item-height);
 }
 
 /* ============================================================
@@ -278,14 +355,14 @@ body {
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Bebas Neue', 'Barlow Condensed', system-ui, sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.075em;
+    font-family: 'Plus Jakarta Sans', 'Barlow', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 }
 
 @layer utilities {
-  .font-display { font-family: 'Bebas Neue', 'Barlow Condensed', system-ui, sans-serif; letter-spacing: 0.075em; }
+  .font-display { font-family: 'Plus Jakarta Sans', 'Barlow', system-ui, sans-serif; letter-spacing: -0.01em; }
   .font-body    { font-family: 'Barlow', system-ui, sans-serif; }
   .font-legal   { font-family: 'Barlow', Georgia, serif; }
   .font-card    { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -1438,6 +1515,34 @@ html.light .bg-\[\#212121\]\/95 { background-color: hsl(var(--card) / 0.95) !imp
   animation: lpSheenSweep 3s infinite;
 }
 
+/* Reflexo leve dos controles da lei, a cada 7 segundos, em cascata curta. */
+.lei-controle-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.lei-controle-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 32%, hsla(0, 0%, 100%, 0.22) 46%, hsla(0, 0%, 100%, 0.5) 50%, hsla(0, 0%, 100%, 0.22) 54%, transparent 68%);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: leiControleShine 7s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  pointer-events: none;
+}
+.lei-controle-shine-atraso-1::after { animation-delay: 0.18s; }
+.lei-controle-shine-atraso-2::after { animation-delay: 0.36s; }
+.lei-controles-pausados .lei-controle-shine::after { animation-play-state: paused; }
+@keyframes leiControleShine {
+  0% { transform: translateX(-160%) skewX(-18deg); }
+  14% { transform: translateX(160%) skewX(-18deg); }
+  100% { transform: translateX(160%) skewX(-18deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lei-controle-shine::after { animation: none; display: none; }
+}
+
 /* === Reflexo do FAB de Pesquisa a cada 7 segundos === */
 @keyframes fabShineInterval {
   0% { transform: translateX(-150%) skewX(-18deg); }
@@ -1759,4 +1864,102 @@ a,
   .backdrop-blur-3xl {
     --tw-backdrop-blur: blur(6px);
   }
+}
+/* Toque: desfoque só onde ele não rola junto com a lista.
+   Card e chip dentro da rolagem repintam o fundo a cada quadro.
+   Cabeçalho fixo, barra fixa e janela mantêm o vidro. */
+@media (pointer: coarse) {
+  .backdrop-blur:not(.fixed):not(.sticky),
+  .backdrop-blur-sm:not(.fixed):not(.sticky),
+  .backdrop-blur-md:not(.fixed):not(.sticky),
+  .backdrop-blur-lg:not(.fixed):not(.sticky),
+  .backdrop-blur-xl:not(.fixed):not(.sticky),
+  .backdrop-blur-2xl:not(.fixed):not(.sticky),
+  .backdrop-blur-3xl:not(.fixed):not(.sticky) {
+    --tw-backdrop-blur: blur(0px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Leitor de livro, modo paginação: céu espacial atrás da página,
+   preenchendo o vão acima e abaixo sem distrair a leitura. */
+.leitor-espaco {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(56, 68, 160, 0.38), transparent 65%),
+    radial-gradient(ellipse 80% 50% at 50% 112%, rgba(88, 40, 120, 0.30), transparent 65%),
+    radial-gradient(ellipse 45% 32% at 12% 78%, rgba(30, 90, 140, 0.22), transparent 70%),
+    linear-gradient(180deg, #05060f 0%, #0a0d24 45%, #070812 100%);
+}
+.leitor-espaco::before,
+.leitor-espaco::after {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background-repeat: repeat;
+  pointer-events: none;
+}
+.leitor-espaco::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, rgba(255,255,255,0.95), transparent 60%),
+    radial-gradient(1px 1px at 96px 78px, rgba(255,255,255,0.7), transparent 60%),
+    radial-gradient(1.2px 1.2px at 160px 22px, rgba(210,225,255,0.9), transparent 60%),
+    radial-gradient(1px 1px at 58px 140px, rgba(255,255,255,0.55), transparent 60%),
+    radial-gradient(1.6px 1.6px at 205px 118px, rgba(255,244,214,0.9), transparent 60%),
+    radial-gradient(1px 1px at 132px 188px, rgba(255,255,255,0.65), transparent 60%);
+  background-size: 240px 220px;
+  animation: leitor-estrelas-piscar 4.5s ease-in-out infinite alternate;
+}
+.leitor-espaco::after {
+  background-image:
+    radial-gradient(1px 1px at 44px 96px, rgba(255,255,255,0.6), transparent 60%),
+    radial-gradient(1.3px 1.3px at 178px 58px, rgba(255,255,255,0.85), transparent 60%),
+    radial-gradient(1px 1px at 112px 164px, rgba(205,220,255,0.7), transparent 60%),
+    radial-gradient(1px 1px at 228px 196px, rgba(255,255,255,0.5), transparent 60%);
+  background-size: 260px 240px;
+  animation: leitor-estrelas-piscar 6.5s ease-in-out -2s infinite alternate-reverse;
+}
+@keyframes leitor-estrelas-piscar {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+.estrela-cadente {
+  position: absolute;
+  width: 110px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(160,195,255,0.45) 45%, transparent);
+  filter: drop-shadow(0 0 6px rgba(170,200,255,0.8));
+  opacity: 0;
+  transform: rotate(-32deg) translateX(0);
+  animation: leitor-estrela-cadente 9s linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes leitor-estrela-cadente {
+  0% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+  3% { opacity: 1; }
+  11% { opacity: 0; transform: rotate(-32deg) translateX(-46vw); }
+  100% { opacity: 0; transform: rotate(-32deg) translateX(-46vw); }
+}
+.pdf-hd-flip {
+  filter: drop-shadow(0 18px 44px rgba(0,0,0,0.55));
+}
+/* Android instalado: filter drop-shadow no livro inteiro obriga a WebView
+   a repintar a pagina a cada quadro da virada. Sem filtro, a sombra da
+   propria biblioteca, mais leve, continua dando profundidade. */
+.pdf-hd-flip--android {
+  filter: none;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+}
+.pdf-hd-flip--android .stf__item {
+  backface-visibility: hidden;
+}
+/* Fundo espacial parado no Android estreito durante a leitura em PDF:
+   gradientes em tela cheia animando atras da virada roubam quadro. */
+.leitor-espaco--estatico::before,
+.leitor-espaco--estatico::after {
+  animation: none;
+}
+.leitor-espaco--estatico .estrela-cadente {
+  display: none;
 }

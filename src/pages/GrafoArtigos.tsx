@@ -379,7 +379,7 @@ const GrafoArtigos = (props: GrafoArtigosProps) => {
                     <button
                       key={tab.key}
                       onClick={() => setDetailTab(tab.key)}
-                      className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-[transform,opacity] ${
                         detailTab === tab.key
                           ? 'bg-primary text-primary-foreground shadow-sm'
                           : 'bg-secondary/50 text-muted-foreground'

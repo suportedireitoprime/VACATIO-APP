@@ -196,10 +196,7 @@ const AprenderArea = () => {
       subtitle={area?.descricao ?? 'Trilhas de estudo'}
       mobileHeader={mobileHeader}
     >
-      <div 
-        className="mx-auto w-full max-w-3xl lg:px-0"
-        style={{ paddingBottom: 'calc(var(--sai-bottom, var(--sai-bottom)) + 6rem)' }}
-      >
+<div className="mx-auto w-full max-w-3xl lg:px-0">
         {loading && !data ? (
           <div className="space-y-4 px-4 py-5 sm:px-6">
             <div className="h-44 rounded-2xl bg-muted animate-pulse" />
@@ -223,7 +220,7 @@ const AprenderArea = () => {
             />
 
             {/* Abas de alternância logo abaixo do painel */}
-            <div className="sticky top-0 z-30 border-b border-border bg-background">
+            <div className="sticky top-[calc(var(--app-header-height,3.5rem)+var(--sai-top,env(safe-area-inset-top,0px)))] lg:top-0 z-20 border-b border-border bg-background">
               <TemaTabs value={tab} onChange={setTab} />
             </div>
 

@@ -148,8 +148,8 @@ const IndexDesktop = () => {
       cancelIdleCallback?: (id: number) => void;
     };
     const ric: (cb: () => void) => number = win.requestIdleCallback
-      ? (cb) => win.requestIdleCallback!(cb, { timeout: 1500 })
-      : (cb) => window.setTimeout(cb, 300);
+      ? (cb) => win.requestIdleCallback!(cb, { timeout: 6000 })
+      : (cb) => window.setTimeout(cb, 4000);
     const id = ric(() => {
       prefetchAllArtigos(2, true);
       prefetchResenha();
@@ -266,7 +266,7 @@ const IndexDesktop = () => {
               onClick={() => setNotifOpen(true)}
               title="Notificações"
               aria-label={`Abrir notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}
-              className="relative grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/35 text-white shadow-lg transition-all hover:bg-[#690718] hover:scale-105 active:scale-95 cursor-pointer"
+              className="relative grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/35 text-white shadow-lg transition-[transform,opacity] hover:bg-[#690718] hover:scale-105 active:scale-95 cursor-pointer"
             >
               <Bell className="w-5 h-5" strokeWidth={2.1} />
               {unreadCount > 0 && (
@@ -281,7 +281,7 @@ const IndexDesktop = () => {
               onClick={() => navigate('/pessoal/favoritos')}
               title="Favoritos"
               aria-label="Favoritos"
-              className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/35 text-white shadow-lg transition-all hover:bg-[#690718] hover:scale-105 active:scale-95 cursor-pointer"
+              className="grid w-12 h-12 shrink-0 place-items-center rounded-full bg-[#4a0512]/90 border border-[#ff4d6d]/35 text-white shadow-lg transition-[transform,opacity] hover:bg-[#690718] hover:scale-105 active:scale-95 cursor-pointer"
             >
               <Heart className="w-5 h-5" strokeWidth={2.1} />
             </button>
@@ -306,7 +306,7 @@ const IndexDesktop = () => {
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Pesquisar leis, artigos ou temas"
-            className="w-full md:max-w-[520px] flex items-center justify-between gap-3 px-4 py-3 rounded-full bg-[#09090B] border border-white/15 hover:border-white/30 shadow-lg text-left transition-all cursor-pointer group"
+            className="w-full md:max-w-[520px] flex items-center justify-between gap-3 px-4 py-3 rounded-full bg-[#09090B] border border-white/15 hover:border-white/30 shadow-lg text-left transition-[transform,opacity] cursor-pointer group"
           >
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
@@ -362,7 +362,7 @@ const IndexDesktop = () => {
                           : base
                       );
                     }}
-                    className="relative overflow-hidden rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-white/20 hover:bg-[#1C1C20] px-4 py-3.5 flex items-center justify-between gap-3.5 text-left transition-all cursor-pointer group"
+                    className="relative overflow-hidden rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-white/20 hover:bg-[#1C1C20] px-4 py-3.5 flex items-center justify-between gap-3.5 text-left transition-[transform,opacity] cursor-pointer group"
                   >
                     <span
                       className="absolute left-0 inset-y-0 w-1"

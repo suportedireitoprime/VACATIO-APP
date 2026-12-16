@@ -114,7 +114,7 @@ export default function AnotacoesPage({ onClose }: { onClose?: () => void }) {
             const lei = getLeiByTabela(tabela);
             return (
               <section key={tabela}>
-                <div className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-background/85 backdrop-blur">
+                <div className="sticky top-[calc(var(--app-header-height,3.5rem)+var(--sai-top,env(safe-area-inset-top,0px)))] z-20 -mx-4 px-4 py-2 bg-background/85 backdrop-blur">
                   <h2 className="font-display text-xs uppercase tracking-wider text-muted-foreground font-bold">
                     {lei?.nome || tabela} · {arr.length}
                   </h2>

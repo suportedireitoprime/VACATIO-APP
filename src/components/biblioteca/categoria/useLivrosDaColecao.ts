@@ -6,7 +6,7 @@ import {
   type ColecaoConfig,
 } from '@/lib/bibliotecaColecoes';
 import { getPersistedColecao, setPersistedColecao } from '@/services/offlineDb';
-import { withBundleFallback, bundle } from '@/services/offlineBundle';
+import { bundleFirst, bundle } from '@/services/offlineBundle';
 
 export function useLivrosDaColecao(colecao: ColecaoConfig | undefined) {
   const queryClient = useQueryClient();
@@ -23,7 +23,7 @@ export function useLivrosDaColecao(colecao: ColecaoConfig | undefined) {
           q = q.order(colecao.orderBy, { ascending: true, nullsFirst: false });
         }
 
-        const data = await withBundleFallback(
+        const data = await bundleFirst(
           q.limit(2000).then((res: any) => {
             if (res.error) throw res.error;
             return res.data;
@@ -39,6 +39,11 @@ export function useLivrosDaColecao(colecao: ColecaoConfig | undefined) {
               return await (bundle as any)[bundleFnName]();
             }
             return [];
+          },
+          (rows) => {
+            const fresh = (rows as any[]).map((r) => normalizeLivro(r, colecao));
+            queryClient.setQueryData(['biblioteca-colecao', colecao.id], fresh);
+            setPersistedColecao(colecao.id, fresh).catch(() => {});
           }
         );
 

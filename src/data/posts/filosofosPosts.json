@@ -6,7 +6,8 @@
     "subtitulo": "Filosofia do Direito",
     "capa_url": "/posts/aristoteles-capa.webp",
     "total_slides": 16,
-    "html_url": "/posts/aristoteles.html?v=1"
+    "html_url": "/posts/aristoteles.html?v=1",
+    "capa_thumb_url": "/posts/aristoteles-capa-thumb.webp"
   },
   {
     "id": "hobbes",
@@ -15,7 +16,8 @@
     "subtitulo": "Filosofia do Direito",
     "capa_url": "/posts/hobbes-capa.webp",
     "total_slides": 16,
-    "html_url": "/posts/hobbes.html?v=1"
+    "html_url": "/posts/hobbes.html?v=1",
+    "capa_thumb_url": "/posts/hobbes-capa-thumb.webp"
   },
   {
     "id": "kant",
@@ -24,7 +26,8 @@
     "subtitulo": "Filosofia do Direito",
     "capa_url": "/posts/kant-capa.webp",
     "total_slides": 16,
-    "html_url": "/posts/kant.html?v=1"
+    "html_url": "/posts/kant.html?v=1",
+    "capa_thumb_url": "/posts/kant-capa-thumb.webp"
   },
   {
     "id": "locke",
@@ -33,7 +36,8 @@
     "subtitulo": "Filosofia do Direito",
     "capa_url": "/posts/locke-capa.webp",
     "total_slides": 16,
-    "html_url": "/posts/locke.html?v=1"
+    "html_url": "/posts/locke.html?v=1",
+    "capa_thumb_url": "/posts/locke-capa-thumb.webp"
   },
   {
     "id": "montesquieu",
@@ -42,7 +46,8 @@
     "subtitulo": "Filosofia do Direito",
     "capa_url": "/posts/montesquieu-capa.webp",
     "total_slides": 16,
-    "html_url": "/posts/montesquieu.html?v=1"
+    "html_url": "/posts/montesquieu.html?v=1",
+    "capa_thumb_url": "/posts/montesquieu-capa-thumb.webp"
   },
   {
     "id": "nietzsche",
@@ -51,7 +56,8 @@
     "subtitulo": "Filosofia do Direito",
     "capa_url": "/posts/nietzsche-capa.webp",
     "total_slides": 16,
-    "html_url": "/posts/nietzsche.html?v=1"
+    "html_url": "/posts/nietzsche.html?v=1",
+    "capa_thumb_url": "/posts/nietzsche-capa-thumb.webp"
   },
   {
     "id": "platao",
@@ -60,7 +66,8 @@
     "subtitulo": "Filosofia do Direito",
     "capa_url": "/posts/platao-capa.webp",
     "total_slides": 16,
-    "html_url": "/posts/platao.html?v=1"
+    "html_url": "/posts/platao.html?v=1",
+    "capa_thumb_url": "/posts/platao-capa-thumb.webp"
   },
   {
     "id": "socrates",
@@ -69,6 +76,7 @@
     "subtitulo": "Filosofia do Direito",
     "capa_url": "/posts/socrates-capa.webp",
     "total_slides": 16,
-    "html_url": "/posts/socrates.html?v=1"
+    "html_url": "/posts/socrates.html?v=1",
+    "capa_thumb_url": "/posts/socrates-capa-thumb.webp"
   }
 ]

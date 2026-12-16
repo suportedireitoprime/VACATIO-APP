@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,7 +43,7 @@ async function fetchPage(url: string): Promise<string | null> {
   // Considera conteúdo válido quando temos ao menos 1 link para ccivil_03
   // (as tabelas da resenha listam os atos apontando pra ccivil_03/_Ato...).
   const hasContent = (html: string) =>
-    /planalto\.gov\.br\/ccivil_03\/_[Aa]to/i.test(html);
+    /ccivil_03\//i.test(html);
 
   // Strategy 1 (PRIORITÁRIA): Browserless /content — renderiza JS e resolve
   // Strategy 1 (PRIORITÁRIA): Browserless /unblock — resolve o desafio F5
@@ -116,12 +116,12 @@ function parseResenhaHTML(html: string): AtoExtraido[] {
 
   // Extract all <a> tags pointing to planalto
   const allLinks: { url: string; text: string; pos: number }[] = [];
-  const linkRe = /<a[^>]*href="(https?:\/\/[^"]*planalto\.gov\.br[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
+  const linkRe = /<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
   let lm;
   while ((lm = linkRe.exec(html)) !== null) {
     const text = lm[2].replace(/<[^>]+>/g, "").trim();
     if (text && !(/Mensagem\s+de\s+veto/i.test(text))) {
-      allLinks.push({ url: lm[1], text, pos: lm.index });
+      try { allLinks.push({ url: new URL(lm[1], "https://www.planalto.gov.br/ccivil_03/").href, text, pos: lm.index }); } catch {}
     }
   }
 
@@ -219,7 +219,10 @@ Deno.serve(async (req: Request) => {
       const slug = MESES_URL[monthStr];
       if (!slug) return [];
       const base = slug.replace("-resenha-diaria", "");
+      const mesNome = slug.replace("-resenha-diaria", "");
       return [
+        `https://www.planalto.gov.br/ccivil_03/_ato2023-2026/${y}/resenha/${monthStr}_${mesNome}-${y}.htm`,
+        `https://www.planalto.gov.br/ccivil_03/_ato2023-2026/${y}/resenha/${monthStr}-${mesNome}-${y}.htm`,
         `https://www4.planalto.gov.br/legislacao/portal-legis/resenha-diaria/${slug}`,
         `https://www4.planalto.gov.br/legislacao/portal-legis/resenha-diaria/${y}/${slug}-${y}`,
         `https://www4.planalto.gov.br/legislacao/portal-legis/resenha-diaria/${y}/${slug}`,

@@ -157,7 +157,7 @@ export const RelacioneColunasView: React.FC<RelacioneColunasViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 ">
         <div>
           <span className="text-[11px] font-semibold text-pink-500 uppercase tracking-wider block">
             Praticar • Relacione as Colunas
@@ -213,7 +213,7 @@ export const RelacioneColunasView: React.FC<RelacioneColunasViewProps> = ({
                     key={item.id}
                     disabled={verificado}
                     onClick={() => handleCliqueEsquerda(item.id)}
-                    className={`w-full p-4 rounded-xl text-left transition-all border flex items-center justify-between text-xs sm:text-sm font-medium ${
+                    className={`w-full p-4 rounded-xl text-left transition-[transform,opacity] border flex items-center justify-between text-xs sm:text-sm font-medium ${
                       verificado
                         ? isCorreta
                           ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
@@ -261,7 +261,7 @@ export const RelacioneColunasView: React.FC<RelacioneColunasViewProps> = ({
                     key={item.id}
                     disabled={verificado || !selecionadoEsquerda}
                     onClick={() => handleCliqueDireita(item.id)}
-                    className={`w-full p-4 rounded-xl text-left transition-all border text-xs sm:text-sm font-medium leading-relaxed ${
+                    className={`w-full p-4 rounded-xl text-left transition-[transform,opacity] border text-xs sm:text-sm font-medium leading-relaxed ${
                       verificado
                         ? isCorreta
                           ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'

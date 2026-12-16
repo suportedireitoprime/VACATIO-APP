@@ -591,7 +591,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
         >
           <button 
             onClick={() => { setPacoteAtivo(null); setSelectedArtigo(null); }}
-            className="w-10 h-10 rounded-full bg-zinc-800/80 border border-white/15 flex items-center justify-center hover:bg-zinc-700 active:scale-95 transition-all shadow-sm shrink-0"
+            className="w-10 h-10 rounded-full bg-zinc-800/80 border border-white/15 flex items-center justify-center hover:bg-zinc-700 active:scale-95 transition-[transform,opacity] shadow-sm shrink-0"
           >
             <ArrowLeft className="w-5 h-5 text-zinc-200" />
           </button>
@@ -608,7 +608,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
         {/* Barra de Progresso Superior */}
         <div className="w-full bg-zinc-900 h-1.5 shrink-0 relative z-20 overflow-hidden">
           <div 
-            className="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-300"
+            className="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-[transform,opacity] duration-300"
             style={{ width: `${((currentIdx + (confirmado ? 1 : 0)) / pacoteAtivo.questoes.length) * 100}%` }}
           />
         </div>
@@ -714,7 +714,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
                       key={alt.letra}
                       disabled={confirmado}
                       onClick={() => handleSelecionarAlternativa(alt.letra)}
-                      className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start gap-3 active:scale-[0.99] ${estadoEstilo}`}
+                      className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-[transform,opacity] flex items-start gap-3 active:scale-[0.99] ${estadoEstilo}`}
                     >
                       <div className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center font-display font-black text-sm border ${badgeEstilo}`}>
                         {confirmado && isCorreta ? (
@@ -753,7 +753,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
                 </div>
                 <button
                   onClick={handleConfirmarResposta}
-                  className="px-6 h-12 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-amber-950 font-display font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all"
+                  className="px-6 h-12 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-amber-950 font-display font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-[transform,opacity]"
                 >
                   <span>Responder</span>
                   <ChevronRight className="w-4 h-4" />
@@ -849,7 +849,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
         >
           <button 
             onClick={() => setSelectedCapitulo(null)}
-            className="w-10 h-10 rounded-full bg-black/20 border border-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/20 active:scale-95 transition-all shadow-sm shrink-0"
+            className="w-10 h-10 rounded-full bg-black/20 border border-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/20 active:scale-95 transition-[transform,opacity] shadow-sm shrink-0"
           >
             <ArrowLeft className="w-5 h-5 text-white drop-shadow-md" />
           </button>
@@ -882,7 +882,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
                 >
                   {/* Badge indicativo do Artigo */}
                   <div className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-20">
-                    <div className="bg-black/50 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-bold text-white/95 border border-white/25 whitespace-nowrap shadow-sm">
+                    <div className="bg-black/50 px-3 py-1 rounded-full text-[11px] font-bold text-white/95 border border-white/25 whitespace-nowrap shadow-sm">
                       {numText}
                     </div>
                   </div>
@@ -948,7 +948,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
                     return (
                       <li key={passo} className="flex items-center gap-3">
                         <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all ${
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-[transform,opacity] ${
                             done
                               ? 'border-amber-400 bg-amber-400 text-black'
                               : active
@@ -1023,7 +1023,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
             {/* Botão de Voltar */}
             <button 
               onClick={onClose}
-              className="absolute left-4 w-10 h-10 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/20 text-white shadow-sm active:scale-95 transition-all"
+              className="absolute left-4 w-10 h-10 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/20 text-white shadow-sm active:scale-95 transition-[transform,opacity]"
               style={{ top: 'calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 12px)' }}
             >
               <ArrowLeft className="w-5 h-5 drop-shadow-md" />
@@ -1063,7 +1063,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
               <button
                 key={i}
                 onClick={() => setSelectedCapitulo(cap)}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3 text-left transition-all hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
+                className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3 text-left transition-[transform,opacity] hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
               >
                 <div className="relative h-14 w-14 shrink-0 flex items-center justify-center sm:h-16 sm:w-16">
                   <Target className="h-9 w-9 text-[#FACC15] drop-shadow-sm transition-transform group-hover:scale-110" strokeWidth={1.5} />
@@ -1093,7 +1093,7 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
                   </p>
                   <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/40">
                     <div
-                      className="h-full rounded-full bg-amber-400 transition-all"
+                      className="h-full rounded-full bg-amber-400 transition-[transform,opacity]"
                       style={{ width: `${capPct}%` }}
                     />
                   </div>

@@ -218,7 +218,7 @@ export const GeracaoAnimacaoOverlay = ({
               <button
                 type="button"
                 onClick={onCancel}
-                className="self-start inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/15 active:bg-white/20 text-amber-100 text-xs font-semibold px-3 py-1.5 backdrop-blur transition"
+                className="self-start inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/15 active:bg-white/20 text-amber-100 text-xs font-semibold px-3 py-1.5 transition"
                 aria-label={cancelLabel}
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -231,7 +231,7 @@ export const GeracaoAnimacaoOverlay = ({
                 alt=""
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 h-28 w-28 drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)] select-none"
-              />
+               loading="lazy" decoding="async" />
 
               <div className="relative mx-auto mb-5 h-32 w-32">
                 <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 100 100">

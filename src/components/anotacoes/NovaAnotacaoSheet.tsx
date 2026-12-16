@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, Save } from 'lucide-react';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useKeyboardHeight, scrollCampoParaVisivel } from '@/hooks/useKeyboardListeners';
 import { db } from '@/services/offlineDb';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -31,7 +32,8 @@ export default function NovaAnotacaoSheet({ open, onClose, onSaved }: NovaAnotac
   const [artigo, setArtigo] = useState('');
   const [texto, setTexto] = useState('');
 
-  useEscapeKey(onClose, open);
+  useEscapeKey(open, onClose);
+  const keyboardHeight = useKeyboardHeight(open);
 
   if (!open) return null;
 
@@ -122,7 +124,8 @@ export default function NovaAnotacaoSheet({ open, onClose, onSaved }: NovaAnotac
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-        className="relative w-full max-h-[85dvh] bg-card rounded-t-3xl shadow-2xl flex flex-col pointer-events-auto border-t border-border overflow-hidden"
+        style={{ maxHeight: `calc(92dvh - ${keyboardHeight}px)`, marginBottom: keyboardHeight }}
+        className="relative w-full bg-card rounded-t-3xl shadow-2xl flex flex-col pointer-events-auto border-t border-border overflow-hidden"
       >
         <div className="flex-none p-4 pb-2 border-b border-border/50 flex items-center justify-between">
           {step !== 'categoria' ? (
@@ -198,6 +201,7 @@ export default function NovaAnotacaoSheet({ open, onClose, onSaved }: NovaAnotac
                     value={artigo}
                     onChange={(e) => setArtigo(e.target.value)}
                     placeholder="Ex: 121 (Deixe vazio para anotar sobre a lei toda)"
+                    onFocus={scrollCampoParaVisivel}
                     className="w-full bg-background border border-border rounded-xl p-3 font-body text-sm outline-none focus:border-primary/50"
                   />
                 </div>
@@ -207,6 +211,7 @@ export default function NovaAnotacaoSheet({ open, onClose, onSaved }: NovaAnotac
                     value={texto}
                     onChange={(e) => setTexto(e.target.value)}
                     placeholder="Escreva sua anotação ou resumo..."
+                    onFocus={scrollCampoParaVisivel}
                     rows={5}
                     className="w-full bg-background border border-border rounded-xl p-3 font-body text-sm outline-none focus:border-primary/50 resize-none"
                   />

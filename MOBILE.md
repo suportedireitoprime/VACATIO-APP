@@ -232,3 +232,19 @@ npx cap sync
 
 📖 Ler também:
 <https://lovable.dev/blog/2025-04-25-native-mobile-apps-with-lovable-and-capacitor>
+---
+
+## 10. Sistema mobile padronizado (2026-12-15)
+
+Decisoes aplicadas a partir do relatorio de padronizacao mobile:
+
+- Barra principal continua so em Home e Radar. Pagina com barra usa `pb-nav-safe`, pagina sem barra usa `pb-page-safe`. As duas somam safe area e mini player numa fonte so.
+- Cabecalho unico de 56px mais safe area, voltar circular de 44px, margem lateral de 16px mais safe area, titulo de 17px sem deslocar com acao larga.
+- Botao padrao e pequeno com 44px, grande com 48px, CTA com 56px, icone com 44px, raio de controle de 12px. Pill so para flutuante e player.
+- Cartao com raio de 16px, destaque e sheet com 24px, receitas `default`, `flat` e `highlight`.
+- Tipografia curta de 11, 12, 13, 15, 17, 20 e 24px. Margem de tela de 16px, entre cartoes 12px, entre secoes 24px.
+- Barras de modulo com item de 56px e rotulo minimo de 11px, mantendo cor e identidade de cada modulo.
+- Overlay aberto se registra na pilha central. Escape e voltar do Android fecham so o topo. Fundo e conteudo sobem juntos pelo nivel. Mini player fica abaixo de overlay e some com overlay aberto.
+- Sheet com alca arrasta de verdade. Confirmacao destrutiva usa a confirmacao do app, nao a nativa do navegador, fora das telas admin internas.
+- Zoom do viewport liberado para acessibilidade. Campo de formulario com 16px no mobile para nao disparar zoom involuntario no iPhone.
+- Busca preserva o comportamento atual de limpar ao abrir. Rolagem de lista longa segue o comportamento atual de cada tela ate uma rodada propria de restauracao.

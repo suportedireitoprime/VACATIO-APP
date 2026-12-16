@@ -14,12 +14,13 @@ import NoticiaComentarios from '@/components/vademecum/NoticiaComentarios';
 import ShareSheet from './ShareSheet';
 import { useFavoritoNoticia, useReadNoticias } from '@/hooks/useNoticiaTracking';
 import { linkifyLegalMarkdown, extractLegalCitations } from '@/lib/legalLinker';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 
 function cleanMd(md: string): string {
   if (!md) return '';
   let out = md;
   out = out.replace(/!\[[^\]]*\]\([^)]+\)/g, '');
-  out = out.replace(/<img[^>]*>/gi, '');
+  out = out.replace(/<img[^ loading="lazy" decoding="async">]*>/gi, '');
   out = out.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n');
   out = out.replace(/\[Leia Mais /g, '\n\n[Leia Mais ');
   return out.trim();
@@ -44,6 +45,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
   const incFont = () => setFontSize((s) => Math.min(24, s + 2));
   const decFont = () => setFontSize((s) => Math.max(12, s - 2));
   const { fav, toggle: toggleFav } = useFavoritoNoticia(noticia?.id ?? null);
+  useOverlayRegistration(Boolean(noticia), onClose, { lockScroll: false, manageFocus: false });
   const { markRead } = useReadNoticias();
 
   const handleLegalNavigate = useCallback((url: string) => {
@@ -84,7 +86,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                 handleLegalNavigate(targetUrl);
               }
             }}
-            className="inline-flex items-center gap-1 font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary bg-primary/10 hover:bg-primary/20 px-1.5 py-0.5 rounded cursor-pointer transition-all active:scale-95 mx-0.5 text-xs sm:text-sm"
+            className="inline-flex items-center gap-1 font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary bg-primary/10 hover:bg-primary/20 px-1.5 py-0.5 rounded cursor-pointer transition-[transform,opacity] active:scale-95 mx-0.5 text-xs sm:text-sm"
             title="Abrir no Vade Mecum"
           >
             <Scale className="w-3 h-3 text-primary shrink-0" />
@@ -200,7 +202,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                 <button
                   onClick={onClose}
                   aria-label="Fechar"
-                  className="absolute top-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] left-4 w-11 h-11 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white shadow-lg hover:bg-white/30 active:scale-95 transition-all z-10"
+                  className="absolute top-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] left-4 w-11 h-11 flex items-center justify-center rounded-full bg-white/20 border border-white/30 text-white shadow-lg hover:bg-white/30 active:scale-95 transition-[transform,opacity] z-10"
                 >
                   <ChevronDown className="w-5 h-5" strokeWidth={2.5} />
                 </button>
@@ -208,7 +210,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                   onClick={toggleFav}
                   aria-label={fav ? 'Desfavoritar' : 'Favoritar'}
                   aria-pressed={fav}
-                  className={`absolute top-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] right-4 w-11 h-11 flex items-center justify-center rounded-full shadow-lg active:scale-95 transition-all z-10 ${
+                  className={`absolute top-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.75rem)] right-4 w-11 h-11 flex items-center justify-center rounded-full shadow-lg active:scale-95 transition-[transform,opacity] z-10 ${
                     fav
                       ? 'bg-rose-500 text-white'
                       : 'bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/30'
@@ -226,21 +228,21 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                   rel="noopener noreferrer"
                   onClick={() => toast('Abrindo notícia original', { description: 'Você vai sair do app.' })}
                   aria-label="Ver notícia na íntegra"
-                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl hover:brightness-110 active:scale-95 transition-all"
+                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl hover:brightness-110 active:scale-95 transition-[transform,opacity]"
                 >
                   <ExternalLink className="w-5 h-5" strokeWidth={2.2} />
                 </a>
                 <button
                   onClick={() => setShareOpen(true)}
                   aria-label="Compartilhar"
-                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-all"
+                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-card/95 border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-[transform,opacity]"
                 >
                   <Share2 className="w-5 h-5" />
                 </button>
                 <button
                   onClick={() => setComentariosOpen(true)}
                   aria-label="Comentar"
-                  className="pointer-events-auto relative w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-all"
+                  className="pointer-events-auto relative w-11 h-11 flex items-center justify-center rounded-full bg-card/95 border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-[transform,opacity]"
                 >
                   <MessageCircle className="w-5 h-5" />
                   {comentariosCount > 0 && (
@@ -249,7 +251,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                     </span>
                   )}
                 </button>
-                <div className="pointer-events-auto flex flex-row items-center bg-card/95 backdrop-blur-md border border-border rounded-full shadow-xl overflow-hidden">
+                <div className="pointer-events-auto flex flex-row items-center bg-card/95 border border-border rounded-full shadow-xl overflow-hidden">
                   <AnimatePresence initial={false}>
                     {fontOpen && (
                       <motion.div
@@ -263,7 +265,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                         <button
                           onClick={decFont}
                           aria-label="Diminuir fonte"
-                          className="w-10 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:scale-95 transition-all"
+                          className="w-10 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity]"
                         >
                           <Minus className="w-4 h-4" strokeWidth={2.5} />
                         </button>
@@ -273,7 +275,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                         <button
                           onClick={incFont}
                           aria-label="Aumentar fonte"
-                          className="w-10 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:scale-95 transition-all"
+                          className="w-10 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity]"
                         >
                           <Plus className="w-4 h-4" strokeWidth={2.5} />
                         </button>
@@ -285,7 +287,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                     onClick={() => setFontOpen((v) => !v)}
                     aria-label="Ajustar tamanho do texto"
                     aria-expanded={fontOpen}
-                    className="w-11 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:scale-95 transition-all"
+                    className="w-11 h-11 flex items-center justify-center text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity]"
                   >
                     <Type className="w-5 h-5" strokeWidth={2.5} />
                   </button>
@@ -334,7 +336,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
                           key={idx}
                           type="button"
                           onClick={() => handleLegalNavigate(disp.url)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/30 text-xs font-semibold text-primary active:scale-[0.97] transition-all group"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/30 text-xs font-semibold text-primary active:scale-[0.97] transition-[transform,opacity] group"
                           title={`Abrir ${disp.leiNome}${disp.artigoNumero ? ` - Art. ${disp.artigoNumero}` : ''}`}
                         >
                           <BookOpen className="w-3 h-3 text-primary/80 group-hover:text-primary shrink-0" />

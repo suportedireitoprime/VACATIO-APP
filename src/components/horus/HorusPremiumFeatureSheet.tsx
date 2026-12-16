@@ -37,7 +37,7 @@ export default function HorusPremiumFeatureSheet({ open, onClose, capability }: 
         side="bottom"
         className="p-0 border-none bg-transparent shadow-none max-h-[90dvh]"
       >
-        <div className="mx-auto max-w-lg rounded-t-3xl overflow-hidden bg-background/95 backdrop-blur-xl border border-white/10">
+        <div className="mx-auto max-w-lg rounded-t-3xl overflow-hidden bg-background/95 border border-white/10">
           <div
             className="relative px-6 pt-8 pb-6 text-center"
             style={{
@@ -60,7 +60,7 @@ export default function HorusPremiumFeatureSheet({ open, onClose, capability }: 
                 alt="Horus"
                 className="w-full h-full object-contain relative z-0"
                 draggable={false}
-              />
+               loading="lazy" decoding="async" />
               <motion.div
                 aria-hidden
                 className="absolute inset-0 z-10 pointer-events-none"

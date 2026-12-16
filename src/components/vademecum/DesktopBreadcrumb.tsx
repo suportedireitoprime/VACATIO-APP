@@ -64,7 +64,7 @@ const DesktopBreadcrumb = () => {
     <nav
       key={location.pathname}
       aria-label="Breadcrumb"
-      className="relative z-30 w-full border-b border-border/60 bg-background/85 backdrop-blur-md"
+      className="relative z-30 w-full border-b border-border/60 bg-background/85"
     >
       <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 md:px-6 py-3">
         <ol className="flex items-center gap-1.5 text-[12px] font-body flex-1 min-w-0 pr-4">

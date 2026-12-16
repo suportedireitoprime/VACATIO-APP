@@ -39,14 +39,14 @@ const CategoriaAprender = () => {
           src={cover}
           alt={categoria.nome}
           className="absolute inset-0 w-full h-full object-cover"
-        />
+         loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-background" />
 
         {/* Back button padronizado */}
         <button
           onClick={() => navigate(-1)}
           aria-label="Voltar"
-          className="absolute left-4 top-[calc(var(--sai-top,var(--sai-top))+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
+          className="absolute left-4 top-[calc(var(--sai-top,var(--sai-top))+12px)] z-20 w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
         >
           <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
         </button>
@@ -54,10 +54,10 @@ const CategoriaAprender = () => {
         {/* Title overlay */}
         <div className="absolute bottom-0 left-0 right-0 z-10 p-4">
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-8 h-8 rounded-lg bg-primary/20 backdrop-blur-sm flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
               <Icon className="w-4 h-4 text-white" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/15 backdrop-blur-sm px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/15 px-2 py-0.5 rounded-full">
               {categoria.artigos.length} artigos
             </span>
           </div>
@@ -79,7 +79,7 @@ const CategoriaAprender = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04, type: 'spring', stiffness: 260, damping: 24 }}
             onClick={() => navigate(`/aprender/${art.slug}`)}
-            className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl bg-card border border-border/50 hover:border-primary/30 transition-all text-left group"
+            className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl bg-card border border-border/50 hover:border-primary/30 transition-[transform,opacity] text-left group"
           >
             <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
               <span className="text-xs font-bold text-primary">{i + 1}</span>

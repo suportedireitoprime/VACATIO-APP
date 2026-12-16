@@ -43,7 +43,7 @@ export default function TrilhaArtigos({ blocos, onSelectArtigo }: Props) {
             {/* Cabeçalho de seção */}
             <div className="mb-4 flex items-center gap-3">
               <div className="h-px flex-1 bg-white/25" />
-              <div className="px-3 py-1.5 rounded-full bg-black/30 backdrop-blur-sm border border-white/20">
+              <div className="px-3 py-1.5 rounded-full bg-black/30 border border-white/20">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/80">
                   {bloco.tipo === 'ARTIGOS' ? 'Bloco' : bloco.tipo.toLowerCase()} {bIdx + 1}
                 </p>
@@ -102,7 +102,7 @@ export default function TrilhaArtigos({ blocos, onSelectArtigo }: Props) {
 
                       {/* Estrelas (1 a 3) */}
                       {prog && (prog.estrelas ?? 0) > 0 && (
-                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-black/70 backdrop-blur-sm">
+                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-black/70">
                           {[1, 2, 3].map((n) => (
                             <span
                               key={n}

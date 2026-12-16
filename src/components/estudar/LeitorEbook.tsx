@@ -430,10 +430,10 @@ export default function LeitorEbook({ livro, onBack, onUpdateBookmark }: LeitorE
       </div>
 
       {/* Footer */}
-      <div className="border-t border-border bg-card/95 backdrop-blur-sm shrink-0">
+      <div className="border-t border-border bg-card/95 shrink-0">
         {/* Progress bar */}
         <div className="h-1 bg-muted/30 overflow-hidden">
-          <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
+          <div className="h-full bg-primary transition-[transform,opacity] duration-300" style={{ width: `${progress}%` }} />
         </div>
 
         {/* Controls row */}

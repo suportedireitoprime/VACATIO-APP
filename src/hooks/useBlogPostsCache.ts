@@ -9,8 +9,8 @@ import type { BlogPost, BlogTema } from '@/data/blogPosts';
 import { BLOG_POSTS } from '@/data/blogPosts';
 import { bundle } from '@/services/offlineBundle';
 
-const KEY = 'blog:posts:v6';
-const LEGACY_KEYS = ['blog:posts:v1', 'blog:posts:v2', 'blog:posts:v3', 'blog:posts:v4', 'blog:posts:v5'];
+const KEY = 'blog:posts:v7';
+const LEGACY_KEYS = ['blog:posts:v1', 'blog:posts:v2', 'blog:posts:v3', 'blog:posts:v4', 'blog:posts:v5', 'blog:posts:v6'];
 const TTL_MS = 24 * 60 * 60 * 1000; // 24 h
 
 const LISTA_COLS =
@@ -22,6 +22,7 @@ type RawPost = {
   resumo: string;
   conteudo_md?: string;
   imagem_url: string;
+  imagem_thumb_url?: string | null;
   categoria?: string;
   tema?: string;
   autor: string;
@@ -35,6 +36,15 @@ type RawPost = {
 
 type Cached = { at: number; posts: BlogPost[] };
 
+function mergeBundled(posts: BlogPost[]): BlogPost[] {
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  for (const bundled of BLOG_POSTS) {
+    const existing = byId.get(bundled.id);
+    byId.set(bundled.id, existing ? { ...bundled, ...existing, conteudo_md: existing.conteudo_md || bundled.conteudo_md } : bundled);
+  }
+  return [...byId.values()].sort((a, b) => new Date(b.data_publicacao).getTime() - new Date(a.data_publicacao).getTime());
+}
+
 function map(rows: RawPost[]): BlogPost[] {
   return rows.map((p) => {
     const rawCategory = p.categoria || p.tema || '01 - Leis - o que são e como funcionam';
@@ -43,7 +53,7 @@ function map(rows: RawPost[]): BlogPost[] {
       titulo: p.titulo,
       resumo: p.resumo,
       conteudo_md: p.conteudo_md ?? '',
-      imagem_url: p.imagem_url,
+      imagem_url: p.imagem_thumb_url || p.imagem_url,
       tema: rawCategory as BlogTema,
       autor: p.autor || 'Redação Vadimeco',
       tempo_leitura_min: p.tempo_leitura_min || 7,
@@ -98,7 +108,7 @@ export async function prefetchBlogPosts(): Promise<void> {
 }
 
 export function useBlogPostsCache() {
-  const initial = useMemo(() => readCache() ?? (BLOG_POSTS as BlogPost[]), []);
+  const initial = useMemo(() => mergeBundled(readCache() ?? []), []);
   const [posts, setPosts] = useState<BlogPost[]>(initial);
   const [loaded, setLoaded] = useState<boolean>(true);
 
@@ -106,6 +116,10 @@ export function useBlogPostsCache() {
     let cancelled = false;
     (async () => {
       let rows: RawPost[] | null = null;
+      // Texto e capa pequena já dentro da build pintam antes da rede.
+      bundle.blogPosts<RawPost>().then((bundled) => {
+        if (!cancelled && bundled.length > 0) setPosts((prev) => mergeBundled([...map(bundled), ...prev.filter((x) => !bundled.some((b) => b.id === x.id))] as BlogPost[]));
+      }).catch(() => {});
       try {
         const { data } = await supabase
           .from('blog_edicao_posts')
@@ -123,7 +137,7 @@ export function useBlogPostsCache() {
       }
       if (cancelled) return;
       if (rows && rows.length > 0) {
-        const mapped = map(rows);
+        const mapped = mergeBundled(map(rows));
         setPosts(mapped);
         writeCache(mapped);
       }

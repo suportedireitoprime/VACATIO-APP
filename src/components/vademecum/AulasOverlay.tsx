@@ -50,7 +50,7 @@ export function AulasOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect 
         <div className="flex items-center gap-3 p-4 border-b border-white/10 relative z-20">
           <button 
             onClick={() => setSelectedCapitulo(null)}
-            className="w-10 h-10 rounded-full bg-black/20 border border-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/20 active:scale-95 transition-all shadow-sm"
+            className="w-10 h-10 rounded-full bg-black/20 border border-white/20 flex items-center justify-center hover:bg-white/20 active:scale-95 transition-[transform,opacity] shadow-sm"
           >
             <ArrowLeft className="w-5 h-5 text-white drop-shadow-md" />
           </button>
@@ -129,7 +129,7 @@ export function AulasOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect 
           {/* Botão de Voltar */}
           <button 
             onClick={onClose}
-            className="absolute left-4 top-[calc(var(--sai-top)+12px)] z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/20 text-white shadow-sm active:scale-95 transition-all"
+            className="absolute left-4 top-[calc(var(--sai-top)+12px)] z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/20 text-white shadow-sm active:scale-95 transition-[transform,opacity]"
           >
             <ArrowLeft className="w-5 h-5 drop-shadow-md" />
           </button>
@@ -168,7 +168,7 @@ export function AulasOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect 
             <button
               key={i}
               onClick={() => setSelectedCapitulo(cap)}
-              className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3 text-left transition-all hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
+              className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3 text-left transition-[transform,opacity] hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
             >
               <div className="relative h-14 w-14 shrink-0 flex items-center justify-center sm:h-16 sm:w-16">
                 <GraduationCap className="h-9 w-9 text-[#F87171] drop-shadow-sm transition-transform group-hover:scale-110" strokeWidth={1.5} />
@@ -198,7 +198,7 @@ export function AulasOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect 
                 </p>
                 <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/40">
                   <div
-                    className="h-full rounded-full bg-rose-400 transition-all"
+                    className="h-full rounded-full bg-rose-400 transition-[transform,opacity]"
                     style={{ width: `${capPct}%` }}
                   />
                 </div>

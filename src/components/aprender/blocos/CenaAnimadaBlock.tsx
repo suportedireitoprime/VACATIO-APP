@@ -121,7 +121,7 @@ export function CenaAnimadaBlock({ payload }: { payload: any }) {
               )}
             </div>
 
-            <p className="mt-2 rounded-xl bg-background/60 px-3 py-2 text-sm text-foreground backdrop-blur">
+            <p className="mt-2 rounded-xl bg-background/60 px-3 py-2 text-sm text-foreground ">
               {cena.narracao}
             </p>
           </motion.div>
@@ -131,7 +131,7 @@ export function CenaAnimadaBlock({ payload }: { payload: any }) {
       {/* Barra de progresso */}
       <div className="mt-2 flex items-center gap-2">
         <div className="flex-1 h-1 rounded-full bg-muted overflow-hidden">
-          <div className="h-full bg-primary transition-all"
+          <div className="h-full bg-primary transition-[transform,opacity]"
             style={{ width: `${Math.round(((idx + 1) / cenas.length) * 100)}%` }} />
         </div>
         <span className="text-[11px] text-muted-foreground">{idx + 1}/{cenas.length}</span>

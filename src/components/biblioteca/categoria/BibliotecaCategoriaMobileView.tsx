@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Search, Mic, MicOff, Flame, LayoutGrid, GraduationCap, Target, Briefcase } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/PageHeader';
@@ -65,6 +65,9 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
   const navigate = useNavigate();
   const location = useLocation();
   const mostrarAreasConcurso = !!concursoAreas && !areaConcursoAtiva && !mostrarAreas;
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname, location.search, colecao.id, areaAtiva, areaConcursoAtiva, mostrarAreas]);
   const objetivosOrdenados = [...objetivos].sort((a, b) =>
     a.titulo === 'Concursos' ? -1 : b.titulo === 'Concursos' ? 1 : 0,
   );
@@ -87,7 +90,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
           src={colecao.cover}
           alt=""
           className="absolute inset-0 w-full h-full object-cover opacity-40"
-        />
+         loading="lazy" decoding="async" />
         <div className="relative h-full flex flex-col justify-end px-4 pb-3 text-white">
           <p className="text-[9px] uppercase tracking-[0.22em] font-bold text-white/80">
             {colecao.eyebrow}
@@ -177,13 +180,16 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
             );
             const abrir = (a: AreaItem) =>
               navigate(a.destino ?? `/bibliotecas/${a.colecaoId ?? colecao.id}/${encodeURIComponent(a.name)}`);
+            // Áreas no mobile em formato de livro, igual ao carrossel de
+            // capas do desktop, concursos e em alta com capa colorida.
             const lista = (itens: AreaItem[], destaque = false) => (
-              <div className={destaque ? 'grid grid-cols-2 gap-2.5' : 'flex flex-col gap-2.5'}>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {itens.map((a) => (
                   <BibliotecaCategoriaAreaCard
                     key={a.name}
                     area={a}
                     variant="mobile"
+                    formatoCapa
                     destaque={destaque}
                     onClick={() => abrir(a)}
                   />
@@ -266,7 +272,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
             );
           })()
         ) : mostrarAreasConcurso ? (
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {(concursoAreas ?? [])
               .filter((a) => !query || norm(a.name).includes(norm(query)))
               .map((a) => (
@@ -274,6 +280,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
                   key={a.name}
                   area={a}
                   variant="mobile"
+                  formatoCapa
                   destaque
                   onClick={() =>
                     navigate(`${location.pathname}?area=${encodeURIComponent(a.name)}`)

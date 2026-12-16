@@ -16,6 +16,9 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,18 +29,24 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Instalar pacotes
         run: npm install --legacy-peer-deps
+
+      - name: Conteúdo dentro da build (Biblioteca e Blog)
+        run: node scripts/export-offline-bundle.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://api.vacatio.com.br' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Build do Projeto (Vite)
         run: npm run build
         env:
           VITE_BASE_URL: /VACATIO-APP/
           # Adicione as variáveis de ambiente necessárias para o build do PWA aqui, caso necessário
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://api.vacatio.com.br' }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       # Para evitar erro 404 ao atualizar páginas em React Router (SPA) no GitHub Pages

@@ -3,12 +3,14 @@ import { ShieldCheck, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { supabase } from '@/integrations/supabase/client';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 const Seguranca = () => {
   const [busy, setBusy] = useState(false);
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
 
   const doSignOutAll = async () => {
-    if (!confirm('Deseja sair de todos os dispositivos onde está logado?')) return;
+    if (!(await confirmar({ titulo: 'Sair de todos os dispositivos?', descricao: 'Você será desconectado em todos os celulares e navegadores.', confirmarLabel: 'Sair de todos' }))) return;
     setBusy(true);
     await supabase.auth.signOut({ scope: 'global' });
     setBusy(false);
@@ -48,6 +50,7 @@ const Seguranca = () => {
           </div>
         </div>
       </div>
+      {confirmacaoNode}
     </div>
   );
 };

@@ -1259,7 +1259,7 @@ export const LousaMagicaModal: React.FC<LousaMagicaModalProps> = ({
 
       {/* Header Integrado com Controles de Áudio, Barra de Progresso e Ações */}
       <header
-        className="shrink-0 px-3 sm:px-5 py-2.5 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.6rem)] border-b border-white/10 bg-[#17120e]/95 backdrop-blur-xl flex items-center gap-2 sm:gap-3.5 z-30"
+        className="shrink-0 px-3 sm:px-5 py-2.5 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+0.6rem)] border-b border-white/10 bg-[#17120e]/95 flex items-center gap-2 sm:gap-3.5 z-30"
       >
         {/* Botão Play / Pause Dourado */}
         <button
@@ -1418,7 +1418,7 @@ export const LousaMagicaModal: React.FC<LousaMagicaModalProps> = ({
                       }}
                       title={`Pular para a pergunta da aluna (${fmt(p.t)})`}
                       style={{ transform: `rotate(${rotacao})`, '--rot': rotacao } as React.CSSProperties}
-                      className={`shrink-0 w-[205px] sm:w-[250px] text-left p-2.5 sm:p-3 pt-3 sm:pt-3.5 cursor-pointer rounded transition-all active:scale-95 flex flex-col justify-between shadow-md ${
+                      className={`shrink-0 w-[205px] sm:w-[250px] text-left p-2.5 sm:p-3 pt-3 sm:pt-3.5 cursor-pointer rounded transition-[transform,opacity] active:scale-95 flex flex-col justify-between shadow-md ${
                         isMaisRecente ? 'postit-card-ativo' : 'postit-card-antigo'
                       }`}
                     >

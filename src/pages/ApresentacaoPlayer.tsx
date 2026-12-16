@@ -304,7 +304,7 @@ const ApresentacaoPlayer = () => {
         <button
           onClick={() => navigate(-1)}
           aria-label="Voltar"
-          className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+          className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
         </button>
@@ -347,7 +347,7 @@ const ApresentacaoPlayer = () => {
                 alt={`Slide ${idx + 1} de ${apres.titulo}`}
                 decoding="sync"
                 className="w-full h-auto rounded-2xl shadow-2xl"
-              />
+               loading="lazy" decoding="async" />
             ) : (
               <div className="aspect-video rounded-2xl bg-white/10" />
             )}
@@ -355,13 +355,13 @@ const ApresentacaoPlayer = () => {
         </div>
         {/* Mantém todas as imagens em cache do navegador para trocas instantâneas. */}
         <div className="hidden" aria-hidden>
-          {slides.map((s) => (s.imagem_url ? <img key={s.slide_index} src={s.imagem_url} alt="" /> : null))}
+          {slides.map((s) => (s.imagem_url ? <img key={s.slide_index} src={s.imagem_url} alt=""  loading="lazy" decoding="async" /> : null))}
         </div>
       </div>
 
       <div className="p-3 space-y-3">
         <div className="h-1 rounded-full bg-white/15 overflow-hidden">
-          <div className="h-full bg-primary transition-all duration-500" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-primary transition-[transform,opacity] duration-500" style={{ width: `${pct}%` }} />
         </div>
 
         <div className="flex items-center justify-between text-[11px] text-white/60 font-body tabular-nums">

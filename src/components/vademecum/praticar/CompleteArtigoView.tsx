@@ -178,7 +178,7 @@ export const CompleteArtigoView: React.FC<CompleteArtigoViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 ">
         <div>
           <span className="text-[11px] font-semibold text-blue-500 uppercase tracking-wider block">
             Praticar • Complete o Artigo
@@ -233,7 +233,7 @@ export const CompleteArtigoView: React.FC<CompleteArtigoViewProps> = ({
               return (
                 <span
                   key={idx}
-                  className={`inline-flex items-center justify-center min-w-[100px] px-2.5 py-0.5 mx-1 rounded-lg text-sm font-semibold transition-all border ${
+                  className={`inline-flex items-center justify-center min-w-[100px] px-2.5 py-0.5 mx-1 rounded-lg text-sm font-semibold transition-[transform,opacity] border ${
                     verificado
                       ? correto
                         ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 font-bold'
@@ -266,7 +266,7 @@ export const CompleteArtigoView: React.FC<CompleteArtigoViewProps> = ({
               return (
                 <div
                   key={lacuna.id}
-                  className={`p-4 rounded-xl border transition-all ${
+                  className={`p-4 rounded-xl border transition-[transform,opacity] ${
                     verificado
                       ? correto
                         ? 'bg-emerald-500/5 border-emerald-500/30'
@@ -311,7 +311,7 @@ export const CompleteArtigoView: React.FC<CompleteArtigoViewProps> = ({
                           key={opcao}
                           disabled={verificado}
                           onClick={() => handleSelecionarOpcao(lacuna.id, opcao)}
-                          className={`px-3 py-2 rounded-lg text-xs font-medium text-left transition-all border ${
+                          className={`px-3 py-2 rounded-lg text-xs font-medium text-left transition-[transform,opacity] border ${
                             verificado
                               ? isCorretaOriginal
                                 ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm font-bold'

@@ -152,7 +152,7 @@ const HomeAreasDireitoSection = () => {
                 setSearch('');
                 setSelectedArea(area);
               }}
-              className="min-h-[70px] px-4 py-3.5 rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-white/20 hover:bg-[#1C1C20] flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-all cursor-pointer group"
+              className="min-h-[70px] px-4 py-3.5 rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-white/20 hover:bg-[#1C1C20] flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-[transform,opacity] cursor-pointer group"
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <Icone
@@ -221,7 +221,7 @@ const HomeAreasDireitoSection = () => {
                       type="button"
                       aria-label="Fechar área"
                       onClick={() => setSelectedArea(null)}
-                      className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-all cursor-pointer shrink-0"
+                      className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-[transform,opacity] cursor-pointer shrink-0"
                     >
                       <X className="w-5 h-5" strokeWidth={1.75} />
                     </button>

@@ -558,7 +558,7 @@ export default function CompartilharFrase({
                           alt=""
                           crossOrigin="anonymous"
                           style={{ width: 56, height: 78, objectFit: 'cover', borderRadius: 6, boxShadow: '0 4px 12px rgba(0,0,0,0.35)' }}
-                        />
+                         loading="lazy" decoding="async" />
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 16, fontWeight: 700, color: estilo.accent }}>{livroTitulo}</div>

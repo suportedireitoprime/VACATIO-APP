@@ -255,7 +255,7 @@ function InfiniteCarousel() {
               <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/30 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-3">
                 <p className="text-sm lg:text-base font-body font-bold text-foreground drop-shadow-lg">{f.label}</p>
-                <p className="text-[10px] lg:text-xs font-body text-foreground/70 mt-0.5">{f.desc}</p>
+                <p className="text-[11px] lg:text-xs font-body text-foreground/70 mt-0.5">{f.desc}</p>
               </div>
             </div>
           </div>
@@ -389,7 +389,7 @@ const LandingScreen = ({ onStart }: { onStart: () => void }) => (
       <InfiniteCarousel />
     </motion.div>
 
-    <p className="relative z-10 text-center text-[10px] lg:text-xs font-body text-muted-foreground pb-4">
+    <p className="relative z-10 text-center text-[11px] lg:text-xs font-body text-muted-foreground pb-4">
       Vacatio — Vade Mecum © 2026
     </p>
   </motion.main>
@@ -518,14 +518,14 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
   };
 
   const inputCls =
-    'w-full pl-11 pr-12 py-3.5 bg-white/[0.05] border border-white/10 rounded-2xl text-sm font-body text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary/60 focus:border-primary/40 transition-all';
+    'w-full min-h-12 pl-11 pr-12 py-3.5 bg-white/[0.05] border border-white/10 rounded-xl text-base md:text-sm font-body text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary/60 focus:border-primary/40 transition-[transform,opacity]';
 
   const googleButton = (
     <button
       type="button"
       onClick={handleGoogle}
       disabled={googleLoading}
-      className="w-full py-3.5 rounded-2xl bg-white text-neutral-900 font-body font-bold text-base flex items-center justify-center gap-3 border border-neutral-200 hover:bg-neutral-100 active:scale-[0.98] transition-all disabled:opacity-50 shadow-xl cursor-pointer"
+      className="w-full py-3.5 rounded-2xl bg-white text-neutral-900 font-body font-bold text-base flex items-center justify-center gap-3 border border-neutral-200 hover:bg-neutral-100 active:scale-[0.98] transition-[transform,opacity] disabled:opacity-50 shadow-xl cursor-pointer"
     >
       {googleLoading ? (
         <Loader2 className="w-5 h-5 animate-spin text-neutral-900" />
@@ -604,7 +604,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors cursor-pointer"
+                className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-white/40 hover:text-white transition-colors cursor-pointer"
                 aria-label={showPassword ? 'Ocultar senha' : 'Ver senha'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -614,7 +614,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 bg-primary text-primary-foreground rounded-2xl font-body font-bold text-base flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 shadow-lg shadow-primary/25 cursor-pointer"
+              className="w-full py-3.5 bg-primary text-primary-foreground rounded-2xl font-body font-bold text-base flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-[transform,opacity] disabled:opacity-50 shadow-lg shadow-primary/25 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -661,7 +661,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
           </div>
 
           {/* Termos de uso e privacidade exibidos exclusivamente no cadastro */}
-          <p className="text-[11px] leading-relaxed font-body text-neutral-400 text-center px-2 mt-4">
+          <p className="text-xs leading-relaxed font-body text-neutral-400 text-center px-2 mt-4">
             Ao continuar, você concorda com os{' '}
             <button
               type="button"
@@ -740,7 +740,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 bg-primary text-primary-foreground rounded-2xl font-body font-bold text-base flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 shadow-lg shadow-primary/25 cursor-pointer"
+              className="w-full py-3.5 bg-primary text-primary-foreground rounded-2xl font-body font-bold text-base flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-[transform,opacity] disabled:opacity-50 shadow-lg shadow-primary/25 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -912,7 +912,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
               <button
                 type="button"
                 onClick={() => setMode('signup')}
-                className={`flex-1 py-2.5 text-sm font-body font-semibold rounded-xl transition-all cursor-pointer ${
+                className={`flex-1 py-2.5 text-sm font-body font-semibold rounded-xl transition-[transform,opacity] cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'text-white/60 hover:text-white'
@@ -923,7 +923,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
               <button
                 type="button"
                 onClick={() => setMode('login')}
-                className={`flex-1 py-2.5 text-sm font-body font-semibold rounded-xl transition-all cursor-pointer ${
+                className={`flex-1 py-2.5 text-sm font-body font-semibold rounded-xl transition-[transform,opacity] cursor-pointer ${
                   mode === 'login'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'text-white/60 hover:text-white'
@@ -1027,7 +1027,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
               setMode('signup');
               setDrawerOpen(true);
             }}
-            className="relative overflow-hidden group w-full py-4 bg-primary text-primary-foreground rounded-full font-body font-bold text-lg shadow-lg shadow-primary/30 active:scale-95 transition-all cursor-pointer"
+            className="relative overflow-hidden group w-full py-4 bg-primary text-primary-foreground rounded-full font-body font-bold text-lg shadow-lg shadow-primary/30 active:scale-95 transition-[transform,opacity] cursor-pointer"
           >
             <div className="absolute inset-0 pointer-events-none -translate-x-full animate-btn-cadastrar-shimmer bg-gradient-to-r from-transparent via-white/50 to-transparent" />
             <span className="relative z-10">Cadastrar</span>
@@ -1039,7 +1039,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
               setMode('login');
               setDrawerOpen(true);
             }}
-            className="w-full py-4 bg-white/[0.08] backdrop-blur-md text-white border border-white/40 rounded-2xl font-body font-bold text-lg shadow-lg active:scale-95 transition-all hover:bg-white/15 cursor-pointer"
+            className="w-full py-4 bg-white/[0.08] backdrop-blur-md text-white border border-white/40 rounded-2xl font-body font-bold text-lg shadow-lg active:scale-95 transition-[transform,opacity] hover:bg-white/15 cursor-pointer"
           >
             Entrar
           </button>
@@ -1057,7 +1057,7 @@ const AuthFormScreen = ({ onBack }: { onBack: () => void }) => {
             type="button"
             onClick={() => setDrawerOpen(false)}
             aria-label="Fechar"
-            className="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shadow-sm"
+            className="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center transition-[transform,opacity] cursor-pointer shadow-sm"
           >
             <X className="w-5 h-5 text-white" />
           </button>

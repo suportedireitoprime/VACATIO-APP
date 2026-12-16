@@ -36,7 +36,7 @@ const LeiRow = ({ lei, modulo, onClick }: { lei: any, modulo: string, onClick: (
           <span className="text-primary">{progress}%</span>
         </div>
         <div className="h-2.5 bg-black/20 rounded-full overflow-hidden">
-          <div className="h-full bg-primary rounded-full transition-all duration-1000 ease-out" style={{ width: `${progress}%` }} />
+          <div className="h-full bg-primary rounded-full transition-[transform,opacity] duration-1000 ease-out" style={{ width: `${progress}%` }} />
         </div>
       </div>
     </div>
@@ -599,7 +599,7 @@ Retorne ESTRITAMENTE JSON: {"conceito": "", "explicacao_simples": "", "lacunas":
                   setActiveModulo(t.id);
                   setActiveView('lista');
                 }}
-                className="flex flex-col text-left items-start p-6 rounded-3xl bg-card border border-border hover:border-primary/50 hover:bg-secondary/50 transition-all group"
+                className="flex flex-col text-left items-start p-6 rounded-3xl bg-card border border-border hover:border-primary/50 hover:bg-secondary/50 transition-[transform,opacity] group"
               >
                 <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <t.icon className="w-6 h-6 text-primary" />
@@ -625,7 +625,7 @@ Retorne ESTRITAMENTE JSON: {"conceito": "", "explicacao_simples": "", "lacunas":
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap transition-all ${
+                  className={`px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap transition-[transform,opacity] ${
                     selectedCategory === cat
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-card border border-border text-foreground hover:bg-secondary'
@@ -740,7 +740,7 @@ Retorne ESTRITAMENTE JSON: {"conceito": "", "explicacao_simples": "", "lacunas":
                 {!isGenerating ? (
                   <button 
                     onClick={startRobotResumos}
-                    className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-bold hover:bg-primary/90 active:scale-95 transition-all w-full justify-center"
+                    className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-bold hover:bg-primary/90 active:scale-95 transition-[transform,opacity] w-full justify-center"
                   >
                     <Play className="w-5 h-5" />
                     Iniciar Robô (Dinâmico)
@@ -749,7 +749,7 @@ Retorne ESTRITAMENTE JSON: {"conceito": "", "explicacao_simples": "", "lacunas":
                   <button 
                     onClick={stopRobot}
                     disabled={isPausing}
-                    className={`flex items-center gap-2 text-white px-6 py-3 rounded-xl font-bold transition-all w-full justify-center ${isPausing ? 'bg-yellow-600 opacity-70 cursor-not-allowed' : 'bg-yellow-500 hover:bg-yellow-600 active:scale-95'}`}
+                    className={`flex items-center gap-2 text-white px-6 py-3 rounded-xl font-bold transition-[transform,opacity] w-full justify-center ${isPausing ? 'bg-yellow-600 opacity-70 cursor-not-allowed' : 'bg-yellow-500 hover:bg-yellow-600 active:scale-95'}`}
                   >
                     {isPausing ? <RefreshCw className="w-5 h-5 animate-spin" /> : <StopCircle className="w-5 h-5" />}
                     {isPausing ? 'Aguardando fim do lote...' : 'Pausar Robô'}

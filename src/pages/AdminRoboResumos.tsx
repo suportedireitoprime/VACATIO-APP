@@ -190,7 +190,7 @@ export default function AdminRoboResumos() {
             {!isGenerating ? (
               <button 
                 onClick={startRobot}
-                className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-bold hover:bg-primary/90 active:scale-95 transition-all"
+                className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-bold hover:bg-primary/90 active:scale-95 transition-[transform,opacity]"
               >
                 <Play className="w-5 h-5" />
                 Iniciar Geração
@@ -198,7 +198,7 @@ export default function AdminRoboResumos() {
             ) : (
               <button 
                 onClick={stopRobot}
-                className="flex items-center gap-2 bg-red-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-red-600 active:scale-95 transition-all"
+                className="flex items-center gap-2 bg-red-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-red-600 active:scale-95 transition-[transform,opacity]"
               >
                 <StopCircle className="w-5 h-5" />
                 Parar Robô

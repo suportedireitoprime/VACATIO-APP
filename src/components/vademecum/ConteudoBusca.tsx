@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Scale, ChevronRight } from 'lucide-react';
+import { ErrorState } from '@/components/ui/states';
 import { useBuscaConteudo } from '@/hooks/useBuscaConteudo';
 import CategoriaFiltroBar, { type CategoriaKey } from './CategoriaFiltroBar';
 import ResultadoConteudoCard from './ResultadoConteudoCard';
@@ -10,11 +11,21 @@ import { useSugestoesBusca, registrarBuscaClick } from '@/hooks/useSugestoesBusc
 
 const SUGESTOES = ['princípios', 'dolo', 'boa-fé', 'devido processo legal', 'contrato', 'posse', 'habeas corpus'];
 
+export type BuscaTipo = 'todos' | 'jurisprudencia';
+
 export default function ConteudoBusca({
-  query, onNavigate,
-}: { query: string; onNavigate?: () => void }) {
+  query, tipo = 'todos', onNavigate, onClose,
+}: {
+  query: string;
+  /** 'jurisprudencia' não é conteúdo: leva às súmulas com o termo, sem
+   *  fingir que resultado de conteúdo é jurisprudência. */
+  tipo?: BuscaTipo;
+  onNavigate?: () => void;
+  onClose?: () => void;
+}) {
   const [categoria, setCategoria] = useState<CategoriaKey>('tudo');
-  const { resultados, loading } = useBuscaConteudo(query, 'tudo');
+  const isJuris = tipo === 'jurisprudencia';
+  const { resultados, loading, erro, tentarNovamente } = useBuscaConteudo(isJuris ? '' : query, 'tudo');
   const { sugestoes } = useSugestoesBusca(query, query.trim().length >= 2);
   const navigate = useNavigate();
 
@@ -33,8 +44,41 @@ export default function ConteudoBusca({
 
   const irPara = (route: string) => {
     onNavigate?.();
+    onClose?.();
     navigate(route);
   };
+
+  if (isJuris) {
+    const q = query.trim();
+    const destinos = [
+      { label: 'Súmulas do STF', desc: 'Buscar o termo nas súmulas do Supremo', route: `/jurisprudencia/sumulas-stf?q=${encodeURIComponent(q)}` },
+      { label: 'Súmulas do STJ', desc: 'Buscar o termo nas súmulas do Superior Tribunal de Justiça', route: `/jurisprudencia/sumulas-stj?q=${encodeURIComponent(q)}` },
+      { label: 'Súmulas vinculantes', desc: 'Buscar o termo nas súmulas vinculantes', route: `/jurisprudencia/sumulas-vinculantes?q=${encodeURIComponent(q)}` },
+      { label: 'Jurisprudência', desc: 'Pesquisas prontas, informativos e teses', route: '/jurisprudencia' },
+    ];
+    return (
+      <div className="space-y-2 px-2">
+        <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-2 font-semibold">
+          {q.length >= 2 ? `Jurisprudência para "${q}"` : 'Jurisprudência'}
+        </p>
+        {destinos.map((d) => (
+          <button
+            key={d.route}
+            type="button"
+            onClick={() => irPara(d.route)}
+            className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#121215]/92 border border-white/10 hover:border-primary/40 text-left active:scale-[0.99] transition-transform cursor-pointer"
+          >
+            <Scale className="w-6 h-6 text-primary shrink-0" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-[15px] font-semibold text-foreground truncate">{d.label}</span>
+              <span className="block text-xs text-muted-foreground truncate">{d.desc}</span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
+          </button>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -96,7 +140,15 @@ export default function ConteudoBusca({
         </div>
       )}
 
-      {!termoCurto && !loading && filtrados.length === 0 && (
+      {!termoCurto && !loading && erro && (
+        <ErrorState
+          title="A busca falhou"
+          description="Não foi possível pesquisar agora. Verifique sua conexão e tente de novo."
+          onRetry={tentarNovamente}
+        />
+      )}
+
+      {!termoCurto && !loading && !erro && filtrados.length === 0 && (
         <p className="text-center text-muted-foreground text-base py-10 px-4">
           Nada encontrado para "{query}". Tente outro termo.
         </p>

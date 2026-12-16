@@ -45,7 +45,7 @@ const NotFound = () => {
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
           <Link
             to="/"
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-body font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition-all hover:shadow-primary/50 hover:brightness-105 active:scale-[0.98] w-full sm:w-auto"
+            className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-body font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition-[transform,opacity] hover:shadow-primary/50 hover:brightness-105 active:scale-[0.98] w-full sm:w-auto"
           >
             <Home className="h-4 w-4" />
             Retornar ao início

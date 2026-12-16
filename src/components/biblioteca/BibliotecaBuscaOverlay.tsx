@@ -11,6 +11,8 @@ import { directImg } from '@/lib/cdnImg';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { getFavoritos, type LivroSnapshot } from '@/lib/bibliotecaTracking';
 import { setPersistedColecao, getPersistedColecao } from '@/services/offlineDb';
+import { ErrorState } from '@/components/ui/states';
+import { useKeyboardHeight, scrollCampoParaVisivel } from '@/hooks/useKeyboardListeners';
 
 type Modo = string; // 'todos' ou id de coleção
 
@@ -69,6 +71,7 @@ const BibliotecaBuscaOverlay = ({ open, onClose, onAbrirLivro }: Props) => {
   const [favoritos, setFavoritos] = useState<LivroSnapshot[]>([]);
   const voice = useVoiceInput((text) => setQuery((prev) => (prev ? prev + ' ' : '') + text));
   const colecoesVisiveis = useVisibleColecoes();
+  const keyboardHeight = useKeyboardHeight(open);
 
   useEffect(() => {
     if (open) {
@@ -111,7 +114,8 @@ const BibliotecaBuscaOverlay = ({ open, onClose, onAbrirLivro }: Props) => {
         } catch (err) {
           const cached = await getPersistedColecao<LivroNormalizado>(colecao.id);
           if (cached && cached.length) return cached;
-          return [];
+          // Sem cache: erro de verdade, separado de "nenhum livro".
+          throw err;
         }
       },
     })),
@@ -177,6 +181,8 @@ const BibliotecaBuscaOverlay = ({ open, onClose, onAbrirLivro }: Props) => {
 
   const colecaoLabel = (id: string) => COLECOES.find((c) => c.id === id)?.label ?? '';
   const carregando = results.some((r) => r.isLoading);
+  const comErro = results.some((r) => r.isError);
+  const tentarNovamente = () => { results.forEach((r) => { if (r.isError) void r.refetch(); }); };
 
   const LivroItem = ({ livro }: { livro: LivroNormalizado }) => (
     <button
@@ -214,8 +220,12 @@ const BibliotecaBuscaOverlay = ({ open, onClose, onAbrirLivro }: Props) => {
       open={open}
       onClose={onClose}
       zIndex={60}
-      className="!top-[10vh] lg:!top-[10%] rounded-t-3xl lg:max-w-[800px] lg:mx-auto lg:rounded-t-2xl lg:shadow-2xl"
+      className="!top-[10dvh] lg:!top-[10%] rounded-t-3xl lg:max-w-[800px] lg:mx-auto lg:rounded-t-2xl lg:shadow-2xl"
     >
+      <div
+        className="flex flex-col flex-1 min-h-0"
+        style={{ paddingBottom: keyboardHeight > 0 ? keyboardHeight : undefined }}
+      >
       <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-border">
               <button
                 onClick={onClose}
@@ -257,6 +267,7 @@ const BibliotecaBuscaOverlay = ({ open, onClose, onAbrirLivro }: Props) => {
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" />
                 <input
                   autoFocus
+                  onFocus={scrollCampoParaVisivel}
                   value={voice.listening && voice.partial ? voice.partial : query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={
@@ -300,20 +311,32 @@ const BibliotecaBuscaOverlay = ({ open, onClose, onAbrirLivro }: Props) => {
               {carregando && listaFiltrada.length === 0 && (
                 <p className="py-10 text-center font-body text-sm text-muted-foreground">Buscando…</p>
               )}
-              {!carregando && listaFiltrada.length === 0 && (
+              {!carregando && comErro && listaFiltrada.length === 0 && (
+                <ErrorState
+                  title="A busca falhou"
+                  description="Não foi possível carregar os livros agora. Verifique sua conexão e tente de novo."
+                  onRetry={tentarNovamente}
+                />
+              )}
+              {!carregando && !comErro && listaFiltrada.length === 0 && (
                 <div className="py-10 text-center font-body text-sm text-muted-foreground">
-                  <p>Nenhum livro encontrado.</p>
-                  <p className="mt-2 text-xs opacity-50">
-                    Debug: {todosLivros.length} total.
-                    Query: "{query}" (norm: "{norm(query)}").
-                    Tokens: {JSON.stringify(norm(query).split(' ').filter(Boolean))}.
-                  </p>
+                  <p>Nenhum livro encontrado{query.trim() ? ` para "${query.trim()}"` : ''}.</p>
+                  <p className="mt-1 text-xs">Tente outro título, autor ou área.</p>
                 </div>
+              )}
+              {!carregando && comErro && listaFiltrada.length > 0 && (
+                <p className="py-2 text-center font-body text-xs text-muted-foreground">
+                  Parte do acervo não carregou.{' '}
+                  <button type="button" onClick={tentarNovamente} className="font-semibold text-primary underline underline-offset-2">
+                    Tentar de novo
+                  </button>
+                </p>
               )}
               {listaFiltrada.map((l) => (
                 <LivroItem key={`${l.colecaoId}-${l.id}`} livro={l} />
               ))}
             </div>
+      </div>
     </PrimeBottomSheet>
   );
 };

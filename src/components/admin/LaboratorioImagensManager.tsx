@@ -300,7 +300,7 @@ export const LaboratorioImagensManager: React.FC<LaboratorioImagensManagerProps>
             </div>
             <div className="w-full h-2 rounded-full bg-background overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-400 transition-all duration-300"
+                className="h-full bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-400 transition-[transform,opacity] duration-300"
                 style={{ width: `${porcentagem}%` }}
               />
             </div>
@@ -355,7 +355,7 @@ export const LaboratorioImagensManager: React.FC<LaboratorioImagensManagerProps>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
               <button
                 onClick={handleBaixarCsv}
-                className="py-2.5 px-3 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-[transform,opacity] shadow-md active:scale-95 cursor-pointer"
               >
                 <Download className="w-4 h-4 shrink-0" />
                 <span>Baixar CSV ({slidesComImagem.length} Cenas)</span>
@@ -363,7 +363,7 @@ export const LaboratorioImagensManager: React.FC<LaboratorioImagensManagerProps>
 
               <button
                 onClick={handleCopiarFilaCompleta}
-                className="py-2.5 px-3 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground border border-border/80 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-95 cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground border border-border/80 font-bold text-xs flex items-center justify-center gap-1.5 transition-[transform,opacity] shadow-sm active:scale-95 cursor-pointer"
               >
                 {copiouFilaCompleta ? (
                   <>
@@ -399,7 +399,7 @@ export const LaboratorioImagensManager: React.FC<LaboratorioImagensManagerProps>
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={processandoZip}
-              className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-[transform,opacity] shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {processandoZip ? (
                 <>
@@ -464,7 +464,7 @@ export const LaboratorioImagensManager: React.FC<LaboratorioImagensManagerProps>
             return (
               <div 
                 key={slide.id}
-                className={`p-4 rounded-2xl border transition-all space-y-3 ${
+                className={`p-4 rounded-2xl border transition-[transform,opacity] space-y-3 ${
                   temImagem 
                     ? 'border-emerald-500/30 bg-card shadow-sm' 
                     : ehRepresentativa
@@ -520,21 +520,21 @@ export const LaboratorioImagensManager: React.FC<LaboratorioImagensManagerProps>
                           src={imagemUrl} 
                           alt={slide.titulo} 
                           className="w-full h-full object-cover" 
-                        />
+                         loading="lazy" decoding="async" />
                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
                           <button
                             onClick={() => {
                               setSlideParaTrocaAvulsa(slide.id);
                               singleFileInputRef.current?.click();
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold backdrop-blur-sm transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-colors flex items-center gap-1"
                           >
                             <Upload className="w-3.5 h-3.5" />
                             <span>Trocar</span>
                           </button>
                           <button
                             onClick={() => handleRemoverImagem(slide.id)}
-                            className="px-3 py-1.5 rounded-lg bg-red-500/70 hover:bg-red-500 text-white text-xs font-bold backdrop-blur-sm transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 rounded-lg bg-red-500/70 hover:bg-red-500 text-white text-xs font-bold transition-colors flex items-center gap-1"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Remover</span>

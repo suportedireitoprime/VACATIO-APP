@@ -101,14 +101,14 @@ const LeitorFolhear = forwardRef<LeitorFolhearHandle, Props>(function LeitorFolh
           maxWidth={dims.w}
           minHeight={1}
           maxHeight={dims.h}
-          maxShadowOpacity={0.5}
+          maxShadowOpacity={0.6}
           drawShadow
-          flippingTime={700}
+          flippingTime={820}
           usePortrait
           startPage={currentIndex}
           showCover={false}
           mobileScrollSupport
-          swipeDistance={30}
+          swipeDistance={20}
           clickEventForward
           useMouseEvents
           autoSize={false}

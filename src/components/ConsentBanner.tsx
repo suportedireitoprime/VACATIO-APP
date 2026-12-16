@@ -66,14 +66,14 @@ export function ConsentBanner() {
             <button
               type="button"
               onClick={reject}
-              className="px-2 py-1.5 text-[11px] font-medium rounded-md border border-white/15 text-white/70 hover:text-white hover:bg-white/5 active:scale-[0.97] transition-all"
+              className="px-2 py-1.5 text-[11px] font-medium rounded-md border border-white/15 text-white/70 hover:text-white hover:bg-white/5 active:scale-[0.97] transition-[transform,opacity]"
             >
               Recusar
             </button>
             <button
               type="button"
               onClick={accept}
-              className="relative overflow-hidden px-3 py-1.5 text-[11px] font-bold rounded-md text-black active:scale-[0.97] transition-all shadow-[0_6px_18px_-6px_hsl(51_100%_50%/0.6)] hover:shadow-[0_8px_22px_-5px_hsl(51_100%_50%/0.8)] group"
+              className="relative overflow-hidden px-3 py-1.5 text-[11px] font-bold rounded-md text-black active:scale-[0.97] transition-[transform,opacity] shadow-[0_6px_18px_-6px_hsl(51_100%_50%/0.6)] hover:shadow-[0_8px_22px_-5px_hsl(51_100%_50%/0.8)] group"
               style={{
                 background:
                   "linear-gradient(135deg, hsl(51 100% 62%) 0%, hsl(51 100% 50%) 55%, hsl(45 95% 45%) 100%)",
@@ -86,7 +86,7 @@ export function ConsentBanner() {
               {/* brilho passando */}
               <span
                 aria-hidden
-                className="absolute inset-y-0 -left-1/3 w-1/3 skew-x-[-20deg] bg-white/40 blur-sm opacity-0 group-hover:opacity-100 group-hover:translate-x-[400%] transition-all duration-700 ease-out"
+                className="absolute inset-y-0 -left-1/3 w-1/3 skew-x-[-20deg] bg-white/40 blur-sm opacity-0 group-hover:opacity-100 group-hover:translate-x-[400%] transition-[transform,opacity] duration-700 ease-out"
               />
             </button>
           </div>

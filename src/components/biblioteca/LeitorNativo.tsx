@@ -779,7 +779,8 @@ const LeitorNativo = ({
   };
 
   const flipRef = useRef<LeitorFolhearHandle>(null);
-  const isCurlMode = prefs.pageMode === 'curl';
+  const isCurlMode = isDesktop && prefs.pageMode === 'curl';
+  const pageModeEfetivo = !isDesktop && prefs.pageMode === 'curl' ? 'scroll' : prefs.pageMode;
 
   const goTo = useCallback(
     (idx: number) => {
@@ -1359,23 +1360,23 @@ const LeitorNativo = ({
                     }}
                     custom={direction}
                     initial={
-                      prefs.pageMode === 'fade'
+                      pageModeEfetivo === 'fade'
                         ? { opacity: 0, filter: 'blur(6px)' }
-                        : prefs.pageMode === 'scroll'
+                        : pageModeEfetivo === 'scroll'
                           ? { opacity: 1 }
                           : { x: direction >= 0 ? '100%' : '-100%', opacity: 0.5 }
                     }
                     animate={
-                      prefs.pageMode === 'fade'
+                      pageModeEfetivo === 'fade'
                         ? { opacity: 1, filter: 'blur(0px)' }
-                        : prefs.pageMode === 'scroll'
+                        : pageModeEfetivo === 'scroll'
                           ? { opacity: 1 }
                           : { x: 0, opacity: 1 }
                     }
                     exit={
-                      prefs.pageMode === 'fade'
+                      pageModeEfetivo === 'fade'
                         ? { opacity: 0, filter: 'blur(6px)' }
-                        : prefs.pageMode === 'scroll'
+                        : pageModeEfetivo === 'scroll'
                           ? { opacity: 1 }
                           : { x: direction >= 0 ? '-40%' : '40%', opacity: 0 }
                     }
@@ -1383,9 +1384,9 @@ const LeitorNativo = ({
                       type: 'tween',
                       ease: [0.32, 0.72, 0, 1],
                       duration:
-                        prefs.pageMode === 'scroll'
+                        pageModeEfetivo === 'scroll'
                           ? 0
-                          : prefs.pageMode === 'fade'
+                          : pageModeEfetivo === 'fade'
                             ? 0.28
                             : 0.34,
                     }}
@@ -1966,7 +1967,7 @@ const LeitorNativo = ({
 
       {/* Banner de Preview (5 páginas) */}
       {isPreview && status === 'pronto' && (
-        <div className="absolute bottom-4 left-4 right-4 bg-primary/95 backdrop-blur-md rounded-2xl p-4 text-primary-foreground shadow-2xl border border-primary-foreground/20 text-center animate-in fade-in slide-in-from-bottom-4 z-[9999]">
+        <div className="absolute bottom-4 left-4 right-4 bg-primary/95 rounded-2xl p-4 text-primary-foreground shadow-2xl border border-primary-foreground/20 text-center animate-in fade-in slide-in-from-bottom-4 z-[9999]">
           <p className="font-bold text-sm mb-1">Prévia do livro (5 págs)</p>
           <p className="text-xs opacity-90 mb-3">Assine o Premium para liberar a leitura completa deste livro e de todo o acervo.</p>
           <button

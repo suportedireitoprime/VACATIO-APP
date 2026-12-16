@@ -19,7 +19,8 @@ async function fetchBundle<T>(name: string): Promise<T[]> {
   if (inflight.has(name)) return (await inflight.get(name)!) as T[];
   const p = (async () => {
     try {
-      const res = await fetch(`/offline-bundle/${name}.json`, { cache: 'force-cache' });
+      const base = import.meta.env.BASE_URL || '/';
+      const res = await fetch(`${base.replace(/\/?$/, '/')}offline-bundle/${name}.json`, { cache: 'force-cache' });
       if (!res.ok) return [];
       const data = (await res.json()) as unknown[];
       cache.set(name, data);
@@ -39,9 +40,12 @@ export const bundle = {
   blogPosts: <T = any>() => fetchBundle<T>('blog-posts'),
   noticias: <T = any>() => fetchBundle<T>('noticias'),
   tematicaObras: <T = any>() => fetchBundle<T>('tematica-obras'),
+  bibliotecaAreas: <T = any>() => fetchBundle<T>('biblioteca-areas'),
   bibliotecaClassicos: <T = any>() => fetchBundle<T>('biblioteca-classicos'),
+  bibliotecaLideranca: <T = any>() => fetchBundle<T>('biblioteca-lideranca'),
   bibliotecaOab: <T = any>() => fetchBundle<T>('biblioteca-oab'),
-  bibliotecaEstudos: <T = any>() => fetchBundle<T>('biblioteca-estudos'),
+  bibliotecaOratoria: <T = any>() => fetchBundle<T>('biblioteca-oratoria'),
+  bibliotecaEstudos: <T = any>() => fetchBundle<T>('biblioteca-areas'),
 };
 
 /**
@@ -57,4 +61,19 @@ export async function withBundleFallback<T>(
     if (data && data.length > 0) return data;
   } catch {}
   return await loader();
+}
+
+/** Bundle local primeiro para pintar sem rede, online atualiza depois. */
+export async function bundleFirst<T>(
+  online: Promise<T[] | null | undefined>,
+  loader: () => Promise<T[]>,
+  onOnline?: (rows: T[]) => void,
+): Promise<T[]> {
+  const onlineP = online.then((rows) => {
+    if (rows && rows.length > 0) onOnline?.(rows);
+    return rows ?? [];
+  }).catch(() => [] as T[]);
+  const local = await loader().catch(() => [] as T[]);
+  if (local.length > 0) return local;
+  return onlineP;
 }

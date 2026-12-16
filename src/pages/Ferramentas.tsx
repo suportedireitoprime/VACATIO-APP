@@ -1,10 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, ScrollText } from 'lucide-react';
+import { ChevronRight, Pill, ScrollText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { DESKTOP_TOOLS_FLAT, type DesktopTool } from '@/config/desktopTools';
 import TematicaCarrossel from '@/components/ferramentas/TematicaCarrossel';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 
 // Tela única de Ferramentas, mesmo estilo e mesmas funções no mobile e no
 // desktop. No desktop a grade só ganha colunas e largura confortável.
@@ -19,9 +18,18 @@ const itemBlog: DesktopTool = {
   icon: ScrollText,
 };
 
-const TODAS_FERRAMENTAS: DesktopTool[] = [...DESKTOP_TOOLS_FLAT, itemBlog];
+const itemPilulas: DesktopTool = {
+  id: 'pilulas',
+  label: 'Pílulas',
+  desc: 'Um artigo por vez em áudio curto',
+  route: '/pilulas',
+  color: '#8B5CF6',
+  icon: Pill,
+};
 
-const DESTAQUE_IDS = ['dicionario', 'boletins', 'offline', 'audioaulas', 'blog'];
+const TODAS_FERRAMENTAS: DesktopTool[] = [itemPilulas, ...DESKTOP_TOOLS_FLAT, itemBlog];
+
+const DESTAQUE_IDS = ['pilulas', 'dicionario', 'boletins', 'offline', 'audioaulas', 'blog'];
 
 const destaques = DESTAQUE_IDS
   .map((id) => TODAS_FERRAMENTAS.find((t) => t.id === id))
@@ -46,7 +54,7 @@ const Ferramentas = () => {
             data-track="ferramenta_abrir"
             data-ferramenta-id={tool.id}
             data-ferramenta-nome={tool.label}
-            className="flex flex-col items-start justify-between p-4 rounded-2xl bg-card border border-border/60 shadow-sm hover:border-primary/40 active:scale-[0.99] transition-all group text-left gap-3 relative cursor-pointer"
+            className="flex flex-col items-start justify-between p-4 rounded-2xl bg-card border border-border/60 shadow-sm hover:border-primary/40 active:scale-[0.99] transition-[transform,opacity] group text-left gap-3 relative cursor-pointer"
           >
             <div className="flex justify-between items-start w-full">
               <Icon
@@ -84,19 +92,6 @@ const Ferramentas = () => {
 
   return (
     <div className="min-h-dvh bg-background">
-      {/* Fundo dinâmico com quadrados mágicos ShapeGrid idêntico ao início do app */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <ShapeGrid
-          speed={0.5}
-          squareSize={40}
-          direction="diagonal"
-          borderColor="rgba(255, 255, 255, 0.05)"
-          hoverFillColor="rgba(255, 255, 255, 0.1)"
-          shape="square"
-          hoverTrailAmount={5}
-        />
-      </div>
-
       <div className="relative z-10 mx-auto w-full max-w-6xl">
         <PageHeader
           title="Ferramentas"
@@ -104,7 +99,7 @@ const Ferramentas = () => {
           onBack={() => navigate('/')}
         />
 
-        <div className="space-y-6 px-4 sm:px-6 pt-4 pb-[calc(7.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:pb-10">
+        <div className="space-y-6 px-4 sm:px-6 pt-4 pb-nav-safe">
           {renderSecao('Destaques', destaques)}
 
           {renderSecao('Mais ferramentas', maisFerramentas)}

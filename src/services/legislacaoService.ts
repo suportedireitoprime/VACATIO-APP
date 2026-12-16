@@ -6,6 +6,8 @@ const supabaseUrl = LEIS_SUPABASE_URL;
 const supabaseKey = LEIS_SUPABASE_ANON_KEY;
 
 import { LEIS_CATALOG, getLeisPorTipo as _getLeisPorTipo } from '@/data/leisCatalog';
+import { splitArtigosEmbutidos } from '@/lib/artigosEmbutidos';
+import { isLeiRemovida, LEI_REMOVIDA_EQUIVALENTE } from '@/lib/leisRemovidas';
 
 export { LEIS_CATALOG };
 
@@ -35,6 +37,8 @@ const LEI_ALIASES: Record<string, string> = {
   'lei-juizados-especiais': 'lje',
   'lei-eleicoes': 'lele',
   'lei-partidos': 'lpp',
+  // Pregao revogado: link antigo cai na Nova Lei de Licitacoes.
+  'lei-pregao': LEI_REMOVIDA_EQUIVALENTE['lei-pregao'],
 };
 let _leiIndexPromise: Promise<Map<string, LeiRef>> | null = null;
 
@@ -78,10 +82,49 @@ function cleanArticleText(value?: string | null): string {
   );
 }
 
+const LEI_INDEX_CACHE_KEY = 'leis_index_v1';
+
+function readPersistedLeiIndex(): Map<string, LeiRef> | null {
+  try {
+    const raw = localStorage.getItem(LEI_INDEX_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Array<[string, LeiRef]>;
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    return new Map(parsed);
+  } catch {
+    return null;
+  }
+}
+
 async function getLegacyToVMIndex(forceRefresh = false): Promise<Map<string, LeiRef>> {
   if (forceRefresh) _leiIndexPromise = null;
   if (_leiIndexPromise) return _leiIndexPromise;
-  _leiIndexPromise = (async () => {
+  // Índice guardado no aparelho: abrir lei não espera listar mil leis
+  // no Supabase antes de buscar os artigos. Atualiza por trás.
+  if (!forceRefresh) {
+    const persisted = readPersistedLeiIndex();
+    if (persisted && persisted.size > 0) {
+      _leiIndexPromise = Promise.resolve(persisted);
+      // Renova a cópia guardada sem trocar a promessa em uso.
+      refreshLeiIndexInBackground();
+      return _leiIndexPromise;
+    }
+  }
+  _leiIndexPromise = fetchLeiIndex();
+  return _leiIndexPromise;
+}
+
+let _leiIndexRefreshing = false;
+function refreshLeiIndexInBackground() {
+  if (_leiIndexRefreshing) return;
+  _leiIndexRefreshing = true;
+  fetchLeiIndex()
+    .then((map) => { if (map.size > 0) _leiIndexPromise = Promise.resolve(map); })
+    .catch(() => {})
+    .finally(() => { _leiIndexRefreshing = false; });
+}
+
+async function fetchLeiIndex(): Promise<Map<string, LeiRef>> {
     const res = await fetch(
       `${supabaseUrl}/rest/v1/vade_mecum_leis?select=id,slug,nome,nome_curto&limit=1000`,
       { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } }
@@ -90,6 +133,7 @@ async function getLegacyToVMIndex(forceRefresh = false): Promise<Map<string, Lei
       res.ok ? await res.json() : [];
     const byKey = new Map<string, LeiRef>();
     for (const r of rows) {
+      if (isLeiRemovida(r.slug)) continue;
       const ref = { id: r.id, slug: r.slug };
       byKey.set(normName(r.nome), ref);
       if (r.nome_curto) byKey.set(normName(r.nome_curto), ref);
@@ -105,12 +149,14 @@ async function getLegacyToVMIndex(forceRefresh = false): Promise<Map<string, Lei
         if (hit) { map.set(lei.tabela_nome, hit); break; }
       }
     }
+    try {
+      if (map.size > 0) localStorage.setItem(LEI_INDEX_CACHE_KEY, JSON.stringify(Array.from(map.entries())));
+    } catch { /* ignore */ }
     return map;
-  })();
-  return _leiIndexPromise;
 }
 
 async function resolveLeiRef(tabelaNome: string): Promise<LeiRef | undefined> {
+  if (isLeiRemovida(tabelaNome) && !LEI_REMOVIDA_EQUIVALENTE[tabelaNome]) return undefined;
   const alias = LEI_ALIASES[tabelaNome];
   if (alias) tabelaNome = alias;
   const idx = await getLegacyToVMIndex();
@@ -156,7 +202,7 @@ async function fetchFromVadeMecum(leiId: string, offset: number, limit: number):
       return [];
     }
     const rows = await res.json();
-    return (rows || [])
+    return splitArtigosEmbutidos((rows || [])
       .map((r: any) => {
         const caput = cleanArticleText(r.texto);
         return {
@@ -169,7 +215,7 @@ async function fetchFromVadeMecum(leiId: string, offset: number, limit: number):
           narracao_url: r.narracao_url || undefined,
         };
       })
-      .filter((a: ArtigoLei) => a.caput.trim() !== '');
+      .filter((a: ArtigoLei) => a.caput.trim() !== ''));
   } catch (e) {
     console.error('fetchFromVadeMecum error', e);
     return [];
@@ -187,7 +233,7 @@ export async function getLeisPorTipo(tipo: string) {
       );
       if (!res.ok) return [];
       const rows: Array<{ id: string; slug: string; nome: string; nome_curto: string | null; planalto_url: string | null }> = await res.json();
-      return rows.map(r => {
+      return rows.filter(r => !isLeiRemovida(r.slug)).map(r => {
         if (r.planalto_url) DYNAMIC_PLANALTO_URLS.set(r.slug, r.planalto_url);
         return {
           id: r.id,
@@ -323,13 +369,13 @@ export async function fetchDecretosPorAno(ano: number): Promise<LeiOrdinaria[]> 
 
 export function getCachedArtigos(tabelaNome: string): ArtigoLei[] | null {
   const cached = artigosCache.get(tabelaNome) || null;
-  return cached?.map((artigo) => ({ ...artigo, numero: normalizeArtigoLabel(artigo.numero, artigo.caput) })) || null;
+  return cached ? splitArtigosEmbutidos(cached).map((artigo) => ({ ...artigo, numero: normalizeArtigoLabel(artigo.numero, artigo.caput) })) : null;
 }
 
 export async function fetchArtigosLei(_leiId: string, tabelaNome?: string | null): Promise<ArtigoLei[]> {
   if (!tabelaNome) return [];
   const cached = artigosCache.get(tabelaNome);
-  if (cached) return cached.map((artigo) => ({ ...artigo, numero: normalizeArtigoLabel(artigo.numero, artigo.caput) }));
+  if (cached) return splitArtigosEmbutidos(cached).map((artigo) => ({ ...artigo, numero: normalizeArtigoLabel(artigo.numero, artigo.caput) }));
   return fetchArtigosPaginado(tabelaNome, 0, 2000);
 }
 
@@ -383,7 +429,7 @@ export async function fetchArtigosInstant(tabelaNome: string, count = 10): Promi
     const ct = res.headers.get('content-type') || '';
     if (!ct.includes('json')) return [];
     const data = await res.json();
-    return (data || [])
+    return splitArtigosEmbutidos((data || [])
       .map((row: any) => ({
         id: row.id,
         numero: normalizeArtigoLabel(row.rotulo || row.numero),
@@ -392,7 +438,7 @@ export async function fetchArtigosInstant(tabelaNome: string, count = 10): Promi
         capitulo: row.capitulo || undefined,
         ordem: typeof row.ordem_numero === 'number' ? row.ordem_numero : undefined,
       }))
-      .filter((a: ArtigoLei) => a.caput.trim() !== '');
+      .filter((a: ArtigoLei) => a.caput.trim() !== ''));
   } catch (e) {
     console.error('fetchArtigosInstant legacy fallback error', e);
     return [];
@@ -419,7 +465,7 @@ async function fetchBundledLeiFallback(slug: string): Promise<ArtigoLei[]> {
     if (!res.ok) return [];
     const raw = await res.json();
     if (!Array.isArray(raw)) return [];
-    return raw
+    return splitArtigosEmbutidos(raw
       .map((r: any) => ({
         id: r.id,
         numero: normalizeArtigoLabel(r.numero, r.texto),
@@ -428,7 +474,7 @@ async function fetchBundledLeiFallback(slug: string): Promise<ArtigoLei[]> {
         capitulo: undefined,
         ordem: typeof r.ordem === 'number' ? r.ordem : undefined,
       }))
-      .filter((a: ArtigoLei) => a.caput.trim() !== '');
+      .filter((a: ArtigoLei) => a.caput.trim() !== ''));
   } catch {
     return [];
   }
@@ -512,7 +558,7 @@ export async function fetchArtigosPaginado(tabelaNome: string, offset: number, l
     }
     const data = await res.json();
 
-    const artigos = (data || [])
+    const artigos = splitArtigosEmbutidos((data || [])
       .map((row: any) => ({
         id: row.id,
         numero: normalizeArtigoLabel(row.rotulo || row.numero),
@@ -521,7 +567,7 @@ export async function fetchArtigosPaginado(tabelaNome: string, offset: number, l
         capitulo: row.capitulo || undefined,
         ordem: typeof row.ordem_numero === 'number' ? row.ordem_numero : undefined,
       }))
-      .filter((a: ArtigoLei) => a.caput.trim() !== '');
+      .filter((a: ArtigoLei) => a.caput.trim() !== ''));
 
     if (offset === 0) {
       artigosCache.set(tabelaNome, artigos);
@@ -536,7 +582,8 @@ export async function fetchArtigosPaginado(tabelaNome: string, offset: number, l
 }
 
 
-export function setCachedArtigos(tabelaNome: string, artigos: ArtigoLei[]) {
+export function setCachedArtigos(tabelaNome: string, artigosBrutos: ArtigoLei[]) {
+  const artigos = splitArtigosEmbutidos(artigosBrutos);
   artigosCache.set(tabelaNome, artigos);
   setPersistedArtigosCache(tabelaNome, artigos);
   // Auto-aquece o cache de novidades para abertura instantânea do carrossel
@@ -562,14 +609,16 @@ export async function loadPersistedArtigos(tabelaNome: string): Promise<ArtigoLe
   // Memory hit first — synchronous fast path
   const mem = artigosCache.get(tabelaNome);
   if (mem && mem.length > 0) {
-    return mem.map((a) => ({ ...a, numero: normalizeArtigoLabel(a.numero) }));
+    return splitArtigosEmbutidos(mem).map((a) => ({ ...a, numero: normalizeArtigoLabel(a.numero, a.caput) }));
   }
   try {
     const persisted = await getPersistedArtigosCache(tabelaNome);
     if (persisted && persisted.length > 0 && !isPartialArtigos(persisted as ArtigoLei[])) {
       // Warm memory cache
-      artigosCache.set(tabelaNome, persisted as ArtigoLei[]);
-      return (persisted as ArtigoLei[]).map((a) => ({ ...a, numero: normalizeArtigoLabel(a.numero) }));
+      const corrigidos = splitArtigosEmbutidos(persisted as ArtigoLei[]);
+      artigosCache.set(tabelaNome, corrigidos);
+      if (corrigidos.length !== persisted.length) setPersistedArtigosCache(tabelaNome, corrigidos);
+      return corrigidos.map((a) => ({ ...a, numero: normalizeArtigoLabel(a.numero, a.caput) }));
     }
   } catch { /* ignore */ }
   return null;
@@ -601,7 +650,7 @@ if (typeof window !== 'undefined') {
         try {
           const persisted = await getPersistedArtigosCache(tabela);
           if (persisted && persisted.length > 0) {
-            artigosCache.set(tabela, persisted as ArtigoLei[]);
+            artigosCache.set(tabela, splitArtigosEmbutidos(persisted as ArtigoLei[]));
             import('@/lib/novidadesCache').then(({ parseNovidadesFromArtigos, saveCachedNovidades, getCachedNovidades }) => {
               if (!getCachedNovidades(tabela)) {
                 const nov = parseNovidadesFromArtigos(persisted as ArtigoLei[]);

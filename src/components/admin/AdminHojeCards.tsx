@@ -455,7 +455,7 @@ export function AdminHojeCards() {
               <button
                 type="button"
                 onClick={() => fetchRows('online5m', new Date())}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary hover:bg-secondary/80 text-foreground border border-border/60 transition-all active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary hover:bg-secondary/80 text-foreground border border-border/60 transition-[transform,opacity] active:scale-95 cursor-pointer"
               >
                 <RefreshCw className={cn('w-3 h-3', loading && 'animate-spin')} />
                 Atualizar

@@ -100,7 +100,7 @@ export default function NarracaoLei() {
     try {
       const projectId = LEIS_SUPABASE_PROJECT_ID;
       const res = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/narrar-artigo`,
+        `${LEIS_SUPABASE_URL}/functions/v1/narrar-artigo`,
         {
           method: 'POST',
           headers: {

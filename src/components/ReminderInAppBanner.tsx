@@ -74,7 +74,7 @@ export function ReminderInAppBanner() {
       role="status"
       aria-live="polite"
     >
-      <div className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/15 backdrop-blur-md px-4 py-3 shadow-lg">
+      <div className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/15 px-4 py-3 shadow-lg">
         <Bell className="h-5 w-5 text-primary shrink-0" />
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold text-foreground truncate">{titulo}</p>

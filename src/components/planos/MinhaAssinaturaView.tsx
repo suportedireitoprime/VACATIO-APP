@@ -242,7 +242,7 @@ export default function MinhaAssinaturaView({ plano, expiresAt, startedAt, sourc
             {diasRestantes != null && (
               <>
                 <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mt-3">
-                  <div className="h-full bg-primary transition-all" style={{ width: `${progresso}%` }} />
+                  <div className="h-full bg-primary transition-[transform,opacity]" style={{ width: `${progresso}%` }} />
                 </div>
                 <p className="font-body text-[11px] text-primary/60 mt-2">
                   {diasRestantes} {diasRestantes === 1 ? 'dia restante' : 'dias restantes'} no ciclo atual
@@ -298,7 +298,7 @@ export default function MinhaAssinaturaView({ plano, expiresAt, startedAt, sourc
           <button
             key={it.id}
             onClick={() => setTab(it.id)}
-            className={`flex-1 px-2 py-2.5 rounded-xl font-body text-xs sm:text-sm font-semibold transition-all ${
+            className={`flex-1 px-2 py-2.5 rounded-xl font-body text-xs sm:text-sm font-semibold transition-[transform,opacity] ${
               tab === it.id ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
             }`}
           >

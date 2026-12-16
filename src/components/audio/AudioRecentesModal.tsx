@@ -17,7 +17,6 @@ import { useSpotifyAudioStore, type SpotifyTrack } from '@/stores/useSpotifyAudi
 import { type AulaAudio } from '@/contexts/AudioaulasPlayerContext';
 import { capaDaArea } from '@/lib/audioaulasHelper';
 import { CapaOtimizada } from '@/components/audioaulas/home/CapaOtimizada';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import { haptic } from '@/lib/nativeHaptics';
 
 interface AudioRecentesModalProps {
@@ -112,22 +111,9 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="flex-1 flex flex-col min-h-0 relative overflow-hidden bg-[#070b14] text-white"
         >
-          {/* Fundo com ShapeGrid animado sutil */}
-          <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-            <ShapeGrid
-              speed={0.4}
-              squareSize={42}
-              direction="diagonal"
-              borderColor="rgba(255, 255, 255, 0.04)"
-              hoverFillColor={isPurple ? 'rgba(168, 85, 247, 0.15)' : 'rgba(59, 130, 246, 0.15)'}
-              shape="square"
-              hoverTrailAmount={5}
-            />
-          </div>
-
           {/* Topbar com Glassmorphism e Safe Area */}
           <header
-            className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] backdrop-blur-xl shadow-lg ${
+            className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] shadow-lg ${
               isPurple
                 ? 'bg-gradient-to-r from-purple-950/70 via-[#0a0715]/95 to-black'
                 : 'bg-gradient-to-r from-blue-950/70 via-[#070d1a]/95 to-black'
@@ -143,7 +129,7 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
                     onClose();
                   }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
                 </button>
@@ -196,7 +182,7 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
                     </button>
                   </>
                 )}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 shadow-sm backdrop-blur-md font-card">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 shadow-sm font-card">
                   <History className={`w-3.5 h-3.5 ${isPurple ? 'text-purple-400' : 'text-zinc-300'}`} />
                   <span>{totalRecentes} {totalRecentes === 1 ? 'item' : 'itens'}</span>
                 </span>
@@ -217,7 +203,7 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
                     value={busca}
                     onChange={(e) => setBusca(e.target.value)}
                     placeholder="Buscar no histórico recente..."
-                    className="w-full h-11 pl-10 pr-10 py-2.5 text-sm font-card font-medium bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/12 rounded-xl text-white placeholder-zinc-400 outline-none shadow-md backdrop-blur-md transition-all"
+                    className="w-full h-11 pl-10 pr-10 py-2.5 text-sm font-card font-medium bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/12 rounded-xl text-white placeholder-zinc-400 outline-none shadow-md transition-[transform,opacity]"
                   />
                   {busca && (
                     <button
@@ -264,7 +250,7 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
                           <div
                             key={aula.id}
                             onClick={() => onTocarAula && onTocarAula(aula, aulasFiltradas)}
-                            className="group relative flex items-center gap-3.5 p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-primary/40 transition-all cursor-pointer shadow-md"
+                            className="group relative flex items-center gap-3.5 p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-primary/40 transition-[transform,opacity] cursor-pointer shadow-md"
                           >
                             <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-white/10 shadow-sm">
                               <CapaOtimizada
@@ -342,7 +328,7 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
                             if (onPlayTrack) onPlayTrack(track);
                             else playTrack(track);
                           }}
-                          className="group relative flex items-center gap-3.5 p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-purple-500/30 transition-all cursor-pointer shadow-md"
+                          className="group relative flex items-center gap-3.5 p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-purple-500/30 transition-[transform,opacity] cursor-pointer shadow-md"
                         >
                           <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-purple-950/40 flex items-center justify-center">
                             {track.coverUrl ? (
@@ -350,7 +336,7 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
                                 src={track.coverUrl}
                                 alt={track.titulo}
                                 className="w-full h-full object-cover"
-                              />
+                               loading="lazy" decoding="async" />
                             ) : (
                               <Headphones className="w-6 h-6 text-purple-400" />
                             )}

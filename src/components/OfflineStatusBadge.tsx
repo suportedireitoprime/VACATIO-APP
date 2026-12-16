@@ -64,7 +64,7 @@ export default function OfflineStatusBadge() {
           transition={{ type: 'spring', stiffness: 200, damping: 25 }}
           className="fixed top-2 left-1/2 -translate-x-1/2 z-[70] pointer-events-none"
         >
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/95 text-white text-xs font-semibold shadow-lg backdrop-blur">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/95 text-white text-xs font-semibold shadow-lg">
             <WifiOff className="w-3.5 h-3.5" />
             <span>Modo offline</span>
           </div>

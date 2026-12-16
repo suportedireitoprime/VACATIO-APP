@@ -12,7 +12,7 @@ export async function getOfflineCover(remoteUrl: string): Promise<string | null>
   if (!remoteUrl) return null;
   if (!offlineCoversManifest) {
     if (!manifestPromise) {
-      manifestPromise = fetch('/offline-covers/manifest.json')
+      manifestPromise = fetch(`${import.meta.env.BASE_URL || '/'}offline-covers/manifest.json`)
         .then((res) => res.json())
         .then((data) => { offlineCoversManifest = data; })
         .catch(() => { offlineCoversManifest = {}; });
@@ -20,7 +20,7 @@ export async function getOfflineCover(remoteUrl: string): Promise<string | null>
     await manifestPromise;
   }
   const filename = offlineCoversManifest?.[remoteUrl];
-  if (filename) return `/offline-covers/${filename}`;
+  if (filename) return `${import.meta.env.BASE_URL || '/'}offline-covers/${filename}`;
   return null;
 }
 

@@ -62,6 +62,7 @@ import PremiumGate, { type PremiumFeatureKey } from '@/components/PremiumGate';
 import { toast } from 'sonner';
 import { requireOnline } from '@/lib/offlineFeatures';
 import { haptic } from '@/lib/nativeHaptics';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 
 import { getNomenJuris, sanitizePenalArticleText } from '@/data/nomenJurisPenal';
 import { setupMediaSession, clearMediaSession } from '@/lib/mediaSession';
@@ -144,8 +145,23 @@ function getWordTokens(text: string): string[] {
   return Array.from(text.matchAll(/[\p{L}\p{N}]+(?:[-–][\p{L}\p{N}]+)*/gu), match => match[0]);
 }
 
-function isLineRevogado(line: string): boolean {
-  return /[([]\s*Revogad[oa][^)\]]*[)\]]/i.test(line);
+// Linha vetada, revogada ou suprimida: o texto inteiro e a nota, entao ela
+// nunca pode ser apagada pela limpeza de notas editoriais. Era o defeito do
+// art. 7o-A da Lei de Drogas, que abria vazio so com o numero do artigo.
+function isLineVetadoOuRevogado(line: string): boolean {
+  return /[([]\s*(?:Vetad[oa]|Revogad[oa]|Suprimid[oa])[^)\]]*[)\]]/i.test(line);
+}
+
+function isLineVetada(line: string): boolean {
+  return /[([]\s*Vetad[oa][^)\]]*[)\]]/i.test(line);
+}
+
+// Depois de tirar as notas editoriais e o prefixo do artigo, sobrou texto?
+function sobraTextoAposNotas(line: string): boolean {
+  return stripRedacao(line)
+    .replace(ARTICLE_PREFIX_STRIP_REGEX, '')
+    .replace(/^[.:\u2013\u2014-]+/, '')
+    .trim().length > 0;
 }
 
 // Regex que identifica INÍCIO de uma unidade lógica de texto legal.
@@ -496,7 +512,7 @@ const ArtigoBottomSheet = ({
   const [premiumGateDesc, setPremiumGateDesc] = useState<string | undefined>(undefined);
   const [premiumGateFeature, setPremiumGateFeature] = useState<PremiumFeatureKey>('default');
   const [showHistoricoSheet, setShowHistoricoSheet] = useState(false);
-  const [showLembretesLocal, setShowLembretesLocal] = useState(false);
+  const [showLembretes, setShowLembretes] = useState(false);
   const [showBaixarSheet, setShowBaixarSheet] = useState(false);
   
   const [crossRefArtigo, setCrossRefArtigo] = useState<ArtigoLei | null>(null);
@@ -532,7 +548,7 @@ const ArtigoBottomSheet = ({
     setHoveredCrossRef(null);
   };
 
-  useEffect(() => { setShowLembretesLocal(false); }, [artigo?.numero, tabelaNome]);
+  useEffect(() => { setShowLembretes(false); }, [artigo?.numero, tabelaNome]);
   // Desktop: pílula flutuante Narrar/Grifar quando há seleção de texto no artigo
   useEffect(() => {
     if (!isDesktop || !artigo) { setSelectionPill(null); return; }
@@ -2180,20 +2196,16 @@ Separe cada julgado com:
     });
   }, [activeTab, artigo?.id]);
 
-  useEffect(() => {
-    if (!artigo) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [artigo, onClose]);
+  // Pilha central de overlays: voltar/Escape fecham o filho do topo antes
+  // do artigo, e artigo aninhado (referência cruzada) antes do pai. O
+  // fechamento passa por handleSheetClose (transfere a narração ao mini
+  // player), definido mais abaixo e ligado via ref. Fica antes do retorno
+  // antecipado para não quebrar a ordem dos hooks.
+  const handleSheetCloseRef = useRef<() => void>(() => {});
+  useOverlayRegistration(Boolean(artigo), () => handleSheetCloseRef.current(), {
+    lockScroll: false,
+    manageFocus: false,
+  });
 
   if (!artigo) return null;
 
@@ -2249,14 +2261,20 @@ Separe cada julgado com:
   const rawLines = rawContent.split('\n').filter(l => l.trim() !== '');
   // Keep revoked lines in the display even when redação is stripped
   const processedLines = rawLines.map(l => {
-    if (isLineRevogado(l)) return l; // always keep revoked lines as-is
+    // Vetado, revogado e suprimido ficam inteiros, com a nota e a lei que
+    // incluiu, para a pessoa saber ao abrir. Linha que so tem nota e prefixo
+    // tambem fica, senao o artigo abre vazio.
+    if (isLineVetadoOuRevogado(l) || (!sobraTextoAposNotas(l) && /^(?:Art(?:igo)?\s*\.|§|Parágrafo|[IVXLCDM]+\s*[-–.)]|[a-z]\))/i.test(l.trim()))) return l;
     return showRedacao ? l : stripRedacao(l);
   }).filter(l => l.trim() !== '');
-  const isRevogado = processedLines.length === 0 && rawLines.length > 0;
+  const artigoSemTextoVigente = rawLines.length > 0 && rawLines.every(l => !sobraTextoAposNotas(l));
+  const isVetado = artigoSemTextoVigente && rawLines.some(isLineVetada);
+  const isRevogado = !isVetado && ((processedLines.length === 0 && rawLines.length > 0)
+    || (artigoSemTextoVigente && rawLines.some(isLineVetadoOuRevogado)));
   const initialDisplayLines = isRevogado ? rawLines : processedLines;
   const displayLines: string[] = [];
   initialDisplayLines.forEach(line => {
-    if (isLineRevogado(line) && line.trim().startsWith('(')) {
+    if (isLineVetadoOuRevogado(line) && line.trim().startsWith('(')) {
       if (displayLines.length > 0) {
         displayLines[displayLines.length - 1] += ` ${line.trim()}`;
         return;
@@ -2289,6 +2307,7 @@ Separe cada julgado com:
   }
 
   const getRenderedLineText = (line: string, lineIndex: number, isFirst: boolean) => {
+    if (isLineVetadoOuRevogado(line)) return line;
     const isModifiedLine = modificationInfo && modificationInfo.linhasModificadas.includes(lineIndex);
     const displayText = modificationInfo
       ? (isModifiedLine && showRedacao ? line : stripRedacao(line))
@@ -2392,7 +2411,7 @@ Separe cada julgado com:
   const renderLine = (line: string, lineIndex: number, isFirst: boolean) => {
     const classified = classifyLine(line);
     const lineHighlights = getLineHighlights(lineIndex);
-    const lineIsRevogado = isLineRevogado(line);
+    const lineIsRevogado = isLineVetadoOuRevogado(line) || !sobraTextoAposNotas(line);
 
     // When opened from novidades, only show the specific modification reference on modified lines
     // and strip ALL references from non-modified lines
@@ -2404,7 +2423,7 @@ Separe cada julgado com:
     // If this specific line is revoked (inciso/paragraph with only "(Revogado...)"), show it styled
     if (lineIsRevogado && !isRevogado) {
       const revogadoDisplay = showRedacao ? line : line;
-      const noteMatch = revogadoDisplay.match(/^(.*?)(\(Revogado.*\))$/i);
+      const noteMatch = revogadoDisplay.match(/^(.*?)(\((?:Vetad[oa]|Revogad[oa]|Suprimid[oa]).*\))$/i);
       
       if (noteMatch && noteMatch[1].trim()) {
         return (
@@ -2631,7 +2650,7 @@ Separe cada julgado com:
       classified.type === 'paragrafo' ? 'mt-3.5' : '';
 
     const highlightBg = isCurrentNarratingLine
-      ? 'animate-narracao-active border-l-4 border-primary text-foreground rounded-r-xl py-2.5 px-3 -mx-2.5 ring-1 ring-primary/40 shadow-sm shadow-primary/20 transition-all duration-500 ease-out'
+      ? 'animate-narracao-active border-l-4 border-primary text-foreground rounded-r-xl py-2.5 px-3 -mx-2.5 ring-1 ring-primary/40 shadow-sm shadow-primary/20 transition-[transform,opacity] duration-500 ease-out'
       : isModifiedLine
       ? 'bg-violet-500/20 border-l-3 border-violet-400 pl-3 rounded-r-lg'
       : !modificationInfo && showRedacao && EDITORIAL_NOTE_TEST_REGEX.test(line)
@@ -2689,6 +2708,8 @@ Separe cada julgado com:
     }
     onClose();
   };
+
+  handleSheetCloseRef.current = handleSheetClose;
 
   return (
     <>
@@ -2807,7 +2828,7 @@ Separe cada julgado com:
             {!highlightMode && (
               <button 
                 onClick={handleSheetClose} 
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition-all flex items-center justify-center shrink-0 shadow-sm" 
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition-[transform,opacity] flex items-center justify-center shrink-0 shadow-sm" 
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5 text-black" />
@@ -2997,7 +3018,7 @@ Separe cada julgado com:
             )}
             {/* Brasão watermark fixo */}
             <div className="sticky top-1/2 -translate-y-1/2 left-0 right-0 flex items-center justify-center pointer-events-none z-0" style={{ height: 0 }}>
-              <img src={brasaoImg} alt="" className="w-48 h-48 opacity-[0.06] object-contain" />
+              <img src={brasaoImg} alt="" className="w-48 h-48 opacity-[0.06] object-contain"  loading="lazy" decoding="async" />
             </div>
 
             <div
@@ -3014,9 +3035,9 @@ Separe cada julgado com:
                 </div>
               )}
 
-              {isRevogado && (
+              {(isVetado || isRevogado) && (
                 <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 px-3 py-1 text-purple-300 text-xs font-semibold">
-                  Dispositivo revogado
+                  {isVetado ? 'Dispositivo vetado' : 'Dispositivo revogado'}
                 </div>
               )}
 
@@ -3062,7 +3083,7 @@ Separe cada julgado com:
                               }
                             }
                           }}
-                          className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition-all duration-300 ${
+                          className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition-[transform,opacity] duration-300 ${
                             isChipActive
                               ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30 scale-105 ring-2 ring-primary/60'
                               : 'bg-secondary/70 text-muted-foreground hover:text-foreground hover:bg-secondary'
@@ -3582,7 +3603,7 @@ Separe cada julgado com:
         </div>
 
         {/* Floating FABs — Font size */}
-        <div className={`absolute ${activeTab === 'artigo' ? 'bottom-32 sm:bottom-36' : 'bottom-6'} right-4 sm:right-5 z-[60] flex flex-col items-end gap-2`}>
+        <div className={`absolute ${activeTab === 'artigo' && !isDesktop ? 'bottom-28' : 'bottom-6'} right-4 sm:right-5 z-[60] flex flex-col items-end gap-2`}>
           <AnimatePresence>
             {showFontControls && (
               <motion.div
@@ -3655,7 +3676,7 @@ Separe cada julgado com:
                     { icon: Bell, label: 'Lembretes', desc: 'Avisar ao chegar em um local', color: '#F59E0B', onClick: () => {
                       setActiveActionMenu(null);
                       import('./LembretesArtigoSheet');
-                      strictGateFeature('lembretes', () => setShowLembretesLocal(true));
+                      strictGateFeature('lembretes', () => setShowLembretes(true));
                     } },
                     { icon: Download, label: 'Baixar artigo', desc: 'PDF ou imagem, lei seca ou comentado', color: '#0EA5E9', onClick: () => {
                       setActiveActionMenu(null);
@@ -3843,7 +3864,7 @@ Separe cada julgado com:
                 className="relative z-[80] flex flex-col items-center justify-end gap-1.5 -mt-11 min-h-[6.25rem] min-w-[5.75rem] touch-manipulation select-none"
                 aria-label={voicePhase === 'recording' ? 'Parar gravação' : 'Gravar voz'}
               >
-                <span className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-lg ring-4 ring-card transition-all duration-300 ${voicePhase === 'recording' ? 'bg-red-500 shadow-red-500/40 scale-105' : voicePhase === 'processing' ? 'bg-secondary' : 'bg-amber-400 shadow-amber-400/40'}`}>
+                <span className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-lg ring-4 ring-card transition-[transform,opacity] duration-300 ${voicePhase === 'recording' ? 'bg-red-500 shadow-red-500/40 scale-105' : voicePhase === 'processing' ? 'bg-secondary' : 'bg-amber-400 shadow-amber-400/40'}`}>
                   {voicePhase === 'recording' && (
                     <>
                       <span className="absolute inset-0 rounded-full bg-red-500/40 animate-ping" style={{ animationDuration: '1.2s' }} />
@@ -3871,7 +3892,7 @@ Separe cada julgado com:
                 aria-label={narracaoPlaying ? 'Pausar narração' : effectiveNarracaoUrl ? 'Ouvir narração' : 'Narração indisponível'}
               >
                 <span
-                  className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-lg ring-4 ring-card transition-all duration-300 ${
+                  className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-lg ring-4 ring-card transition-[transform,opacity] duration-300 ${
                     narracaoPlaying
                       ? 'bg-primary shadow-primary/40 scale-105'
                       : effectiveNarracaoUrl
@@ -4139,7 +4160,7 @@ Separe cada julgado com:
                         setShowPraticarSheet(false);
                       }
                     }}
-                    className="w-10 h-10 rounded-full bg-secondary/80 hover:bg-secondary border border-border/60 flex items-center justify-center text-foreground transition-all active:scale-95 shrink-0 shadow-sm"
+                    className="w-10 h-10 rounded-full bg-secondary/80 hover:bg-secondary border border-border/60 flex items-center justify-center text-foreground transition-[transform,opacity] active:scale-95 shrink-0 shadow-sm"
                     aria-label="Voltar"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -4337,7 +4358,7 @@ Separe cada julgado com:
                                 <button
                                   key={item.id}
                                   onClick={() => setActivePraticarMode(item.id)}
-                                  className="w-full flex items-center gap-4 p-4 min-h-[82px] rounded-2xl bg-[#18181b] hover:bg-[#202024] active:scale-[0.99] border border-white/10 hover:border-white/20 transition-all text-left shadow-sm group"
+                                  className="w-full flex items-center gap-4 p-4 min-h-[82px] rounded-2xl bg-[#18181b] hover:bg-[#202024] active:scale-[0.99] border border-white/10 hover:border-white/20 transition-[transform,opacity] text-left shadow-sm group"
                                 >
                                   {/* Ícone direto sem fundo ou moldura quadrada */}
                                   <Icon
@@ -4369,7 +4390,7 @@ Separe cada julgado com:
                                       {item.desc}
                                     </div>
                                   </div>
-                                  <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+                                  <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0" />
                                 </button>
                               );
                             })}
@@ -4533,11 +4554,10 @@ Separe cada julgado com:
             artigoNumero={artigo.numero}
           />
         )}
-        <PremiumGate open={showPremiumGate} onClose={() => setShowPremiumGate(false)} feature={premiumGateFeature} description={premiumGateDesc} />
-        {showLembretesLocal && (
+        {showLembretes && (
           <LembretesArtigoSheet
-            open={showLembretesLocal}
-            onClose={() => setShowLembretesLocal(false)}
+            open={showLembretes}
+            onClose={() => setShowLembretes(false)}
             artigoRef={`${tabelaNome || 'artigo'}::${artigo?.numero ?? 'x'}`}
             artigoTitulo={artigo ? `Art. ${artigo.numero}${tabelaNome ? ' — ' + tabelaNome : ''}` : 'Artigo'}
           />
@@ -4569,7 +4589,7 @@ Separe cada julgado com:
         <div className="fixed right-8 top-1/2 -translate-y-1/2 z-[10000] flex flex-col items-stretch gap-3">
           <button
             onClick={(e) => { handleNarrarButtonPress(e as any); }}
-            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md transition-all ${
+            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 transition-[transform,opacity] ${
               narracaoPlaying
                 ? 'bg-primary text-black scale-105'
                 : effectiveNarracaoUrl
@@ -4597,7 +4617,7 @@ Separe cada julgado com:
               }
               setShowPraticarSheet(true);
             }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Praticar"
           >
             <Target className="w-5 h-5 shrink-0" />
@@ -4611,7 +4631,7 @@ Separe cada julgado com:
               }
               setShowAnotacoesSheet(true);
             }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Anotações"
           >
             <StickyNote className="w-5 h-5 shrink-0" />
@@ -4625,7 +4645,7 @@ Separe cada julgado com:
               }
               setActiveActionMenu('grifar');
             }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Grifar"
           >
             <Feather className="w-5 h-5 shrink-0" />
@@ -4637,7 +4657,7 @@ Separe cada julgado com:
               if (!requireOnline('Videoaulas')) return;
               strictGateFeature('videoaula', () => setShowVideoaulasListSheet(true));
             }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Videoaulas"
           >
             <Play className="w-5 h-5 shrink-0" />
@@ -4645,7 +4665,7 @@ Separe cada julgado com:
           </button>
           <button
             onClick={() => { setActiveActionMenu(null); handleCopy(); }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Copiar artigo"
           >
             <Copy className="w-5 h-5 shrink-0" />
@@ -4653,7 +4673,7 @@ Separe cada julgado com:
           </button>
           <button
             onClick={() => setActiveActionMenu('funcoes')}
-            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md transition-all ${activeActionMenu === 'funcoes' ? 'bg-primary/20 text-primary' : 'bg-card/95 text-foreground hover:bg-secondary'}`}
+            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 transition-[transform,opacity] ${activeActionMenu === 'funcoes' ? 'bg-primary/20 text-primary' : 'bg-card/95 text-foreground hover:bg-secondary'}`}
             title="Mais Funções"
           >
             <LayoutGrid className="w-5 h-5 shrink-0" />
@@ -4672,7 +4692,7 @@ Separe cada julgado com:
           className="fixed z-[10002] -translate-x-1/2 -translate-y-full"
           style={{ left: selectionPill.x, top: selectionPill.y - 8 }}
         >
-          <div className="flex items-center gap-1 rounded-full bg-[#1C1C1E] backdrop-blur-md border border-white/10 shadow-2xl shadow-black/50 px-1.5 py-1">
+          <div className="flex items-center gap-1 rounded-full bg-[#1C1C1E] border border-white/10 shadow-2xl shadow-black/50 px-1.5 py-1">
             {effectiveNarracaoUrl && (
               <>
                 <button
@@ -4732,7 +4752,7 @@ Separe cada julgado com:
             transform: hoveredCrossRef.rect.top > 250 ? 'translateY(-100%)' : 'none'
           }}
         >
-          <div className="w-[300px] p-4 rounded-xl border border-border/50 bg-popover/95 backdrop-blur-md shadow-2xl text-popover-foreground">
+          <div className="w-[300px] p-4 rounded-xl border border-border/50 bg-popover/95 shadow-2xl text-popover-foreground">
             <h4 className="font-bold text-sm text-primary mb-1">{hoveredCrossRef.artigo.numero}</h4>
             <p className="text-xs leading-relaxed line-clamp-4 text-foreground/80">{hoveredCrossRef.artigo.caput}</p>
           </div>

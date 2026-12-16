@@ -99,7 +99,7 @@ export default function VoiceRecordingPanel({ open, transcript }: Props) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.98 }}
           transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-          className="absolute left-3 right-3 bottom-full mb-2 z-10 rounded-2xl bg-card/95 backdrop-blur-md border border-border shadow-2xl overflow-hidden"
+          className="absolute left-3 right-3 bottom-full mb-2 z-10 rounded-2xl bg-card/95 border border-border shadow-2xl overflow-hidden"
         >
           <div className="px-4 pt-3 pb-2 flex items-center gap-2 border-b border-border/60">
             <span className="relative flex w-2.5 h-2.5">

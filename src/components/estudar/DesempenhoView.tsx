@@ -117,7 +117,7 @@ const DesempenhoView = ({ onBack }: Props) => {
                     <span className={`text-xs font-bold ${s.pct >= 70 ? 'text-emerald-500' : s.pct >= 40 ? 'text-primary' : 'text-red-500'}`}>{s.pct}%</span>
                   </div>
                   <div className="h-2 rounded-full bg-muted overflow-hidden">
-                    <div className={`h-full rounded-full transition-all ${s.pct >= 70 ? 'bg-emerald-500' : s.pct >= 40 ? 'bg-primary' : 'bg-red-500'}`} style={{ width: `${s.pct}%` }} />
+                    <div className={`h-full rounded-full transition-[transform,opacity] ${s.pct >= 70 ? 'bg-emerald-500' : s.pct >= 40 ? 'bg-primary' : 'bg-red-500'}`} style={{ width: `${s.pct}%` }} />
                   </div>
                 </div>
               ))}

@@ -78,7 +78,7 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
         aria-label={`Abrir ${area.name}, ${area.count} ${area.count === 1 ? 'livro' : 'livros'}`}
         className={`group relative flex w-full flex-col justify-end overflow-hidden text-left transition-transform duration-200 hover:-translate-y-1 active:scale-[0.99] ${
           formatoCapa
-            ? 'h-full min-h-[224px] rounded-2xl'
+            ? `h-full ${desktop ? 'min-h-[224px]' : 'min-h-[210px]'} rounded-2xl`
             : `rounded-3xl ${desktop ? 'min-h-[224px]' : 'min-h-[210px]'}`
         }`}
       >
@@ -118,7 +118,7 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
         type="button"
         onClick={onClick}
         aria-label={`Abrir ${area.name}, ${area.count} ${area.count === 1 ? 'livro' : 'livros'}`}
-        className={`group relative flex h-full min-h-[224px] w-full flex-col justify-between overflow-hidden rounded-2xl p-4 pl-5 text-left transition-transform duration-200 hover:-translate-y-1 active:scale-[0.99] ${
+        className={`group relative flex h-full ${desktop ? 'min-h-[224px]' : 'min-h-[210px]'} w-full flex-col justify-between overflow-hidden rounded-2xl p-4 pl-5 text-left transition-transform duration-200 hover:-translate-y-1 active:scale-[0.99] ${
           destaque ? '' : 'bg-zinc-800/70 hover:bg-zinc-800'
         }`}
         style={
@@ -234,7 +234,7 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
         </span>
       </span>
 
-      <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 transition-all group-hover:translate-x-0.5 group-hover:text-zinc-300" strokeWidth={1.8} />
+      <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 transition-[transform,opacity] group-hover:translate-x-0.5 group-hover:text-zinc-300" strokeWidth={1.8} />
     </button>
   );
 });

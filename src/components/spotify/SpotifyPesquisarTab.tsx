@@ -143,7 +143,7 @@ export const SpotifyPesquisarTab: React.FC<SpotifyPesquisarTabProps> = ({ onSele
           placeholder="Buscar leis, artigos, números ou temas (ex: CP, Art. 121, CLT)..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-12 pr-10 bg-zinc-900/90 border-white/10 text-white text-sm h-12 rounded-2xl placeholder:text-zinc-500 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 shadow-xl transition-all"
+          className="pl-12 pr-10 bg-zinc-900/90 border-white/10 text-white text-sm h-12 rounded-2xl placeholder:text-zinc-500 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 shadow-xl transition-[transform,opacity]"
         />
         {searchTerm && (
           <button
@@ -174,7 +174,7 @@ export const SpotifyPesquisarTab: React.FC<SpotifyPesquisarTabProps> = ({ onSele
                   key={sug}
                   type="button"
                   onClick={() => handleSelectSugestao(sug)}
-                  className="px-3.5 py-2 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition-all active:scale-95"
+                  className="px-3.5 py-2 rounded-2xl bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition-[transform,opacity] active:scale-95"
                 >
                   {sug}
                 </button>
@@ -200,7 +200,7 @@ export const SpotifyPesquisarTab: React.FC<SpotifyPesquisarTabProps> = ({ onSele
                       categoria: lei.tipo,
                     });
                   }}
-                  className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800/80 border border-white/5 flex items-center justify-between gap-3 cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99] group"
+                  className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800/80 border border-white/5 flex items-center justify-between gap-3 cursor-pointer transition-[transform,opacity] hover:scale-[1.01] active:scale-[0.99] group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-12 h-12 rounded-xl overflow-hidden bg-zinc-950 shrink-0 border border-white/10">
@@ -208,7 +208,7 @@ export const SpotifyPesquisarTab: React.FC<SpotifyPesquisarTabProps> = ({ onSele
                         src={getLeiCover(lei.id)}
                         alt={lei.nome}
                         className="w-full h-full object-cover object-right group-hover:scale-105 transition-transform"
-                      />
+                       loading="lazy" decoding="async" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs sm:text-sm font-bold text-white truncate">
@@ -254,7 +254,7 @@ export const SpotifyPesquisarTab: React.FC<SpotifyPesquisarTabProps> = ({ onSele
                     categoria: lei.tipo,
                   });
                 }}
-                className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-white/5 flex items-center justify-between gap-3 cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99] group"
+                className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-white/5 flex items-center justify-between gap-3 cursor-pointer transition-[transform,opacity] hover:scale-[1.01] active:scale-[0.99] group"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-12 h-12 rounded-xl overflow-hidden bg-zinc-950 shrink-0 border border-white/10">
@@ -262,7 +262,7 @@ export const SpotifyPesquisarTab: React.FC<SpotifyPesquisarTabProps> = ({ onSele
                       src={getLeiCover(lei.id)}
                       alt={lei.nome}
                       className="w-full h-full object-cover object-right group-hover:scale-105 transition-transform"
-                    />
+                     loading="lazy" decoding="async" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-bold text-white truncate">

@@ -508,7 +508,7 @@ const MeExplique = () => {
             alt=""
             aria-hidden="true"
             className="w-full h-full object-cover object-center sm:object-right select-none opacity-45 filter brightness-75 contrast-110"
-          />
+           loading="lazy" decoding="async" />
           {/* Overlay escurecido suave e vinheta para contraste perfeito */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/75" />
           <div className="absolute top-10 left-1/2 -translate-x-1/2 w-80 h-80 bg-primary/15 blur-[90px] rounded-full pointer-events-none" />
@@ -522,7 +522,7 @@ const MeExplique = () => {
               voltar();
             }}
             aria-label="Voltar para a página anterior"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 hover:bg-black/70 backdrop-blur border border-white/15 active:scale-95 transition-all text-white shadow-lg"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 hover:bg-black/70 backdrop-blur border border-white/15 active:scale-95 transition-[transform,opacity] text-white shadow-lg"
           >
             <X className="h-5 w-5" />
           </button>
@@ -550,7 +550,7 @@ const MeExplique = () => {
               void haptic.medium();
               handleSelectCamera();
             }}
-            className="w-full text-center rounded-2xl border-2 border-dashed border-white/35 hover:border-primary p-4 sm:p-4.5 backdrop-blur-md bg-black/60 hover:bg-black/75 shadow-2xl transition-all group relative overflow-hidden"
+            className="w-full text-center rounded-2xl border-2 border-dashed border-white/35 hover:border-primary p-4 sm:p-4.5 backdrop-blur-md bg-black/60 hover:bg-black/75 shadow-2xl transition-[transform,opacity] group relative overflow-hidden"
           >
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 border border-primary/30 text-primary group-hover:scale-105 transition-transform">
               <Camera className="h-6 w-6 text-primary" />
@@ -564,7 +564,7 @@ const MeExplique = () => {
               Toque na tela para focar. Depois toque no botão abaixo para o professor explicar ao vivo.
             </p>
 
-            <div className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/20 border border-primary/40 text-primary text-[11px] font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+            <div className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/20 border border-primary/40 text-primary text-[11px] font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-[transform,opacity]">
               <Camera className="h-3 w-3" />
               <span>Usar Câmera ao Vivo</span>
               <ArrowRight className="h-3 w-3 ml-0.5" />
@@ -579,7 +579,7 @@ const MeExplique = () => {
               void haptic.medium();
               handleSelectLivre();
             }}
-            className="w-full text-center rounded-2xl border border-white/20 hover:border-primary/80 p-4 sm:p-4.5 backdrop-blur-md bg-black/60 hover:bg-black/75 shadow-2xl transition-all group relative overflow-hidden"
+            className="w-full text-center rounded-2xl border border-white/20 hover:border-primary/80 p-4 sm:p-4.5 backdrop-blur-md bg-black/60 hover:bg-black/75 shadow-2xl transition-[transform,opacity] group relative overflow-hidden"
           >
             {/* Avatar da Professora Thêmis com anel dourado */}
             <div className="relative mx-auto w-12 h-12 rounded-full p-0.5 ring-2 ring-primary/80 shadow-md shadow-primary/20 group-hover:scale-105 transition-transform overflow-hidden bg-black">
@@ -587,7 +587,7 @@ const MeExplique = () => {
                 src={ladyJusticeAvatar}
                 alt="Professor IA"
                 className="w-full h-full object-cover rounded-full"
-              />
+               loading="lazy" decoding="async" />
             </div>
 
             <h3 className="mt-2.5 font-display text-[14px] sm:text-[15px] font-bold text-white group-hover:text-primary transition-colors leading-snug">
@@ -598,7 +598,7 @@ const MeExplique = () => {
               Converse livremente com o professor por voz ou texto sobre qualquer tema jurídico.
             </p>
 
-            <div className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/20 border border-primary/40 text-primary text-[11px] font-bold group-hover:bg-primary group-hover:text-black transition-all">
+            <div className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/20 border border-primary/40 text-primary text-[11px] font-bold group-hover:bg-primary group-hover:text-black transition-[transform,opacity]">
               <MessageSquare className="h-3 w-3" />
               <span>Conversar com Professor</span>
               <ArrowRight className="h-3 w-3 ml-0.5" />
@@ -686,7 +686,7 @@ const MeExplique = () => {
             alt=""
             aria-hidden="true"
             className="w-full h-full object-cover object-center opacity-15 filter brightness-[0.25] blur-[4px]"
-          />
+           loading="lazy" decoding="async" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/75 to-black/95" />
           <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary/10 blur-3xl rounded-full" />
           <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary/5 blur-3xl rounded-full" />
@@ -750,7 +750,7 @@ const MeExplique = () => {
               if (ativo) encerrar();
               setModo('escolha');
             }}
-            className="flex h-9 items-center gap-1.5 px-3 rounded-full bg-white/15 hover:bg-white/20 border border-white/10 text-xs font-semibold backdrop-blur active:scale-95 transition-all"
+            className="flex h-9 items-center gap-1.5 px-3 rounded-full bg-white/15 hover:bg-white/20 border border-white/10 text-xs font-semibold active:scale-95 transition-[transform,opacity]"
           >
             <ArrowRightLeft className="h-3.5 w-3.5 text-primary" />
             <span className="hidden sm:inline">Modos</span>
@@ -763,7 +763,7 @@ const MeExplique = () => {
                 void haptic.light();
                 setLeisSelectorAberto(true);
               }}
-              className="flex h-9 items-center gap-1.5 px-3 rounded-full bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold backdrop-blur active:scale-95 transition-all"
+              className="flex h-9 items-center gap-1.5 px-3 rounded-full bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary text-xs font-bold active:scale-95 transition-[transform,opacity]"
             >
               <Scale className="h-3.5 w-3.5" />
               <span>Trocar</span>
@@ -846,13 +846,13 @@ const MeExplique = () => {
                     : status === 'ouvindo'
                     ? 'ring-emerald-400 shadow-xl shadow-emerald-400/40'
                     : 'ring-white/20 shadow-xl shadow-black/80'
-                } bg-zinc-950 overflow-hidden transition-all`}
+                } bg-zinc-950 overflow-hidden transition-[transform,opacity]`}
               >
                 <img
                   src={ladyJusticeAvatar}
                   alt="Professor IA"
                   className="w-full h-full object-cover rounded-full"
-                />
+                 loading="lazy" decoding="async" />
               </div>
             </div>
 
@@ -904,7 +904,7 @@ const MeExplique = () => {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-3xl bg-zinc-900/90 border border-zinc-800 p-4 sm:p-5 shadow-2xl backdrop-blur-md relative overflow-hidden"
+              className="rounded-3xl bg-zinc-900/90 border border-zinc-800 p-4 sm:p-5 shadow-2xl relative overflow-hidden"
             >
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
                 <div className="flex items-center gap-2">
@@ -969,7 +969,7 @@ const MeExplique = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className={`max-h-32 overflow-y-auto rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed backdrop-blur shadow-lg ${
+              className={`max-h-32 overflow-y-auto rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-lg ${
                 ultimaFala.quem === 'professor'
                   ? 'bg-zinc-900/95 border border-zinc-800 text-zinc-100'
                   : 'bg-primary/90 text-primary-foreground font-medium'
@@ -985,7 +985,7 @@ const MeExplique = () => {
 
         {/* Mensagens de Erro */}
         {(erro || (modo === 'camera' && erroCamera)) && (
-          <div className="rounded-2xl bg-destructive/90 px-4 py-3 text-xs sm:text-sm leading-snug backdrop-blur border border-destructive-foreground/20 space-y-2">
+          <div className="rounded-2xl bg-destructive/90 px-4 py-3 text-xs sm:text-sm leading-snug border border-destructive-foreground/20 space-y-2">
             <p>{erro ?? erroCamera}</p>
             {erroCamera && !erro && modo === 'camera' && (
               <div className="flex flex-wrap gap-2 pt-1">
@@ -1015,7 +1015,7 @@ const MeExplique = () => {
               e.preventDefault();
               perguntar(textoDigitado);
             }}
-            className="flex items-center gap-2 rounded-full bg-zinc-900/90 border border-zinc-800 px-3 py-1.5 shadow-lg backdrop-blur"
+            className="flex items-center gap-2 rounded-full bg-zinc-900/90 border border-zinc-800 px-3 py-1.5 shadow-lg"
           >
             <input
               type="text"
@@ -1027,7 +1027,7 @@ const MeExplique = () => {
             <button
               type="submit"
               disabled={!textoDigitado.trim()}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40 active:scale-95 transition-all"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40 active:scale-95 transition-[transform,opacity]"
               aria-label="Enviar pergunta"
             >
               <Send className="h-3.5 w-3.5" />
@@ -1041,7 +1041,7 @@ const MeExplique = () => {
             <button
               key={s}
               onClick={() => perguntar(s)}
-              className="flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 hover:border-primary/40 px-3 py-1.5 text-xs font-medium text-zinc-200 backdrop-blur active:scale-95 transition-all"
+              className="flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 hover:border-primary/40 px-3 py-1.5 text-xs font-medium text-zinc-200 active:scale-95 transition-[transform,opacity]"
             >
               <MessageSquare className="h-3 w-3 text-primary" />
               {s}
@@ -1058,7 +1058,7 @@ const MeExplique = () => {
             <button
               onClick={alternarMic}
               aria-label={micAtivo ? 'Desligar microfone' : 'Ligar microfone'}
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full backdrop-blur active:scale-95 transition-all border ${
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full active:scale-95 transition-[transform,opacity] border ${
                 micAtivo ? 'bg-zinc-900/90 border-zinc-700 text-white' : 'bg-white text-black border-white'
               }`}
             >
@@ -1071,7 +1071,7 @@ const MeExplique = () => {
                 void haptic.medium();
                 encerrar();
               }}
-              className="flex-1 h-12 inline-flex items-center justify-center gap-2 rounded-full bg-success text-success-foreground text-sm sm:text-base font-bold shadow-lg shadow-success/25 active:scale-95 transition-all whitespace-nowrap"
+              className="flex-1 h-12 inline-flex items-center justify-center gap-2 rounded-full bg-success text-success-foreground text-sm sm:text-base font-bold shadow-lg shadow-success/25 active:scale-95 transition-[transform,opacity] whitespace-nowrap"
             >
               {status === 'conectando' ? (
                 <>
@@ -1104,7 +1104,7 @@ const MeExplique = () => {
                 }
               }}
               disabled={iniciando || carregandoPlano}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary/95 text-primary-foreground px-6 sm:px-8 text-sm sm:text-base font-bold shadow-lg shadow-primary/25 active:scale-95 transition-all whitespace-nowrap min-w-[150px] max-w-xs flex-1"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary/95 text-primary-foreground px-6 sm:px-8 text-sm sm:text-base font-bold shadow-lg shadow-primary/25 active:scale-95 transition-[transform,opacity] whitespace-nowrap min-w-[150px] max-w-xs flex-1"
             >
               {iniciando ? (
                 <>
@@ -1136,7 +1136,7 @@ const MeExplique = () => {
                 setModo('escolha');
               }}
               aria-label="Escolher outro modo"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 active:scale-95 transition-all"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 active:scale-95 transition-[transform,opacity]"
               title="Voltar para opções de modo"
             >
               <ArrowRightLeft className="h-5 w-5 text-primary" />

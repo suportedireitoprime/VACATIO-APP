@@ -369,7 +369,7 @@ export function PrimeImageBase({
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover filter blur-md scale-110 opacity-70 z-0 transition-opacity duration-300 pointer-events-none"
-          />
+           loading="lazy" decoding="async" />
         )}
 
         {/* Skeleton de alta precisão calibrado para o tema dark (Zero Flash Branco) */}
@@ -387,7 +387,7 @@ export function PrimeImageBase({
         {zoomable && isLoaded && !hasFailed && (
           <div
             aria-hidden="true"
-            className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white/90 opacity-0 group-hover/prime-zoom:opacity-100 transition-opacity z-20 backdrop-blur-sm pointer-events-none"
+            className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white/90 opacity-0 group-hover/prime-zoom:opacity-100 transition-opacity z-20 pointer-events-none"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </div>
@@ -435,7 +435,7 @@ export function PrimeImageBase({
           <div className="flex flex-col items-center justify-center my-auto">
             <div 
               className={cn(
-                "w-14 h-14 rounded-2xl border flex flex-col items-center justify-center mb-2 shadow-xl backdrop-blur-sm transition-transform group-hover:scale-105",
+                "w-14 h-14 rounded-2xl border flex flex-col items-center justify-center mb-2 shadow-xl transition-transform group-hover:scale-105",
                 editorialTheme.badgeBg,
                 editorialTheme.monogramBorder
               )}

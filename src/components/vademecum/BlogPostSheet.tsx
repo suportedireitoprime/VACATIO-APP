@@ -488,7 +488,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
         <button
           type="button"
           onClick={() => src && setZoomedImage({ src, alt: typeof alt === 'string' ? alt : undefined })}
-          className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/80 hover:bg-secondary text-foreground text-xs font-semibold border border-border/60 shadow-sm transition-all active:scale-95 cursor-pointer"
+          className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/80 hover:bg-secondary text-foreground text-xs font-semibold border border-border/60 shadow-sm transition-[transform,opacity] active:scale-95 cursor-pointer"
         >
           <ZoomIn className="w-3.5 h-3.5 text-primary" />
           <span>Toque para dar zoom</span>
@@ -671,7 +671,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
             {/* Barra de progresso de leitura suave no topo */}
             <div className="absolute top-0 inset-x-0 h-1 bg-white/10 z-40 pointer-events-none">
               <div
-                className="h-full bg-gradient-to-r from-primary to-[#FF6B6B] transition-all duration-150"
+                className="h-full bg-gradient-to-r from-primary to-[#FF6B6B] transition-[transform,opacity] duration-150"
                 style={{ width: `${scrollProgress}%` }}
               />
             </div>
@@ -679,7 +679,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
             <div
               ref={scrollRef}
               onScroll={handleScroll}
-              className="flex-1 overflow-y-auto pb-36 relative scroll-smooth"
+              className="flex-1 overflow-y-auto pb-10 relative scroll-smooth"
             >
               {/* Capa Principal: começa no topo com cantos arredondados, preenchendo toda a largura sem faixas pretas */}
               <div className={`relative w-full ${isDesktop ? 'h-[240px]' : 'aspect-[16/10] sm:aspect-[16/9] max-h-[46vh]'} overflow-hidden rounded-t-3xl bg-card`}>
@@ -701,7 +701,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 <button
                   onClick={onClose}
                   aria-label="Abaixar artigo"
-                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
                 >
                   <ChevronDown className="w-5 h-5" strokeWidth={2.5} />
                 </button>
@@ -715,7 +715,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                         navigate('/blog', { state: { postId: post.id } });
                       }}
                       aria-label="Ir para o Blog"
-                      className="inline-flex items-center gap-1.5 h-11 px-3.5 rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground text-xs font-semibold shadow-xl hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-11 px-3.5 rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground text-xs font-semibold shadow-xl hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
                     >
                       <ArrowUpRight className="w-4 h-4" />
                       Ir para
@@ -729,14 +729,14 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                       setCommentsOpen(true);
                     }}
                     aria-label="Comentários"
-                    className="w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                    className="w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
                   >
                     <MessageCircle className="w-5 h-5" />
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-4 px-5 pt-1">
+              <div className="space-y-4 pl-5 pr-[76px] lg:px-8 pt-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary text-primary-foreground uppercase tracking-wide">
                     <BookOpen className="w-3 h-3" />
@@ -749,7 +749,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                     <button
                       type="button"
                       onClick={cycleSpeed}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-[10px] font-bold border border-emerald-500/30 cursor-pointer active:scale-95 transition-all"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-[10px] font-bold border border-emerald-500/30 cursor-pointer active:scale-95 transition-[transform,opacity]"
                       title="Toque para alternar velocidade (1x, 1.25x, 1.5x, 2x)"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
@@ -824,7 +824,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                   <button
                     type="button"
                     onClick={toggleConcluido}
-                    className={`w-full max-w-sm py-4 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 shadow-xl active:scale-95 transition-all cursor-pointer ${
+                    className={`w-full max-w-sm py-4 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 shadow-xl active:scale-95 transition-[transform,opacity] cursor-pointer ${
                       concluido
                         ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/30'
                         : 'bg-primary text-primary-foreground hover:brightness-110 shadow-primary/30'
@@ -849,12 +849,12 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                   initial={{ opacity: 0, y: 15, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  className="fixed bottom-[88px] left-8 sm:left-auto sm:right-32 z-50 flex items-center gap-2 bg-[#232326]/95 backdrop-blur-xl border border-white/10 px-3 py-2 rounded-2xl shadow-2xl text-white select-none"
+                  className="fixed right-[76px] lg:right-40 top-1/2 -translate-y-1/2 z-[60] flex items-center gap-2 bg-[#232326]/95 backdrop-blur-xl border border-white/10 px-3 py-2 rounded-2xl shadow-2xl text-white select-none"
                 >
                   <button
                     onClick={decFont}
                     aria-label="Diminuir fonte"
-                    className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-90 transition-all text-white cursor-pointer"
+                    className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-90 transition-[transform,opacity] text-white cursor-pointer"
                   >
                     <Minus className="w-4 h-4" strokeWidth={2.5} />
                   </button>
@@ -864,7 +864,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                   <button
                     onClick={incFont}
                     aria-label="Aumentar fonte"
-                    className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-90 transition-all text-white cursor-pointer"
+                    className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-90 transition-[transform,opacity] text-white cursor-pointer"
                   >
                     <Plus className="w-4 h-4" strokeWidth={2.5} />
                   </button>
@@ -873,213 +873,69 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
             </AnimatePresence>
 
 
-            {/* Menu de Rodapé do Artigo (estilo BottomNav do início do aplicativo) */}
+            {/* Funções do lado direito, igual artigo de lei aberto, sem rodapé */}
             <nav
-              aria-label="Barra de ações do artigo"
-              className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[#1C1C1E] backdrop-blur-md rounded-t-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.6),0_-2px_10px_rgba(0,0,0,0.4)] pb-[var(--sai-bottom,0px)] select-none"
+              aria-label="Ações do artigo"
+              className="fixed right-3 lg:right-8 top-1/2 -translate-y-1/2 z-[60] flex flex-col items-stretch gap-2 lg:gap-3 select-none"
             >
-              {/* Degradê escuro subindo do rodapé para dar profundidade */}
-              <div
-                aria-hidden="true"
-                className="absolute bottom-full left-0 right-0 h-20 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none"
-              />
-              <div className="relative z-10 grid grid-cols-5 items-end px-1 pt-3.5 pb-3.5 max-w-lg mx-auto">
-                {/* 1. Favoritar */}
-                <button
-                  onClick={toggleLike}
-                  data-track="blog_sheet_favoritar"
-                  className="flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative cursor-pointer group"
-                  aria-label={liked ? 'Desfavoritar' : 'Favoritar'}
-                >
-                  <Heart
-                    className={`w-7 h-7 sm:w-8 sm:h-8 transition-transform group-active:scale-125 ${
-                      liked
-                        ? 'scale-110 text-rose-500 fill-rose-500 drop-shadow-[0_2px_10px_rgba(244,63,94,0.5)]'
-                        : 'text-white/80 hover:text-white drop-shadow-sm'
-                    }`}
-                    strokeWidth={1.5}
-                  />
-                  <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center text-white/90 drop-shadow-sm">
-                    {liked ? 'Favorito' : 'Favoritar'}
+              <button
+                type="button"
+                onClick={togglePlay}
+                data-track="blog_sheet_narrar"
+                aria-label={isPlaying ? 'Pausar narração' : currentTime > 0 ? 'Continuar narração' : 'Narrar artigo'}
+                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 transition-[transform,opacity] cursor-pointer"
+              >
+                {isLoadingAudio ? <Loader2 className="w-5 h-5 shrink-0 animate-spin" /> : isPlaying ? <Pause className="w-5 h-5 shrink-0 fill-current" /> : <Play className="w-5 h-5 shrink-0 fill-current" />}
+                <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">
+                  {isLoadingAudio ? 'Carregando' : isPlaying ? 'Pausar' : currentTime > 0 ? 'Continuar' : 'Narrar'}
+                </span>
+                {(isPlaying || currentTime > 0) && (
+                  <span className="font-mono text-[9px] lg:text-[10px] opacity-80 whitespace-nowrap">
+                    {formatAudioTime(currentTime)}{audioDuration > 0 ? ` / ${formatAudioTime(audioDuration)}` : ''}
                   </span>
-                </button>
-
-                {/* 2. Fonte (A- / A+) */}
-                <button
-                  onClick={() => {
-                    haptic.selection();
-                    setFontOpen((v) => !v);
-                  }}
-                  data-track="blog_sheet_fonte"
-                  className="flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative cursor-pointer group"
-                  aria-label="Tamanho da fonte"
-                  aria-expanded={fontOpen}
-                >
-                  <Type
-                    className={`w-7 h-7 sm:w-8 sm:h-8 transition-transform group-active:scale-110 ${
-                      fontOpen ? 'scale-110 text-primary drop-shadow-[0_2px_10px_rgba(245,158,11,0.5)]' : 'text-white/80 hover:text-white drop-shadow-sm'
-                    }`}
-                    strokeWidth={1.5}
-                  />
-                  <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center text-white/90 drop-shadow-sm">
-                    Fonte
-                  </span>
-                </button>
-
-                {/* 3. Narrar (Central FAB - Principal com anel de contorno animado de progresso) */}
-                {(() => {
-                  const audioProgress =
-                    audioDuration > 0
-                      ? Math.min(1, Math.max(0, currentTime / audioDuration))
-                      : 0;
-                  const hasAudioActivity = isPlaying || currentTime > 0;
-                  // Raio 38 em viewBox 0 0 84 84 -> Circunferência = 2 * PI * 38 = ~238.76
-                  const circumference = 238.76;
-                  const strokeOffset = circumference * (1 - audioProgress);
-
-                  return (
-                    <button
-                      type="button"
-                      onClick={togglePlay}
-                      data-track="blog_sheet_narrar"
-                      className="relative z-[80] flex flex-col items-center justify-end gap-1 -mt-12 min-h-[6.5rem] min-w-[5.75rem] touch-manipulation select-none cursor-pointer group"
-                      aria-label={
-                        isPlaying
-                          ? 'Pausar narração'
-                          : currentTime > 0
-                          ? 'Continuar narração'
-                          : 'Narrar artigo'
-                      }
-                    >
-                      {/* Container circular com o anel SVG de contorno */}
-                      <div className="relative w-[4.75rem] h-[4.75rem] sm:w-[5.25rem] sm:h-[5.25rem] flex items-center justify-center">
-                        {/* SVG com anel de contorno animado em tom de vermelho mais claro (#FF5252 / #FF6B6B) */}
-                        <svg
-                          className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none drop-shadow-md"
-                          viewBox="0 0 84 84"
-                        >
-                          {/* Trilha base do anel */}
-                          <circle
-                            cx="42"
-                            cy="42"
-                            r="38"
-                            fill="none"
-                            stroke={
-                              hasAudioActivity
-                                ? 'rgba(255, 255, 255, 0.16)'
-                                : 'rgba(255, 255, 255, 0.08)'
-                            }
-                            strokeWidth="3.5"
-                          />
-                          {/* Arco de progresso ativo em tom de vermelho mais claro com brilho suave */}
-                          {hasAudioActivity && (
-                            <circle
-                              cx="42"
-                              cy="42"
-                              r="38"
-                              fill="none"
-                              stroke="#FF5252"
-                              strokeWidth="3.5"
-                              strokeLinecap="round"
-                              strokeDasharray={circumference}
-                              strokeDashoffset={strokeOffset}
-                              className="transition-[stroke-dashoffset] duration-150 ease-linear"
-                              style={{
-                                filter: isPlaying
-                                  ? 'drop-shadow(0 0 6px rgba(255, 82, 82, 0.85))'
-                                  : 'drop-shadow(0 0 3px rgba(255, 82, 82, 0.4))',
-                              }}
-                            />
-                          )}
-                        </svg>
-
-                        {/* Botão circular central interno */}
-                        <span
-                          className={`relative w-[3.85rem] h-[3.85rem] sm:w-[4.25rem] sm:h-[4.25rem] rounded-full flex items-center justify-center overflow-hidden shadow-[0_8px_25px_rgba(0,0,0,0.65)] transition-all duration-300 active:scale-95 ${
-                            isPlaying
-                              ? 'bg-gradient-to-tr from-[#B91C1C] via-[#DC2626] to-[#EF4444] shadow-[0_0_20px_rgba(239,68,68,0.45)]'
-                              : currentTime > 0
-                              ? 'bg-gradient-to-tr from-[#991B1B] to-[#DC2626] shadow-[0_4px_16px_rgba(220,38,38,0.35)] hover:scale-105'
-                              : 'bg-primary ring-2 ring-white/10 hover:ring-white/25 hover:scale-105'
-                          }`}
-                        >
-                          {isLoadingAudio ? (
-                            <Loader2 className="w-7 h-7 sm:w-8 sm:h-8 text-white animate-spin" />
-                          ) : isPlaying ? (
-                            <Pause
-                              className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-current drop-shadow-sm"
-                              strokeWidth={1.5}
-                            />
-                          ) : (
-                            <Play
-                              className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-current ml-1 drop-shadow-sm"
-                              strokeWidth={1.5}
-                            />
-                          )}
-                        </span>
-                      </div>
-
-                      {/* Legenda e tempo de reprodução */}
-                      <div className="flex flex-col items-center text-center">
-                        <span className="font-body text-[11px] sm:text-[12px] font-bold leading-tight text-white drop-shadow-sm truncate px-0.5">
-                          {isLoadingAudio
-                            ? 'Carregando'
-                            : isPlaying
-                            ? 'Pausar'
-                            : currentTime > 0
-                            ? 'Continuar'
-                            : 'Narrar'}
-                        </span>
-                        {hasAudioActivity && (
-                          <span className="font-mono text-[9px] text-white/70 leading-none mt-0.5 tracking-tight">
-                            {formatAudioTime(currentTime)}
-                            {audioDuration > 0 ? ` / ${formatAudioTime(audioDuration)}` : ''}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })()}
-
-                {/* 4. Compartilhar */}
-                <button
-                  onClick={() => {
-                    haptic.selection();
-                    setShareOpen(true);
-                  }}
-                  data-track="blog_sheet_compartilhar"
-                  className="flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative cursor-pointer group"
-                  aria-label="Compartilhar artigo"
-                >
-                  <Share2 className="w-7 h-7 sm:w-8 sm:h-8 text-white/80 hover:text-white group-active:scale-110 drop-shadow-sm" strokeWidth={1.5} />
-                  <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center text-white/90 drop-shadow-sm">
-                    Compartilhar
-                  </span>
-                </button>
-
-                {/* 5. Concluir / Lido */}
-                <button
-                  onClick={() => {
-                    haptic.selection();
-                    toggleConcluido();
-                  }}
-                  data-track="blog_sheet_concluir"
-                  className="flex flex-col items-center justify-end gap-1.5 py-1.5 transition-colors relative cursor-pointer group"
-                  aria-label={concluido ? 'Leitura concluída' : 'Marcar como lido'}
-                >
-                  <CheckCircle2
-                    className={`w-7 h-7 sm:w-8 sm:h-8 transition-transform group-active:scale-125 ${
-                      concluido
-                        ? 'scale-110 text-emerald-400 fill-emerald-500/20 drop-shadow-[0_2px_10px_rgba(52,211,153,0.5)]'
-                        : 'text-white/80 hover:text-white drop-shadow-sm'
-                    }`}
-                    strokeWidth={1.5}
-                  />
-                  <span className="font-body text-[11px] sm:text-[12px] leading-tight text-center text-white/90 drop-shadow-sm">
-                    {concluido ? 'Lido' : 'Concluir'}
-                  </span>
-                </button>
-              </div>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={toggleLike}
+                data-track="blog_sheet_favoritar"
+                aria-label={liked ? 'Desfavoritar' : 'Favoritar'}
+                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
+              >
+                <Heart className={`w-5 h-5 shrink-0 ${liked ? 'text-rose-500 fill-rose-500' : ''}`} />
+                <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">{liked ? 'Favorito' : 'Favoritar'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { haptic.selection(); setFontOpen((v) => !v); }}
+                data-track="blog_sheet_fonte"
+                aria-label="Tamanho da fonte"
+                aria-expanded={fontOpen}
+                className={`flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md active:scale-95 transition-[transform,opacity] cursor-pointer ${fontOpen ? 'bg-primary/20 text-primary' : 'bg-card/95 text-foreground hover:bg-secondary'}`}
+              >
+                <Type className="w-5 h-5 shrink-0" />
+                <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">Fonte</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { haptic.selection(); setShareOpen(true); }}
+                data-track="blog_sheet_compartilhar"
+                aria-label="Compartilhar artigo"
+                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
+              >
+                <Share2 className="w-5 h-5 shrink-0" />
+                <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">Compartilhar</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { haptic.selection(); toggleConcluido(); }}
+                data-track="blog_sheet_concluir"
+                aria-label={concluido ? 'Leitura concluída' : 'Marcar como lido'}
+                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
+              >
+                <CheckCircle2 className={`w-5 h-5 shrink-0 ${concluido ? 'text-emerald-400' : ''}`} />
+                <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">{concluido ? 'Lido' : 'Concluir'}</span>
+              </button>
             </nav>
           </motion.div>
 

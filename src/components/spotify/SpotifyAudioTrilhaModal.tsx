@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useSpotifyAudioStore, type SpotifyTrack } from '@/stores/useSpotifyAudioStore';
 import { toast } from 'sonner';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 interface SpotifyAudioTrilhaModalProps {
   isOpen: boolean;
@@ -44,6 +45,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
   coverUrl,
   tracks,
 }) => {
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const { currentTrack, isPlaying, playTrack, togglePlay, currentTime, duration } = useSpotifyAudioStore();
 
   const storageKey = `vacatio_audio_trilha_${leiSlug || 'default'}`;
@@ -134,8 +136,8 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
     toast.info(`Tocando na Trilha: ${track.numeroFormatado}`);
   };
 
-  const handleResetProgress = () => {
-    if (confirm('Deseja reiniciar seu progresso nesta Trilha de Áudio?')) {
+  const handleResetProgress = async () => {
+    if (await confirmar({ titulo: 'Reiniciar seu progresso nesta Trilha de Áudio?', destrutivo: true, confirmarLabel: 'Reiniciar' })) {
       setProgress({ completedTrackIds: [], totalListeningSeconds: 0 });
       lastCompletedRef.current = null;
       toast.success('Progresso da trilha reiniciado!');
@@ -168,6 +170,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
         transition={{ type: 'spring', damping: 26, stiffness: 240 }}
         className="fixed inset-0 z-[120] bg-zinc-950 flex flex-col overflow-hidden select-none"
       >
+        {confirmacaoNode}
         {/* CABEÇALHO DA TRILHA */}
         <header className="relative shrink-0 border-b border-white/10 bg-zinc-900/95 backdrop-blur-xl z-20 pt-[calc(var(--sai-top,env(safe-area-inset-top,0px))+12px)] pb-4 px-4 sm:px-6">
           <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
@@ -248,7 +251,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
               </div>
               <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden p-0.5">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 transition-all duration-500 shadow-sm shadow-emerald-500/50"
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 transition-[transform,opacity] duration-500 shadow-sm shadow-emerald-500/50"
                   style={{ width: `${Math.max(4, percentual)}%` }}
                 />
               </div>
@@ -290,7 +293,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
                     {/* Badge flutuante do Artigo */}
                     <div className="mb-2">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border transition-all ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border transition-[transform,opacity] ${
                           isCompleted
                             ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/30'
                             : isCurrent
@@ -309,7 +312,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
                       whileTap={{ scale: 0.92 }}
                       whileHover={isUnlocked ? { scale: 1.06 } : {}}
                       aria-label={`${track.numeroFormatado} - ${isCompleted ? 'Concluído' : isUnlocked ? 'Disponível' : 'Bloqueado'}`}
-                      className={`relative w-16 h-16 sm:w-18 sm:h-18 rounded-full flex items-center justify-center transition-all ${
+                      className={`relative w-16 h-16 sm:w-18 sm:h-18 rounded-full flex items-center justify-center transition-[transform,opacity] ${
                         isCompleted
                           ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-600/30 ring-4 ring-emerald-400/30'
                           : isCurrent

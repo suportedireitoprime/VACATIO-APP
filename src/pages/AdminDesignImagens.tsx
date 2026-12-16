@@ -129,7 +129,7 @@ export default function AdminDesignImagens() {
                 <Card className="overflow-hidden">
                   {p.preview_url && (
                     <div className="aspect-[3/2] bg-secondary overflow-hidden">
-                      <img src={p.preview_url} alt={p.nome} className="w-full h-full object-cover" />
+                      <img src={p.preview_url} alt={p.nome} className="w-full h-full object-cover"  loading="lazy" decoding="async" />
                     </div>
                   )}
                   <div className="p-3 space-y-2">
@@ -278,7 +278,7 @@ export default function AdminDesignImagens() {
                     {editing.exemplos.map((ex: any, i: number) => (
                       <div key={i} className="aspect-[3/2] rounded border border-border overflow-hidden bg-secondary">
                         {ex.preview_url ? (
-                          <img src={ex.preview_url} alt={ex.subject} className="w-full h-full object-cover" />
+                          <img src={ex.preview_url} alt={ex.subject} className="w-full h-full object-cover"  loading="lazy" decoding="async" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                             <ImageIcon className="w-4 h-4" />

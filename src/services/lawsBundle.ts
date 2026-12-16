@@ -11,6 +11,7 @@ import type { ArtigoLei } from '@/data/mockData';
 import { setPersistedArtigosCache, getPersistedArtigosCache } from '@/services/offlineDb';
 
 import { LEIS_SUPABASE_URL, LEIS_SUPABASE_ANON_KEY } from "@/lib/legislacaoBackend";
+import { splitArtigosEmbutidos } from '@/lib/artigosEmbutidos';
 const SUPABASE_URL = LEIS_SUPABASE_URL;
 const SUPABASE_KEY = LEIS_SUPABASE_ANON_KEY;
 const LAST_SYNC_KEY = 'laws_bundle:last_sync';
@@ -52,7 +53,7 @@ export function loadManifest(): Promise<Manifest | null> {
 }
 
 function normalizeArtigos(rows: any[]): ArtigoLei[] {
-  return (rows || [])
+  return splitArtigosEmbutidos((rows || [])
     .map((r) => ({
       id: r.id,
       numero: (r.numero || '').replace(/(\d)o\b/g, '$1º').replace(/°/g, 'º'),
@@ -60,19 +61,29 @@ function normalizeArtigos(rows: any[]): ArtigoLei[] {
       titulo: r.epigrafe || undefined,
       capitulo: undefined,
     }))
-    .filter((a) => a.caput.trim() !== '');
+    .filter((a) => a.caput.trim() !== ''));
 }
 
-/** Carrega artigos bundlados de uma lei (via slug). Retorna null se sem bundle. */
-export async function loadBundledLei(slug: string): Promise<ArtigoLei[] | null> {
-  try {
-    const res = await fetch(`/laws-bundle/${slug}.json`, { cache: 'force-cache' });
-    if (!res.ok) return null;
-    const raw = await res.json();
-    return normalizeArtigos(raw);
-  } catch {
-    return null;
-  }
+const _bundledLeiPromises = new Map<string, Promise<ArtigoLei[] | null>>();
+
+/** Carrega artigos bundlados de uma lei (via slug). Retorna null se sem bundle.
+ * Memorizado por slug: reabrir a mesma lei não relê nem reprocessa o JSON
+ * inteiro, que em lei grande passa de mil artigos. */
+export function loadBundledLei(slug: string): Promise<ArtigoLei[] | null> {
+  const hit = _bundledLeiPromises.get(slug);
+  if (hit) return hit;
+  const promise = (async () => {
+    try {
+      const res = await fetch(`/laws-bundle/${slug}.json`, { cache: 'force-cache' });
+      if (!res.ok) return null;
+      const raw = await res.json();
+      return normalizeArtigos(raw);
+    } catch {
+      return null;
+    }
+  })();
+  _bundledLeiPromises.set(slug, promise);
+  return promise;
 }
 
 /**
@@ -167,7 +178,7 @@ export async function syncLawsDelta(): Promise<{ applied: number; server_time: s
             capitulo: undefined,
           });
         }
-        const merged = Array.from(currentById.values());
+        const merged = splitArtigosEmbutidos(Array.from(currentById.values()));
         await setPersistedArtigosCache(lei.tabela_nome, merged);
       }
     }

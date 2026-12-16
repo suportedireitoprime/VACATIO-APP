@@ -17,6 +17,7 @@ import SearchBlackHoleVortex from './SearchBlackHoleVortex';
 import SearchNumericKeypad from './SearchNumericKeypad';
 import SearchTopLeisOrbit from './SearchTopLeisOrbit';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
+import { useKeyboardHeight, scrollCampoParaVisivel } from '@/hooks/useKeyboardListeners';
 import { track } from '@/lib/analyticsEvents';
 import { haptic } from '@/lib/nativeHaptics';
 
@@ -25,6 +26,7 @@ import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTE
 import { getFavoritos, isFavorito, toggleFavorito, LEIS_FAVORITOS_EVENT, type LeiFavorita } from '@/lib/leisFavoritos';
 import ConteudoBusca from './ConteudoBusca';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 
 const LEI_ICON_MAP: Record<string, LucideIcon> = {
   cf88: Landmark,
@@ -111,6 +113,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   const [vortexReady, setVortexReady] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const keyboardHeight = useKeyboardHeight(open);
   const baseQueryRef = useRef('');
 
   const voice = useVoiceInput((text) => {
@@ -152,15 +155,8 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     return () => cancelAnimationFrame(raf);
   }, [open]);
 
-  // Esc fecha o sheet
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  // Pilha central: Escape e voltar Android fecham so este topo.
+  useOverlayRegistration(open, onClose, { lockScroll: false, manageFocus: false });
 
   const [recentLeis, setRecentLeis] = useState<LeiCatalogItem[]>([]);
   // Últimas pesquisas com lei e artigo, para o painel lateral do desktop.
@@ -398,6 +394,8 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
               willChange: 'transform',
               backfaceVisibility: 'hidden',
               contain: 'layout style',
+              // Teclado aberto: levanta o rodapé de digitação para cima dele.
+              paddingBottom: keyboardHeight > 0 ? keyboardHeight : undefined,
             }}
             className="fixed z-[61] inset-0 bg-[#050507] flex flex-col lg:flex-row lg:inset-x-0 lg:top-[3%] lg:bottom-0 lg:h-auto lg:max-w-[1040px] lg:mx-auto lg:rounded-t-3xl lg:rounded-b-none lg:overflow-hidden lg:shadow-2xl"
           >
@@ -711,8 +709,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                       <ConteudoBusca
                         query={deferredQuery}
                         tipo={mode === 'jurisprudencia' ? 'jurisprudencia' : 'todos'}
-                        onSelectLei={onSelectLei}
-                        onClose={onClose}
+                        onNavigate={onClose}
                       />
                     </div>
                   )}
@@ -815,6 +812,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder={placeholder}
+                        onFocus={scrollCampoParaVisivel}
                         enterKeyHint="search"
                         className="w-full h-12 pl-11 pr-10 rounded-full bg-[#1C1C1E] border border-white/15 text-white placeholder:text-white/45 outline-none focus:border-primary/60 transition-colors"
                       />
@@ -877,7 +875,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                         });
                         onClose();
                       }}
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#141417] hover:bg-[#1C1C21] border border-white/[0.06] hover:border-white/15 text-left transition-all cursor-pointer group"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#141417] hover:bg-[#1C1C21] border border-white/[0.06] hover:border-white/15 text-left transition-[transform,opacity] cursor-pointer group"
                     >
                       <p className="font-card font-semibold text-[12.5px] text-white truncate group-hover:text-primary transition-colors">
                         {rec.nome}

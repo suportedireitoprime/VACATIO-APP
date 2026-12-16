@@ -57,7 +57,7 @@ export function resolveScannedLink(raw: string): { path: string; toast?: string 
     return { path: `/categoria/${lei}${artigo ? `?art=${artigo}` : ''}` };
   }
   if (kind === 'coupon') {
-    return { path: `/premium?coupon=${encodeURIComponent(rest)}`, toast: 'Cupom aplicado!' };
+    return { path: `/assinatura?coupon=${encodeURIComponent(rest)}`, toast: 'Cupom aplicado!' };
   }
   if (kind === 'room') {
     return { path: `/estudos?room=${encodeURIComponent(rest)}`, toast: 'Entrando na sala de estudo' };

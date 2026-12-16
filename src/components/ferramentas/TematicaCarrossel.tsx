@@ -154,7 +154,7 @@ const TematicaCarrossel = () => {
               className="group snap-center shrink-0 w-[85%] md:w-[46%] lg:w-[31%] text-left active:scale-[0.99]"
             >
               <div
-                className={`relative w-full h-[140px] overflow-hidden rounded-2xl transition-all duration-300 ${
+                className={`relative w-full h-[140px] overflow-hidden rounded-2xl transition-[transform,opacity] duration-300 ${
                   isActive ? 'opacity-100 scale-100 shadow-lg' : 'opacity-60 scale-[0.94] group-hover:opacity-90'
                 }`}
                 style={{ backgroundColor: palette.deep }}
@@ -192,7 +192,7 @@ const TematicaCarrossel = () => {
                   )}
                 </div>
 
-                <div className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-md">
+                <div className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shadow-md">
                   <ArrowUpRight className="w-3.5 h-3.5 text-white" strokeWidth={2.2} />
                 </div>
 
@@ -223,7 +223,7 @@ const TematicaCarrossel = () => {
         {obras.map((o, i) => (
           <span
             key={`dot-${o.id}`}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
+            className={`h-1.5 rounded-full transition-[transform,opacity] duration-300 ${
               obras.length && i === activeIndex % obras.length
                 ? 'w-5 bg-primary'
                 : 'w-1.5 bg-muted-foreground/35'

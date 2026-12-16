@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import brasaoRepublica from '@/assets/brasao-republica.webp';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import type { Noticia } from '@/services/noticiasService';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 
 const NoticiaViewerSheet = lazy(() => import('@/components/vademecum/NoticiaViewerSheet'));
 
@@ -305,17 +306,8 @@ export default function NotificationsSheet({ open, onClose }: Props) {
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !noticiaAberta) onClose(); };
-    document.addEventListener('keydown', onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [open, onClose, noticiaAberta]);
+  // Pilha central: noticia aberta registra acima e fecha antes.
+  useOverlayRegistration(open, onClose, { lockScroll: true, manageFocus: false });
 
   useEffect(() => {
     if (!open) return;
@@ -386,13 +378,6 @@ export default function NotificationsSheet({ open, onClose }: Props) {
           transition: 'transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1)',
         }}
       >
-        <div 
-          className="absolute inset-0 pointer-events-none opacity-20 z-0" 
-          style={{ 
-            backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px)',
-            backgroundSize: '32px 32px',
-          }} 
-        />
         <header className="relative z-10 border-b border-border/50 bg-gradient-to-b from-primary/10 via-background to-background">
           <div className="px-4 pt-4 pb-4 sm:px-5 sm:pt-5 sm:pb-5 flex items-start gap-3">
             <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 shadow-sm">

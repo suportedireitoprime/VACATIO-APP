@@ -52,18 +52,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { LEIS_CATALOG, type LeiCatalogItem } from '@/data/leisCatalog';
 import { getLeiColor, shade } from '@/lib/leiTheme';
 
-import cdcGirlImg from '@/assets/leis-figures/cdc-girl.webp';
-import cdcWorkerImg from '@/assets/leis-figures/cdc-worker.webp';
-import cppCourtImg from '@/assets/leis-figures/cpp-court.webp';
-import cpcLawyerImg from '@/assets/leis-figures/cpc-lawyer.webp';
-import ccCoupleImg from '@/assets/leis-figures/cc-couple.webp';
-import cf88CoverImg from '@/assets/leis-figures/cf88-cover.webp';
-import homemPresoImg from '@/assets/leis-figures/homem-preso-novo.webp';
-import ctnTaxesImg from '@/assets/leis-figures/ctn-taxes.webp';
-import ecaKidsImg from '@/assets/leis-figures/eca-kids.webp';
-import eoabWomanImg from '@/assets/leis-figures/eoab-woman.webp';
-import pcdWheelchairImg from '@/assets/leis-figures/pcd-wheelchair.webp';
-import ceVoteImg from '@/assets/leis-figures/ce-vote.webp';
+import cdcGirlImg from '@/assets/leis-figures/cdc-girl-256.webp';
+import cdcWorkerImg from '@/assets/leis-figures/cdc-worker-256.webp';
+import cppCourtImg from '@/assets/leis-figures/cpp-court-256.webp';
+import cpcLawyerImg from '@/assets/leis-figures/cpc-lawyer-256.webp';
+import ccCoupleImg from '@/assets/leis-figures/cc-couple-256.webp';
+import cf88CoverImg from '@/assets/leis-figures/cf88-cover-256.webp';
+import homemPresoImg from '@/assets/leis-figures/homem-preso-novo-256.webp';
+import ctnTaxesImg from '@/assets/leis-figures/ctn-taxes-256.webp';
+import ecaKidsImg from '@/assets/leis-figures/eca-kids-256.webp';
+import eoabWomanImg from '@/assets/leis-figures/eoab-woman-256.webp';
+import pcdWheelchairImg from '@/assets/leis-figures/pcd-wheelchair-256.webp';
+import ceVoteImg from '@/assets/leis-figures/ce-vote-256.webp';
 
 const ILUSTRACOES_LEIS: Record<string, string> = {
   cdc: cdcGirlImg,
@@ -86,10 +86,16 @@ const ILUSTRACOES_LEIS: Record<string, string> = {
 const STORAGE_KEY = 'home_atalhos_leis_v5';
 const MAX_ATALHOS = 13;
 
-const CARD_W = 126; // px
 const GAP = 14; // px
-const STEP = CARD_W + GAP;
 const sidePad = 'calc(50% - 63px)';
+
+// Passo real do card por faixa de tela: 124px abaixo de sm, 136px de sm em diante.
+// No desktop o respiro lateral cai para 4px, então o alvo central tem deslocamento próprio.
+function carouselMetrics(el: HTMLElement) {
+  const w = window.innerWidth;
+  if (w >= 768) return { step: 136 + GAP, offset: 4 - (el.clientWidth - 136) / 2 };
+  return { step: (w >= 640 ? 136 : 124) + GAP, offset: 0 };
+}
 
 /** Ordem padrão solicitada: CF, CPC, CC, CP, CPP, CLT + restantes */
 const DEFAULT_ATALHOS_IDS = [
@@ -179,8 +185,9 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
   const [searchTerm, setSearchTerm] = useState('');
   const [viewsMap, setViewsMap] = useState<Record<string, number>>({});
 
-  // Carrega visualizações reais gravadas no Supabase para o ranking
+  // Ranking só ao abrir Ver todos: fora da abertura, sem competir com a home
   useEffect(() => {
+    if (!modalOpen) return;
     let cancel = false;
     async function loadViews() {
       try {
@@ -201,7 +208,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
     }
     loadViews();
     return () => { cancel = true; };
-  }, []);
+  }, [modalOpen]);
 
   // Lista exclusiva de leis que possuem ilustração com card, ordenadas por ranking de acessos
   const rankingLeisComIlustracao = useMemo(() => {
@@ -255,6 +262,10 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const didInitRef = useRef(false);
+  const activeIdxRef = useRef(0);
+  const visibleRef = useRef(true);
+  const metricsRef = useRef({ step: 124 + GAP, offset: 0 });
+  const scrollLeftFor = useCallback((idx: number) => idx * metricsRef.current.step + metricsRef.current.offset, []);
 
   // Triplica para simular loop infinito com fluidez perfeita: [base | base | base]
   const lista = useMemo(() => (activeLeis.length ? [...activeLeis, ...activeLeis, ...activeLeis] : []), [activeLeis]);
@@ -281,56 +292,50 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
     startScroll: number;
   } | null>(null);
 
-  // Detecta o item central via scroll
+  // Item central por aritmética, sem leitura de layout por evento de scroll
   const updateActive = useCallback(() => {
     const el = scrollerRef.current;
     if (!el || !BASE_LEN) return;
-    const center = el.scrollLeft + el.clientWidth / 2;
-    const first = el.querySelector<HTMLElement>('[data-cover-item]');
-    if (!first) return;
-    const startOffset = first.offsetLeft + first.offsetWidth / 2;
-    const idx = Math.round((center - startOffset) / STEP);
-    const clamped = Math.max(0, Math.min(lista.length - 1, idx));
-    setActiveIdx(clamped);
+    const { step, offset } = metricsRef.current;
+    const idx = Math.max(0, Math.min(lista.length - 1, Math.round((el.scrollLeft - offset) / step)));
+    if (idx !== activeIdxRef.current) {
+      activeIdxRef.current = idx;
+      setActiveIdx(idx);
+    }
   }, [lista.length, BASE_LEN]);
 
-  // Salta invisivelmente para o bloco central se estiver muito perto das bordas
   const normalizeLoop = useCallback(() => {
     const el = scrollerRef.current;
     if (!el || !BASE_LEN) return;
-    const items = el.querySelectorAll<HTMLElement>('[data-cover-item]');
-    if (items.length < BASE_LEN * 3) return;
-    const centerOf = (i: number) =>
-      items[i].offsetLeft - (el.clientWidth - items[i].offsetWidth) / 2;
-    if (activeIdx < BASE_LEN * 0.5) {
-      el.scrollTo({ left: centerOf(activeIdx + BASE_LEN), behavior: 'auto' });
-    } else if (activeIdx >= BASE_LEN * 2.5) {
-      el.scrollTo({ left: centerOf(activeIdx - BASE_LEN), behavior: 'auto' });
-    }
-  }, [activeIdx, BASE_LEN]);
+    const idx = activeIdxRef.current;
+    if (idx < BASE_LEN * 0.5) el.scrollLeft = scrollLeftFor(idx + BASE_LEN);
+    else if (idx >= BASE_LEN * 2.5) el.scrollLeft = scrollLeftFor(idx - BASE_LEN);
+  }, [BASE_LEN, scrollLeftFor]);
 
-  // Inicializa o scroll no meio (bloco central) antes da pintura do browser para evitar snap visual
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el || !BASE_LEN || didInitRef.current) return;
-    const items = el.querySelectorAll<HTMLElement>('[data-cover-item]');
-    if (items.length < BASE_LEN * 3) return;
-    const mid = items[BASE_LEN];
-    el.scrollTo({
-      left: mid.offsetLeft - (el.clientWidth - mid.offsetWidth) / 2,
-      behavior: 'auto',
-    });
+    metricsRef.current = carouselMetrics(el);
+    el.scrollLeft = scrollLeftFor(BASE_LEN);
     didInitRef.current = true;
     updateActive();
-  }, [BASE_LEN, updateActive, lista.length]);
+  }, [BASE_LEN, updateActive, lista.length, scrollLeftFor]);
 
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
     updateActive();
-    const onScroll = () => updateActive();
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; updateActive(); });
+    };
     el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
+    const onResize = () => { metricsRef.current = carouselMetrics(el); updateActive(); };
+    window.addEventListener('resize', onResize, { passive: true });
+    const io = new IntersectionObserver(([e]) => { visibleRef.current = e.isIntersecting; }, { threshold: 0.1 });
+    io.observe(el);
+    return () => { el.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); io.disconnect(); if (raf) cancelAnimationFrame(raf); };
   }, [updateActive]);
 
   // Normaliza loop quando o usuário para de interagir
@@ -346,17 +351,13 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
     const el = scrollerRef.current;
     if (!el) return;
     const id = window.setInterval(() => {
-      if (document.hidden || window.location.pathname !== '/') return;
+      if (document.hidden || !visibleRef.current || window.location.pathname !== '/') return;
       if (document.querySelector('[role="dialog"],[data-state="open"][data-radix-dialog-content]')) return;
-      const next = (activeIdx + 1) % lista.length;
-      const target = el.querySelectorAll<HTMLElement>('[data-cover-item]')[next];
-      if (target) {
-        const left = target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2;
-        el.scrollTo({ left, behavior: 'smooth' });
-      }
+      const next = (activeIdxRef.current + 1) % lista.length;
+      el.scrollTo({ left: scrollLeftFor(next), behavior: 'smooth' });
     }, 3500);
     return () => clearInterval(id);
-  }, [paused, activeIdx, lista.length]);
+  }, [paused, lista.length, scrollLeftFor]);
 
   const onScrollerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     setPaused(true);
@@ -427,15 +428,11 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
               onClick={() => {
                 const el = scrollerRef.current;
                 if (!el || lista.length === 0) return;
-                const prev = (activeIdx - 1 + lista.length) % lista.length;
-                const target = el.querySelectorAll<HTMLElement>('[data-cover-item]')[prev];
-                if (target) {
-                  const left = target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2;
-                  el.scrollTo({ left, behavior: 'smooth' });
-                }
+                const prev = (activeIdxRef.current - 1 + lista.length) % lista.length;
+                el.scrollTo({ left: scrollLeftFor(prev), behavior: 'smooth' });
               }}
               aria-label="Atalho anterior"
-              className="w-8 h-8 rounded-full border border-white/10 bg-card hover:bg-neutral-800 flex items-center justify-center text-foreground hover:text-primary transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="w-8 h-8 rounded-full border border-white/10 bg-card hover:bg-neutral-800 flex items-center justify-center text-foreground hover:text-primary transition-[transform,opacity] active:scale-95 cursor-pointer shadow-sm"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -444,15 +441,11 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
               onClick={() => {
                 const el = scrollerRef.current;
                 if (!el || lista.length === 0) return;
-                const next = (activeIdx + 1) % lista.length;
-                const target = el.querySelectorAll<HTMLElement>('[data-cover-item]')[next];
-                if (target) {
-                  const left = target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2;
-                  el.scrollTo({ left, behavior: 'smooth' });
-                }
+                const next = (activeIdxRef.current + 1) % lista.length;
+                el.scrollTo({ left: scrollLeftFor(next), behavior: 'smooth' });
               }}
               aria-label="Próximo atalho"
-              className="w-8 h-8 rounded-full border border-white/10 bg-card hover:bg-neutral-800 flex items-center justify-center text-foreground hover:text-primary transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="w-8 h-8 rounded-full border border-white/10 bg-card hover:bg-neutral-800 flex items-center justify-center text-foreground hover:text-primary transition-[transform,opacity] active:scale-95 cursor-pointer shadow-sm"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -546,8 +539,8 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                     openThis();
                   }}
                   draggable={false}
-                  className={`border-0 w-[124px] sm:w-[136px] h-[106px] sm:h-[114px] shrink-0 snap-center rounded-2xl relative flex flex-col text-left cursor-pointer select-none transition-all duration-300 shadow-md group outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                    isCenter ? 'scale-105 z-20 shadow-xl' : 'scale-95 opacity-80 z-10'
+                  className={`border-0 w-[124px] sm:w-[136px] h-[106px] sm:h-[114px] shrink-0 snap-center rounded-2xl relative flex flex-col text-left cursor-pointer select-none transition-[transform,opacity] duration-300 shadow-md group transform-gpu outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                    isCenter ? 'scale-105 z-20' : 'scale-95 opacity-80 z-10'
                   }`}
                   style={{ touchAction: 'manipulation' }}
                 >
@@ -557,7 +550,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                     style={{ background: `linear-gradient(135deg, ${baseColor} 0%, ${shade(baseColor, -0.3)} 100%)` }}
                   >
                     <LawIcon
-                      className="absolute -right-2 -bottom-2 w-16 h-16 sm:w-20 sm:h-20 text-white/[0.15] drop-shadow-md group-hover:scale-105 group-hover:text-white/[0.2] transition-all duration-300"
+                      className="absolute -right-2 -bottom-2 w-16 h-16 sm:w-20 sm:h-20 text-white/[0.15] drop-shadow-md group-hover:scale-105 group-hover:text-white/[0.2] transition-[transform,opacity] duration-300"
                       strokeWidth={1.3}
                     />
                     <div
@@ -570,6 +563,11 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                     <img
                       src={ilustracao}
                       alt={`Ilustração da lei ${lei.sigla}`}
+                      width={88}
+                      height={88}
+                      loading={Math.abs(index - activeIdx) <= 2 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      draggable={false}
                       className={`absolute -top-3.5 sm:-top-4 right-0 h-[88px] sm:h-[94px] w-auto max-w-none object-contain pointer-events-none z-10 transition-transform duration-300 ${
                         isCenter ? 'scale-105' : 'scale-100'
                       }`}
@@ -597,7 +595,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                         )}
                       </div>
                       <ChevronRight
-                        className="w-3.5 h-3.5 text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-all duration-200 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] mb-0.5"
+                        className="w-3.5 h-3.5 text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-[transform,opacity] duration-200 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] mb-0.5"
                         strokeWidth={2.4}
                       />
                     </div>
@@ -654,7 +652,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                     type="button"
                     onClick={() => setModalOpen(false)}
                     aria-label="Fechar"
-                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-neutral-300 hover:text-white flex items-center justify-center border border-white/10 transition-all cursor-pointer shrink-0"
+                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-neutral-300 hover:text-white flex items-center justify-center border border-white/10 transition-[transform,opacity] cursor-pointer shrink-0"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -676,7 +674,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                           setModalOpen(false);
                           onOpenLei(lei.id);
                         }}
-                        className="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-[#18181B] hover:bg-[#202024] active:scale-[0.99] border border-white/10 hover:border-white/20 transition-all text-left shadow-sm group relative overflow-visible"
+                        className="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-[#18181B] hover:bg-[#202024] active:scale-[0.99] border border-white/10 hover:border-white/20 transition-[transform,opacity] text-left shadow-sm group relative overflow-visible"
                       >
                         {/* Posição no Ranking */}
                         <div className="w-7 text-center shrink-0">
@@ -716,6 +714,10 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                             <img
                               src={ilustracao}
                               alt={lei.sigla}
+                              width={66}
+                              height={66}
+                              loading="lazy"
+                              decoding="async"
                               className="absolute -top-3.5 right-0 h-[66px] w-auto max-w-none object-contain drop-shadow-[0_5px_10px_rgba(0,0,0,0.65)] group-hover:scale-105 transition-transform duration-200 pointer-events-none z-10"
                             />
                           ) : (
@@ -744,7 +746,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                           </div>
                         </div>
 
-                        <ChevronRight className="w-5 h-5 text-neutral-500 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <ChevronRight className="w-5 h-5 text-neutral-500 group-hover:text-white group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0" />
                       </button>
                     );
                   })}

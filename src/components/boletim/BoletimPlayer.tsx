@@ -321,7 +321,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                 alt=""
                 aria-hidden
                 className="absolute inset-0 w-full h-full object-cover opacity-30 blur-2xl scale-110"
-              />
+               loading="lazy" decoding="async" />
               <div
                 className="absolute inset-0"
                 style={{
@@ -384,7 +384,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                 src={brasaoImg}
                 alt=""
                 className="w-16 h-16 object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]"
-              />
+               loading="lazy" decoding="async" />
               <span className="text-white text-xs uppercase tracking-[0.4em] font-bold">
                 Próxima norma
               </span>
@@ -403,7 +403,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
           {scenes.map((_, i) => (
             <div key={i} className="flex-1 h-1 rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full bg-white transition-all"
+                className="h-full bg-white transition-[transform,opacity]"
                 style={{ width: i < idx ? '100%' : i === idx ? '50%' : '0%' }}
               />
             </div>
@@ -411,7 +411,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
         </div>
         <button
           onClick={onClose}
-          className="w-10 h-10 rounded-full bg-white/10 backdrop-blur flex items-center justify-center"
+          className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center"
         >
           <X className="w-5 h-5 text-white" />
         </button>
@@ -438,9 +438,9 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                   src={brasaoImg}
                   alt="Brasão da República"
                   className="w-28 h-28 md:w-36 md:h-36 object-contain mb-6 drop-shadow-[0_6px_20px_rgba(0,0,0,0.6)]"
-                />
+                 loading="lazy" decoding="async" />
                 <span
-                  className="inline-block text-xs uppercase tracking-[0.3em] font-bold px-4 py-1.5 rounded-full mb-4 bg-white/10 backdrop-blur text-white"
+                  className="inline-block text-xs uppercase tracking-[0.3em] font-bold px-4 py-1.5 rounded-full mb-4 bg-white/10 text-white"
                 >
                   Boletim Jurídico
                 </span>
@@ -450,7 +450,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                 <p className="text-base md:text-lg text-white/85 max-w-md mb-6">
                   {scene.texto}
                 </p>
-                <div className="flex items-center gap-2 text-white/80 text-sm bg-white/10 backdrop-blur px-4 py-2 rounded-full">
+                <div className="flex items-center gap-2 text-white/80 text-sm bg-white/10 px-4 py-2 rounded-full">
                   <Clock className="w-4 h-4" />
                   <span className="font-semibold">
                     {totalMin > 0 ? `${totalMin}m ${totalSec.toString().padStart(2, '0')}s` : `${totalSec}s`}
@@ -473,7 +473,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                       src={brasaoImg}
                       alt="Brasão da República"
                       className="w-12 h-12 md:w-14 md:h-14 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]"
-                    />
+                     loading="lazy" decoding="async" />
                     {scene.tipo_label && (
                       <span
                         className="inline-block text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-full"
@@ -486,7 +486,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                       <button
                         type="button"
                         onClick={abrirFonte}
-                        className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-white/15 backdrop-blur text-white/90 hover:bg-white/25 transition"
+                        className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-white/15 text-white/90 hover:bg-white/25 transition"
                       >
                         via {fonteLabel}
                       </button>

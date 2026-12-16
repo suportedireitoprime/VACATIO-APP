@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { Clock, MapPin, Flame, CalendarDays, Bell, ChevronRight } from 'lucide-react';
+import { Clock, Flame, CalendarDays, Bell, ChevronRight } from 'lucide-react';
 import { haptic } from '@/lib/nativeHaptics';
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
   onOpenChange: (v: boolean) => void;
 }
 
-type OptId = 'horario' | 'localizacao' | 'streak' | 'semanal' | 'push';
+type OptId = 'horario' | 'streak' | 'semanal' | 'push';
 
 const OPTIONS: {
   id: OptId;
@@ -21,7 +21,6 @@ const OPTIONS: {
   tint: string;
 }[] = [
   { id: 'horario', label: 'Horário fixo', desc: 'Estude no mesmo horário todo dia.', icon: Clock, tint: '#EF4444' },
-  { id: 'localizacao', label: 'Por localização', desc: 'Ao chegar em um lugar (casa, trabalho).', icon: MapPin, tint: '#F9A8A8' },
   { id: 'streak', label: 'Não perder streak', desc: 'Aviso antes do dia acabar.', icon: Flame, tint: '#FB923C' },
   { id: 'semanal', label: 'Resumo semanal', desc: 'Domingo: seu progresso da semana.', icon: CalendarDays, tint: '#93C5FD' },
   { id: 'push', label: 'Notificações push', desc: 'Permitir alertas no aparelho.', icon: Bell, tint: '#C4B5FD' },
@@ -30,7 +29,7 @@ const OPTIONS: {
 const AprenderLembretesSheet = ({ open, onOpenChange }: Props) => {
   const navigate = useNavigate();
   const [state, setState] = useState<Record<OptId, boolean>>({
-    horario: true, localizacao: true, streak: true, semanal: true, push: true,
+    horario: true, streak: true, semanal: true, push: true,
   });
 
   const toggle = (id: OptId) => {
@@ -71,7 +70,7 @@ const AprenderLembretesSheet = ({ open, onOpenChange }: Props) => {
               <button
                 key={opt.id}
                 onClick={() => toggle(opt.id)}
-                className={`w-full flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                className={`w-full flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-[transform,opacity] ${
                   active ? 'border-primary/40 bg-card shadow-sm' : 'border-border bg-card/50'
                 }`}
               >
@@ -106,7 +105,7 @@ const AprenderLembretesSheet = ({ open, onOpenChange }: Props) => {
           </button>
         </div>
 
-        <div className="border-t border-border bg-background/95 backdrop-blur px-4 py-3 pb-[calc(var(--sai-bottom)+12px)]">
+        <div className="border-t border-border bg-background/95 px-4 py-3 pb-[calc(var(--sai-bottom)+12px)]">
           <Button className="w-full h-12 rounded-xl font-semibold" onClick={goConfigure}>
             Salvar preferências
           </Button>

@@ -86,7 +86,7 @@ const ContinuarLeituraCarousel = ({ onAbrirLivro }: Props) => {
                     </div>
                     <div className="h-1.5 rounded-full bg-secondary/60 overflow-hidden">
                       <div
-                        className="h-full bg-primary transition-all"
+                        className="h-full bg-primary transition-[transform,opacity]"
                         style={{ width: `${Math.max(2, percent)}%` }}
                       />
                     </div>

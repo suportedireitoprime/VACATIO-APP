@@ -6,9 +6,11 @@ import { PageHeader } from '@/components/vademecum/PageHeader';
 import { toast } from 'sonner';
 import { formatBytes } from '@/data/offlineCatalog';
 import { listCachedPdfs, clearAllPdfs } from '@/services/bibliotecaPdfCache';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 export default function ModoOfflineLivros() {
   const navigate = useNavigate();
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const [pdfs, setPdfs] = useState<{ name: string; uri: string; size: number }[]>([]);
 
   const refresh = () => { listCachedPdfs().then(setPdfs).catch(() => setPdfs([])); };
@@ -17,7 +19,7 @@ export default function ModoOfflineLivros() {
   const bytes = pdfs.reduce((s, p) => s + (p.size || 0), 0);
 
   const handleClear = async () => {
-    if (!confirm('Remover todos os livros baixados?')) return;
+    if (!(await confirmar({ titulo: 'Remover todos os livros baixados?', descricao: 'Você poderá baixá-los novamente quando quiser.', confirmarLabel: 'Remover', destrutivo: true }))) return;
     await clearAllPdfs();
     toast.success('Livros removidos');
     refresh();
@@ -89,6 +91,7 @@ export default function ModoOfflineLivros() {
           </section>
         )}
       </div>
+      {confirmacaoNode}
     </DesktopPageLayout>
   );
 }

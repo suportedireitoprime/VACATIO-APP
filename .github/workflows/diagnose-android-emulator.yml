@@ -1,5 +1,5 @@
 name: Diagnostico Android em emulador
-run-name: "Diagnostico emulador build 290 contra 282"
+run-name: "Diagnostico emulador Vacatio 3.0.83"
 
 on:
   workflow_dispatch:
@@ -17,10 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: build-290
-            run_id: 49439122731
-          - label: build-282
-            run_id: 49420021575
+          - label: build-369
+            run_id: 49702151370
     steps:
       - name: Checkout
         uses: actions/checkout@v4

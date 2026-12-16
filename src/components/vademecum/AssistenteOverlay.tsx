@@ -203,7 +203,7 @@ function VortexBrain() {
             className="absolute z-20 flex items-center justify-center pointer-events-none"
           >
             <span
-              className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-card font-bold tracking-wider uppercase border shadow-md backdrop-blur-md whitespace-nowrap"
+              className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-card font-bold tracking-wider uppercase border shadow-md whitespace-nowrap"
               style={{
                 backgroundColor: 'rgba(10, 10, 14, 0.88)',
                 borderColor: `${term.color}50`,
@@ -255,7 +255,7 @@ function BrainEmptyState({ suggestions, onSelect }: { suggestions: string[], onS
           <button
             key={q}
             onClick={() => onSelect(q)}
-            className="px-4 py-2.5 md:px-4.5 md:py-3 rounded-full bg-secondary/50 text-[13px] md:text-[14px] font-body text-foreground border border-border/70 text-center hover:bg-accent/10 hover:border-accent/40 active:scale-[0.99] transition-all flex items-center gap-2 group cursor-pointer shadow-xs"
+            className="px-4 py-2.5 md:px-4.5 md:py-3 rounded-full bg-secondary/50 text-[13px] md:text-[14px] font-body text-foreground border border-border/70 text-center hover:bg-accent/10 hover:border-accent/40 active:scale-[0.99] transition-[transform,opacity] flex items-center gap-2 group cursor-pointer shadow-xs"
           >
             <span>{q}</span>
             <Send className="w-3.5 h-3.5 text-muted-foreground group-hover:text-accent transition-colors hidden sm:block" />
@@ -936,7 +936,7 @@ REGRAS DE ESTILO E FORMATO:
           {/* Header Mobile: Botão Voltar + Pesquisar na Internet centralizado + Histórico (sem títulos) */}
           {!isDesktop && (
             <header
-              className="flex items-center justify-between gap-2 px-3 py-2 shrink-0 bg-background/95 backdrop-blur-md border-b border-border/70 z-10"
+              className="flex items-center justify-between gap-2 px-3 py-2 shrink-0 bg-background/95 border-b border-border/70 z-10"
               style={{
                 paddingTop: 'calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 0.6rem)',
                 paddingLeft: 'calc(1rem + var(--sai-left, env(safe-area-inset-left, 0px)))',
@@ -949,7 +949,7 @@ REGRAS DE ESTILO E FORMATO:
                 type="button"
                 onClick={onClose}
                 aria-label="Voltar"
-                className="w-11 h-11 rounded-full bg-muted/80 hover:bg-muted flex items-center justify-center shrink-0 active:scale-95 transition-all text-foreground select-none"
+                className="w-11 h-11 rounded-full bg-muted/80 hover:bg-muted flex items-center justify-center shrink-0 active:scale-95 transition-[transform,opacity] text-foreground select-none"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
@@ -959,7 +959,7 @@ REGRAS DE ESTILO E FORMATO:
                 type="button"
                 onClick={toggleWebSearch}
                 aria-pressed={webSearch}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all active:scale-95 shadow-xs select-none ${
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium transition-[transform,opacity] active:scale-95 shadow-xs select-none ${
                   webSearch
                     ? 'bg-accent/15 border-accent text-accent shadow-accent/10 ring-1 ring-accent/30'
                     : 'bg-muted/70 border-border/80 text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -981,7 +981,7 @@ REGRAS DE ESTILO E FORMATO:
                 type="button"
                 onClick={() => setHistoryOpen(true)}
                 aria-label="Histórico de conversas"
-                className="w-11 h-11 rounded-full bg-muted/80 hover:bg-muted flex items-center justify-center shrink-0 active:scale-95 transition-all text-foreground select-none"
+                className="w-11 h-11 rounded-full bg-muted/80 hover:bg-muted flex items-center justify-center shrink-0 active:scale-95 transition-[transform,opacity] text-foreground select-none"
               >
                 <HistoryIcon className="w-5 h-5" />
               </button>
@@ -1024,7 +1024,7 @@ REGRAS DE ESTILO E FORMATO:
                   transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                   className={`w-full flex ${isUser ? 'justify-end mt-4 mb-2' : 'justify-start mt-5 mb-4'}`}
                 >
-                  <div className={`rounded-2xl px-4 py-3 transition-all duration-300 ${
+                  <div className={`rounded-2xl px-4 py-3 transition-[transform,opacity] duration-300 ${
                     isUser
                       ? 'max-w-[85%] sm:max-w-[80%] bg-primary/15 text-foreground border border-primary/40 rounded-br-md shadow-sm'
                       : isMsgStreaming && !shown
@@ -1175,7 +1175,7 @@ REGRAS DE ESTILO E FORMATO:
                   exit={{ opacity: 0, y: 10, scale: 0.9 }}
                   onClick={() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })}
                   aria-label="Rolar para o final"
-                  className="sticky bottom-2 ml-auto z-20 px-3.5 py-1.5 rounded-full bg-card/95 border border-border shadow-xl text-xs font-medium text-foreground flex items-center gap-1.5 backdrop-blur-md hover:bg-card active:scale-95 transition-all"
+                  className="sticky bottom-2 ml-auto z-20 px-3.5 py-1.5 rounded-full bg-card/95 border border-border shadow-xl text-xs font-medium text-foreground flex items-center gap-1.5 backdrop-blur-md hover:bg-card active:scale-95 transition-[transform,opacity]"
                 >
                   <ChevronDown className="w-3.5 h-3.5 text-primary animate-bounce" />
                   <span>Descer para o fim</span>
@@ -1262,7 +1262,7 @@ REGRAS DE ESTILO E FORMATO:
               )}
 
               {/* Unified modern capsule */}
-              <div className="flex items-end gap-2 bg-secondary/80 hover:bg-secondary/95 border border-border/80 focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/30 rounded-[28px] p-2 transition-all shadow-md">
+              <div className="flex items-end gap-2 bg-secondary/80 hover:bg-secondary/95 border border-border/80 focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/30 rounded-[28px] p-2 transition-[transform,opacity] shadow-md">
                 <button
                   type="button"
                   onClick={() => abrirAnexos()}
@@ -1328,7 +1328,7 @@ REGRAS DE ESTILO E FORMATO:
                           toggleMic();
                         }}
                         aria-label={voice.listening ? 'Parar gravação' : 'Gravar áudio para transcrever em texto'}
-                        className={`relative w-11 h-11 sm:w-12 sm:h-12 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 shadow-md cursor-pointer ${
+                        className={`relative w-11 h-11 sm:w-12 sm:h-12 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 transition-[transform,opacity] active:scale-95 shadow-md cursor-pointer ${
                           voice.listening
                             ? 'bg-red-500 text-white shadow-red-500/40 ring-4 ring-red-400/30 animate-pulse'
                             : 'bg-primary text-primary-foreground hover:bg-primary/90'
@@ -1608,7 +1608,7 @@ REGRAS DE ESTILO E FORMATO:
                           initial={{ opacity: 0, x: -6 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: idx * 0.05 }}
-                          className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl transition-all ${
+                          className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl transition-[transform,opacity] ${
                             isCurrent
                               ? 'bg-accent/10 border border-accent/30 shadow-xs'
                               : isDone

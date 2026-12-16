@@ -11,7 +11,7 @@
 // evitando duplicatas em cold-start (recuperação de notificações entregues) e
 // múltiplos listeners.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   );
   try {
     const { campaign_id, event_type, token, metadata } = await req.json();
-    if (!campaign_id || !["delivered", "opened", "converted"].includes(event_type)) {
+    if (!campaign_id || !["delivered","opened","converted","dwell","completed","returned"].includes(event_type)) {
       return new Response(JSON.stringify({ error: "invalid" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -74,6 +74,16 @@ Deno.serve(async (req) => {
       }
     }
 
+    // historico sem repeticao: clique, tempo, conclusao, retorno
+    if (userId && enrichedMeta?.content_type && enrichedMeta?.content_id) {
+      const patch:any={};
+      if(event_type==="opened") patch.opened_at=new Date().toISOString();
+      if(event_type==="completed") patch.completed_at=new Date().toISOString();
+      if(event_type==="returned") patch.returned_at=new Date().toISOString();
+      if(event_type==="dwell"||event_type==="completed") patch.dwell_seconds=Math.max(0,Number(enrichedMeta.dwell_seconds||0));
+      if(Object.keys(patch).length) await supabase.from("push_content_history").update(patch)
+        .eq("user_id",userId).eq("content_type",enrichedMeta.content_type).eq("content_id",enrichedMeta.content_id);
+    }
     await supabase.from("push_events").insert({
       campaign_id, event_type, token: token ?? null, metadata: enrichedMeta,
       user_id: userId, platform,
@@ -91,7 +101,17 @@ Deno.serve(async (req) => {
         jaEntregue = Boolean(d);
       }
       if (!jaEntregue) {
-        await supabase.from("push_events").insert({
+        // historico sem repeticao: clique, tempo, conclusao, retorno
+    if (userId && enrichedMeta?.content_type && enrichedMeta?.content_id) {
+      const patch:any={};
+      if(event_type==="opened") patch.opened_at=new Date().toISOString();
+      if(event_type==="completed") patch.completed_at=new Date().toISOString();
+      if(event_type==="returned") patch.returned_at=new Date().toISOString();
+      if(event_type==="dwell"||event_type==="completed") patch.dwell_seconds=Math.max(0,Number(enrichedMeta.dwell_seconds||0));
+      if(Object.keys(patch).length) await supabase.from("push_content_history").update(patch)
+        .eq("user_id",userId).eq("content_type",enrichedMeta.content_type).eq("content_id",enrichedMeta.content_id);
+    }
+    await supabase.from("push_events").insert({
           campaign_id, event_type: "delivered", token: token ?? null,
           metadata: { ...(enrichedMeta as any ?? {}), derived_from: "opened" },
           user_id: userId, platform,
@@ -111,8 +131,7 @@ Deno.serve(async (req) => {
         .eq("id", campaign_id);
     }
 
-    const field = event_type === "delivered" ? "delivered_count"
-      : event_type === "opened" ? "opened_count" : "converted_count";
+    const field = event_type === "delivered" ? "delivered_count" : event_type === "opened" ? "opened_count" : "converted_count";
     const { data: c } = await supabase.from("push_campaigns")
       .select(field).eq("id", campaign_id).single();
     await supabase.from("push_campaigns").update({

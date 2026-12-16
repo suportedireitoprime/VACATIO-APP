@@ -176,7 +176,7 @@ export default function ResumosJuridicosAreas() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(i * 0.02, 0.3) }}
                   onClick={() => navigate(`/resumos-juridicos/${encodeURIComponent(r.area)}`)}
-                  className="flex items-center gap-3 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all text-left"
+                  className="flex items-center gap-3 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
                 >
                   <div
                     className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ring-1"

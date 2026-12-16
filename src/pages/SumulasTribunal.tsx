@@ -166,13 +166,13 @@ const SumulasTribunal = ({ tribunal }: Props) => {
             <button
               onClick={() => navigate('/jurisprudencia')}
               aria-label="Voltar"
-              className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+              className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
             >
               <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
             </button>
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
               <Gavel className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -192,7 +192,7 @@ const SumulasTribunal = ({ tribunal }: Props) => {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-[transform,opacity] ${
                   active
                     ? 'bg-card text-primary-light shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
@@ -235,7 +235,7 @@ const SumulasTribunal = ({ tribunal }: Props) => {
                 transition={{ delay: Math.min(i * 0.01, 0.5) }}
                 onClick={() => { pushRecente(sumula.id); setOpen(sumula); }}
                 style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 96px' }}
-                className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden min-h-[82px] cursor-pointer"
+                className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden min-h-[82px] cursor-pointer"
               >
                 <div
                   className="w-1.5 rounded-l-2xl shrink-0"

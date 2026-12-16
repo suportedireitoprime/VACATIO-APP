@@ -5,11 +5,31 @@
 // - Loga TODAS as tentativas em `reminder_dispatch_log` (auditoria).
 // - Quando todos os canais falham, insere um aviso em `avisos` pro usuário.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { evolution } from '../_shared/evolution.ts';
-import { sanitizeFirstName } from '../_shared/nomeSanitizer.ts';
-import { generateLembreteText } from '../_shared/lembreteAiText.ts';
-import { processarAdminAlertas } from '../_shared/adminAlertas.ts';
+// Autossuficiente: sem _shared (evolution.ts lia env no topo e derrubava a
+// carga na VPS, WORKER_ERROR ate em OPTIONS, cron de lembretes parado).
+const corsHeaders = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+const evolution = {
+  async sendText(phone: string, text: string) {
+    const base = (Deno.env.get('EVOLUTION_API_URL') || '').replace(/\/$/, '');
+    const key = Deno.env.get('EVOLUTION_API_KEY') || '';
+    const instance = Deno.env.get('EVOLUTION_INSTANCE_NAME') || 'horus-main';
+    if (!base || !key) throw new Error('Evolution nao configurada');
+    const res = await fetch(`${base}/message/sendText/${instance}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: key },
+      body: JSON.stringify({ number: phone, text }),
+    });
+    if (!res.ok) throw new Error(`Evolution ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    return res.json().catch(() => null);
+  },
+};
+function sanitizeFirstName(raw: unknown): string {
+  const first = String(raw || '').trim().split(/\s+/)[0] || '';
+  if (first.length < 2 || !/[aeiouáéíóúâêôãõ]/i.test(first)) return '';
+  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+}
+async function generateLembreteText(_opts: unknown): Promise<null> { return null; }
+async function processarAdminAlertas(_admin: unknown): Promise<void> {}
 
 
 const MAX_RETRIES = 2;

@@ -105,7 +105,7 @@ export const AudioaulasCarrosselAreas = React.memo(function AudioaulasCarrosselA
                   haptic.selection();
                   navigate(`/audioaulas/${encodeURIComponent(nome)}`);
                 }}
-                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-all duration-300 hover:shadow-2xl hover:shadow-black/60 border border-white/10 hover:border-white/20 focus-visible:outline-none snap-start bg-zinc-900"
+                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-[transform,opacity] duration-300 hover:shadow-2xl hover:shadow-black/60 border border-white/10 hover:border-white/20 focus-visible:outline-none snap-start bg-zinc-900"
               >
                 {/* Capa com cores originais brilhantes e reluzentes */}
                 <CapaOtimizada
@@ -240,7 +240,7 @@ export const AudioaulasCarrosselAreas = React.memo(function AudioaulasCarrosselA
                                 animacaoEntrada={false}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 brightness-[1.03] contrast-[1.02]"
                               />
-                              <span className="absolute bottom-1 right-1 h-5 w-5 rounded-md bg-black/70 backdrop-blur grid place-items-center text-primary">
+                              <span className="absolute bottom-1 right-1 h-5 w-5 rounded-md bg-black/70 grid place-items-center text-primary">
                                 <Headphones className="w-3 h-3" />
                               </span>
                             </div>

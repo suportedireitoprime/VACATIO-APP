@@ -221,7 +221,7 @@ const ListRow = ({ i, image, title, tag, date, onClick }: RowProps) => (
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay: Math.min(i * 0.04, 0.35), type: 'spring', stiffness: 260, damping: 24 }}
     onClick={onClick}
-    className="rounded-lg overflow-hidden bg-card border border-border hover:border-primary/30 transition-all group cursor-pointer flex gap-3"
+    className="rounded-lg overflow-hidden bg-card border border-border hover:border-primary/30 transition-[transform,opacity] group cursor-pointer flex gap-3"
   >
     <div className="relative w-[90px] h-[70px] shrink-0 overflow-hidden rounded-l-lg bg-muted">
       {image && (

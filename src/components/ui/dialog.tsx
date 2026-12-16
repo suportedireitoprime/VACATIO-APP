@@ -3,8 +3,35 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { resolveZIndex, useOverlayRegistration, type OverlayLevel } from "@/lib/overlayStack";
 
-const Dialog = DialogPrimitive.Root;
+/**
+ * Root registrado na pilha central de overlays: o voltar do Android fecha só
+ * o topo. Escape continua com o Radix (handleEscape: false), que fecha só a
+ * camada dele e dispara onEscapeKeyDown.
+ */
+const Dialog = ({
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Root>) => {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
+  const isOpen = open ?? uncontrolledOpen;
+  const handleOpenChange = React.useCallback(
+    (next: boolean) => {
+      if (open === undefined) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [open, onOpenChange],
+  );
+  useOverlayRegistration(isOpen, () => handleOpenChange(false), {
+    lockScroll: false,
+    manageFocus: false,
+    handleEscape: false,
+  });
+  return <DialogPrimitive.Root open={isOpen} onOpenChange={handleOpenChange} {...props} />;
+};
 
 const DialogTrigger = DialogPrimitive.Trigger;
 
@@ -12,14 +39,22 @@ const DialogPortal = DialogPrimitive.Portal;
 
 const DialogClose = DialogPrimitive.Close;
 
+type OverlayLayerProps = {
+  /** Camada nomeada (Z_LAYERS). Fundo neste valor, conteúdo em +1. */
+  level?: OverlayLevel;
+  /** z-index explícito do fundo; conteúdo fica em +1. Vence o level. */
+  zIndex?: number;
+};
+
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> & OverlayLayerProps
+>(({ className, level, zIndex, style, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
+    style={{ zIndex: resolveZIndex(level, zIndex), ...style }}
     className={cn(
-      "fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
     )}
     {...props}
@@ -29,20 +64,21 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & OverlayLayerProps
+>(({ className, children, level, zIndex, style, ...props }, ref) => (
   <DialogPortal>
-    <DialogOverlay />
+    <DialogOverlay level={level} zIndex={zIndex} />
     <DialogPrimitive.Content
       ref={ref}
+      style={{ zIndex: resolveZIndex(level, zIndex) + 1, ...style }}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+        "fixed left-[50%] top-[50%] grid max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto overscroll-contain rounded-lg border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
         className,
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-[calc(1rem+var(--sai-right,0px))] top-[calc(1rem+var(--sai-top,0px))] sm:right-4 sm:top-4 flex h-9 w-9 items-center justify-center rounded-full bg-secondary/80 opacity-80 ring-offset-background transition-opacity hover:opacity-100 hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
+      <DialogPrimitive.Close aria-label="Fechar" className="absolute right-2 top-2 sm:right-3 sm:top-3 flex h-11 w-11 items-center justify-center rounded-full bg-secondary/80 opacity-80 ring-offset-background transition-opacity hover:opacity-100 hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>

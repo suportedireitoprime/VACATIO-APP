@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useOverlayRegistration, Z_LAYERS } from '@/lib/overlayStack';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Camera, Loader2, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -50,6 +51,9 @@ function renderHighlighted(texto: string, highlights: Highlight[]) {
 }
 
 export default function GrifoFotoSheet({ open, onClose }: Props) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Filho do artigo (9999): camada overlayChild, voltar/Escape fecham só ele.
+  useOverlayRegistration(open, onClose, { containerRef: panelRef });
   const [loading, setLoading] = useState(false);
   const [texto, setTexto] = useState('');
   const [highlights, setHighlights] = useState<Highlight[]>([]);
@@ -90,12 +94,17 @@ export default function GrifoFotoSheet({ open, onClose }: Props) {
       {open && (
         <>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 z-[62]" onClick={onClose} />
+            className="fixed inset-0 bg-black/60" style={{ zIndex: Z_LAYERS.overlayChild }} onClick={onClose} />
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Grifar de foto"
+            tabIndex={-1}
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed bottom-0 left-0 right-0 z-[63] bg-card rounded-t-[2rem] border-t border-border/50 flex flex-col shadow-2xl md:max-w-lg md:mx-auto"
-            style={{ maxHeight: '88vh' }}
+            className="fixed bottom-0 left-0 right-0 bg-card rounded-t-[2rem] border-t border-border/50 flex flex-col shadow-2xl outline-none md:max-w-lg md:mx-auto"
+            style={{ maxHeight: '88dvh', zIndex: Z_LAYERS.overlayChild + 1 }}
           >
             <div className="w-10 h-1 rounded-full bg-muted-foreground/20 mx-auto mt-3 mb-1" />
             <div className="px-6 py-3 flex items-center justify-between">
@@ -103,7 +112,7 @@ export default function GrifoFotoSheet({ open, onClose }: Props) {
                 <h3 className="text-base font-bold text-foreground font-display">Grifar de foto</h3>
                 <p className="text-[11px] text-muted-foreground">IA lê o texto e destaca o que importa</p>
               </div>
-              <button onClick={() => { reset(); onClose(); }} className="w-8 h-8 rounded-full bg-secondary/60 flex items-center justify-center">
+              <button onClick={() => { reset(); onClose(); }} className="w-11 h-11 rounded-full bg-secondary/60 flex items-center justify-center" aria-label="Fechar">
                 <X className="w-4 h-4 text-muted-foreground" />
               </button>
             </div>
@@ -131,7 +140,7 @@ export default function GrifoFotoSheet({ open, onClose }: Props) {
               )}
 
               {preview && (
-                <img src={preview} alt="foto" className="w-full max-h-56 object-contain rounded-xl border border-border" />
+                <img src={preview} alt="foto" className="w-full max-h-56 object-contain rounded-xl border border-border"  loading="lazy" decoding="async" />
               )}
 
               {loading && (

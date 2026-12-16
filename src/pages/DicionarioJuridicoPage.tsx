@@ -123,7 +123,7 @@ const DicionarioJuridicoPage = () => {
               onClick={voice.toggle}
               aria-label={voice.listening ? 'Parar' : 'Buscar por voz'}
               className={cn(
-                'w-11 h-11 rounded-xl flex items-center justify-center transition-all',
+                'w-11 h-11 rounded-xl flex items-center justify-center transition-[transform,opacity]',
                 voice.listening
                   ? 'bg-destructive text-destructive-foreground animate-pulse'
                   : 'bg-primary text-primary-foreground hover:brightness-110'
@@ -175,7 +175,7 @@ const DicionarioJuridicoPage = () => {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: Math.min(i * 0.01, 0.2) }}
-                    className="text-left p-4 rounded-2xl bg-card border border-border/60 hover:border-primary/40 hover:shadow-md transition-all group"
+                    className="text-left p-4 rounded-2xl bg-card border border-border/60 hover:border-primary/40 hover:shadow-md transition-[transform,opacity] group"
                   >
                     <div className="flex items-start gap-3">
                       <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 group-hover:bg-primary/20">

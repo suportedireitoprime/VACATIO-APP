@@ -25,7 +25,7 @@ export default function HabilidadeHero({ habilidade, total, onLimpar }: Props) {
       <div className="relative p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shadow-lg">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shadow-lg">
               <Icon className="w-5 h-5 text-white" strokeWidth={2} />
             </div>
             <div>
@@ -37,7 +37,7 @@ export default function HabilidadeHero({ habilidade, total, onLimpar }: Props) {
           </div>
           <button
             onClick={onLimpar}
-            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center text-white shrink-0"
+            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white shrink-0"
             aria-label="Limpar filtro"
           >
             <X className="w-4 h-4" />

@@ -1,7 +1,7 @@
-import { test, expect, esperarTela } from './fixtures';
+import { test, expect, esperarTela, irPara } from './fixtures';
 
 test('inicio abre logado, sem undefined e sem tela de erro', async ({ page }) => {
-  await page.goto('/');
+  await irPara(page, '/');
   await esperarTela(page);
   await expect(page).not.toHaveURL(/undefined|\/auth|\/landing/);
   await expect(page.locator('body')).toContainText(/Vade Mecum|Leis|Explorar/i);
@@ -9,9 +9,9 @@ test('inicio abre logado, sem undefined e sem tela de erro', async ({ page }) =>
 
 test('leis Em alta abrem na rota certa, sem undefined', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'carrossel Em alta conferido no desktop');
-  await page.goto('/');
+  await irPara(page, '/');
   await esperarTela(page);
-  const cf = page.getByText('CF/88', { exact: true }).first();
+  const cf = page.getByText('CF/88', { exact: true }).filter({ visible: true }).first();
   await cf.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
   await cf.click({ force: true });
   await page.waitForURL(/\/legislacao\//, { timeout: 20_000 });
@@ -21,12 +21,14 @@ test('leis Em alta abrem na rota certa, sem undefined', async ({ page }, testInf
 });
 
 test('lei abre com capitulos, faixa de artigos e busca flutuante ao rolar, e repete em outra lei', async ({ page }, testInfo) => {
+  // Duas leis grandes em sequencia, do servidor real.
+  test.setTimeout(240_000);
   const leis = [
     '/legislacao/codigos/codigo-civil',
     '/legislacao/constituicao',
   ];
   for (const rota of leis) {
-    await page.goto(rota);
+    await irPara(page, rota);
     await esperarTela(page);
     await expect(page.locator('body')).toContainText(/Art\.?\s*1/i);
     if (testInfo.project.name === 'desktop') {
@@ -49,7 +51,7 @@ test('lei abre com capitulos, faixa de artigos e busca flutuante ao rolar, e rep
 
 test('pesquisa por numero mostra artigos encontrados', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'resultados a direita e layout desktop');
-  await page.goto('/legislacao/codigos/codigo-civil');
+  await irPara(page, '/legislacao/codigos/codigo-civil');
   await esperarTela(page);
   await page.evaluate(() => window.scrollTo(0, 1200));
   await page.waitForTimeout(700);

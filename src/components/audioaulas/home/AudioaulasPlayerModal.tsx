@@ -119,7 +119,7 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
 
       {/* Janela Principal do Player */}
       <div
-        className={`fixed inset-0 h-dvh max-h-dvh z-[120] flex flex-col overflow-y-auto overscroll-contain transition-all duration-300 ease-out lg:inset-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:w-full lg:max-w-xl lg:h-[88vh] lg:max-h-[740px] lg:rounded-3xl lg:border lg:border-white/15 lg:shadow-2xl lg:shadow-black/90 ${
+        className={`fixed inset-0 h-dvh max-h-dvh z-[120] flex flex-col overflow-y-auto overscroll-contain transition-[transform,opacity] duration-300 ease-out lg:inset-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:w-full lg:max-w-xl lg:h-[88vh] lg:max-h-[740px] lg:rounded-3xl lg:border lg:border-white/15 lg:shadow-2xl lg:shadow-black/90 ${
           aberto
             ? 'translate-y-0 lg:-translate-y-1/2 opacity-100 scale-100'
             : 'translate-y-full lg:translate-y-[-40%] lg:scale-95 opacity-0 pointer-events-none'
@@ -132,7 +132,7 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
             alt=""
             aria-hidden
             className="w-full h-full object-cover opacity-25 blur-3xl scale-150"
-          />
+           loading="lazy" decoding="async" />
           <div className="absolute inset-0 bg-gradient-to-b from-primary/25 via-zinc-950/90 to-black" />
         </div>
 
@@ -142,7 +142,7 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
             onClick={() => setAberto(false)}
             aria-label="Minimizar player"
             title="Minimizar"
-            className="h-10 w-10 sm:h-11 sm:w-11 grid place-items-center rounded-full bg-white text-zinc-950 hover:bg-white/90 shadow-md shadow-black/40 transition-all active:scale-90 cursor-pointer"
+            className="h-10 w-10 sm:h-11 sm:w-11 grid place-items-center rounded-full bg-white text-zinc-950 hover:bg-white/90 shadow-md shadow-black/40 transition-[transform,opacity] active:scale-90 cursor-pointer"
           >
             <ChevronDown className="h-6 w-6 stroke-[2.5]" />
           </button>
@@ -183,7 +183,7 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
                   onClick={() => alternarFavorito(atual)}
                   aria-label={favoritos.has(audioIdOf(atual)) ? 'Remover dos favoritos' : 'Favoritar'}
                   title={favoritos.has(audioIdOf(atual)) ? 'Remover dos favoritos' : 'Favoritar'}
-                  className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/20 bg-black/60 backdrop-blur-md transition-all hover:bg-black/80 hover:scale-105 active:scale-95 shadow-xl cursor-pointer"
+                  className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/20 bg-black/60 transition-[transform,opacity] hover:bg-black/80 hover:scale-105 active:scale-95 shadow-xl cursor-pointer"
                 >
                   <Heart
                     className={`h-5 w-5 sm:h-5.5 sm:w-5.5 transition-colors ${
@@ -202,7 +202,7 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
                   onClick={() => setLousaAberta(true)}
                   aria-label="Ativar Lousa Mágica"
                   title="Ativar Lousa Mágica (Modo Dinâmico)"
-                  className="btn-lousa-shine group relative inline-flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-amber-600/25 to-amber-500/20 hover:from-amber-500/30 hover:to-amber-600/35 border border-amber-500/40 text-amber-200 shadow-lg shadow-amber-950/50 active:scale-95 transition-all text-xs sm:text-[13px] font-bold cursor-pointer"
+                  className="btn-lousa-shine group relative inline-flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-amber-600/25 to-amber-500/20 hover:from-amber-500/30 hover:to-amber-600/35 border border-amber-500/40 text-amber-200 shadow-lg shadow-amber-950/50 active:scale-95 transition-[transform,opacity] text-xs sm:text-[13px] font-bold cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
                     <Feather className="w-4 h-4 text-amber-300 transition-transform group-hover:-rotate-12" />

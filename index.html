@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -27,12 +27,11 @@
     <!-- Preconnect da API que o app realmente usa na abertura -->
     <link rel="preconnect" href="https://api.vacatio.com.br" crossorigin>
 
-    <!-- Google Fonts — non-blocking (preconnect + async stylesheet) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap"></noscript>
+    <!-- Fontes locais (woff2, subset latin) em public/fonts, sem Google Fonts -->
+    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/barlow-400.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/barlow-700.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/plus-jakarta-sans.woff2" crossorigin>
+    <link rel="stylesheet" href="%BASE_URL%fonts/fonts.css">
 
     <!-- Manual scroll restoration: impede que o navegador force a rolagem para posições antigas ao navegar -->
     <script>

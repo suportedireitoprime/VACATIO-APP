@@ -1,3 +1,5 @@
+import { BLOG_HISTORIA_LEIS_POSTS } from './blogHistoriaLeis';
+
 export type BlogTema =
   | '01 - Leis - o que são e como funcionam'
   | '02 - Processo legislativo'
@@ -9,6 +11,7 @@ export type BlogTema =
   | '08 - Direitos do cidadão na prática'
   | '09 - História das leis'
   | '10 - Bastidores do poder'
+  | '11 - Filosofia do Direito'
   | string;
 
 export interface BlogCategoryMeta {
@@ -134,6 +137,17 @@ export const BLOG_CATEGORIAS: BlogCategoryMeta[] = [
     badgeBg: 'rgba(79, 70, 229, 0.18)',
     badgeText: '#6366f1',
   },
+  {
+    id: '11 - Filosofia do Direito',
+    numero: '11',
+    titulo: 'Filosofia do Direito',
+    subtitulo: 'Justiça, lei e os grandes pensadores',
+    iconName: 'BookOpen',
+    colorGradient: 'from-violet-600 via-purple-700 to-slate-900',
+    accentColor: '#7c3aed',
+    badgeBg: 'rgba(124, 58, 237, 0.18)',
+    badgeText: '#a78bfa',
+  },
 ];
 
 export const TEMAS: BlogTema[] = BLOG_CATEGORIAS.map((c) => c.id);
@@ -149,6 +163,7 @@ export const TEMA_COLORS: Record<string, { chip: string; chipText: string }> = {
   '07 - Presidência e Poder Executivo': { chip: '#e11d48', chipText: '#ffffff' },
   '08 - Direitos do cidadão na prática': { chip: '#16a34a', chipText: '#ffffff' },
   '10 - Bastidores do poder': { chip: '#4f46e5', chipText: '#ffffff' },
+  '11 - Filosofia do Direito': { chip: '#7c3aed', chipText: '#ffffff' },
 };
 
 // Fallback helper for any theme color
@@ -171,5 +186,5 @@ export interface BlogPost {
   audio_voice?: string | null;
 }
 
-// O acervo agora é 100% carregado dinamicamente do Supabase (blog_edicao_posts)
-export const BLOG_POSTS: BlogPost[] = [];
+// História das Leis entra com o aplicativo e é mesclada aos posts da base por id.
+export const BLOG_POSTS: BlogPost[] = [...BLOG_HISTORIA_LEIS_POSTS] as unknown as BlogPost[];

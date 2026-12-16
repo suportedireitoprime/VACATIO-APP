@@ -233,7 +233,7 @@ export default function PushAutomacoesTab() {
                       return (
                         <Card key={c.id} className="p-2 flex gap-2">
                           {c.image_url && (
-                            <img src={c.image_url} alt="" className="w-12 h-12 object-cover rounded" />
+                            <img src={c.image_url} alt="" className="w-12 h-12 object-cover rounded"  loading="lazy" decoding="async" />
                           )}
                           <div className="flex-1 min-w-0">
                             <div className="text-xs font-medium truncate">

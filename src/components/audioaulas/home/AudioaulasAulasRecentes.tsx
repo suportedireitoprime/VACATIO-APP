@@ -56,7 +56,7 @@ export const AudioaulasAulasRecentes: React.FC<AudioaulasAulasRecentesProps> = R
                 whileHover={{ scale: 1.03, y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onTocarAula(aula)}
-                className={`group relative flex-shrink-0 w-[152px] sm:w-44 aspect-square rounded-2xl overflow-hidden border transition-all cursor-pointer shadow-lg select-none snap-start ${
+                className={`group relative flex-shrink-0 w-[152px] sm:w-44 aspect-square rounded-2xl overflow-hidden border transition-[transform,opacity] cursor-pointer shadow-lg select-none snap-start ${
                   isSelected
                     ? 'border-blue-500 shadow-blue-900/40 ring-2 ring-blue-500/40'
                     : 'border-white/10 hover:border-white/25 hover:shadow-xl'
@@ -74,7 +74,7 @@ export const AudioaulasAulasRecentes: React.FC<AudioaulasAulasRecentesProps> = R
 
                 {/* Botão Play Flutuante */}
                 <div
-                  className={`absolute top-2.5 right-2.5 z-10 transition-all duration-200 ${
+                  className={`absolute top-2.5 right-2.5 z-10 transition-[transform,opacity] duration-200 ${
                     isThisPlaying
                       ? 'opacity-100 scale-100'
                       : 'opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100'

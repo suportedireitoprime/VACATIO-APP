@@ -82,7 +82,7 @@ const CategoriasGrid = ({ onSelect }: CategoriasGridProps) => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: i * 0.05, type: 'spring', stiffness: 280, damping: 22 }}
           onClick={() => handleCardClick(cat.id)}
-          className="group relative flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 rounded-2xl bg-card/40 border border-border/60 hover:border-primary/40 active:scale-[0.98] transition-all text-left overflow-hidden"
+          className="group relative flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 rounded-2xl bg-card/40 border border-border/60 hover:border-primary/40 active:scale-[0.98] transition-[transform,opacity] text-left overflow-hidden"
         >
           {/* Icon tile — mais denso em desktop (lg+) sem quebrar toque no mobile */}
           <div
@@ -96,7 +96,7 @@ const CategoriasGrid = ({ onSelect }: CategoriasGridProps) => {
               strokeWidth={2}
               style={{ color: cat.fg }}
             />
-            <span className="absolute left-1.5 bottom-1.5 px-1.5 py-0.5 rounded-sm bg-black/50 backdrop-blur-sm text-white text-[8px] sm:text-[9px] lg:text-[8px] font-body font-bold tracking-wider">
+            <span className="absolute left-1.5 bottom-1.5 px-1.5 py-0.5 rounded-sm bg-black/50 text-white text-[8px] sm:text-[9px] lg:text-[8px] font-body font-bold tracking-wider">
               {cat.tag}
             </span>
           </div>

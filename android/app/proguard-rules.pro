@@ -52,3 +52,12 @@
 -dontwarn com.google.firebase.ktx.**
 -dontwarn com.google.firebase.**
 -dontwarn com.google.android.gms.**
+
+# WorkManager/Room: WorkDatabase_Impl e instanciado por reflexao pelo
+# WorkManagerInitializer (androidx.startup) antes da MainActivity.
+# Sem keep, o R8 remove o construtor vazio depois que o downloader em
+# segundo plano saiu, e o app fecha na abertura com NoSuchMethodException.
+-keep class androidx.work.** { *; }
+-keep class androidx.startup.** { *; }
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }

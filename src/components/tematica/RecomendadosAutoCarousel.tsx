@@ -163,7 +163,7 @@ const RecomendadosAutoCarousel = ({ obras, onAbrir }: Props) => {
                 aria-label={obra.titulo}
               >
                 <div
-                  className="relative rounded-xl overflow-hidden bg-muted transition-all duration-500 ease-out will-change-transform"
+                  className="relative rounded-xl overflow-hidden bg-muted transition-[transform,opacity] duration-500 ease-out will-change-transform"
                   style={{
                     aspectRatio: '2 / 3',
                     transform: isActive ? 'scale(1.12)' : 'scale(0.84)',

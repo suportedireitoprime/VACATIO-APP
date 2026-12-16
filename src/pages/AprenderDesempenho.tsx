@@ -121,7 +121,7 @@ const AprenderDesempenho = () => {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                       <div
-                        className="h-full rounded-full transition-all"
+                        className="h-full rounded-full transition-[transform,opacity]"
                         style={{
                           width: `${Math.min(100, score)}%`,
                           background: a.cor ?? 'hsl(var(--primary))',

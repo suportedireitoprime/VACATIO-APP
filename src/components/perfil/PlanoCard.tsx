@@ -26,7 +26,7 @@ export function PlanoCard({ isPremium, loading, titulo, desc, tag, expira }: Pro
   return (
     <button
       onClick={handleClick}
-      className={`w-full text-left p-5 rounded-2xl border transition-all active:scale-[0.98] ${
+      className={`w-full text-left p-5 rounded-2xl border transition-[transform,opacity] active:scale-[0.98] ${
         isPremium
           ? 'bg-gradient-to-br from-amber-500/15 via-amber-500/5 to-transparent border-amber-500/40'
           : 'bg-card border-border hover:border-primary/40'
@@ -41,7 +41,7 @@ export function PlanoCard({ isPremium, loading, titulo, desc, tag, expira }: Pro
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-display text-lg font-bold text-foreground leading-tight">{titulo}</p>
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">{tag}</Badge>
+            <Badge variant="secondary" className="text-[11px] px-2">{tag}</Badge>
           </div>
           <p className="text-xs text-muted-foreground font-body mt-1 leading-snug">
             {loading ? 'Carregando...' : desc}

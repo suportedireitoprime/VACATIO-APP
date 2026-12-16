@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { haptic } from "@/lib/nativeHaptics";
 import { pickAsset } from "@/lib/assetUrl";
+import { useConfirmacaoApp } from "@/components/ConfirmacaoApp";
+import { useOverlayRegistration } from "@/lib/overlayStack";
 import vacatioLogoAsset from "@/assets/logo-vacatio-v2.png.asset.json";
 import vacatioLogoBundled from "@/assets/bundled/logo-vacatio-v2.webp";
 
@@ -50,6 +52,8 @@ const normalizeMarkdown = (raw: string) => {
 };
 
 const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
+  useOverlayRegistration(open, onClose, { lockScroll: false, manageFocus: false });
   const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -110,7 +114,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
 
   const excluirConversa = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Excluir esta conversa?")) return;
+    if (!(await confirmar({ titulo: "Excluir esta conversa?", destrutivo: true, confirmarLabel: "Excluir" }))) return;
     await supabase.from("mentor_conversas").delete().eq("id", id);
     if (id === conversaId) novaConversa();
     setConversas((prev) => prev.filter((c) => c.id !== id));
@@ -238,6 +242,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
           transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
           className="fixed inset-0 z-[70] bg-background flex flex-col"
         >
+          {confirmacaoNode}
           {/* Header */}
           <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card/95 backdrop-blur-md">
             <button
@@ -249,7 +254,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
             </button>
             <div className="flex items-center gap-2.5 flex-1 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/30 shrink-0 overflow-hidden">
-                <img src={vacatioLogo} alt="Logo" className="w-7 h-7 object-contain" />
+                <img src={vacatioLogo} alt="Logo" className="w-7 h-7 object-contain"  loading="lazy" decoding="async" />
               </div>
               <div className="min-w-0">
                 <h2 className="font-display text-base font-bold text-foreground leading-tight">Mentor</h2>
@@ -389,7 +394,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
                                           <button
                                             onClick={(e) => excluirConversa(c.id, e)}
                                             aria-label="Excluir conversa"
-                                            className="w-7 h-7 rounded-full flex items-center justify-center opacity-60 hover:opacity-100 hover:bg-destructive/20 hover:text-destructive transition-all shrink-0"
+                                            className="w-7 h-7 rounded-full flex items-center justify-center opacity-60 hover:opacity-100 hover:bg-destructive/20 hover:text-destructive transition-[transform,opacity] shrink-0"
                                           >
                                             <Trash2 className="w-3.5 h-3.5" />
                                           </button>
@@ -417,7 +422,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
             {messages.length === 0 && !loading && (
               <div className="flex flex-col items-center justify-center py-8 text-center gap-5">
                 <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-xl shadow-primary/40 overflow-hidden">
-                  <img src={vacatioLogo} alt="Mentor" className="w-14 h-14 object-contain" />
+                  <img src={vacatioLogo} alt="Mentor" className="w-14 h-14 object-contain"  loading="lazy" decoding="async" />
                 </div>
                 <div>
                   <p className="font-display text-xl font-bold text-foreground">Olá! Eu sou o Mentor 👋</p>
@@ -432,7 +437,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
                       <button
                         key={i}
                         onClick={() => send(s.text)}
-                        className="flex items-center gap-3 px-4 py-3 rounded-xl bg-secondary/60 border border-border hover:border-primary/40 hover:bg-secondary transition-all text-left"
+                        className="flex items-center gap-3 px-4 py-3 rounded-xl bg-secondary/60 border border-border hover:border-primary/40 hover:bg-secondary transition-[transform,opacity] text-left"
                       >
                         <Icon className="w-4 h-4 text-primary shrink-0" />
                         <span className="text-sm text-foreground flex-1">{s.text}</span>
@@ -489,7 +494,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
                                 <button
                                   key={j}
                                   onClick={() => openArtigo(art.url)}
-                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg bg-secondary/60 border border-border hover:border-primary/40 transition-all text-left"
+                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg bg-secondary/60 border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
                                 >
                                   <BookOpen className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                                   <div className="flex-1 min-w-0">
@@ -512,7 +517,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
                                 <button
                                   key={j}
                                   onClick={() => { onClose(); navigate(n.url); }}
-                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg bg-secondary/60 border border-border hover:border-primary/40 transition-all text-left"
+                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg bg-secondary/60 border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
                                 >
                                   <Newspaper className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                                   <div className="flex-1 min-w-0">
@@ -540,7 +545,7 @@ const MentorOverlay = ({ open, onClose }: MentorOverlayProps) => {
                   <div className="relative w-5 h-5 shrink-0">
                     <span className="absolute inset-0 rounded-full bg-primary/30 animate-ping" />
                     <span className="absolute inset-0.5 rounded-full bg-primary/70 flex items-center justify-center">
-                      <img src={vacatioLogo} alt="" className="w-2.5 h-2.5 object-contain" />
+                      <img src={vacatioLogo} alt="" className="w-2.5 h-2.5 object-contain"  loading="lazy" decoding="async" />
                     </span>
                   </div>
                   <AnimatePresence mode="wait">

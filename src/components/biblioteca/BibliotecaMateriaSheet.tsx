@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useDragControls } from 'framer-motion';
+import { useOverlayRegistration } from '@/lib/overlayStack';
 import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
 import { ChevronRight, CheckCircle2, Heart, X, FileText } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -53,7 +54,7 @@ const VirtualLivroItem = memo(function VirtualLivroItem({
       <button
         type="button"
         onClick={onClick}
-        className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/60 hover:border-white/20 text-left active:scale-[0.99] transition-all w-full h-full relative cursor-pointer"
+        className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/60 hover:border-white/20 text-left active:scale-[0.99] transition-[transform,opacity] w-full h-full relative cursor-pointer"
       >
         <div className="w-[56px] h-[76px] shrink-0 rounded-lg overflow-hidden bg-muted border border-border relative">
           {isDownloaded && (
@@ -113,6 +114,11 @@ interface BibliotecaMateriaSheetProps {
 
 const BibliotecaMateriaSheet = ({ materiaAberta, onClose, onAbrirLivro }: BibliotecaMateriaSheetProps) => {
   const parentRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
+  // Pilha central: voltar/Escape fecham a matéria antes de navegar.
+  // Camada legada 1100/1101 mantida (acima do overlay comum, abaixo do artigo).
+  useOverlayRegistration(!!materiaAberta, onClose, { containerRef: panelRef });
   const [sortMode, setSortMode] = useState<SortMode>('ordem');
   const [favNonce, setFavNonce] = useState(0);
 
@@ -189,14 +195,29 @@ const BibliotecaMateriaSheet = ({ materiaAberta, onClose, onAbrirLivro }: Biblio
             className="fixed inset-0 z-[1100] bg-black/80 backdrop-blur-sm"
           />
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={materiaAberta}
+            tabIndex={-1}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] }}
-            className="fixed bottom-0 left-0 right-0 z-[1101] flex h-[90dvh] lg:max-w-2xl lg:mx-auto lg:bottom-6 lg:h-[82dvh] lg:rounded-3xl lg:border flex-col rounded-t-3xl border-t border-border bg-background pb-[calc(1rem+var(--sai-bottom))] shadow-2xl"
+            drag="y"
+            dragListener={false}
+            dragControls={dragControls}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={0.2}
+            onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 500) onClose(); }}
+            className="fixed bottom-0 left-0 right-0 z-[1101] flex h-[90dvh] lg:max-w-2xl lg:mx-auto lg:bottom-6 lg:h-[82dvh] lg:rounded-3xl lg:border flex-col rounded-t-3xl border-t border-border bg-background pb-[calc(1rem+var(--sai-bottom))] shadow-2xl outline-none"
           >
-            <div className="flex items-center justify-center pt-2 pb-1">
-              <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
+            <div
+              className="flex cursor-grab touch-none items-center justify-center pb-1 pt-3 active:cursor-grabbing"
+              onPointerDown={(e) => dragControls.start(e)}
+              aria-hidden
+            >
+              <div className="h-1 w-10 rounded-full bg-muted-foreground/30" />
             </div>
             <div className="flex items-center justify-between px-5 pb-3">
               <div className="flex min-w-0 items-center gap-3">
@@ -240,7 +261,7 @@ const BibliotecaMateriaSheet = ({ materiaAberta, onClose, onAbrirLivro }: Biblio
                     key={tab.id}
                     type="button"
                     onClick={() => setSortMode(tab.id)}
-                    className={`py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`py-2 rounded-xl text-xs font-semibold transition-[transform,opacity] cursor-pointer ${
                       sortMode === tab.id
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-white/60 hover:text-white'

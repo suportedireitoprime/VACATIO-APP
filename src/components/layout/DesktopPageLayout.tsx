@@ -18,16 +18,17 @@ interface DesktopPageLayoutProps {
   title: string;
   subtitle?: string;
   mobileHeader?: React.ReactNode;
+  hideHero?: boolean;
 }
 
-const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader }: DesktopPageLayoutProps) => {
+const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, hideHero = false }: DesktopPageLayoutProps) => {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const location = useLocation();
 
   if (!isDesktop) {
     return (
-      <div className="min-h-dvh bg-background pb-[calc(7.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))]">
+      <div className="min-h-dvh bg-background pb-nav-safe">
         <div className="mx-auto w-full md:max-w-[900px] md:px-6">
           {mobileHeader}
           {children}
@@ -40,7 +41,7 @@ const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader }
   return (
     <div className="min-h-dvh bg-background flex flex-col">
       {/* Cabeçalho amarelo e breadcrumb agora vêm do GlobalDesktopHeader */}
-      <DesktopHeroBanner />
+      {!hideHero && <DesktopHeroBanner />}
 
 
 

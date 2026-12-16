@@ -99,7 +99,7 @@ export default function MinhasLeisPage() {
         <div className="space-y-6">
           {Object.entries(grupos).map(([tipo, itens]) => (
             <section key={tipo}>
-              <div className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-background/85 backdrop-blur">
+              <div className="sticky top-[calc(var(--app-header-height,3.5rem)+var(--sai-top,env(safe-area-inset-top,0px)))] z-20 -mx-4 px-4 py-2 bg-background/85 backdrop-blur">
                 <h2 className="font-display text-xs uppercase tracking-wider text-muted-foreground font-bold">
                   {TIPO_LABEL[tipo] ?? tipo} · {itens.length}
                 </h2>
@@ -112,7 +112,7 @@ export default function MinhasLeisPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.02 }}
                     onClick={() => abrir(f)}
-                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all text-left min-h-[64px]"
+                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left min-h-[64px]"
                   >
                     <div
                       className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white font-display font-black text-[12px] px-1 text-center leading-none"

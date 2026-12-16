@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { scheduleLocalReminder, cancelLocalReminder } from '@/lib/localReminder';
 import { Capacitor } from '@capacitor/core';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { useConfirmacaoApp } from '@/components/ConfirmacaoApp';
 
 interface LembreteSheetProps {
   open: boolean;
@@ -38,6 +39,7 @@ const PRESET_DAYS: Record<Exclude<Preset, 'custom'>, number[]> = {
 
 const LembreteSheet = ({ open, onClose, reminderId, livroId, livroArea, livroTitulo, livroCapa }: LembreteSheetProps) => {
   useEscapeKey(open, onClose);
+  const { confirmar, confirmacaoNode } = useConfirmacaoApp();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -134,7 +136,7 @@ const LembreteSheet = ({ open, onClose, reminderId, livroId, livroArea, livroTit
 
   const excluir = async () => {
     if (!id) return;
-    if (!confirm('Apagar este lembrete?')) return;
+    if (!(await confirmar({ titulo: 'Apagar este lembrete?', confirmarLabel: 'Apagar', destrutivo: true }))) return;
     await cancelLocalReminder(id);
     await supabase.from('reading_reminders').delete().eq('id', id);
     toast.success('Lembrete removido');
@@ -370,7 +372,7 @@ const LembreteSheet = ({ open, onClose, reminderId, livroId, livroArea, livroTit
   );
 
   if (typeof document === 'undefined') return null;
-  return createPortal(sheet, document.body);
+  return createPortal(<>{sheet}{confirmacaoNode}</>, document.body);
 };
 
 function ListButton({ icon: Icon, label, value, onClick }: { icon: any; label: string; value: string; onClick: () => void }) {

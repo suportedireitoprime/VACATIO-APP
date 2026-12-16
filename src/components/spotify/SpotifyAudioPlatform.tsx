@@ -16,7 +16,6 @@ import { SpotifyDownloadsTab } from './SpotifyDownloadsTab';
 import { SpotifyLeiAlbumView } from './SpotifyLeiAlbumView';
 import { AudioLeisHero } from './AudioLeisHero';
 import { fetchLeisDisponiveisComAudio } from '@/services/narracaoArtigosSyncService';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 
 interface SpotifyAudioPlatformProps {
   initialMode?: 'leis' | 'aulas';
@@ -113,19 +112,6 @@ export const SpotifyAudioPlatform: React.FC<SpotifyAudioPlatformProps> = ({
 
   return (
     <div className="min-h-screen bg-zinc-950 text-foreground pb-40 relative select-none overflow-hidden">
-      {/* Textura Geométrica Dinâmica idêntica ao Áudio Aulas */}
-      <div className="absolute inset-0 z-0 opacity-60 pointer-events-none">
-        <ShapeGrid
-          speed={0.5}
-          squareSize={40}
-          direction="diagonal"
-          borderColor="rgba(255, 255, 255, 0.05)"
-          hoverFillColor="rgba(255, 255, 255, 0.1)"
-          shape="square"
-          hoverTrailAmount={5}
-        />
-      </div>
-
       {/* Elemento de Áudio Invisível Gerenciado pelo Store */}
       <audio
         ref={audioRef}
@@ -181,7 +167,7 @@ export const SpotifyAudioPlatform: React.FC<SpotifyAudioPlatformProps> = ({
                     setActiveTab('explorar');
                   }}
                   aria-label="Voltar para explorar áudio leis"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
                 </button>

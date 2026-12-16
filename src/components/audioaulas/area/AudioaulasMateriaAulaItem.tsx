@@ -76,7 +76,7 @@ export const AudioaulasMateriaAulaItem: React.FC<AudioaulasMateriaAulaItemProps>
         borderColor: isAtivo ? theme.primaryAlpha60 : undefined,
         boxShadow: isAtivo ? theme.glowShadow : undefined,
       }}
-      className={`rounded-2xl sm:rounded-3xl border transition-all duration-300 backdrop-blur-md overflow-hidden ${
+      className={`rounded-2xl sm:rounded-3xl border transition-[transform,opacity] duration-300 overflow-hidden ${
         isAtivo
           ? 'ring-1'
           : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 hover:border-white/20'
@@ -186,7 +186,7 @@ export const AudioaulasMateriaAulaItem: React.FC<AudioaulasMateriaAulaItemProps>
           {/* Barra de Progresso da Aula */}
           <div className="mt-1.5 w-full h-1 bg-white/[0.08] rounded-full overflow-hidden relative">
             <div
-              className="h-full rounded-full transition-all duration-300 ease-out"
+              className="h-full rounded-full transition-[transform,opacity] duration-300 ease-out"
               style={{
                 width: `${Math.max(0, aulaPercent)}%`,
                 background: `linear-gradient(90deg, ${theme.primary}, ${theme.primaryLight})`,

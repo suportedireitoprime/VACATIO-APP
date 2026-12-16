@@ -8,7 +8,6 @@ import heroEstudanteImg from '@/assets/covers/hero-justice.webp';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import HomeCard from '@/components/vademecum/HomeCard';
 import HomeActionShortcuts from '@/components/vademecum/HomeActionShortcuts';
-import ShapeGrid from '@/components/ui/ShapeGrid';
 import NotificationsSheet, { useUnreadNotifCount } from '@/components/vademecum/NotificationsSheet';
 import { pushRecente } from '@/lib/leisRecentes';
 import { leiPath, slugToTipo } from '@/lib/legislacaoSlugs';
@@ -90,20 +89,7 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
   };
 
   return (
-    <div className="min-h-dvh bg-[#050505] text-foreground pb-[calc(6.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] relative overflow-x-hidden">
-      {/* Background Animated ShapeGrid */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <ShapeGrid
-          speed={0.5}
-          squareSize={40}
-          direction="diagonal"
-          borderColor="rgba(255, 255, 255, 0.05)"
-          hoverFillColor="rgba(255, 255, 255, 0.1)"
-          shape="square"
-          hoverTrailAmount={5}
-        />
-      </div>
-
+    <div className="min-h-dvh bg-[#050505] text-foreground pb-nav-safe relative overflow-x-clip">
       <div className="relative z-10">
         {/* HERO AMARELO — Idêntico ao início do aplicativo */}
         <div
@@ -148,7 +134,7 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
             <button
               onClick={handleGoBack}
               aria-label="Voltar para o início"
-              className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
+              className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
             >
               <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
             </button>
@@ -218,10 +204,10 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
                       navigate(`/legislacao/${tab.id}`);
                     }
                   }}
-                  className={`shrink-0 px-4 py-2 text-[13px] font-display font-bold uppercase tracking-wider rounded-full transition-all border ${
+                  className={`shrink-0 px-4 py-2 text-[13px] font-display font-bold uppercase tracking-wider rounded-full transition-[transform,opacity] border ${
                     (tab.id === 'codigos' && isCodigo) || (tab.id === 'estatutos' && !isCodigo) || (activeTab === tab.id)
                       ? 'bg-primary border-primary text-primary-foreground shadow-md'
-                      : 'bg-black/40 backdrop-blur-md border-white/10 text-white/70 hover:text-white hover:bg-black/60'
+                      : 'bg-black/40 border-white/10 text-white/70 hover:text-white hover:bg-black/60'
                   }`}
                 >
                   {tab.label}
@@ -234,7 +220,7 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
 
           {/* Barra de Pesquisa Integrada no Hero (estilo idêntico ao Início) */}
           <div className="relative z-10 px-4 sm:px-6 w-full pb-5 pt-1">
-            <div className="relative w-full flex items-center h-16 pl-14 pr-[116px] rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 shadow-lg shadow-black/30 search-bar-shine">
+            <div className="relative w-full flex items-center h-16 pl-14 pr-[116px] rounded-2xl bg-black/65 border border-white/15 shadow-lg shadow-black/30 search-bar-shine">
               <Search
                 className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0 pointer-events-none"
                 strokeWidth={2.2}
@@ -256,7 +242,7 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
                 <button
                   onClick={() => setSearchQuery('')}
                   aria-label="Limpar busca"
-                  className="absolute right-[112px] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white active:scale-95 transition-all"
+                  className="absolute right-[112px] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white active:scale-95 transition-[transform,opacity]"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

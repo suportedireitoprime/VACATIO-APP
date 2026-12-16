@@ -83,7 +83,7 @@ export default function HorusCapabilitiesRow({ isVerified, isPremium, onRequestV
                   stiffness: 260,
                   damping: 20,
                 }}
-                className="relative flex items-center gap-3.5 px-3.5 py-3 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md transition-all overflow-hidden"
+                className="relative flex items-center gap-3.5 px-3.5 py-3 rounded-2xl border border-white/10 bg-white/[0.04] transition-[transform,opacity] overflow-hidden"
               >
                 <div className="absolute inset-0 pointer-events-none z-0">
                   <div className="list-item-reflect absolute inset-0" style={{ animationDelay: `${i * 2}s` }} />

@@ -138,8 +138,16 @@ export function renderPdfPageHiDpi(opts: {
 
     const viewport = page.getViewport({ scale: cssScale });
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    // Supersampling mínimo de 1.85x em monitores 1x e até 2.75x em telas Retina/OLED para texto cristalino
-    let outputScale = Math.min(Math.max(dpr, 1.85), 2.75);
+    // Android instalado em tela estreita, Galaxy S20 FE incluido: DPR perto
+    // de 2,625 fazia cada pagina virar canvas de cerca de 1,65 MP. Com a
+    // janela antiga de cinco paginas eram mais de 8 MP so de backing store,
+    // fora a copia offscreen, e a WebView repintava isso a cada quadro da
+    // virada. Teto de 1,8 mantem texto nitido e corta cerca de 53% dos
+    // pixels por pagina. Desktop segue no supersampling alto.
+    const androidEstreito = Capacitor.isNativePlatform() && cssWidth < 1024;
+    let outputScale = androidEstreito
+      ? Math.min(Math.max(dpr, 1.5), 1.8)
+      : Math.min(Math.max(dpr, 1.85), 2.75);
 
     const rawPixels = viewport.width * outputScale * (viewport.height * outputScale);
     if (rawPixels > MAX_CANVAS_PIXELS) {
@@ -151,9 +159,16 @@ export function renderPdfPageHiDpi(opts: {
     const logicalW = Math.max(1, Math.floor(viewport.width));
     const logicalH = Math.max(1, Math.floor(viewport.height));
 
-    const offscreen = document.createElement('canvas');
+    // No Android estreito renderiza direto no canvas da pagina, sem canvas
+    // temporario nem drawImage de pagina inteira depois. Vizinhas ja ficam
+    // prontas antes da virada, entao nao ha piscada durante a animacao.
+    const offscreen = androidEstreito ? canvas : document.createElement('canvas');
     offscreen.width = pixelW;
     offscreen.height = pixelH;
+    if (androidEstreito) {
+      offscreen.style.width = `${logicalW}px`;
+      offscreen.style.height = `${logicalH}px`;
+    }
 
     const ctx = offscreen.getContext('2d', { alpha: false });
     if (!ctx || cancelled) return;
@@ -174,22 +189,26 @@ export function renderPdfPageHiDpi(opts: {
 
     await activeRenderTask.promise;
     if (cancelled) {
-      offscreen.width = 0;
-      offscreen.height = 0;
+      if (!androidEstreito) {
+        offscreen.width = 0;
+        offscreen.height = 0;
+      }
       return;
     }
 
-    // Swap atômico sem piscar a página já exibida
-    canvas.width = pixelW;
-    canvas.height = pixelH;
-    canvas.style.width = `${logicalW}px`;
-    canvas.style.height = `${logicalH}px`;
-    const targetCtx = canvas.getContext('2d', { alpha: false });
-    if (targetCtx) {
-      targetCtx.drawImage(offscreen, 0, 0);
+    if (!androidEstreito) {
+      // Swap atômico sem piscar a página já exibida, caminho do desktop.
+      canvas.width = pixelW;
+      canvas.height = pixelH;
+      canvas.style.width = `${logicalW}px`;
+      canvas.style.height = `${logicalH}px`;
+      const targetCtx = canvas.getContext('2d', { alpha: false });
+      if (targetCtx) {
+        targetCtx.drawImage(offscreen, 0, 0);
+      }
+      offscreen.width = 0;
+      offscreen.height = 0;
     }
-    offscreen.width = 0;
-    offscreen.height = 0;
   })();
 
   return {

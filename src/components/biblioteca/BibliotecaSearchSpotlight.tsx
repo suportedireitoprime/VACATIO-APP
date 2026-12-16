@@ -12,9 +12,9 @@ interface BibliotecaSearchSpotlightProps {
  */
 const BibliotecaSearchSpotlight = ({ onOpenSearch }: BibliotecaSearchSpotlightProps) => {
   return (
-    <div className="relative overflow-hidden -mt-8 pt-11 pb-5 px-4 sm:px-6 bg-[#141416] rounded-b-[2rem] z-10 shadow-lg">
+    <div className="relative overflow-hidden -mt-8 pt-11 pb-5 px-6 sm:px-8 lg:px-14 bg-[#141416] rounded-b-[2rem] z-10 shadow-lg">
       <HomeAmbientGlow variant="silver" className="z-0" />
-      <div className="relative z-10 max-w-3xl mx-auto w-full">
+      <div className="relative z-10 max-w-3xl lg:max-w-none mx-auto w-full">
         <button
           type="button"
           onClick={onOpenSearch}

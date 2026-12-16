@@ -4,8 +4,31 @@ import { X } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { resolveZIndex, useOverlayRegistration, type OverlayLevel } from "@/lib/overlayStack";
 
-const Sheet = SheetPrimitive.Root;
+/** Root na pilha central: voltar fecha só o topo; Escape fica com o Radix. */
+const Sheet = ({
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Root>) => {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
+  const isOpen = open ?? uncontrolledOpen;
+  const handleOpenChange = React.useCallback(
+    (next: boolean) => {
+      if (open === undefined) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [open, onOpenChange],
+  );
+  useOverlayRegistration(isOpen, () => handleOpenChange(false), {
+    lockScroll: false,
+    manageFocus: false,
+    handleEscape: false,
+  });
+  return <SheetPrimitive.Root open={isOpen} onOpenChange={handleOpenChange} {...props} />;
+};
 
 const SheetTrigger = SheetPrimitive.Trigger;
 
@@ -13,13 +36,21 @@ const SheetClose = SheetPrimitive.Close;
 
 const SheetPortal = SheetPrimitive.Portal;
 
+type OverlayLayerProps = {
+  /** Camada nomeada (Z_LAYERS). Fundo neste valor, conteúdo em +1. */
+  level?: OverlayLevel;
+  /** z-index explícito do fundo; conteúdo fica em +1. Vence o level. */
+  zIndex?: number;
+};
+
 const SheetOverlay = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay> & OverlayLayerProps
+>(({ className, level, zIndex, style, ...props }, ref) => (
   <SheetPrimitive.Overlay
+    style={{ zIndex: resolveZIndex(level, zIndex), ...style }}
     className={cn(
-      "fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
     )}
     {...props}
@@ -29,18 +60,18 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  "fixed z-50 gap-4 bg-background p-6 shadow-lg will-change-transform [transform:translate3d(0,0,0)] [backface-visibility:hidden]",
+  "fixed gap-4 overflow-y-auto overscroll-contain bg-background p-6 shadow-lg will-change-transform [transform:translate3d(0,0,0)] [backface-visibility:hidden]",
   {
     variants: {
       side: {
-        top: "inset-x-0 top-0 border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top data-[state=open]:animate-in data-[state=closed]:animate-out duration-300",
+        top: "inset-x-0 top-0 max-h-[92dvh] border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top data-[state=open]:animate-in data-[state=closed]:animate-out duration-300",
         bottom:
-          "inset-x-0 bottom-0 border-t sheet-slide-bottom",
-        left: "inset-y-0 left-0 h-full w-3/4 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left data-[state=open]:animate-in data-[state=closed]:animate-out duration-300 sm:max-w-sm",
+          "inset-x-0 bottom-0 max-h-[92dvh] border-t sheet-slide-bottom",
+        left: "inset-y-0 left-0 h-full max-h-dvh w-[calc(100vw-3rem)] max-w-sm border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left data-[state=open]:animate-in data-[state=closed]:animate-out duration-300 sm:max-w-sm",
         right:
-          "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right data-[state=open]:animate-in data-[state=closed]:animate-out duration-300 sm:max-w-sm",
+          "inset-y-0 right-0 h-full max-h-dvh w-[calc(100vw-3rem)] max-w-sm border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right data-[state=open]:animate-in data-[state=closed]:animate-out duration-300 sm:max-w-sm",
         center:
-          "inset-0 m-auto data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:fade-out data-[state=open]:fade-in data-[state=open]:animate-in data-[state=closed]:animate-out duration-200",
+          "inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg rounded-lg data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:fade-out data-[state=open]:fade-in data-[state=open]:animate-in data-[state=closed]:animate-out duration-200",
       },
     },
     defaultVariants: {
@@ -51,13 +82,19 @@ const sheetVariants = cva(
 
 interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants>,
+    OverlayLayerProps {}
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", className, children, ...props }, ref) => (
+  ({ side = "right", className, children, level, zIndex, style, ...props }, ref) => (
     <SheetPortal>
-      <SheetOverlay />
-      <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
+      <SheetOverlay level={level} zIndex={zIndex} />
+      <SheetPrimitive.Content
+        ref={ref}
+        style={{ zIndex: resolveZIndex(level, zIndex) + 1, ...style }}
+        className={cn(sheetVariants({ side }), className)}
+        {...props}
+      >
         {children}
         <SheetPrimitive.Close
           aria-label="Fechar"

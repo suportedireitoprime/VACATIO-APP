@@ -189,7 +189,7 @@ export const CacaPalavrasView: React.FC<CacaPalavrasViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 ">
         <div>
           <span className="text-[11px] font-semibold text-cyan-500 uppercase tracking-wider block">
             Praticar • Caça-Palavras Jurídico
@@ -242,7 +242,7 @@ export const CacaPalavrasView: React.FC<CacaPalavrasViewProps> = ({
             {palavras.map(p => (
               <span
                 key={p.palavra}
-                className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all border ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-[transform,opacity] border ${
                   p.encontrada
                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 line-through'
                     : 'bg-background/80 text-foreground border-border'
@@ -266,7 +266,7 @@ export const CacaPalavrasView: React.FC<CacaPalavrasViewProps> = ({
                   <button
                     key={`${r}-${c}`}
                     onClick={() => handleCellClick(r, c)}
-                    className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg font-mono font-black text-xs sm:text-sm flex items-center justify-center transition-all ${
+                    className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg font-mono font-black text-xs sm:text-sm flex items-center justify-center transition-[transform,opacity] ${
                       isEncontrada
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : isSelecionada

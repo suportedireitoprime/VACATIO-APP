@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useRef, useState, useCallback } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { CustomSplashScreen } from "@/components/CustomSplashScreen";
@@ -16,6 +16,7 @@ if (typeof window !== "undefined") {
   }
   initAnalytics();
   initNavTelemetry();
+  installRoutePrefetchOnIntent();
   import("@/lib/enableMouseDragScroll").then((m) => m.enableMouseDragScroll());
   import("@/lib/appMetrics").then((m) => m.startAppMetrics());
 }
@@ -35,14 +36,16 @@ const routerBasename = import.meta.env.VITE_BASE_URL || "/";
 
 import PageTransition from "@/components/PageTransition";
 import ScrollToTop from "@/components/layout/ScrollToTop";
+import ListasFlutuantesGlobais from "@/components/layout/ListasFlutuantesGlobais";
 import { resetGlobalScroll } from "@/lib/scrollUtils";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { routePrefetch } from "@/lib/routePrefetch";
+import { routePrefetch, installRoutePrefetchOnIntent } from "@/lib/routePrefetch";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import OfflineStatusBadge from "@/components/OfflineStatusBadge";
 import OfflineWatcher from "@/components/OfflineWatcher";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { isAdminEmail } from "@/lib/adminEmails";
 import { usePresenceTracker } from "@/hooks/usePresenceTracker";
 import { useNativePermissions } from "@/hooks/useNativePermissions";
 import AtivarNotificacoesGate from "@/components/notificacoes/AtivarNotificacoesGate";
@@ -63,7 +66,6 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { RecordingProvider } from "@/contexts/RecordingContext";
 import { GravacaoFlutuante } from "@/components/GravacaoFlutuante";
-import { GeofencePresenceBanner } from "@/components/GeofencePresenceBanner";
 import { ReminderInAppBanner } from "@/components/ReminderInAppBanner";
 import HorusTakeoverNoticeDialog from "@/components/horus/HorusTakeoverNoticeDialog";
 
@@ -76,6 +78,7 @@ import SmartLink from "./pages/SmartLink.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import Onboarding from "./pages/Onboarding.tsx";
 const AdminFuncoes = lazy(() => import("./pages/AdminFuncoes.tsx"));
+const AdminRotas = lazy(() => import("./pages/AdminRotas.tsx"));
 const AdminPush = lazy(() => import("./pages/AdminPush.tsx"));
 const AdminCadastros = lazy(() => import("./pages/AdminCadastros.tsx"));
 const AdminPushSection = lazy(() => import("./pages/AdminPushSection.tsx"));
@@ -163,6 +166,8 @@ const Perfil = lazy(() => import("./pages/Perfil.tsx"));
 const SobreApp = lazy(() => import("./pages/SobreApp.tsx"));
 const GeradorPost = lazy(() => import("./pages/GeradorPost.tsx"));
 const Blog = lazy(() => import("./pages/Blog.tsx"));
+const Pilulas = lazy(() => import("./pages/Pilulas.tsx"));
+const Aulas = lazy(() => import("./pages/Aulas.tsx"));
 const Newsletter = lazy(() => import("./pages/Newsletter.tsx"));
 const DesktopLinkConfirm = lazy(() => import("./pages/DesktopLinkConfirm.tsx"));
 const Bibliotecas = lazy(routePrefetch.biblioteca);
@@ -203,6 +208,7 @@ const AdminHorus = lazy(() => import("./pages/AdminHorus.tsx"));
 const AdminTriagem = lazy(() => import("./pages/AdminTriagem.tsx"));
 const AdminTriagemEntrada = lazy(() => import("./pages/AdminTriagemEntrada.tsx"));
 const AdminTriagemHub = lazy(() => import("./pages/AdminTriagemHub.tsx"));
+const AdminLaboratorioTriagem = lazy(() => import("./pages/AdminLaboratorioTriagem.tsx"));
 const HorusWhatsApp = lazy(() => import("./pages/HorusWhatsApp.tsx"));
 const AdminBlogEdicao = lazy(() => import("./pages/AdminBlogEdicao.tsx"));
 const AdminDesignImagens = lazy(() => import("./pages/AdminDesignImagens.tsx"));
@@ -243,7 +249,6 @@ const Lembretes = lazy(() => import("./pages/Lembretes.tsx"));
 const MeusLembretes = lazy(() => import("./pages/MeusLembretes.tsx"));
 const Suporte = lazy(() => import("./pages/Suporte.tsx"));
 const SuportePublico = lazy(() => import("./pages/SuportePublico.tsx"));
-const LembretesLocal = lazy(() => import("./pages/LembretesLocal.tsx"));
 const PreferenciasLembretes = lazy(() => import("./pages/PreferenciasLembretes.tsx"));
 const AssistenteHorus = lazy(() => import("./pages/AssistenteHorus.tsx"));
 const ChatJuridico = lazy(() => import("./pages/ChatJuridico.tsx"));
@@ -278,6 +283,13 @@ const queryPersister = typeof window !== 'undefined'
 const preloadImage = new Image();
 preloadImage.src = brasaoImg;
 preloadImage.decoding = 'async';
+
+function AdminOnlyRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!isAdminEmail(user?.email)) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
 
 function ProtectedRoute({ children, requireOnboarding = true }: { children: React.ReactNode; requireOnboarding?: boolean }) {
   const { user, loading } = useAuth();
@@ -590,7 +602,26 @@ function AppBootSplash() {
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
+  const previousLocationRef = useRef(location.pathname !== '/perfil' ? location : null);
   const { user, loading } = useAuth();
+
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => setIsDesktop(mql.matches);
+    onChange();
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (location.pathname !== '/perfil') previousLocationRef.current = location;
+  }, [location]);
+
+  const perfilDesktop = isDesktop && location.pathname === '/perfil';
+  const backgroundLocation = perfilDesktop
+    ? (previousLocationRef.current ?? { ...location, pathname: '/', search: '', hash: '' })
+    : location;
   const { data: profile } = useProfileSummary();
 
   // Se não houver usuário após o término da verificação de auth, app está pronto para rotas públicas (Landing/Auth)
@@ -621,8 +652,8 @@ function AnimatedRoutes() {
     import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
       initUserPreferencesSync();
     }).catch(() => {});
-    resetGlobalScroll();
-  }, [location.pathname, location.search]);
+    if (!perfilDesktop) resetGlobalScroll();
+  }, [location.pathname, location.search, perfilDesktop]);
 
   // GA4/Meta: vincular user_id e propriedades quando autentica / desloga.
   useEffect(() => {
@@ -649,13 +680,17 @@ function AnimatedRoutes() {
   const { isOpen: isPaneOpen } = useDesktopPaneStore();
   // Chat Jurídico desktop no padrão ChatGPT: a lateral padrão do app some
   // e quem ocupa a esquerda é a lateral do próprio chat.
-  const isChatJuridico = location.pathname === '/chat-juridico';
+  const isChatJuridico = backgroundLocation.pathname === '/chat-juridico';
   // Dentro de uma lei no desktop, o menu padrao some e quem ocupa a
   // esquerda sao os capitulos da lei, igual ao padrao do Chat Juridico.
-  const isLeiDetalhe = /^\/legislacao\/[^/]+\/[^/]+/.test(location.pathname);
+  // A CF/88 vigente e a unica lei com rota canonica de um segmento so,
+  // /legislacao/constituicao. Sem esse caso, o menu padrao ficava sobre
+  // os capitulos somente nela.
+  const isLeiDetalhe = backgroundLocation.pathname === '/legislacao/constituicao'
+    || /^\/legislacao\/[^/]+\/[^/]+/.test(backgroundLocation.pathname);
   // Dentro de uma área da biblioteca no desktop, o menu normal some e quem
   // ocupa a esquerda é a lateral das áreas, igual aos capítulos na lei.
-  const isBibliotecaArea = /^\/bibliotecas\/[^/]+\/[^/]+/.test(location.pathname);
+  const isBibliotecaArea = /^\/bibliotecas\/[^/]+\/[^/]+/.test(backgroundLocation.pathname);
   const hideAppChrome = focusMode || isChatJuridico || isLeiDetalhe || isBibliotecaArea;
 
   return (
@@ -674,7 +709,7 @@ function AnimatedRoutes() {
       {!isChatJuridico && !isLeiDetalhe && !isBibliotecaArea && <DesktopSupportingPane />}
       <PersistentHome />
       <Suspense fallback={<LazyFallback />}>
-        <Routes>
+        <Routes location={backgroundLocation}>
           <Route path="/auth" element={<Auth />} />
           <Route path="/landing" element={<Landing />} />
           <Route path="/ir/*" element={<SmartLink />} />
@@ -703,7 +738,6 @@ function AnimatedRoutes() {
           <Route path="/ajustes/seguranca" element={<ProtectedRoute><PageTransition><Seguranca /></PageTransition></ProtectedRoute>} />
           <Route path="/ajustes/lembretes" element={<ProtectedRoute><PageTransition><Lembretes /></PageTransition></ProtectedRoute>} />
           <Route path="/meus-lembretes" element={<ProtectedRoute><PageTransition><MeusLembretes /></PageTransition></ProtectedRoute>} />
-          <Route path="/lembretes/local" element={<ProtectedRoute><PageTransition><LembretesLocal /></PageTransition></ProtectedRoute>} />
           <Route path="/lembretes/preferencias" element={<ProtectedRoute><PageTransition><PreferenciasLembretes /></PageTransition></ProtectedRoute>} />
           <Route path="/ajustes/excluir-conta" element={<ProtectedRoute><PageTransition><ExcluirConta /></PageTransition></ProtectedRoute>} />
           <Route path="/radar/deputados" element={<ProtectedRoute><PageTransition><RadarDeputados /></PageTransition></ProtectedRoute>} />
@@ -756,6 +790,15 @@ function AnimatedRoutes() {
           <Route path="/jurisprudencia" element={<ProtectedRoute><PageTransition><Jurisprudencia /></PageTransition></ProtectedRoute>} />
           <Route path="/aprender/:slug" element={<ProtectedRoute><PageTransition><ArtigoEducacional /></PageTransition></ProtectedRoute>} />
           <Route path="/resumos" element={<Navigate to="/resumos-juridicos" replace />} />
+          {/* Rotas quebradas do inventario Admin Rotas: clique antigo cai na tela certa. */}
+          <Route path="/admin" element={<Navigate to="/admin-funcoes" replace />} />
+          <Route path="/admin-secrets-download" element={<Navigate to="/admin-secrets" replace />} />
+          <Route path="/anotacoes-audio" element={<Navigate to="/anotacoes" replace />} />
+          <Route path="/anotacoes/audio" element={<Navigate to="/anotacoes" replace />} />
+          <Route path="/favoritos" element={<Navigate to="/pessoal/favoritos" replace />} />
+          <Route path="/politica-privacidade" element={<Navigate to="/privacidade" replace />} />
+          <Route path="/preferencias-lembretes" element={<Navigate to="/lembretes/preferencias" replace />} />
+          <Route path="/premium" element={<Navigate to="/assinatura" replace />} />
           <Route path="/resumos-juridicos" element={<ProtectedRoute><PageTransition><ResumosJuridicosAreas /></PageTransition></ProtectedRoute>} />
           <Route path="/resumos-juridicos/:area" element={<ProtectedRoute><PageTransition><ResumosJuridicosTemas /></PageTransition></ProtectedRoute>} />
           <Route path="/resumos-juridicos/:area/:tema" element={<ProtectedRoute><PageTransition><ResumosJuridicosSubtemas /></PageTransition></ProtectedRoute>} />
@@ -764,6 +807,8 @@ function AnimatedRoutes() {
           <Route path="/sobre" element={<ProtectedRoute><PageTransition><SobreApp /></PageTransition></ProtectedRoute>} />
           <Route path="/gerador-post" element={<ProtectedRoute><PageTransition><GeradorPost /></PageTransition></ProtectedRoute>} />
           <Route path="/blog" element={<ProtectedRoute><PageTransition><Blog /></PageTransition></ProtectedRoute>} />
+          <Route path="/pilulas" element={<ProtectedRoute><PageTransition><Pilulas /></PageTransition></ProtectedRoute>} />
+          <Route path="/aulas" element={<ProtectedRoute><AdminOnlyRoute><PageTransition><Aulas /></PageTransition></AdminOnlyRoute></ProtectedRoute>} />
           <Route path="/newsletter" element={<ProtectedRoute><PageTransition><Newsletter /></PageTransition></ProtectedRoute>} />
           <Route path="/biblioteca" element={<ProtectedRoute><PageTransition><Bibliotecas /></PageTransition></ProtectedRoute>} />
           <Route path="/biblioteca/:colecaoId" element={<ProtectedRoute><PageTransition><BibliotecaCategoria /></PageTransition></ProtectedRoute>} />
@@ -776,6 +821,7 @@ function AnimatedRoutes() {
           
           <Route path="/compressao-imagens" element={<ProtectedRoute><PageTransition><CompressaoImagens /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-funcoes" element={<ProtectedRoute><PageTransition><AdminFuncoes /></PageTransition></ProtectedRoute>} />
+          <Route path="/admin-rotas" element={<ProtectedRoute><PageTransition><AdminRotas /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-funcoes-assinantes" element={<ProtectedRoute><PageTransition><AdminFuncoesAssinantes /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-lembretes" element={<ProtectedRoute><PageTransition><AdminLembretes /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-lembretes/biblioteca" element={<ProtectedRoute><PageTransition><AdminLembretesBiblioteca /></PageTransition></ProtectedRoute>} />
@@ -817,6 +863,8 @@ function AnimatedRoutes() {
           <Route path="/admin-triagem" element={<ProtectedRoute><PageTransition><AdminTriagem /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-triagem-entrada" element={<ProtectedRoute><PageTransition><AdminTriagemEntrada /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-triagem-hub" element={<ProtectedRoute><PageTransition><AdminTriagemHub /></PageTransition></ProtectedRoute>} />
+          <Route path="/admin-laboratorio" element={<ProtectedRoute><PageTransition><AdminLaboratorioTriagem /></PageTransition></ProtectedRoute>} />
+          <Route path="/admin-laboratorio/triagem-cadastro" element={<ProtectedRoute><PageTransition><AdminLaboratorioTriagem /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-boletins" element={<ProtectedRoute><PageTransition><AdminBoletins /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-audio-aulas" element={<ProtectedRoute><PageTransition><AdminAudioAulas /></PageTransition></ProtectedRoute>} />
           <Route path="/audio-aulas" element={<ProtectedRoute><PageTransition><AudioAulas /></PageTransition></ProtectedRoute>} />
@@ -874,10 +922,24 @@ function AnimatedRoutes() {
 
         </Routes>
       </Suspense>
+      {perfilDesktop && (
+        <Suspense fallback={null}>
+          <ProtectedRoute><Perfil /></ProtectedRoute>
+        </Suspense>
+      )}
       <GlobalDesktopFooter />
     </div>
   );
 }
+
+// Metricas da Vercel so existem servidas pela propria Vercel. Fora dela,
+// preview local, GitHub Pages e aplicativo instalado, o script em
+// /_vercel/insights/script.js responde 404 em toda tela.
+const mostrarMetricasVercel =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "vacatio.com.br" ||
+    window.location.hostname.endsWith(".vacatio.com.br") ||
+    window.location.hostname.endsWith(".vercel.app"));
 
 const App = () => (
   <ErrorBoundary>
@@ -907,6 +969,7 @@ const App = () => (
       <MotionConfig reducedMotion="user" transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}>
       <Router basename={routerBasename} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ScrollToTop />
+        <ListasFlutuantesGlobais />
         <AuthProvider>
           <ThemeProvider>
             <AppBootSplash />
@@ -914,12 +977,14 @@ const App = () => (
               <SkipToContent />
               <Sonner />
 
-              <Analytics />
-              <SpeedInsights />
+              {mostrarMetricasVercel && (
+                <>
+                  <Analytics />
+                  <SpeedInsights />
+                </>
+              )}
               <OfflineStatusBadge />
               <OfflineWatcher />
-              
-              <GeofencePresenceBanner />
               <ReminderInAppBanner />
               <HorusTakeoverNoticeDialog />
               <AudioaulasPlayerProvider>

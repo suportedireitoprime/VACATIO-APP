@@ -23,7 +23,7 @@ const PENDING_EVENTS_KEY = 'vacatio:push-pending-events';
 
 type PendingEvent = {
   campaign_id: string;
-  event_type: 'opened' | 'delivered' | 'converted';
+  event_type: 'opened' | 'delivered' | 'converted' | 'dwell' | 'completed' | 'returned';
   metadata: Record<string, unknown>;
 };
 
@@ -71,7 +71,7 @@ export async function flushPendingPushEvents() {
   }
 }
 
-function trackPush(campaignId: string, eventType: 'opened' | 'delivered' | 'converted', extra: Record<string, unknown> = {}) {
+function trackPush(campaignId: string, eventType: 'opened' | 'delivered' | 'converted' | 'dwell' | 'completed' | 'returned', extra: Record<string, unknown> = {}) {
   const platform = (() => {
     try { return Capacitor.getPlatform(); } catch { return 'web'; }
   })();
@@ -126,11 +126,19 @@ export async function saveNativePushToken(token?: string): Promise<RegisterResul
   }
 
   const platform = Capacitor.getPlatform() as 'android' | 'ios' | 'web';
-  const { error } = await supabase.from('device_tokens').upsert(
+  let { error } = await supabase.from('device_tokens').upsert(
     // Reativa o token caso tenha sido marcado como invalidado (reinstalação)
     { user_id: userId, token, platform, invalidated_at: null, invalid_reason: null },
     { onConflict: 'token' },
   );
+  // VPS antiga pode não ter as colunas de invalidação. Sem elas, grava o
+  // token nas colunas base em vez de perder o registro inteiro.
+  if (error && /invalidated_at|invalid_reason|42703|PGRST204/.test(`${error.code || ''} ${error.message}`)) {
+    ({ error } = await supabase.from('device_tokens').upsert(
+      { user_id: userId, token, platform },
+      { onConflict: 'token' },
+    ));
+  }
 
   if (error) {
     console.warn('Push token save failed', error);
@@ -175,7 +183,8 @@ export async function ensureNativePushListeners() {
 
       // Registra o clique pra métrica de "aberturas"
       if (campaignId) {
-        trackPush(campaignId, 'opened', { url: url || null, source: 'action' });
+        trackPush(campaignId, 'opened', { url: url || null, source: 'action', content_type: data.content_type || null, content_id: data.content_id || null });
+        const started=Date.now(); const sendDwell=(done=false)=>trackPush(campaignId, done?'completed':'dwell', {content_type:data.content_type||null,content_id:data.content_id||null,dwell_seconds:Math.round((Date.now()-started)/1000)}); const iv=window.setInterval(()=>sendDwell(false),30000); window.setTimeout(()=>{window.clearInterval(iv);sendDwell(true);},10*60*1000); document.addEventListener('visibilitychange',()=>{if(document.hidden)sendDwell(false);},{once:true});
       }
 
       if (url) {

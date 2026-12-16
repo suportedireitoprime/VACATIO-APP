@@ -131,8 +131,8 @@ export async function baixarAudioOffline(opts: BaixarAudioOpts): Promise<AudioOf
     }
     let uri: string;
     try {
-      const { baixarRetomavel } = await import('./downloadRetomavel');
-      uri = await baixarRetomavel({
+      const { baixarComAppAberto } = await import('./downloadAppAberto');
+      uri = await baixarComAppAberto({
         id: `audio-${opts.id}`,
         url: opts.url,
         path,
