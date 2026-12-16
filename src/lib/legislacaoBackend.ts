@@ -22,5 +22,9 @@ export const leisSupabase = createClient(LEIS_SUPABASE_URL, LEIS_SUPABASE_ANON_K
   auth: {
     persistSession: false,
     autoRefreshToken: false,
+    detectSessionInUrl: false,
+    // Chave propria evita o aviso de varias instancias GoTrueClient com a
+    // mesma chave do cliente principal, mesmo sem persistir sessao aqui.
+    storageKey: 'vacatio-leis-auth',
   }
 });

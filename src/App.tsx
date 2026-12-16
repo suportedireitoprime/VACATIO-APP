@@ -64,8 +64,6 @@ const DesktopSupportingPane = lazy(() => import("@/components/desktop/DesktopSup
 import brasaoImgAsset from '@/assets/brasao-republica.webp';
 const brasaoImg = brasaoImgAsset;
 import { Loader2 } from "lucide-react";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import { RecordingProvider } from "@/contexts/RecordingContext";
 const GravacaoFlutuante = lazy(() => import("@/components/GravacaoFlutuante").then((m) => ({ default: m.GravacaoFlutuante })));
 const ReminderInAppBanner = lazy(() => import("@/components/ReminderInAppBanner").then((m) => ({ default: m.ReminderInAppBanner })));
@@ -926,14 +924,8 @@ function AnimatedRoutes() {
   );
 }
 
-// Metricas da Vercel so existem servidas pela propria Vercel. Fora dela,
-// preview local, GitHub Pages e aplicativo instalado, o script em
-// /_vercel/insights/script.js responde 404 em toda tela.
-const mostrarMetricasVercel =
-  typeof window !== "undefined" &&
-  (window.location.hostname === "vacatio.com.br" ||
-    window.location.hostname.endsWith(".vacatio.com.br") ||
-    window.location.hostname.endsWith(".vercel.app"));
+// Sem metricas da Vercel: a hospedagem principal e a Cloudflare e os
+// scripts em /_vercel voltavam como HTML da pagina, com erro no console.
 
 const App = () => (
   <ErrorBoundary>
@@ -971,12 +963,6 @@ const App = () => (
               <SkipToContent />
               <Sonner />
 
-              {mostrarMetricasVercel && (
-                <>
-                  <Analytics />
-                  <SpeedInsights />
-                </>
-              )}
               <OfflineStatusBadge />
               <OfflineWatcher />
               <Suspense fallback={null}>

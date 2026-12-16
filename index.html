@@ -24,14 +24,14 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
     <link rel="manifest" href="/site.webmanifest">
 
-    <!-- Preconnect da API que o app realmente usa na abertura -->
-    <link rel="preconnect" href="https://api.vacatio.com.br" crossorigin>
+    <!-- Sem preconnect para api.vacatio.com.br: o cliente atual chama a
+         ponte no proprio dominio, entao a conexao antecipada ficava sem uso. -->
 
-    <!-- Fontes locais (woff2, subset latin) em public/fonts, sem Google Fonts -->
+    <!-- Fontes locais (woff2, subset latin) em public/fonts, sem Google Fonts.
+         Preload so do texto e do titulo da primeira tela. Os outros pesos e a
+         Bebas Neue baixam sob demanda pelo fonts.css, com font-display swap. -->
     <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/barlow-400.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/barlow-700.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/plus-jakarta-sans.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%fonts/bebas-neue.woff2" crossorigin>
     <!-- v= quebra o cache imutavel antigo do fonts.css, que nao tinha a Bebas Neue dos titulos do inicio -->
     <link rel="stylesheet" href="%BASE_URL%fonts/fonts.css?v=bebas1">
 
