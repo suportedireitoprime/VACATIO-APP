@@ -55,6 +55,8 @@ function mapStatus(gJson: any, notificationType?: number): SubscriptionStatus {
 let tokenCache: { token: string; exp: number } | null = null;
 
 async function getGoogleAccessToken(): Promise<string> {
+  if (!SERVICE_ACCOUNT_JSON) throw new Error('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON não configurado');
+  if (!PACKAGE_NAME) throw new Error('ANDROID_PACKAGE_NAME não configurado');
   const now = Math.floor(Date.now() / 1000);
   if (tokenCache && tokenCache.exp - 60 > now) return tokenCache.token;
   const sa = JSON.parse(SERVICE_ACCOUNT_JSON);
@@ -127,12 +129,15 @@ Deno.serve(async (req) => {
         return new Response('ok', { status: 200 });
       }
 
+      // latest_notification_type é INTEGER no banco e voidedPurchaseNotification
+      // não tem código numérico de notificationType, então o campo fica de fora
+      // do update, preservando o último código de assinatura gravado. O motivo
+      // do reembolso fica em cancel_reason.
       const patch: Record<string, unknown> = {
         status: 'SUBSCRIPTION_STATE_CANCELED',
         cancel_reason: `REFUND${refundType ? `:${refundType}` : ''}`,
         auto_renewing: false,
         expires_at: new Date().toISOString(), // derruba premium AGORA
-        latest_notification_type: 'VOIDED_PURCHASE',
         latest_notification_at: new Date().toISOString(),
         raw_payload: decoded,
       };
@@ -186,13 +191,24 @@ Deno.serve(async (req) => {
       effectiveExpiryMs = nowMs;
     }
 
-    const developerUserId =
+    const developerUserIdRaw =
       (typeof gJson.developerPayload === 'string' && gJson.developerPayload) ||
       gJson.obfuscatedExternalAccountId ||
       null;
+    // user_id é UUID NOT NULL no banco. Só aceita como dono da linha um valor
+    // em formato UUID, qualquer outra coisa é tratada como não identificado.
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const developerUserId =
+      typeof developerUserIdRaw === 'string' && UUID_RE.test(developerUserIdRaw)
+        ? developerUserIdRaw
+        : null;
+
+    // latest_notification_type é INTEGER no banco: grava o código numérico do
+    // evento da Google, o rótulo em texto vai só para o log.
+    const notificationTypeCode =
+      Number.isInteger(notificationType) ? notificationType : null;
 
     const patch: Record<string, unknown> = {
-      user_id: developerUserId ?? undefined,
       product_id: productId,
       purchase_token: purchaseToken,
       order_id: gJson.orderId ?? null,
@@ -201,17 +217,42 @@ Deno.serve(async (req) => {
       start_time: gJson.startTimeMillis ? new Date(Number(gJson.startTimeMillis)).toISOString() : null,
       expires_at: effectiveExpiryMs ? new Date(effectiveExpiryMs).toISOString() : null,
       cancel_reason: gJson.cancelReason != null ? String(gJson.cancelReason) : null,
-      latest_notification_type: notifTypeLabel,
+      latest_notification_type: notificationTypeCode,
       latest_notification_at: new Date().toISOString(),
       raw_payload: gJson,
     };
-    Object.keys(patch).forEach(k => patch[k] === undefined && delete patch[k]);
 
-    const { error: upErr } = await admin
+    // A notificação pode chegar antes de a validate-purchase criar a linha.
+    // Sem linha existente e sem user_id identificável, inserir falharia no
+    // NOT NULL de user_id. Nesse caso não grava nada e deixa a criação para a
+    // validate-purchase, que consulta o estado atual na Google ao criar.
+    const { data: existing, error: selErr } = await admin
       .from('play_subscriptions')
-      .upsert(patch, { onConflict: 'purchase_token' });
-    if (upErr) console.error('upsert play_subscriptions falhou', upErr);
-    else console.log('subscriptionNotification applied', { productId, notifTypeLabel, status });
+      .select('id, user_id')
+      .eq('purchase_token', purchaseToken)
+      .maybeSingle();
+    if (selErr) console.error('select play_subscriptions falhou', selErr);
+
+    if (existing) {
+      // Linha existe: atualiza sem mexer no dono já gravado.
+      const { error: updErr } = await admin
+        .from('play_subscriptions')
+        .update(patch)
+        .eq('purchase_token', purchaseToken);
+      if (updErr) console.error('update play_subscriptions falhou', updErr);
+      else console.log('subscriptionNotification applied (update)', { productId, notifTypeLabel, notificationTypeCode, status });
+    } else if (developerUserId) {
+      const { error: upErr } = await admin
+        .from('play_subscriptions')
+        .upsert({ ...patch, user_id: developerUserId }, { onConflict: 'purchase_token' });
+      if (upErr) console.error('upsert play_subscriptions falhou', upErr);
+      else console.log('subscriptionNotification applied (insert)', { productId, notifTypeLabel, notificationTypeCode, status });
+    } else {
+      console.warn(
+        'subscriptionNotification sem linha existente e sem user_id identificável, criação fica para validate-purchase',
+        { productId, notifTypeLabel, notificationTypeCode, status },
+      );
+    }
 
     return new Response('ok', { status: 200 });
   } catch (err) {

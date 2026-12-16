@@ -209,6 +209,7 @@ Deno.serve(async (req) => {
     }
 
     // ─────────────────────────── Android ───────────────────────────
+    if (!PACKAGE_NAME) throw new Error('ANDROID_PACKAGE_NAME não configurado');
     const accessToken = await getGoogleAccessToken();
     const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(PACKAGE_NAME)}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
     const gRes = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
@@ -220,21 +221,27 @@ Deno.serve(async (req) => {
     const status = mapPlayStatus(gJson);
     const expiryMs = Number(gJson.expiryTimeMillis ?? 0);
 
+    // base_plan_id e order_id só entram quando a Google devolve valor, para
+    // uma revalidação sem esses campos não apagar o que já estava gravado.
+    // latest_notification_type é INTEGER e quem grava é a play-billing-webhook,
+    // aqui o campo fica de fora de propósito.
+    const playPatch: Record<string, unknown> = {
+      user_id: userId,
+      product_id: productId,
+      purchase_token: purchaseToken,
+      status,
+      auto_renewing: !!gJson.autoRenewing,
+      start_time: gJson.startTimeMillis ? new Date(Number(gJson.startTimeMillis)).toISOString() : null,
+      expires_at: expiryMs ? new Date(expiryMs).toISOString() : null,
+      cancel_reason: gJson.cancelReason != null ? String(gJson.cancelReason) : null,
+      raw_payload: gJson,
+    };
+    if (gJson.basePlanId) playPatch.base_plan_id = gJson.basePlanId;
+    if (gJson.orderId) playPatch.order_id = gJson.orderId;
+
     const { error: upErr } = await admin
       .from('play_subscriptions')
-      .upsert({
-        user_id: userId,
-        product_id: productId,
-        base_plan_id: gJson.basePlanId ?? null,
-        purchase_token: purchaseToken,
-        order_id: gJson.orderId ?? null,
-        status,
-        auto_renewing: !!gJson.autoRenewing,
-        start_time: gJson.startTimeMillis ? new Date(Number(gJson.startTimeMillis)).toISOString() : null,
-        expires_at: expiryMs ? new Date(expiryMs).toISOString() : null,
-        cancel_reason: gJson.cancelReason != null ? String(gJson.cancelReason) : null,
-        raw_payload: gJson,
-      }, { onConflict: 'purchase_token' });
+      .upsert(playPatch, { onConflict: 'purchase_token' });
     if (upErr) throw upErr;
 
     try {
