@@ -410,7 +410,7 @@ RETORNE EXCLUSIVAMENTE UM ARRAY JSON com objetos contendo:
 - "enunciado": texto claro da questão
 - "alternativas": objeto com chaves "A", "B", "C", "D"
 - "gabarito": letra correta ("A", "B", "C" ou "D")
-- "comentario": fundamentação detalhada do gabarito
+- "comentario": fundamentação curta do gabarito, direto e reto, no máximo 280 caracteres
 - "exemplo_pratico": caso concreto ilustrativo
 
 LEGISLAÇÃO: ${friendlyLei}
@@ -438,8 +438,8 @@ ${articleText}`;
       prompt = `Você é um jurista e professor de Direito. Com base no artigo abaixo, gere exatamente entre 8 e 15 flashcards de alto rendimento para memorização e fixação da lei.
 
 RETORNE EXCLUSIVAMENTE UM ARRAY JSON com objetos contendo:
-- "frente": pergunta ou conceito direto
-- "verso": resposta fundamentada no texto da lei
+- "frente": pergunta ou conceito direto, no máximo 140 caracteres
+- "verso": resposta curta fundamentada no texto da lei, direto e reto, no máximo 220 caracteres
 - "exemplo_pratico": caso hipotético concreto
 
 LEGISLAÇÃO: ${friendlyLei}

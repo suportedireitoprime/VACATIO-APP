@@ -125,7 +125,7 @@ RETORNE EXCLUSIVAMENTE UM OBJETO JSON VÁLIDO (SEM BLOCOS MARKDOWN \`\`\`json, S
         { "letra": "D", "texto": "..." }
       ],
       "gabarito": "A",
-      "comentario": "Comentário detalhado explicando a resposta com base no texto da lei."
+      "comentario": "Comentário curto, no máximo 280 caracteres, explicando a resposta com base no texto da lei."
     },
     {
       "id": 2,
@@ -138,7 +138,7 @@ RETORNE EXCLUSIVAMENTE UM OBJETO JSON VÁLIDO (SEM BLOCOS MARKDOWN \`\`\`json, S
         { "letra": "NAO", "texto": "NÃO — Viola frontalmente o comando normativo" }
       ],
       "gabarito": "SIM",
-      "comentario": "Comentário pedagógico justificando o gabarito."
+      "comentario": "Comentário curto, no máximo 280 caracteres, justificando o gabarito."
     }
   ]
 }
@@ -147,7 +147,7 @@ REGRAS RÍGIDAS:
 - Devem ser exatamente 10 questões numeradas de 1 a 10 no array "questoes".
 - Intercale questões de múltipla escolha (A, B, C, D) e Sim ou Não (SIM, NAO).
 - Cada questão deve indicar em 'dispositivo' qual parte do artigo está sendo testada (ex: 'Caput', '§ 1º', 'Inciso I', 'Regra Geral').
-- Cada questão deve conter comentário fundamentado explicando o motivo do acerto e das alternativas erradas.`;
+- Cada questão deve conter comentário curto, direto e reto, com no máximo 280 caracteres, explicando o motivo do acerto. Sem comentário detalhado nem texto longo.`;
 }
 
 function gerarQuestoesFallback(artigo: any, lei: string): QuestoesPacote {

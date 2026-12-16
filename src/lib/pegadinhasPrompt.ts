@@ -28,6 +28,7 @@ REGRAS ABSOLUTAS:
 - Use só pegadinhas sustentadas pela pesquisa acima ou confusões doutrinárias clássicas do artigo. Nunca invente banca, prova, ano, súmula ou julgado.
 - Quando houver questão específica verificada na pesquisa, cite a origem com banca, prova ou exame e ano. Quando não houver, escreva exatamente: Pegadinha doutrinária clássica.
 - De 4 a 5 cartões por artigo, cada um com uma confusão só.
+- DIRETO E RETO: cada cartão inteiro tem no máximo 600 caracteres, contando título e todos os campos. Frases curtas, só o essencial.
 - Linguagem simples de leigo, termo técnico só em **negrito** como destaque.
 - NUNCA use travessão. Use vírgula ou ponto.
 - Sem preâmbulo, sem saudação e sem falar de você.

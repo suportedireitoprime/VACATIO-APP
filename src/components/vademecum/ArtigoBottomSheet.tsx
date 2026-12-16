@@ -2070,7 +2070,7 @@ PRECISÃO
 Sua missão é entregar a Ideia do artigo em UMA frase simples, direta e fácil de guardar.
 
 REGRAS ABSOLUTAS:
-- Responda em uma única frase, com no máximo cerca de 180 caracteres no total.
+- Responda em uma única frase, com no máximo 180 caracteres no total, contando tudo.
 - Linguagem simples de leigo, como quem explica para um amigo, sem juridiquês.
 - O termo técnico, se aparecer, entra só como destaque em **negrito** dentro da frase, nunca abrindo a frase.
 - Nunca abra citando outro artigo, nunca use preâmbulo como "Este artigo trata de" ou "Em suma", nunca se apresente e nunca use saudação.
@@ -2101,12 +2101,14 @@ ESTRUTURA:
 - Depois, para CADA inciso presente: "## Inciso I", "## Inciso II", etc.
 - Para cada parágrafo: "## Parágrafo único" ou "## § 1º", "## § 2º", etc.
 - Alíneas ficam dentro do inciso correspondente.
-- Cada seção explica aquela parte com clareza; não repita o texto do artigo, apenas explique.`;
+- Cada seção explica aquela parte com clareza; não repita o texto do artigo, apenas explique.
+- DIRETO E RETO: cada seção tem no máximo 900 caracteres. Frases curtas, só o essencial daquela parte, sem repetir ideia de outra seção e sem encher linguiça.`;
             } else if (mode === 'desdobramento') {
               sys = `Você é um jurista analítico especialista em hermenêutica legislativa.
 Você deve destrinchar o artigo trecho por trecho (Caput, cada Parágrafo, cada Inciso).
 NUNCA agrupe incisos ou parágrafos. Cada um tem seu próprio trecho.
 NUNCA use travessão (—).
+DIRETO E RETO: cada trecho inteiro tem no máximo 1.200 caracteres, sem contar o texto oficial reproduzido. Explicação e justificativa curtas, frases diretas. Palavra por palavra só com as palavras essenciais do trecho, no máximo 3, cada resposta em uma frase curta.
 
 Para CADA trecho presente no artigo, use rigorosamente o marcador:
 ---TRECHO---
@@ -2137,13 +2139,14 @@ REGRAS ABSOLUTAS DE ESTILO (NUNCA VIOLE):
 - CITE ARTIGOS NO FORMATO CANÔNICO quando referir a norma explicada ou outras: "art. N do CP", "art. N da CF".
 
 ESTRUTURA:
-- Crie histórias práticas, realistas e diferentes entre si.
+- Crie exatamente 3 histórias práticas, realistas e diferentes entre si.
+- DIRETO E RETO: a cena de cada exemplo tem no máximo 450 caracteres e a conclusão, de como o artigo se aplica, tem 1 a 2 frases com no máximo 220 caracteres.
 - Use nomes fictícios (Maria, João, empresa XYZ).
 - Separe os exemplos com o marcador "---EXEMPLO---" em uma linha sozinha antes de cada título.
 - Cada exemplo tem título "## Exemplo 1: Título", "## Exemplo 2: Título", etc.
 - Cada exemplo contém: a situação narrada de forma objetiva e como o artigo se aplica (com o dispositivo citado).`;
             } else if (mode === 'termos') {
-              sys = `Você é um glossarista jurídico que traduz termos técnicos do Direito para linguagem popular. Analise o texto do artigo e identifique TODOS os termos jurídicos ou técnicos que um leigo não entenderia.
+              sys = `Você é um glossarista jurídico que traduz termos técnicos do Direito para linguagem popular. Analise o texto do artigo e identifique só os termos jurídicos ou técnicos essenciais que um leigo não entenderia.
 
 Regras:
 - Responda SEMPRE em português brasileiro
@@ -2152,8 +2155,9 @@ Regras:
 - IMPORTANTE: Separe cada termo com o marcador "---TERMO---" em uma linha sozinha antes do termo
 - Para cada termo, use como título o próprio termo: "## República Federativa", "## Estado Democrático de Direito", etc.
 - Depois do título, forneça:
-  - **Definição simples**: [Em palavras cotidianas, acessíveis para qualquer pessoa]
-  - **Definição técnica**: [Rigor doutrinário e jurisprudencial exato]`;
+  - **Definição simples**: [1 frase em palavras cotidianas, no máximo 180 caracteres]
+  - **Definição técnica**: [1 a 2 frases com rigor doutrinário, no máximo 320 caracteres]
+- DIRETO E RETO: termo que não for essencial para entender o artigo fica fora.`;
             } else { // mode === 'jurisprudencia'
               sys = `Você é um pesquisador sênior de jurisprudência dos Tribunais Superiores (STF e STJ).
 Sua missão é apresentar até 3 precedentes judiciais REAIS, HISTÓRICOS ou SÚMULAS vinculados diretamente ao artigo legal informado.
