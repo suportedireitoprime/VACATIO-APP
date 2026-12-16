@@ -216,7 +216,7 @@ const Noticias = () => {
               transition={{ type: 'spring', stiffness: 260, damping: 28 }}
               className="overflow-hidden max-w-3xl mx-auto px-4"
             >
-              <div className="mt-1 mb-2 rounded-2xl border border-primary/30 bg-card/60 backdrop-blur-sm p-4 space-y-2">
+              <div className="mt-1 mb-2 rounded-2xl border border-primary/30 bg-card/60 p-4 space-y-2">
                 <div className="flex items-center gap-2">
                   <Info className="w-4 h-4 text-primary" />
                   <h3 className="font-display text-sm font-bold text-foreground">Notícias Jurídicas — Migalhas</h3>
@@ -246,7 +246,7 @@ const Noticias = () => {
               <button
                 key={key}
                 onClick={() => setDataFiltro(key)}
-                className={`relative flex-1 flex flex-col items-center justify-center gap-1 py-2.5 min-h-[60px] rounded-2xl transition-all shadow-md ${
+                className={`relative flex-1 flex flex-col items-center justify-center gap-1 py-2.5 min-h-[60px] rounded-2xl transition-[transform,opacity] shadow-md ${
                   isSelected
                     ? 'bg-primary text-primary-foreground shadow-primary/30'
                     : 'bg-card/40 text-foreground hover:bg-card/60'

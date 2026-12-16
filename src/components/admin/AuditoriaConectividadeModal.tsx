@@ -192,7 +192,7 @@ export const AuditoriaConectividadeModal: React.FC<AuditoriaConectividadeModalPr
             </div>
             <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
               <div
-                className="h-full bg-blue-500 transition-all duration-150 rounded-full"
+                className="h-full bg-blue-500 transition-[transform,opacity] duration-150 rounded-full"
                 style={{ width: `${progresso}%` }}
               />
             </div>

@@ -264,7 +264,7 @@ const LerAgoraDialog = ({
                           </div>
                           <div className="mt-2 h-1.5 bg-white/10 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-primary transition-all"
+                              className="h-full bg-primary transition-[transform,opacity]"
                               style={{ width: `${downloadProgress}%` }}
                             />
                           </div>

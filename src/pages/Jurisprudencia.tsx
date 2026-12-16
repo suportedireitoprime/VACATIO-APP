@@ -275,7 +275,7 @@ const Jurisprudencia = () => {
           <button
             onClick={() => navigate('/')}
             aria-label="Voltar"
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
+            className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
           >
             <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
           </button>
@@ -285,7 +285,7 @@ const Jurisprudencia = () => {
         {/* Hero */}
         <div className="relative px-6 pb-8 pt-6 flex flex-col items-center text-center">
           <div className="relative w-[76px] h-[76px] rounded-full p-[2px] bg-[conic-gradient(from_140deg,hsl(158_60%_55%),hsl(168_45%_30%),hsl(150_70%_45%),hsl(158_60%_55%))] shadow-[0_10px_30px_-8px_rgba(0,0,0,0.7)]">
-            <div className="w-full h-full rounded-full bg-emerald-950/70 border border-white/15 backdrop-blur-sm flex items-center justify-center">
+            <div className="w-full h-full rounded-full bg-emerald-950/70 border border-white/15 flex items-center justify-center">
               <Gavel className="w-8 h-8 text-emerald-200" strokeWidth={2} />
             </div>
           </div>
@@ -342,7 +342,7 @@ const Jurisprudencia = () => {
                 data-track="jurisprudencia_category_click"
                 data-category-id={op.id}
                 data-category-label={op.label}
-                className="group w-full h-[104px] flex items-stretch gap-3 rounded-2xl bg-secondary/60 border border-border hover:border-primary/50 hover:bg-secondary transition-all text-left overflow-hidden shadow-sm shadow-black/5 hover:shadow-md hover:shadow-primary/10"
+                className="group w-full h-[104px] flex items-stretch gap-3 rounded-2xl bg-secondary/60 border border-border hover:border-primary/50 hover:bg-secondary transition-[transform,opacity] text-left overflow-hidden shadow-sm shadow-black/5 hover:shadow-md hover:shadow-primary/10"
               >
                 <div
                   className="relative w-[92px] h-full shrink-0 overflow-hidden flex items-center justify-center"

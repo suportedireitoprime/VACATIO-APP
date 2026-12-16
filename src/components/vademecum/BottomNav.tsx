@@ -598,7 +598,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                       data-track="estudo_abrir"
                       data-estudo-id={f.id}
                       data-estudo-nome={f.label}
-                      className="group flex items-center gap-4 p-4 min-h-[76px] rounded-xl bg-secondary/50 border border-border hover:border-primary/40 hover:bg-secondary transition-all text-left"
+                      className="group flex items-center gap-4 p-4 min-h-[76px] rounded-xl bg-secondary/50 border border-border hover:border-primary/40 hover:bg-secondary transition-[transform,opacity] text-left"
                     >
                       <Icon className="w-6 h-6 text-primary stroke-[1.5] shrink-0" />
                       <div className="flex-1 min-w-0">
@@ -719,7 +719,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                         setHorusView("chooser");
                         setMentorOpen(true);
                       }}
-                      className="group flex items-center gap-4 p-4 min-h-[80px] rounded-2xl bg-secondary/50 border border-border hover:border-primary/40 transition-all text-left"
+                      className="group flex items-center gap-4 p-4 min-h-[80px] rounded-2xl bg-secondary/50 border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
                     >
                       <div className="w-12 h-12 rounded-xl bg-primary/20 ring-1 ring-primary/40 flex items-center justify-center shrink-0">
                         <Scale className="w-6 h-6 text-primary" />
@@ -743,7 +743,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                         haptic.selection();
                         setHorusView("main");
                       }}
-                      className="group flex items-center gap-4 p-4 min-h-[80px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-all text-left"
+                      className="group flex items-center gap-4 p-4 min-h-[80px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-[transform,opacity] text-left"
                     >
                       <div className="w-12 h-12 rounded-xl bg-emerald-500/20 ring-1 ring-emerald-400/40 flex items-center justify-center shrink-0">
                         <WhatsAppIcon className="w-6 h-6 text-emerald-400" />
@@ -778,7 +778,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                           src={vacatioLogo}
                           alt="Vacatio"
                           className="w-14 h-14 object-contain"
-                        />
+                        / loading="lazy" decoding="async">
                       </motion.div>
 
                       <motion.div
@@ -850,7 +850,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                           haptic.selection();
                           setHorusView("funcoes");
                         }}
-                        className="group flex items-center gap-4 p-4 min-h-[76px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-all text-left"
+                        className="group flex items-center gap-4 p-4 min-h-[76px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-[transform,opacity] text-left"
                       >
                         <div className="w-12 h-12 rounded-xl bg-emerald-500/20 ring-1 ring-emerald-400/40 flex items-center justify-center shrink-0">
                           <Sparkles className="w-6 h-6 text-emerald-400" />
@@ -874,7 +874,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                           haptic.selection();
                           setHorusView("notificacoes");
                         }}
-                        className="group flex items-center gap-4 p-4 min-h-[76px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-all text-left"
+                        className="group flex items-center gap-4 p-4 min-h-[76px] rounded-2xl bg-secondary/50 border border-border hover:border-emerald-500/40 transition-[transform,opacity] text-left"
                       >
                         <div className="w-12 h-12 rounded-xl bg-amber-500/20 ring-1 ring-amber-400/40 flex items-center justify-center shrink-0">
                           <Bell className="w-6 h-6 text-amber-400" />

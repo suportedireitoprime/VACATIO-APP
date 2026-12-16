@@ -136,7 +136,7 @@ const HomeExplorarCatalogo = () => {
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer lg:hidden"
+          className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-[transform,opacity] cursor-pointer lg:hidden"
         >
           Ver todos
         </button>
@@ -159,7 +159,7 @@ const HomeExplorarCatalogo = () => {
                   key={c.nome}
                   type="button"
                   onClick={() => handleCatalogoClick(c)}
-                  className="min-h-[62px] sm:min-h-[66px] px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-all cursor-pointer"
+                  className="min-h-[62px] sm:min-h-[66px] px-4 py-4 rounded-2xl bg-[#1C1C1E] border border-white/10 font-card text-[14px] font-medium text-white flex items-center justify-between hover:bg-[#252528] active:scale-[0.98] transition-[transform,opacity] cursor-pointer"
                 >
                   <span className="truncate">{c.nome}</span>
                   <ChevronRight className="w-3.5 h-3.5 text-white/40 shrink-0" />
@@ -173,7 +173,7 @@ const HomeExplorarCatalogo = () => {
           {[0, 1].map((idx) => (
             <span
               key={idx}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
+              className={`h-1.5 rounded-full transition-[transform,opacity] duration-300 ${
                 catalogoPage === idx ? 'w-5 bg-primary' : 'w-1.5 bg-white/30'
               }`}
             />
@@ -190,7 +190,7 @@ const HomeExplorarCatalogo = () => {
               key={c.nome}
               type="button"
               onClick={() => handleCatalogoClick(c)}
-              className="min-h-[64px] px-4 py-3.5 rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-white/20 hover:bg-[#1D1D21] font-card text-[13.5px] font-medium text-white flex items-center justify-between gap-2.5 active:scale-[0.98] transition-all cursor-pointer group"
+              className="min-h-[64px] px-4 py-3.5 rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-white/20 hover:bg-[#1D1D21] font-card text-[13.5px] font-medium text-white flex items-center justify-between gap-2.5 active:scale-[0.98] transition-[transform,opacity] cursor-pointer group"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <Icone
@@ -419,7 +419,7 @@ const HomeExplorarCatalogo = () => {
                       type="button"
                       aria-label="Fechar catálogo"
                       onClick={() => setSheetOpen(false)}
-                      className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
+                      className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/85 hover:bg-white/15 active:scale-95 transition-[transform,opacity] cursor-pointer"
                     >
                       <X className="w-5 h-5" strokeWidth={1.75} />
                     </button>

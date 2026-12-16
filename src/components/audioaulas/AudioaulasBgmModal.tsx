@@ -191,7 +191,7 @@ export const AudioaulasBgmModal: React.FC<AudioaulasBgmModalProps> = ({ isOpen, 
                       key={track.id}
                       type="button"
                       onClick={() => handleSelectTrack(track.id)}
-                      className={`group w-full p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 active:scale-[0.99] ${
+                      className={`group w-full p-3.5 rounded-2xl border text-left transition-[transform,opacity] flex items-center justify-between gap-3 active:scale-[0.99] ${
                         isSelected
                           ? 'bg-blue-600/15 border-blue-500/50 shadow-lg shadow-blue-900/20'
                           : 'bg-white/[0.03] border-white/10 hover:border-white/20 hover:bg-white/[0.06]'
@@ -228,7 +228,7 @@ export const AudioaulasBgmModal: React.FC<AudioaulasBgmModalProps> = ({ isOpen, 
           </div>
 
           {/* Rodapé: Botão Salvar como Padrão Para Sempre */}
-          <div className="p-4 sm:p-5 border-t border-white/10 bg-black/60 backdrop-blur-md flex flex-col sm:flex-row gap-2.5">
+          <div className="p-4 sm:p-5 border-t border-white/10 bg-black/60 flex flex-col sm:flex-row gap-2.5">
             <button
               type="button"
               onClick={handleSalvarPadrao}

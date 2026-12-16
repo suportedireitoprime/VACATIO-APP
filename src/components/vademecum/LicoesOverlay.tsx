@@ -55,7 +55,7 @@ export function LicoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect
         <div className="flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-3.5 border-b border-border/80 bg-background/50 backdrop-blur-md shrink-0 pt-[max(0.875rem,env(safe-area-inset-top))]">
           <button
             onClick={() => setSelectedArtigoLicao(null)}
-            className="w-10 h-10 rounded-full bg-secondary/80 hover:bg-secondary border border-border/60 flex items-center justify-center text-foreground transition-all active:scale-95 shrink-0 shadow-sm"
+            className="w-10 h-10 rounded-full bg-secondary/80 hover:bg-secondary border border-border/60 flex items-center justify-center text-foreground transition-[transform,opacity] active:scale-95 shrink-0 shadow-sm"
             aria-label="Voltar para a Trilha de Lições"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -96,7 +96,7 @@ export function LicoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect
         <div className="flex items-center gap-3 p-4 border-b border-white/10 relative z-20 pt-[max(1rem,env(safe-area-inset-top))]">
           <button 
             onClick={() => setSelectedCapitulo(null)}
-            className="w-10 h-10 rounded-full bg-black/20 border border-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/20 active:scale-95 transition-all shadow-sm"
+            className="w-10 h-10 rounded-full bg-black/20 border border-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/20 active:scale-95 transition-[transform,opacity] shadow-sm"
             aria-label="Voltar para capítulos"
           >
             <ChevronLeft className="w-5 h-5 text-white drop-shadow-md" />
@@ -129,7 +129,7 @@ export function LicoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect
                 >
                   {/* Badge com número do Artigo */}
                   <div className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-20">
-                    <div className="bg-black/50 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-bold text-white/95 border border-white/25 whitespace-nowrap shadow-sm">
+                    <div className="bg-black/50 px-3 py-1 rounded-full text-[11px] font-bold text-white/95 border border-white/25 whitespace-nowrap shadow-sm">
                       {numText}
                     </div>
                   </div>
@@ -172,7 +172,7 @@ export function LicoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect
               alt=""
               className="absolute inset-y-0 right-0 h-full w-auto object-contain object-right transition-opacity duration-1400 ease-in-out"
               style={{ opacity: i === heroIdx ? 1 : 0 }}
-              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+              onError={(e) = loading="lazy" decoding="async"> { e.currentTarget.style.display = 'none'; }}
             />
           ))}
           <div className="absolute inset-0 opacity-25" style={{ background: 'linear-gradient(135deg, hsl(200 80% 35%) 0%, #38BDF8 100%)', mixBlendMode: 'multiply' }} />
@@ -183,7 +183,7 @@ export function LicoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect
           {/* Botão de Voltar padrão circular */}
           <button 
             onClick={onClose}
-            className="absolute left-4 top-[calc(var(--sai-top)+12px)] z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/20 text-white shadow-sm active:scale-95 transition-all"
+            className="absolute left-4 top-[calc(var(--sai-top)+12px)] z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/20 border border-white/20 text-white shadow-sm active:scale-95 transition-[transform,opacity]"
             aria-label="Fechar trilhas"
           >
             <ChevronLeft className="w-5 h-5 drop-shadow-md" />
@@ -201,7 +201,7 @@ export function LicoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect
             </div>
           </div>
 
-          <div className="relative mt-4 rounded-xl bg-black/40 backdrop-blur-md border border-white/10 text-white shadow-lg z-10">
+          <div className="relative mt-4 rounded-xl bg-black/40 border border-white/10 text-white shadow-lg z-10">
             <div className="grid grid-cols-2 divide-x divide-white/10">
               <div className="flex flex-col items-center justify-center px-2 py-2.5">
                 <span className="text-[9px] font-bold uppercase tracking-wider text-white/60">Capítulos</span>
@@ -225,7 +225,7 @@ export function LicoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSelect
             <button
               key={i}
               onClick={() => setSelectedCapitulo(cap)}
-              className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3 text-left transition-all hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
+              className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 p-3 text-left transition-[transform,opacity] hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
             >
               <div className="relative h-14 w-14 shrink-0 flex items-center justify-center sm:h-16 sm:w-16">
                 <Pencil className="h-9 w-9 text-[#38BDF8] drop-shadow-sm transition-transform group-hover:scale-110" strokeWidth={1.8} />

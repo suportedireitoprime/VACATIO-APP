@@ -324,11 +324,11 @@ const Blog = () => {
         <HeroAnimatedWave themeColor="#7C3AED" />
         <header className="absolute top-0 right-0 left-0 z-30 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
           <div className="pointer-events-auto px-4 lg:px-8 pb-2 pt-2 flex items-center justify-between">
-            <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className="lg:hidden grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-black/40 border border-white/10 text-white backdrop-blur-md transition-colors hover:bg-black/60 active:opacity-70 cursor-pointer">
+            <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className="lg:hidden grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-black/40 border border-white/10 text-white transition-colors hover:bg-black/60 active:opacity-70 cursor-pointer">
               <ArrowLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
             </button>
             <span className="hidden lg:block" />
-            <button type="button" onClick={() => setInfoOpen((v) => !v)} aria-expanded={infoOpen} aria-label="Sobre o Blog" className={`grid w-12 h-12 shrink-0 place-items-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${infoOpen ? 'bg-primary text-white border-primary' : 'bg-black/40 border-white/10 text-white hover:bg-black/60'}`}>
+            <button type="button" onClick={() => setInfoOpen((v) => !v)} aria-expanded={infoOpen} aria-label="Sobre o Blog" className={`grid w-12 h-12 shrink-0 place-items-center rounded-full border transition-colors cursor-pointer ${infoOpen ? 'bg-primary text-white border-primary' : 'bg-black/40 border-white/10 text-white hover:bg-black/60'}`}>
               <Info className="w-5 h-5" />
             </button>
           </div>
@@ -370,7 +370,7 @@ const Blog = () => {
               transition={{ type: 'spring', stiffness: 280, damping: 28 }}
               className="overflow-hidden"
             >
-              <div className="mt-3 mb-2 rounded-2xl border border-primary/30 bg-card/70 backdrop-blur-md p-4 space-y-2 shadow-lg">
+              <div className="mt-3 mb-2 rounded-2xl border border-primary/30 bg-card/70 p-4 space-y-2 shadow-lg">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-primary" />
                   <h3 className="font-card text-sm font-bold text-foreground">Como funciona o Blog Jurídico</h3>
@@ -405,7 +405,7 @@ const Blog = () => {
                 type="button"
                 onClick={() => handleTabChange('em-alta')}
                 aria-label="Ver todos os artigos em alta"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-card font-semibold bg-secondary/80 hover:bg-secondary text-foreground border border-border/50 shadow-sm transition-all active:scale-95 cursor-pointer touch-manipulation shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-card font-semibold bg-secondary/80 hover:bg-secondary text-foreground border border-border/50 shadow-sm transition-[transform,opacity] active:scale-95 cursor-pointer touch-manipulation shrink-0"
               >
                 <span>Ver todos</span>
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground stroke-[2.5]" />
@@ -424,7 +424,7 @@ const Blog = () => {
                   <div
                     key={post.id}
                     onClick={() => openPost(post)}
-                    className="snap-start shrink-0 w-[228px] sm:w-[252px] lg:w-[292px] rounded-[20px] border border-white/10 bg-[#141416] overflow-hidden hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
+                    className="snap-start shrink-0 w-[228px] sm:w-[252px] lg:w-[292px] rounded-[20px] border border-white/10 bg-[#141416] overflow-hidden hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1 transition-[transform,opacity] duration-300 cursor-pointer group flex flex-col justify-between"
                   >
                     <div className="aspect-[16/9] w-full relative overflow-hidden bg-black/50">
                       <BlogCoverImage
@@ -436,7 +436,7 @@ const Blog = () => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
-                      <div className="absolute top-2.5 left-2.5 z-10"><span className="inline-flex min-w-8 h-7 px-2 items-center justify-center rounded-full bg-violet-700/90 border border-violet-300/40 font-display text-white text-[13px] sm:text-sm font-bold shadow-lg backdrop-blur-md">{rank + 1}</span></div>
+                      <div className="absolute top-2.5 left-2.5 z-10"><span className="inline-flex min-w-8 h-7 px-2 items-center justify-center rounded-full bg-violet-700/90 border border-violet-300/40 font-display text-white text-[13px] sm:text-sm font-bold shadow-lg + 1}</span></div>
                       {/* Tag Lido / Não lido visível */}
                       <div className="absolute bottom-2.5 left-2.5 z-10">
                         <NoticiaLidaTag lida={isRead} />
@@ -479,7 +479,7 @@ const Blog = () => {
                     key={cat.id}
                     type="button"
                     onClick={() => handleTabChange(cat.id)}
-                    className={`snap-start shrink-0 w-[132px] sm:w-[148px] lg:w-[168px] aspect-[3/4] rounded-2xl overflow-hidden relative text-left border transition-all active:scale-95 cursor-pointer group ${activeTab === cat.id ? 'border-primary ring-2 ring-primary/40' : 'border-border/50 hover:border-primary/40'}`}
+                    className={`snap-start shrink-0 w-[132px] sm:w-[148px] lg:w-[168px] aspect-[3/4] rounded-2xl overflow-hidden relative text-left border transition-[transform,opacity] active:scale-95 cursor-pointer group ${activeTab === cat.id ? 'border-primary ring-2 ring-primary/40' : 'border-border/50 hover:border-primary/40'}`}
                   >
                     {cover ? (
                       <BlogCoverImage
@@ -516,7 +516,7 @@ const Blog = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => handleTabChange(tab.id)}
-                    className={`snap-start min-h-[44px] px-5 py-2.5 rounded-full text-[13.5px] font-card font-medium flex items-center justify-center whitespace-nowrap transition-all active:scale-95 touch-manipulation cursor-pointer ${
+                    className={`snap-start min-h-[44px] px-5 py-2.5 rounded-full text-[13.5px] font-card font-medium flex items-center justify-center whitespace-nowrap transition-[transform,opacity] active:scale-95 touch-manipulation cursor-pointer ${
                       isSelected
                         ? 'bg-primary text-white shadow-md shadow-primary/25 font-semibold'
                         : 'bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary hover:text-foreground'
@@ -559,7 +559,7 @@ const Blog = () => {
                       transition={{ delay: Math.min(idx, 8) * 0.02, duration: 0.2 }}
                       onClick={() => openPost(post)}
                       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 148px' }}
-                      className="group relative flex items-stretch bg-card/75 backdrop-blur-md border border-border/50 rounded-2xl hover:border-primary/40 active:bg-secondary/30 transition-all cursor-pointer overflow-hidden shadow-sm hover:shadow-md"
+                      className="group relative flex items-stretch bg-card/75 border border-border/50 rounded-2xl hover:border-primary/40 active:bg-secondary/30 transition-[transform,opacity] cursor-pointer overflow-hidden shadow-sm hover:shadow-md"
                     >
                       {/* Capa do lado esquerdo */}
                       <div className="w-28 sm:w-36 shrink-0 relative overflow-hidden bg-black/40 border-r border-border/30">

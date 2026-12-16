@@ -167,7 +167,7 @@ export const SpotifyAudioPlatform: React.FC<SpotifyAudioPlatformProps> = ({
                     setActiveTab('explorar');
                   }}
                   aria-label="Voltar para explorar áudio leis"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
                 </button>

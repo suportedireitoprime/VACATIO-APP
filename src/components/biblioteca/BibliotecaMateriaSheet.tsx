@@ -54,7 +54,7 @@ const VirtualLivroItem = memo(function VirtualLivroItem({
       <button
         type="button"
         onClick={onClick}
-        className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/60 hover:border-white/20 text-left active:scale-[0.99] transition-all w-full h-full relative cursor-pointer"
+        className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/60 hover:border-white/20 text-left active:scale-[0.99] transition-[transform,opacity] w-full h-full relative cursor-pointer"
       >
         <div className="w-[56px] h-[76px] shrink-0 rounded-lg overflow-hidden bg-muted border border-border relative">
           {isDownloaded && (
@@ -261,7 +261,7 @@ const BibliotecaMateriaSheet = ({ materiaAberta, onClose, onAbrirLivro }: Biblio
                     key={tab.id}
                     type="button"
                     onClick={() => setSortMode(tab.id)}
-                    className={`py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`py-2 rounded-xl text-xs font-semibold transition-[transform,opacity] cursor-pointer ${
                       sortMode === tab.id
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-white/60 hover:text-white'

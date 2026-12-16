@@ -151,7 +151,7 @@ export const IdentifiqueErroView: React.FC<IdentifiqueErroViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60
         <div>
           <span className="text-[11px] font-semibold text-rose-500 uppercase tracking-wider block">
             Praticar • Identifique o Erro
@@ -204,7 +204,7 @@ export const IdentifiqueErroView: React.FC<IdentifiqueErroViewProps> = ({
               <span
                 key={item.id}
                 onClick={() => handleSelecionarPalavra(item.id)}
-                className={`cursor-pointer px-1 py-0.5 mx-0.5 rounded transition-all inline-block ${
+                className={`cursor-pointer px-1 py-0.5 mx-0.5 rounded transition-[transform,opacity] inline-block ${
                   verificado
                     ? isErroReal
                       ? 'bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/40 underline'

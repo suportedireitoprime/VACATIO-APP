@@ -288,7 +288,7 @@ const BibliotecaEditar = () => {
           {COLECOES.map((c) => (
             <button key={c.table} onClick={() => onSelectColecao(c.table)}
               className="w-full flex items-center gap-3 p-3 rounded-xl border border-border bg-card hover:bg-secondary/40 transition-colors text-left">
-              <img src={c.cover} alt="" className="w-16 h-20 rounded-lg object-cover flex-shrink-0 bg-secondary" />
+              <img src={c.cover} alt="" className="w-16 h-20 rounded-lg object-cover flex-shrink-0 bg-secondary" / loading="lazy" decoding="async">
               <div className="flex-1 min-w-0">
                 <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{c.eyebrow}</div>
                 <div className="font-display font-bold text-foreground truncate text-base">{c.label}</div>
@@ -345,7 +345,7 @@ const BibliotecaEditar = () => {
               {(() => {
                 const capaThumb = colecao ? form[colecao.capaField] : null;
                 return capaThumb ? (
-                  <img src={capaThumb} alt="" className="w-12 h-16 rounded-md object-cover bg-secondary flex-shrink-0" />
+                  <img src={capaThumb} alt="" className="w-12 h-16 rounded-md object-cover bg-secondary flex-shrink-0" / loading="lazy" decoding="async">
                 ) : (
                   <div className="w-12 h-16 rounded-md bg-secondary flex items-center justify-center flex-shrink-0">
                     <BookOpen className="w-4 h-4 text-muted-foreground" />
@@ -448,7 +448,7 @@ const BibliotecaEditar = () => {
               <Input value={form.capa_horizontal ?? ''} onChange={(e) => setForm({ ...form, capa_horizontal: e.target.value })} placeholder="https://…" />
               {form.capa_horizontal && (
                 <>
-                  <img src={form.capa_horizontal} alt="preview" className="w-full aspect-[16/10] object-cover rounded-lg border border-border" />
+                  <img src={form.capa_horizontal} alt="preview" className="w-full aspect-[16/10] object-cover rounded-lg border border-border" / loading="lazy" decoding="async">
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <div className="text-[11px] text-muted-foreground">
                       {capaRated === 1 ? 'Você curtiu essa capa' : capaRated === -1 ? 'Você descurtiu essa capa' : 'Essa capa ficou boa?'}
@@ -660,7 +660,7 @@ const BibliotecaEditar = () => {
                   </div>
                   <div className="h-2 rounded-full bg-secondary overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 transition-all"
+                      className="h-full bg-emerald-500 transition-[transform,opacity]"
                       style={{ width: `${(okCount / items.length) * 100}%` }}
                     />
                   </div>

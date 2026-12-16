@@ -117,7 +117,7 @@ function BarraBusca({
       <button
         onClick={() => (ouvindo ? stop() : start())}
         aria-label={ouvindo ? 'Parar ditado' : 'Pesquisar por voz'}
-        className={`btn-attention-shine flex h-14 w-14 shrink-0 items-center justify-center rounded-full shadow-lg transition-all ${
+        className={`btn-attention-shine flex h-14 w-14 shrink-0 items-center justify-center rounded-full shadow-lg transition-[transform,opacity] ${
           ouvindo ? 'bg-red-500 text-white animate-pulse shadow-red-500/40' : 'bg-primary text-primary-foreground shadow-primary/30'
         }`}
       >
@@ -135,7 +135,7 @@ function AbasFiltro({ valor, onChange }: { valor: Filtro; onChange: (f: Filtro) 
         <button
           key={id}
           onClick={() => onChange(id)}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold transition-all ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold transition-[transform,opacity] ${
             valor === id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
           }`}
         >

@@ -137,7 +137,7 @@ const BibliotecasDesktop = () => {
                 key={c.id}
                 type="button"
                 onClick={() => navigate(`/bibliotecas/${c.id}`)}
-                className="group relative flex items-stretch h-[140px] overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/40 transition-all text-left"
+                className="group relative flex items-stretch h-[140px] overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/40 transition-[transform,opacity] text-left"
               >
                 <div className="relative w-[160px] shrink-0 overflow-hidden">
                   <img

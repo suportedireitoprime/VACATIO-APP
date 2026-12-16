@@ -84,7 +84,7 @@ export default function AprenderGeracaoOverlay({ open, title, subtitle, batch, d
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full bg-primary transition-all duration-300"
+            className="h-full bg-primary transition-[transform,opacity] duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>

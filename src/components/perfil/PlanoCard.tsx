@@ -26,7 +26,7 @@ export function PlanoCard({ isPremium, loading, titulo, desc, tag, expira }: Pro
   return (
     <button
       onClick={handleClick}
-      className={`w-full text-left p-5 rounded-2xl border transition-all active:scale-[0.98] ${
+      className={`w-full text-left p-5 rounded-2xl border transition-[transform,opacity] active:scale-[0.98] ${
         isPremium
           ? 'bg-gradient-to-br from-amber-500/15 via-amber-500/5 to-transparent border-amber-500/40'
           : 'bg-card border-border hover:border-primary/40'

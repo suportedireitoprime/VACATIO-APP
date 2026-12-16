@@ -163,7 +163,7 @@ export const AudioTrilhasModal: React.FC<AudioTrilhasModalProps> = ({
                   haptic.light();
                   onClose();
                 }}
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                 aria-label="Voltar"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
@@ -276,7 +276,7 @@ export const AudioTrilhasModal: React.FC<AudioTrilhasModalProps> = ({
                 return (
                   <div
                     key={trilha.id}
-                    className={`group p-4 sm:p-5 rounded-2xl border transition-all ${
+                    className={`group p-4 sm:p-5 rounded-2xl border transition-[transform,opacity] ${
                       isConcluida
                         ? 'bg-emerald-950/20 border-emerald-500/30'
                         : 'bg-white/[0.03] border-white/10 hover:border-white/20'
@@ -338,7 +338,7 @@ export const AudioTrilhasModal: React.FC<AudioTrilhasModalProps> = ({
 
                       <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${
+                          className={`h-full rounded-full transition-[transform,opacity] duration-500 ${
                             isConcluida
                               ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
                               : isPurple

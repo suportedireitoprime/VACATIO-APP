@@ -140,7 +140,7 @@ export default function OrganizarMinhasLeisSheet({ open, onClose, leis }: Props)
             <button
               type="button"
               onClick={() => setTab('reordenar')}
-              className={`flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-all duration-200 select-none ${
+              className={`flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-[transform,opacity] duration-200 select-none ${
                 tab === 'reordenar'
                   ? 'bg-primary text-white shadow-md shadow-primary/20'
                   : 'text-white/60 hover:text-white'
@@ -152,7 +152,7 @@ export default function OrganizarMinhasLeisSheet({ open, onClose, leis }: Props)
             <button
               type="button"
               onClick={() => setTab('adicionar')}
-              className={`flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-all duration-200 select-none ${
+              className={`flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition-[transform,opacity] duration-200 select-none ${
                 tab === 'adicionar'
                   ? 'bg-primary text-white shadow-md shadow-primary/20'
                   : 'text-white/60 hover:text-white'

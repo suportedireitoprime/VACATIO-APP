@@ -679,7 +679,7 @@ const VideoaulaSheet = ({ open, onClose, video, tabelaNome, artigoNumero, artigo
                   <button
                     onClick={() => handleReact('like')}
                     disabled={reactionBusy}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-[transform,opacity] border ${
                       myReaction === 'like'
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'bg-secondary/60 text-foreground border-border hover:bg-secondary'
@@ -691,7 +691,7 @@ const VideoaulaSheet = ({ open, onClose, video, tabelaNome, artigoNumero, artigo
                   <button
                     onClick={() => handleReact('dislike')}
                     disabled={reactionBusy}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-[transform,opacity] border ${
                       myReaction === 'dislike'
                         ? 'bg-destructive text-destructive-foreground border-destructive'
                         : 'bg-secondary/60 text-foreground border-border hover:bg-secondary'
@@ -855,7 +855,7 @@ const VideoaulaSheet = ({ open, onClose, video, tabelaNome, artigoNumero, artigo
                         <div className="grid grid-cols-2 gap-3">
                           <button
                             onClick={() => openPraticar('flashcards')}
-                            className="rounded-2xl border border-border bg-secondary/40 hover:bg-secondary/70 p-5 flex flex-col items-start gap-2 transition-all active:scale-[0.98]"
+                            className="rounded-2xl border border-border bg-secondary/40 hover:bg-secondary/70 p-5 flex flex-col items-start gap-2 transition-[transform,opacity] active:scale-[0.98]"
                           >
                             <div className="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
                               <Layers className="w-5 h-5" />
@@ -865,7 +865,7 @@ const VideoaulaSheet = ({ open, onClose, video, tabelaNome, artigoNumero, artigo
                           </button>
                           <button
                             onClick={() => openPraticar('questoes')}
-                            className="rounded-2xl border border-border bg-secondary/40 hover:bg-secondary/70 p-5 flex flex-col items-start gap-2 transition-all active:scale-[0.98]"
+                            className="rounded-2xl border border-border bg-secondary/40 hover:bg-secondary/70 p-5 flex flex-col items-start gap-2 transition-[transform,opacity] active:scale-[0.98]"
                           >
                             <div className="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center">
                               <Brain className="w-5 h-5" />
@@ -911,7 +911,7 @@ const VideoaulaSheet = ({ open, onClose, video, tabelaNome, artigoNumero, artigo
                                         key={altIdx}
                                         onClick={() => { if (!answered) setSelectedAlt(altIdx); }}
                                         disabled={answered}
-                                        className={`w-full text-left px-3 py-2.5 rounded-lg border ${borderClass} ${bgClass} flex items-center gap-2 transition-all ${!answered ? 'hover:border-primary/40 hover:bg-primary/5 active:scale-[0.98]' : ''}`}
+                                        className={`w-full text-left px-3 py-2.5 rounded-lg border ${borderClass} ${bgClass} flex items-center gap-2 transition-[transform,opacity] ${!answered ? 'hover:border-primary/40 hover:bg-primary/5 active:scale-[0.98]' : ''}`}
                                       >
                                         <span className="text-[12px] text-foreground/80 flex-1">{alt}</span>
                                         {iconEl}

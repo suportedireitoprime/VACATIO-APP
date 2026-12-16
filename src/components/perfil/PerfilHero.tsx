@@ -55,7 +55,7 @@ export function PerfilHero({
       <div className="relative">
         <div className="w-24 h-24 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden ring-2 ring-primary/40 shadow-lg shadow-primary/20">
           {avatarUrl ? (
-            <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+            <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" referrerPolicy="no-referrer" / loading="lazy" decoding="async">
           ) : iniciais ? (
             <span className="font-display text-2xl font-bold text-primary">{iniciais}</span>
           ) : (

@@ -258,7 +258,7 @@ const EstudosHub = () => {
               return (
                 <div
                   key={d.key}
-                  className={`flex flex-col items-center gap-1.5 py-2 rounded-xl transition-all ${
+                  className={`flex flex-col items-center gap-1.5 py-2 rounded-xl transition-[transform,opacity] ${
                     d.isToday ? 'bg-primary/10 ring-1 ring-primary/30' : ''
                   } ${d.isFuture ? 'opacity-40' : ''}`}
                 >
@@ -297,7 +297,7 @@ const EstudosHub = () => {
                   data-track="estudos_feature_click"
                   data-feature-id={f.id}
                   data-feature-label={f.label}
-                  className={`relative aspect-square flex flex-col items-center justify-center gap-2 p-2 rounded-2xl border border-border bg-card transition-all ${
+                  className={`relative aspect-square flex flex-col items-center justify-center gap-2 p-2 rounded-2xl border border-border bg-card transition-[transform,opacity] ${
                     isAvailable ? 'hover:border-primary/30 hover:shadow-sm' : 'opacity-60'
                   }`}
                 >

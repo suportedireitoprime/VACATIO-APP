@@ -117,14 +117,14 @@ const AvaliarAppSheet = ({ open, onClose, onFeedback }: Props) => {
             <div className="px-5 pb-5 pt-3 space-y-3">
               <button
                 onClick={handleGostei}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-primary text-primary-foreground font-body font-semibold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-primary/25"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-primary text-primary-foreground font-body font-semibold hover:brightness-110 active:scale-[0.98] transition-[transform,opacity] shadow-md shadow-primary/25"
               >
                 <ThumbsUp className="w-4 h-4" />
                 Sim, quero avaliar na loja
               </button>
               <button
                 onClick={handleNaoGostei}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary text-foreground/80 font-body text-sm hover:bg-secondary/70 active:scale-[0.98] transition-all"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary text-foreground/80 font-body text-sm hover:bg-secondary/70 active:scale-[0.98] transition-[transform,opacity]"
               >
                 <ThumbsDown className="w-4 h-4" />
                 Prefiro dar uma sugestão

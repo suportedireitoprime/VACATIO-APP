@@ -325,9 +325,9 @@ export default function ObraDetailSheet({ obra, open, onClose }: Props) {
             {/* Backdrop hero */}
             <div className="relative w-full h-56 sm:h-72 shrink-0">
               {obra.backdrop_url ? (
-                <img src={obra.backdrop_url} alt="" className="w-full h-full object-cover" />
+                <img src={obra.backdrop_url} alt="" className="w-full h-full object-cover" / loading="lazy" decoding="async">
               ) : obra.poster_url ? (
-                <img src={obra.poster_url} alt="" className="w-full h-full object-cover object-top" />
+                <img src={obra.poster_url} alt="" className="w-full h-full object-cover object-top" / loading="lazy" decoding="async">
               ) : (
                 <div
                   className="w-full h-full flex items-center justify-center"
@@ -358,7 +358,7 @@ export default function ObraDetailSheet({ obra, open, onClose }: Props) {
                       src={obra.poster_url}
                       alt={obra.titulo}
                       className="w-24 sm:w-28 aspect-[2/3] rounded-xl object-cover shadow-xl border border-border/50 shrink-0"
-                    />
+                    / loading="lazy" decoding="async">
                   )}
                   <div className="flex-1 pb-1 min-w-0">
                     <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground leading-tight">
@@ -667,7 +667,7 @@ export default function ObraDetailSheet({ obra, open, onClose }: Props) {
                           <div key={c.id} className="flex gap-3">
                             <div className="w-9 h-9 rounded-full bg-muted overflow-hidden shrink-0">
                               {c.autor_avatar ? (
-                                <img src={c.autor_avatar} alt="" className="w-full h-full object-cover" />
+                                <img src={c.autor_avatar} alt="" className="w-full h-full object-cover" / loading="lazy" decoding="async">
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-muted-foreground">
                                   {c.autor_nome?.[0]?.toUpperCase() ?? "?"}
@@ -767,7 +767,7 @@ function ActionPill({
     <button
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center justify-center gap-1 h-16 px-1 rounded-2xl border font-semibold whitespace-nowrap transition-all active:scale-95 backdrop-blur-sm",
+        "flex flex-col items-center justify-center gap-1 h-16 px-1 rounded-2xl border font-semibold whitespace-nowrap transition-[transform,opacity] active:scale-95 backdrop-blur-sm",
         "text-[10px] sm:text-xs leading-none",
         active ? t.activeCls : t.base,
       )}
@@ -807,7 +807,7 @@ function ProviderBlock({
             className="flex items-center gap-2 h-12 pl-2 pr-3.5 rounded-xl bg-card border border-border hover:border-primary/50 transition min-h-[44px]"
           >
             {p.logo ? (
-              <img src={p.logo} alt={p.nome} className="w-8 h-8 rounded-md object-cover" />
+              <img src={p.logo} alt={p.nome} className="w-8 h-8 rounded-md object-cover" / loading="lazy" decoding="async">
             ) : (
               <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center">
                 <Play className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={2} />
@@ -834,7 +834,7 @@ function TabButton({
     <button
       onClick={onClick}
       className={cn(
-        "flex-1 h-10 rounded-xl text-sm font-semibold transition-all",
+        "flex-1 h-10 rounded-xl text-sm font-semibold transition-[transform,opacity]",
         active
           ? "bg-background text-foreground shadow-sm"
           : "text-muted-foreground hover:text-foreground",

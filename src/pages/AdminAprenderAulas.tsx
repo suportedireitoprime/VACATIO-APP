@@ -216,7 +216,7 @@ export default function AdminAprenderAulas() {
             <button
               type="button"
               onClick={() => setSelectedMateriaSlug('40-lei-de-drogas')}
-              className={`p-4 rounded-xl text-left transition-all border relative overflow-hidden flex flex-col justify-between ${
+              className={`p-4 rounded-xl text-left transition-[transform,opacity] border relative overflow-hidden flex flex-col justify-between ${
                 selectedMateriaSlug === '40-lei-de-drogas'
                   ? 'bg-gradient-to-br from-red-950/80 to-[#220710] border-red-500/80 shadow-lg shadow-red-950/50'
                   : 'bg-zinc-900/40 border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900/70'
@@ -248,7 +248,7 @@ export default function AdminAprenderAulas() {
             <button
               type="button"
               onClick={() => setSelectedMateriaSlug('01-crimes-contra-a-familia')}
-              className={`p-4 rounded-xl text-left transition-all border relative overflow-hidden flex flex-col justify-between ${
+              className={`p-4 rounded-xl text-left transition-[transform,opacity] border relative overflow-hidden flex flex-col justify-between ${
                 selectedMateriaSlug === '01-crimes-contra-a-familia'
                   ? 'bg-gradient-to-br from-red-950/80 to-[#220710] border-red-500/80 shadow-lg shadow-red-950/50'
                   : 'bg-zinc-900/40 border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900/70'
@@ -338,7 +338,7 @@ export default function AdminAprenderAulas() {
               {LEI_DROGAS_AULAS.map((aula) => (
                 <div
                   key={aula.numero}
-                  className={`p-4 rounded-xl border transition-all flex flex-col justify-between ${
+                  className={`p-4 rounded-xl border transition-[transform,opacity] flex flex-col justify-between ${
                     aula.prontaParaEstudo
                       ? 'bg-zinc-900/60 border-red-500/50 shadow-md shadow-red-950/20'
                       : 'bg-zinc-900/20 border-zinc-800/60 hover:bg-zinc-900/40'

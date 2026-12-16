@@ -236,7 +236,7 @@ export const AudioEmAltaModal: React.FC<AudioEmAltaModalProps> = ({
         >
           {/* Topbar com Glassmorphism e Safe Area */}
           <header
-            className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] backdrop-blur-xl shadow-lg ${
+            className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] shadow-lg ${
               isPurple
                 ? 'bg-gradient-to-r from-purple-950/70 via-[#0a0715]/95 to-black'
                 : 'bg-gradient-to-r from-blue-950/70 via-[#070d1a]/95 to-black'
@@ -252,7 +252,7 @@ export const AudioEmAltaModal: React.FC<AudioEmAltaModalProps> = ({
                     onClose();
                   }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
                 </button>
@@ -271,7 +271,7 @@ export const AudioEmAltaModal: React.FC<AudioEmAltaModalProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-500/30 text-xs sm:text-[13px] font-bold text-orange-300 shadow-md backdrop-blur-md font-card">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-500/30 text-xs sm:text-[13px] font-bold text-orange-300 shadow-md font-card">
                   <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
                   <span>Top 10 Brasil</span>
                 </span>
@@ -342,7 +342,7 @@ export const AudioEmAltaModal: React.FC<AudioEmAltaModalProps> = ({
                   <div
                     key={item.id}
                     onClick={() => handleTocar(item)}
-                    className={`group flex items-center justify-between p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer active:scale-[0.99] backdrop-blur-md ${
+                    className={`group flex items-center justify-between p-3.5 sm:p-4 rounded-2xl border transition-[transform,opacity] cursor-pointer active:scale-[0.99] ${
                       isTop3
                         ? 'bg-white/[0.05] border-white/15 hover:border-white/30 shadow-lg'
                         : 'bg-white/[0.03] border-white/5 hover:border-white/15'

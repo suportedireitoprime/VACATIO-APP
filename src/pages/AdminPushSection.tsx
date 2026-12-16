@@ -430,7 +430,7 @@ export default function AdminPushSection() {
                     </label>
                   </div>
                   {imageUrl && (
-                    <img src={imageUrl} alt="preview" className="mt-2 h-16 rounded border object-cover" />
+                    <img src={imageUrl} alt="preview" className="mt-2 h-16 rounded border object-cover" / loading="lazy" decoding="async">
                   )}
                 </div>
               </div>

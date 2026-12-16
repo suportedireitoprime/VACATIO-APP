@@ -299,7 +299,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
             src={coverUrl}
             alt=""
             className="w-full h-full object-cover object-right opacity-30 select-none scale-105"
-          />
+          / loading="lazy" decoding="async">
           <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/35" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
         </div>
@@ -323,7 +323,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
               <button
                 type="button"
                 onClick={() => setTrilhaAberta(true)}
-                className="px-4 py-2 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase tracking-wider flex items-center gap-2 hover:bg-emerald-500/30 active:scale-95 transition-all shadow-lg shadow-emerald-950/40"
+                className="px-4 py-2 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase tracking-wider flex items-center gap-2 hover:bg-emerald-500/30 active:scale-95 transition-[transform,opacity] shadow-lg shadow-emerald-950/40"
               >
                 <Route className="w-4 h-4 text-emerald-400" />
                 <span>Trilhas</span>
@@ -383,7 +383,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
               <button
                 type="button"
                 onClick={() => setModoVisualizacao('capitulos')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-[transform,opacity] ${
                   modoVisualizacao === 'capitulos'
                     ? 'bg-white text-black shadow-lg font-black'
                     : 'text-white/70 hover:text-white'
@@ -396,7 +396,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
               <button
                 type="button"
                 onClick={() => setModoVisualizacao('lista')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-[transform,opacity] ${
                   modoVisualizacao === 'lista'
                     ? 'bg-white text-black shadow-lg font-black'
                     : 'text-white/70 hover:text-white'
@@ -411,7 +411,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
             <button
               type="button"
               onClick={handlePlayAll}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/15 backdrop-blur-md transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/15 transition-[transform,opacity] active:scale-95"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Ouvir Tudo</span>
@@ -470,7 +470,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
                 <button
                   key={cap.id}
                   onClick={() => handleSelecionarCapitulo(cap)}
-                  className="group flex w-full items-center gap-3.5 rounded-2xl border border-white/15 bg-black/35 backdrop-blur-md p-3.5 text-left transition-all hover:bg-black/50 hover:border-white/30 active:scale-[0.99] shadow-md"
+                  className="group flex w-full items-center gap-3.5 rounded-2xl border border-white/15 bg-black/35 backdrop-blur-md p-3.5 text-left transition-[transform,opacity] hover:bg-black/50 hover:border-white/30 active:scale-[0.99] shadow-md"
                 >
                   {/* Ícone de Destaque com Gradiente e Capa */}
                   <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center border border-white/20 shadow-md">
@@ -479,7 +479,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
                         src={capCover}
                         alt=""
                         className="w-full h-full object-cover object-right transition-transform group-hover:scale-110"
-                      />
+                      / loading="lazy" decoding="async">
                     ) : (
                       <Headphones className="h-7 w-7 text-white drop-shadow-sm transition-transform group-hover:scale-110" />
                     )}
@@ -512,7 +512,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
                     {/* Barra de Progresso de Áudios Disponíveis */}
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-emerald-400 transition-all duration-500"
+                        className="h-full rounded-full bg-emerald-400 transition-[transform,opacity] duration-500"
                         style={{ width: `${Math.min(100, Math.max(8, capPct))}%` }}
                       />
                     </div>
@@ -580,7 +580,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
                             src={coverUrl}
                             alt=""
                             className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                          />
+                          / loading="lazy" decoding="async">
                           <span className="absolute inset-0 grid place-items-center bg-black/40 text-white transition-opacity">
                             {isCurrent && isPlaying ? (
                               <span className="flex items-end justify-center gap-[2px] h-4">

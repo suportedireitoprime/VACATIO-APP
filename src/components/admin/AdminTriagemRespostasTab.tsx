@@ -148,7 +148,7 @@ export function AdminTriagemRespostasTab() {
                   alt=""
                   referrerPolicy="no-referrer"
                   className="w-11 h-11 shrink-0 rounded-full object-cover bg-muted border border-border/60"
-                  onError={(e) => (e.currentTarget.style.display = 'none')}
+                  onError={(e) = loading="lazy" decoding="async"> (e.currentTarget.style.display = 'none')}
                 />
               ) : (
                 <div className="w-11 h-11 shrink-0 rounded-full bg-secondary border border-border/60 flex items-center justify-center font-display text-[16px] font-bold text-muted-foreground uppercase">

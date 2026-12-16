@@ -26,7 +26,7 @@ const SearchBar = ({ onClick }: SearchBarProps) => {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-card border border-border/60 shadow-md hover:shadow-lg hover:border-primary/30 transition-all relative overflow-hidden"
+      className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-card border border-border/60 shadow-md hover:shadow-lg hover:border-primary/30 transition-[transform,opacity] relative overflow-hidden"
     >
       <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
         <div

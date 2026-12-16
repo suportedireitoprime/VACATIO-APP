@@ -105,7 +105,7 @@ export default function PraticarLei() {
             {/* Barra de progresso geral */}
             <div className="mt-2 h-1.5 w-full rounded-full bg-black/25 overflow-hidden">
               <div
-                className="h-full rounded-full bg-white/95 transition-all"
+                className="h-full rounded-full bg-white/95 transition-[transform,opacity]"
                 style={{ width: `${totalProgresso.pct}%` }}
               />
             </div>
@@ -221,7 +221,7 @@ export default function PraticarLei() {
                     </p>
                     <div className="mt-2 h-2 w-full rounded-full bg-muted overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all"
+                        className="h-full rounded-full transition-[transform,opacity]"
                         style={{
                           width: `${pct.pct}%`,
                           background: dominado
@@ -377,7 +377,7 @@ function NoDetalhe({
           </div>
           <div className="mt-3 h-2 w-full rounded-full bg-muted overflow-hidden">
             <div
-              className="h-full rounded-full transition-all"
+              className="h-full rounded-full transition-[transform,opacity]"
               style={{ width: `${pct.pct}%`, background: nivelUI.color }}
             />
           </div>
@@ -450,7 +450,7 @@ function NoDetalhe({
       </div>
 
       {/* Ação fixa (mínimo 48px – guideline Apple/Google) */}
-      <div className="shrink-0 border-t border-border bg-background/95 backdrop-blur px-4 py-3 pb-[max(0.75rem,var(--sai-bottom,var(--sai-bottom)))]">
+      <div className="shrink-0 border-t border-border bg-background/95 px-4 py-3 pb-[max(0.75rem,var(--sai-bottom,var(--sai-bottom)))]">
         <button
           onClick={() => onPraticar(capitulo)}
           className="w-full min-h-[52px] rounded-2xl text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] transition"
@@ -568,7 +568,7 @@ function ArtigoDetalhe({
         )}
       </div>
 
-      <div className="shrink-0 border-t border-border bg-background/95 backdrop-blur px-4 py-3 pb-[max(0.75rem,var(--sai-bottom,var(--sai-bottom)))]">
+      <div className="shrink-0 border-t border-border bg-background/95 px-4 py-3 pb-[max(0.75rem,var(--sai-bottom,var(--sai-bottom)))]">
         <button
           onClick={handlePraticar}
           disabled={gerando}

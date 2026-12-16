@@ -260,7 +260,7 @@ const Feed = () => {
                 type="button"
                 onClick={() => { haptic.selection(); setDiaSelecionado(''); }}
                 aria-pressed={diaEfetivo === ''}
-                className={`shrink-0 snap-start rounded-xl px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide border transition-all cursor-pointer ${
+                className={`shrink-0 snap-start rounded-xl px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide border transition-[transform,opacity] cursor-pointer ${
                   diaEfetivo === ''
                     ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-600/25'
                     : 'bg-[#161618] border-white/[0.08] text-white/65 hover:border-blue-500/40 hover:text-white'
@@ -280,7 +280,7 @@ const Feed = () => {
                     onClick={() => { haptic.selection(); setDiaSelecionado(ymd); }}
                     aria-pressed={isSelected}
                     aria-label={`Notícias de ${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`}
-                    className={`relative shrink-0 snap-start rounded-xl px-2.5 py-1.5 border text-center transition-all cursor-pointer min-w-[52px] ${
+                    className={`relative shrink-0 snap-start rounded-xl px-2.5 py-1.5 border text-center transition-[transform,opacity] cursor-pointer min-w-[52px] ${
                       isSelected
                         ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-600/25'
                         : 'bg-[#161618] border-white/[0.08] text-white/65 hover:border-blue-500/40 hover:text-white'
@@ -336,7 +336,7 @@ const Feed = () => {
               haptic.selection();
               navigate('/noticias');
             }}
-            className="inline-flex items-center gap-1 rounded-full bg-blue-600/20 border border-blue-500/35 px-3 py-1.5 text-[11.5px] font-semibold text-blue-300 hover:bg-blue-600/30 active:scale-95 transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 rounded-full bg-blue-600/20 border border-blue-500/35 px-3 py-1.5 text-[11.5px] font-semibold text-blue-300 hover:bg-blue-600/30 active:scale-95 transition-[transform,opacity] cursor-pointer shrink-0"
           >
             <span>Ver todas</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -368,7 +368,7 @@ const Feed = () => {
             <button
               type="button"
               onClick={() => refetchNoticias()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/20 border border-blue-500/35 px-4 py-2 text-xs font-semibold text-blue-300 hover:bg-blue-600/30 active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/20 border border-blue-500/35 px-4 py-2 text-xs font-semibold text-blue-300 hover:bg-blue-600/30 active:scale-95 transition-[transform,opacity] cursor-pointer"
             >
               Tentar de novo
             </button>
@@ -391,7 +391,7 @@ const Feed = () => {
                   markRead(n.id);
                   navigate(`/noticias?id=${encodeURIComponent(n.id)}`);
                 }}
-                className="w-[280px] shrink-0 snap-start rounded-2xl bg-[#161618] border border-white/10 overflow-hidden text-left hover:border-blue-500/40 active:scale-[0.98] transition-all cursor-pointer flex flex-col"
+                className="w-[280px] shrink-0 snap-start rounded-2xl bg-[#161618] border border-white/10 overflow-hidden text-left hover:border-blue-500/40 active:scale-[0.98] transition-[transform,opacity] cursor-pointer flex flex-col"
               >
                 <div className="relative h-36 w-full bg-[#1C1C1E] overflow-hidden">
                   {n.imagem_url ? (
@@ -407,7 +407,7 @@ const Feed = () => {
                     </div>
                   )}
                   {n.categoria && (
-                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm border border-white/15 text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/70 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-blue-300">
                       {n.categoria}
                     </span>
                   )}
@@ -439,7 +439,7 @@ const Feed = () => {
               {noticias.map((n, idx) => (
                 <span
                   key={n.id}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                  className={`h-1.5 rounded-full transition-[transform,opacity] duration-300 ${
                     activeNewsDot === idx ? 'w-5 bg-blue-500' : 'w-1.5 bg-white/25'
                   }`}
                 />
@@ -459,7 +459,7 @@ const Feed = () => {
                 markRead(n.id);
                 setSelectedNoticia(n);
               }}
-              className="rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-blue-500/40 overflow-hidden text-left active:scale-[0.99] transition-all cursor-pointer flex flex-col group"
+              className="rounded-2xl bg-[#161618] border border-white/[0.08] hover:border-blue-500/40 overflow-hidden text-left active:scale-[0.99] transition-[transform,opacity] cursor-pointer flex flex-col group"
             >
               <div className="relative h-40 w-full bg-[#1C1C1E] overflow-hidden">
                 {n.imagem_url ? (
@@ -475,7 +475,7 @@ const Feed = () => {
                   </div>
                 )}
                 {n.categoria && (
-                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur-sm border border-white/15 text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-blue-300">
                     {n.categoria}
                   </span>
                 )}
@@ -536,7 +536,7 @@ const Feed = () => {
                         src={selectedNoticia.imagem_url}
                         alt={selectedNoticia.titulo}
                         className="w-full h-full object-cover"
-                      />
+                      / loading="lazy" decoding="async">
                       <div className="absolute inset-0 bg-gradient-to-t from-[#121215] via-transparent to-black/40" />
                     </div>
                   )}
@@ -545,7 +545,7 @@ const Feed = () => {
                     type="button"
                     onClick={() => setSelectedNoticia(null)}
                     aria-label="Fechar notícia"
-                    className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 flex items-center justify-center text-white backdrop-blur-md transition-colors cursor-pointer"
+                    className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>

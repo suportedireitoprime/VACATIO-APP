@@ -509,7 +509,7 @@ export default function ResumoJuridicoReaderSheet({ resumo, onClose, onFavoritoC
                 <button
                   onClick={toggleTTS}
                   aria-label={falando ? "Parar leitura" : "Ler em voz alta"}
-                  className="w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border shadow-xl text-foreground active:scale-95 transition"
+                  className="w-11 h-11 flex items-center justify-center rounded-full bg-card/95 border border-border shadow-xl text-foreground active:scale-95 transition"
                 >
                   {falando ? <Square className="w-5 h-5" style={{ color: RED, fill: RED }} /> : <Volume2 className="w-5 h-5" />}
                 </button>
@@ -518,7 +518,7 @@ export default function ResumoJuridicoReaderSheet({ resumo, onClose, onFavoritoC
                   <PopoverTrigger asChild>
                     <button
                       aria-label="Opções de leitura"
-                      className="w-12 h-12 flex items-center justify-center rounded-full text-white shadow-2xl hover:brightness-110 active:scale-95 transition-all"
+                      className="w-12 h-12 flex items-center justify-center rounded-full text-white shadow-2xl hover:brightness-110 active:scale-95 transition-[transform,opacity]"
                       style={{ backgroundColor: RED }}
                     >
                       <Settings2 className="w-5 h-5" />

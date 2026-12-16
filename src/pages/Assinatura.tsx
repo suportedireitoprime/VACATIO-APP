@@ -467,7 +467,7 @@ export default function Assinatura() {
                   tabIndex={0}
                   data-track="plan_card_viewed"
                   data-plano={plan.id}
-                  className={`snap-start shrink-0 w-[85%] sm:w-auto sm:shrink relative rounded-2xl p-5 flex flex-col text-left transition-all cursor-pointer overflow-hidden ${
+                  className={`snap-start shrink-0 w-[85%] sm:w-auto sm:shrink relative rounded-2xl p-5 flex flex-col text-left transition-[transform,opacity] cursor-pointer overflow-hidden ${
                     isActive
                       ? 'bg-card border-2 border-primary'
                       : 'bg-card/70 border border-border hover:border-primary/40'
@@ -508,7 +508,7 @@ export default function Assinatura() {
                     disabled={playLoading}
                     data-track="plan_cta_click"
                     data-plano={plan.id}
-                    className="btn-attention-shine mt-auto w-full h-14 rounded-xl bg-primary text-primary-foreground font-display font-extrabold text-base sm:text-lg tracking-wide hover:brightness-95 transition-all"
+                    className="btn-attention-shine mt-auto w-full h-14 rounded-xl bg-primary text-primary-foreground font-display font-extrabold text-base sm:text-lg tracking-wide hover:brightness-95 transition-[transform,opacity]"
                   >
                     {playLoading && isActive ? (
                       <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Processando…</span>
@@ -817,7 +817,7 @@ export default function Assinatura() {
                   <div className="text-center space-y-4">
                     <p className="text-sm font-medium text-foreground">Escaneie o QR Code ou copie o código</p>
                     <div className="inline-block p-4 bg-white rounded-2xl shadow-md">
-                      <img src={`data:image/png;base64,${pixQrImage}`} alt="QR Code PIX" className="w-52 h-52" />
+                      <img src={`data:image/png;base64,${pixQrImage}`} alt="QR Code PIX" className="w-52 h-52" / loading="lazy" decoding="async">
                     </div>
                     <div className="relative">
                       <Input readOnly value={pixPayload || ''} className="rounded-xl h-11 pr-12 text-xs font-mono" />

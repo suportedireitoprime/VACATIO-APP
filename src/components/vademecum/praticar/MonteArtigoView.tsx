@@ -124,7 +124,7 @@ export const MonteArtigoView: React.FC<MonteArtigoViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60
         <div>
           <span className="text-[11px] font-semibold text-purple-500 uppercase tracking-wider block">
             Praticar • Monte o Artigo
@@ -177,7 +177,7 @@ export const MonteArtigoView: React.FC<MonteArtigoViewProps> = ({
               <motion.div
                 key={bloco.id}
                 layout
-                className={`p-4 rounded-xl border transition-all flex items-center gap-3.5 ${
+                className={`p-4 rounded-xl border transition-[transform,opacity] flex items-center gap-3.5 ${
                   verificado
                     ? isCorreto
                       ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'

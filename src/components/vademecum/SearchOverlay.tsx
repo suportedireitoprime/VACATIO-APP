@@ -875,7 +875,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                         });
                         onClose();
                       }}
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#141417] hover:bg-[#1C1C21] border border-white/[0.06] hover:border-white/15 text-left transition-all cursor-pointer group"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#141417] hover:bg-[#1C1C21] border border-white/[0.06] hover:border-white/15 text-left transition-[transform,opacity] cursor-pointer group"
                     >
                       <p className="font-card font-semibold text-[12.5px] text-white truncate group-hover:text-primary transition-colors">
                         {rec.nome}

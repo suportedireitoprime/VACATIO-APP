@@ -74,7 +74,7 @@ const HomeSearchButton = ({ onOpenSearch }: HomeSearchButtonProps) => {
       role="button"
       aria-haspopup="dialog"
       aria-label={isOffline ? 'Pesquisar leis e artigos no catálogo offline do Vade Mecum' : 'Pesquisar leis, códigos e artigos no Vade Mecum'}
-      className="mt-auto relative w-full flex items-center h-16 pl-14 pr-[112px] rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 shadow-lg shadow-black/30 active:scale-[0.99] transition search-bar-shine cursor-pointer"
+      className="mt-auto relative w-full flex items-center h-16 pl-14 pr-[112px] rounded-2xl bg-black/65 border border-white/15 shadow-lg shadow-black/30 active:scale-[0.99] transition search-bar-shine cursor-pointer"
     >
       <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0 pointer-events-none" strokeWidth={2.2} />
 

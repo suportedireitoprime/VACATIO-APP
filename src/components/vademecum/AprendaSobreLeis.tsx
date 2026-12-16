@@ -121,7 +121,7 @@ export default function AprendaSobreLeis() {
             >
 
               <div
-                className={`relative w-full h-[140px] overflow-hidden rounded-2xl transition-all duration-300 bg-card ${
+                className={`relative w-full h-[140px] overflow-hidden rounded-2xl transition-[transform,opacity] duration-300 bg-card ${
                   isActive ? 'opacity-100 scale-100 shadow-lg' : 'opacity-60 scale-[0.94]'
                 }`}
               >
@@ -141,7 +141,7 @@ export default function AprendaSobreLeis() {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
 
-                <div className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-md">
+                <div className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center shadow-md">
                   <ArrowUpRight className="w-3.5 h-3.5 text-white" strokeWidth={2.2} />
                 </div>
 

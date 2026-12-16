@@ -66,7 +66,7 @@ const NarracaoMiniPlayer = () => {
               : `calc(1rem + var(--sai-bottom, 0px) + ${stackOffset}px)`,
           }}
         >
-          <div className="pointer-events-auto mx-auto max-w-md min-h-[58px] sm:min-h-[64px] rounded-full border border-white/10 bg-background/95 backdrop-blur-md shadow-2xl shadow-black/60 flex items-center gap-2.5 pl-2 pr-2.5 py-2 sm:py-2.5 relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99]">
+          <div className="pointer-events-auto mx-auto max-w-md min-h-[58px] sm:min-h-[64px] rounded-full border border-white/10 bg-background/95 shadow-2xl shadow-black/60 flex items-center gap-2.5 pl-2 pr-2.5 py-2 sm:py-2.5 relative overflow-hidden transition-[transform,opacity] hover:scale-[1.01] active:scale-[0.99]">
             {/* Reflexo passando */}
             <motion.div
               aria-hidden

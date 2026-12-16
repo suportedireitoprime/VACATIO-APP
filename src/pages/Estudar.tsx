@@ -206,7 +206,7 @@ const Estudar = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.04 }}
                   onClick={item.onClick}
-                  className="w-full flex items-center gap-4 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all text-left group"
+                  className="w-full flex items-center gap-4 p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left group"
                 >
                   <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center shrink-0`}>
                     <item.icon className="w-5 h-5 text-white" />
@@ -233,7 +233,7 @@ const Estudar = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.03 }}
                 onClick={() => handleSelectLei(lei)}
-                className="w-full flex items-center justify-between p-3.5 rounded-xl bg-card border border-border hover:border-primary/40 transition-all text-left group"
+                className="w-full flex items-center justify-between p-3.5 rounded-xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left group"
               >
                 <div>
                   <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{lei.nome}</p>
@@ -276,7 +276,7 @@ const Estudar = () => {
                     <button
                       key={a.numero}
                       onClick={() => handleSelectArtigo(a.numero)}
-                      className="w-full text-left p-3 rounded-xl bg-card border border-border hover:border-primary/40 transition-all space-y-2 border-l-4 border-l-primary"
+                      className="w-full text-left p-3 rounded-xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] space-y-2 border-l-4 border-l-primary"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-sm text-foreground">{displayNumero}</span>

@@ -181,7 +181,7 @@ const ArtigoCard = ({ artigo, index, onClick, highlightText, isHighlighted, with
           } catch {}
           onClick();
         }}
-        className={`group w-full min-h-[84px] text-left px-3 py-2.5 rounded-2xl bg-card/70 border transition-all duration-200 active:scale-[0.997] relative overflow-hidden flex items-stretch gap-3 ${
+        className={`group w-full min-h-[84px] text-left px-3 py-2.5 rounded-2xl bg-card/70 border transition-[transform,opacity] duration-200 active:scale-[0.997] relative overflow-hidden flex items-stretch gap-3 ${
           isHighlighted
             ? 'border-primary ring-2 ring-primary shadow-[0_0_20px_4px_hsl(var(--primary)/0.3)]'
             : isADCT
@@ -261,12 +261,12 @@ const ArtigoCard = ({ artigo, index, onClick, highlightText, isHighlighted, with
             {noteExpanded ? 'Ocultar' : 'Ver anotação'}
           </button>
           {noteExpanded && (
-            <div className="xl:hidden ml-[60px] mt-1 p-3 rounded-xl bg-sky-900/25 border border-sky-400/25 text-sky-100/90 text-[12.5px] leading-relaxed shadow-lg backdrop-blur-sm">
+            <div className="xl:hidden ml-[60px] mt-1 p-3 rounded-xl bg-sky-900/25 border border-sky-400/25 text-sky-100/90 text-[12.5px] leading-relaxed shadow-lg">
               <p className="italic font-serif line-clamp-6">"{anotacaoTexto}"</p>
             </div>
           )}
           {/* Desktop xl+: nota flutuante na margem direita */}
-          <div className="hidden xl:flex absolute left-full top-0 ml-8 w-[280px] p-4 rounded-2xl bg-sky-900/20 border border-sky-400/20 text-sky-100/90 text-[13px] leading-relaxed max-h-[140px] overflow-hidden flex-col gap-2 shadow-xl backdrop-blur-md transition-all hover:bg-sky-900/30">
+          <div className="hidden xl:flex absolute left-full top-0 ml-8 w-[280px] p-4 rounded-2xl bg-sky-900/20 border border-sky-400/20 text-sky-100/90 text-[13px] leading-relaxed max-h-[140px] overflow-hidden flex-col gap-2 shadow-xl transition-[transform,opacity] hover:bg-sky-900/30">
             <div className="flex items-center gap-2 opacity-80 shrink-0">
               <StickyNote className="w-3.5 h-3.5 text-sky-400" />
               <span className="font-bold text-[10px] uppercase tracking-wider text-sky-300">Anotação</span>

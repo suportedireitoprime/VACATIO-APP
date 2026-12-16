@@ -35,7 +35,7 @@ const HighlightColorBar = ({ selectedColor, onSelectColor, onClearAll }: Highlig
           <button
             key={c.value}
             onClick={() => { haptic.light(); onSelectColor(c.value); }}
-            className={`w-7 h-7 rounded-full border-2 transition-all ${
+            className={`w-7 h-7 rounded-full border-2 transition-[transform,opacity] ${
               selectedColor === c.value ? 'border-foreground scale-110' : 'border-transparent'
             }`}
             style={{ backgroundColor: c.value.replace('0.6', '0.9') }}
@@ -44,7 +44,7 @@ const HighlightColorBar = ({ selectedColor, onSelectColor, onClearAll }: Highlig
         ))}
         <button
           onClick={() => setShowPicker(!showPicker)}
-          className={`w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center ${showPicker ? 'border-foreground' : 'border-transparent'} bg-muted`}
+          className={`w-7 h-7 rounded-full border-2 transition-[transform,opacity] flex items-center justify-center ${showPicker ? 'border-foreground' : 'border-transparent'} bg-muted`}
           title="Cor personalizada"
         >
           <Palette className="w-3.5 h-3.5 text-muted-foreground" />

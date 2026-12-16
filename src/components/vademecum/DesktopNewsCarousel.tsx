@@ -110,7 +110,7 @@ const DesktopNewsCarousel = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(noticias.indexOf(noticia) * 0.04, 0.4), type: 'spring', stiffness: 260, damping: 24 }}
               onClick={() => navigate('/noticias', { state: { noticiaId: noticia.id } })}
-              className="shrink-0 w-[260px] rounded-xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all group cursor-pointer"
+              className="shrink-0 w-[260px] rounded-xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-[transform,opacity] group cursor-pointer"
             >
               <div className="relative h-[120px] overflow-hidden news-cover-shine">
                 <img
@@ -122,7 +122,7 @@ const DesktopNewsCarousel = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                 {noticia.categoria && (
-                  <span className="absolute top-2 left-2 text-[9px] font-bold uppercase tracking-wider text-white bg-primary/80 backdrop-blur-sm px-2 py-0.5 rounded-full">
+                  <span className="absolute top-2 left-2 text-[9px] font-bold uppercase tracking-wider text-white bg-primary/80 px-2 py-0.5 rounded-full">
                     {noticia.categoria}
                   </span>
                 )}

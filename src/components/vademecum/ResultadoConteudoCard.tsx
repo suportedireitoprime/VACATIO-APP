@@ -46,7 +46,7 @@ export default function ResultadoConteudoCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.02 }}
       onClick={onClick}
-      className="w-full flex items-stretch gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/40 transition-all text-left"
+      className="w-full flex items-stretch gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
     >
       <div className="w-14 h-14 rounded-lg overflow-hidden bg-primary/10 flex items-center justify-center shrink-0 relative">
         {item.thumb_url ? (

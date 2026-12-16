@@ -552,7 +552,7 @@ function CategoryCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.04, type: 'spring', stiffness: 280, damping: 24 }}
       onClick={onClick}
-      className="group relative rounded-2xl overflow-hidden border border-border/60 hover:border-primary/40 active:scale-[0.98] transition-all text-left bg-secondary/60 hover:bg-secondary/80 shadow-lg shadow-black/10 hover:shadow-2xl hover:shadow-primary/15"
+      className="group relative rounded-2xl overflow-hidden border border-border/60 hover:border-primary/40 active:scale-[0.98] transition-[transform,opacity] text-left bg-secondary/60 hover:bg-secondary/80 shadow-lg shadow-black/10 hover:shadow-2xl hover:shadow-primary/15"
     >
       {/* Sombra preta sobreposta ao card, vindo do ícone */}
       <div
@@ -572,7 +572,7 @@ function CategoryCard({
             sweepStagger
             sweepKey={sweepKey}
           />
-          <ChevronRight className="w-4 h-4 text-muted-foreground opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+          <ChevronRight className="w-4 h-4 text-muted-foreground opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-[transform,opacity]" />
         </div>
         <div className="mt-auto pt-3">
           <p
@@ -618,7 +618,7 @@ function LeisList({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.025, duration: 0.22, ease: 'easeOut' }}
           >
-            <div className="group relative flex items-stretch gap-3 sm:gap-4 pr-3 sm:pr-4 rounded-2xl bg-card/40 border border-border/60 hover:border-primary/40 transition-all overflow-hidden shadow-lg shadow-black/10 hover:shadow-2xl hover:shadow-primary/15">
+            <div className="group relative flex items-stretch gap-3 sm:gap-4 pr-3 sm:pr-4 rounded-2xl bg-card/40 border border-border/60 hover:border-primary/40 transition-[transform,opacity] overflow-hidden shadow-lg shadow-black/10 hover:shadow-2xl hover:shadow-primary/15">
               <button
                 onClick={() => onSelect(row.id)}
                 className="flex-1 flex items-stretch gap-3 sm:gap-4 text-left active:scale-[0.99] transition-transform min-w-0"
@@ -774,7 +774,7 @@ export function CategoryPickerSheet({
               <button
                 onClick={voice.toggle}
                 aria-label={voice.listening ? 'Parar gravação' : 'Ditar por voz'}
-                className={`absolute -right-2 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full flex items-center justify-center transition-all
+                className={`absolute -right-2 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full flex items-center justify-center transition-[transform,opacity]
                   ${voice.listening
                     ? 'bg-primary text-primary-foreground shadow-xl shadow-primary/50 animate-pulse'
                     : 'bg-primary text-primary-foreground shadow-lg shadow-primary/40 hover:brightness-110 active:scale-95'}`}

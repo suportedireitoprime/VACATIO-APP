@@ -179,7 +179,7 @@ export const AudioaulasSecaoLegislacao: React.FC<AudioaulasSecaoLegislacaoProps>
                     iconColor: cod.iconColor
                   })
                 }
-                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/20 border border-white/10 focus-visible:outline-none snap-start bg-zinc-900"
+                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-[transform,opacity] duration-300 hover:shadow-2xl hover:shadow-blue-500/20 border border-white/10 focus-visible:outline-none snap-start bg-zinc-900"
               >
                 <CapaOtimizada
                   src={capa}
@@ -279,7 +279,7 @@ export const AudioaulasSecaoLegislacao: React.FC<AudioaulasSecaoLegislacaoProps>
                     iconColor: est.iconColor
                   })
                 }
-                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-all duration-300 hover:shadow-2xl hover:shadow-rose-500/20 border border-white/10 focus-visible:outline-none snap-start bg-zinc-900"
+                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-[transform,opacity] duration-300 hover:shadow-2xl hover:shadow-rose-500/20 border border-white/10 focus-visible:outline-none snap-start bg-zinc-900"
               >
                 <CapaOtimizada
                   src={capa}
@@ -376,7 +376,7 @@ export const AudioaulasSecaoLegislacao: React.FC<AudioaulasSecaoLegislacaoProps>
                   iconColor: sum.iconColor
                 })
               }
-              className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-all duration-300 hover:shadow-2xl hover:shadow-amber-500/20 border border-white/10 focus-visible:outline-none snap-start bg-gradient-to-b from-zinc-800 to-zinc-950 p-4 flex flex-col justify-between"
+              className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-[transform,opacity] duration-300 hover:shadow-2xl hover:shadow-amber-500/20 border border-white/10 focus-visible:outline-none snap-start bg-gradient-to-b from-zinc-800 to-zinc-950 p-4 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between">
                 <span
@@ -474,7 +474,7 @@ export const AudioaulasSecaoLegislacao: React.FC<AudioaulasSecaoLegislacaoProps>
                     iconColor: lei.iconColor
                   })
                 }
-                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-all duration-300 hover:shadow-2xl hover:shadow-emerald-500/20 border border-white/10 focus-visible:outline-none snap-start bg-zinc-900"
+                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-[transform,opacity] duration-300 hover:shadow-2xl hover:shadow-emerald-500/20 border border-white/10 focus-visible:outline-none snap-start bg-zinc-900"
               >
                 <CapaOtimizada
                   src={capa}

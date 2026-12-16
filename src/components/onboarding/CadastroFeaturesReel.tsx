@@ -185,7 +185,7 @@ function CadastroFeaturesReelInner({ nome, onDone, playSfx }: Props) {
           playSfx?.('ding');
           onDone();
         }}
-        className="absolute z-30 right-4 h-9 px-4 rounded-full bg-white/15 backdrop-blur text-white text-xs font-bold tracking-widest active:scale-95"
+        className="absolute z-30 right-4 h-9 px-4 rounded-full bg-white/15 text-white text-xs font-bold tracking-widest active:scale-95"
         style={{ top: 'calc(var(--sai-top, var(--sai-top)) + 32px)' }}
       >
         PULAR
@@ -221,7 +221,7 @@ function CadastroFeaturesReelInner({ nome, onDone, playSfx }: Props) {
               initial={{ scale: 0.6, opacity: 0, rotate: -8 }}
               animate={{ scale: 1, opacity: 1, rotate: 0 }}
               transition={{ type: 'spring', stiffness: 170, damping: 18, delay: 0.05 }}
-              className="rounded-[36px] backdrop-blur-sm flex items-center justify-center"
+              className="rounded-[36px] flex items-center justify-center"
               style={{
                 width: 'min(46vw, 200px)',
                 height: 'min(46vw, 200px)',

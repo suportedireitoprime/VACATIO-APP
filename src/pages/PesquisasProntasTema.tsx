@@ -214,7 +214,7 @@ export default function PesquisasProntasTema() {
           <button
             onClick={() => navigate(-1)}
             aria-label="Voltar"
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
+            className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
           >
             <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
           </button>
@@ -230,14 +230,14 @@ export default function PesquisasProntasTema() {
             onClick={() => item && loadAcordaos(item.id, true)}
             disabled={loadingAc || !item}
             aria-label="Recarregar"
-            className="w-11 h-11 rounded-full bg-black/25 hover:bg-black/35 backdrop-blur-sm flex items-center justify-center transition-colors disabled:opacity-50"
+            className="w-11 h-11 rounded-full bg-black/25 hover:bg-black/35 flex items-center justify-center transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 text-white ${loadingAc ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
         <div className="relative px-6 pb-8 pt-2 text-center">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm flex items-center justify-center shadow-xl shadow-emerald-900/40">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shadow-xl shadow-emerald-900/40">
             <Sparkles className="w-7 h-7 text-white" strokeWidth={2.2} />
           </div>
           {item && (

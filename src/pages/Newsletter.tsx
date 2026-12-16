@@ -174,7 +174,7 @@ const Newsletter = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               onClick={() => setPrefs(p => ({ ...p, [topic.key]: !active }))}
-              className={`flex items-center gap-3 w-full p-3.5 rounded-xl border transition-all ${
+              className={`flex items-center gap-3 w-full p-3.5 rounded-xl border transition-[transform,opacity] ${
                 active ? 'bg-primary/10 border-primary/40' : 'bg-card border-border'
               }`}
             >
@@ -202,7 +202,7 @@ const Newsletter = () => {
               <button
                 key={lei.id}
                 onClick={() => toggleLei(lei.tabela_nome)}
-                className={`p-2.5 rounded-lg border text-left transition-all text-xs ${
+                className={`p-2.5 rounded-lg border text-left transition-[transform,opacity] text-xs ${
                   selected
                     ? 'bg-primary/10 border-primary/40 text-foreground'
                     : 'bg-card border-border text-muted-foreground hover:border-primary/20'
@@ -230,7 +230,7 @@ const Newsletter = () => {
                 <button
                   key={lei.id}
                   onClick={() => toggleLei(lei.tabela_nome)}
-                  className={`p-2.5 rounded-lg border text-left transition-all text-xs ${
+                  className={`p-2.5 rounded-lg border text-left transition-[transform,opacity] text-xs ${
                     selected
                       ? 'bg-primary/10 border-primary/40 text-foreground'
                       : 'bg-card border-border text-muted-foreground hover:border-primary/20'

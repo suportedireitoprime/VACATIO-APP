@@ -208,7 +208,7 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
                     <button
                       key={i}
                       onClick={() => handleSuggestedClick(q)}
-                      className="text-left px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 hover:border-primary/40 text-sm text-foreground/90 transition-all leading-snug"
+                      className="text-left px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 hover:border-primary/40 text-sm text-foreground/90 transition-[transform,opacity] leading-snug"
                     >
                       {q}
                     </button>

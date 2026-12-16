@@ -42,12 +42,12 @@ const TemaAulasSheet = ({ open, onOpenChange, numero, titulo, aulas, progresso }
 
         {/* Header */}
         <div 
-          className="relative z-10 flex items-center gap-3 px-5 pb-4 pr-14 sm:px-6 sm:pr-16 border-b border-white/10 bg-black/20 backdrop-blur-md"
+          className="relative z-10 flex items-center gap-3 px-5 pb-4 pr-14 sm:px-6 sm:pr-16 border-b border-white/10 bg-black/20"
           style={{ paddingTop: 'calc(var(--sai-top, var(--sai-top)) + 1rem)' }}
         >
           <button 
             onClick={() => onOpenChange(false)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-transform text-white backdrop-blur-sm"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-transform text-white"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>

@@ -469,7 +469,7 @@ export default function AdminBlogEdicao() {
                 const pct = timelineSlots.length > 1 ? (lastDoneIdx / (timelineSlots.length - 1)) * 100 : 0;
                 return (
                   <div
-                    className="absolute left-4 top-4 h-0.5 bg-primary transition-all"
+                    className="absolute left-4 top-4 h-0.5 bg-primary transition-[transform,opacity]"
                     style={{ width: `calc((100% - 2rem) * ${pct / 100})` }}
                   />
                 );
@@ -479,7 +479,7 @@ export default function AdminBlogEdicao() {
                   <div key={s.horario} className="flex flex-col items-center gap-1.5 flex-1">
                     <div
                       className={
-                        'w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ' +
+                        'w-8 h-8 rounded-full flex items-center justify-center border-2 transition-[transform,opacity] ' +
                         (s.enviado
                           ? 'bg-primary border-primary text-primary-foreground'
                           : s.atrasado
@@ -663,7 +663,7 @@ export default function AdminBlogEdicao() {
                       </div>
                       <div className="relative h-2 rounded-full bg-fuchsia-950/60 overflow-hidden">
                         <div
-                          className="absolute inset-y-0 left-0 bg-gradient-to-r from-fuchsia-400 to-pink-400 transition-all duration-500 ease-out"
+                          className="absolute inset-y-0 left-0 bg-gradient-to-r from-fuchsia-400 to-pink-400 transition-[transform,opacity] duration-500 ease-out"
                           style={{ width: `${Math.max(pct, 3)}%` }}
                         />
                         {/* Shimmer animado indicando atividade entre chunks */}

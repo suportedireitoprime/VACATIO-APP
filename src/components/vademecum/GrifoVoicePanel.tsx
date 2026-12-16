@@ -229,7 +229,7 @@ const GrifoVoicePanel = forwardRef<GrifoVoicePanelHandle, Props>(function GrifoV
             className="fixed left-1/2 -translate-x-1/2 z-[9995] w-[calc(100vw-1.5rem)] max-w-lg pointer-events-none"
             style={{ bottom: 'calc(9.5rem + var(--sai-bottom,var(--sai-bottom)))' }}
           >
-            <div className="pointer-events-auto rounded-2xl bg-card/95 backdrop-blur-md border border-amber-400/40 shadow-2xl shadow-amber-400/20 px-4 py-3">
+            <div className="pointer-events-auto rounded-2xl bg-card/95 border border-amber-400/40 shadow-2xl shadow-amber-400/20 px-4 py-3">
               <div className="flex items-center gap-2 mb-1.5">
                 {phase === 'processing' ? (
                   <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin" />

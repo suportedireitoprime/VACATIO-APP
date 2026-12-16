@@ -26,7 +26,7 @@ export default function DicionarioCategoryChips({ active, onChange, counts }: Pr
               key={c.id}
               onClick={() => onChange(c.id)}
               className={cn(
-                "shrink-0 inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-medium border transition-all",
+                "shrink-0 inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-medium border transition-[transform,opacity]",
                 isActive
                   ? "bg-primary text-primary-foreground border-primary shadow-sm"
                   : "bg-secondary/50 text-foreground/80 border-border/60 hover:bg-secondary"

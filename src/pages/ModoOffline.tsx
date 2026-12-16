@@ -98,7 +98,7 @@ export default function ModoOffline() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
               onClick={() => navigate(c.to)}
-              className="w-full min-h-[104px] flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 hover:bg-muted/40 active:scale-[0.99] transition-all text-left"
+              className="w-full min-h-[104px] flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 hover:bg-muted/40 active:scale-[0.99] transition-[transform,opacity] text-left"
             >
               <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: c.color + '1f' }}>
                 <c.icon className="w-6 h-6" style={{ color: c.color }} />

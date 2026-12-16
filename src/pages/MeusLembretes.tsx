@@ -142,7 +142,7 @@ const MeusLembretes = () => {
                 className="w-full p-4 flex gap-3 text-left hover:bg-secondary/30 transition-colors"
               >
                 {r.image ? (
-                  <img src={r.image} alt="" className="w-14 h-20 rounded-lg object-cover" />
+                  <img src={r.image} alt="" className="w-14 h-20 rounded-lg object-cover" / loading="lazy" decoding="async">
                 ) : (
                   <div className="w-14 h-20 rounded-lg bg-secondary/60 flex items-center justify-center text-muted-foreground">
                     <r.icon className="w-6 h-6" />

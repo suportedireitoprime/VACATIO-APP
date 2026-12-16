@@ -27,7 +27,7 @@ const HomeBlogSection = () => {
         <button
           type="button"
           onClick={() => navigate('/blog')}
-          className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+          className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm hover:brightness-110 active:scale-95 transition-[transform,opacity] cursor-pointer"
         >
           Ver todos
         </button>
@@ -49,7 +49,7 @@ const HomeBlogSection = () => {
               key={post.id}
               type="button"
               onClick={() => navigate(`/blog/${post.id}`)}
-              className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-[#1C1C1E] border border-white/10 text-left hover:bg-[#242428] active:scale-[0.99] transition-all cursor-pointer"
+              className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-[#1C1C1E] border border-white/10 text-left hover:bg-[#242428] active:scale-[0.99] transition-[transform,opacity] cursor-pointer"
             >
               <div className="w-24 h-20 rounded-xl overflow-hidden bg-white/5 shrink-0 border border-white/10">
                 {post.imagem_url ? (

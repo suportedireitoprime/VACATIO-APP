@@ -337,7 +337,7 @@ export default function PushCronogramaTab() {
                 {isProximo && <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />}
               </div>
               
-              <div className={`ml-2 p-3 rounded-xl transition-all ${
+              <div className={`ml-2 p-3 rounded-xl transition-[transform,opacity] ${
                 erro ? "bg-red-500/5 border border-red-500/10"
                 : isProximo ? "bg-primary/5 border border-primary/10"
                 : "hover:bg-muted/20"

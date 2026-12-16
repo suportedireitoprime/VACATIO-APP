@@ -124,12 +124,12 @@ const ObrasCarousel = ({ titulo, eyebrow, subtitulo, obras, onAbrir, cardSize = 
               </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
-            <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm text-white text-[9px] font-semibold uppercase tracking-wide flex items-center gap-1">
+            <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/60 text-white text-[9px] font-semibold uppercase tracking-wide flex items-center gap-1">
               <IconeTipo tipo={obra.tipo} />
               {obra.tipo === 'tv' ? 'Série' : 'Filme'}
             </div>
             {obra.nota ? (
-              <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm text-amber-300 text-[10px] font-semibold">
+              <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/60 text-amber-300 text-[10px] font-semibold">
                 <Star className="w-2.5 h-2.5 fill-amber-300" strokeWidth={0} />
                 {obra.nota.toFixed(1)}
               </div>

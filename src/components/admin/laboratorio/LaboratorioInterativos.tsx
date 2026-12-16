@@ -198,7 +198,7 @@ export function LigarTermosGame({ pares, onCompleto }: { pares: TermoPar[]; onCo
                 key={p.id}
                 onClick={() => handleCliqueTermo(p.id)}
                 disabled={acertou}
-                className={`w-full min-h-[54px] sm:min-h-[64px] p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left font-bold transition-all flex items-center justify-between shadow-sm active:scale-[0.98] ${
+                className={`w-full min-h-[54px] sm:min-h-[64px] p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left font-bold transition-[transform,opacity] flex items-center justify-between shadow-sm active:scale-[0.98] ${
                   acertou
                     ? 'border-emerald-500 bg-emerald-950/50 text-emerald-300 opacity-90 cursor-default ring-1 ring-emerald-500/50'
                     : comErro
@@ -229,7 +229,7 @@ export function LigarTermosGame({ pares, onCompleto }: { pares: TermoPar[]; onCo
                 key={p.id}
                 onClick={() => handleCliqueSig(p.id)}
                 disabled={acertou}
-                className={`w-full min-h-[54px] sm:min-h-[64px] p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left font-medium transition-all flex items-center justify-between shadow-sm active:scale-[0.98] ${
+                className={`w-full min-h-[54px] sm:min-h-[64px] p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left font-medium transition-[transform,opacity] flex items-center justify-between shadow-sm active:scale-[0.98] ${
                   acertou
                     ? 'border-emerald-500 bg-emerald-950/50 text-emerald-300 opacity-90 cursor-default ring-1 ring-emerald-500/50'
                     : comErro
@@ -316,7 +316,7 @@ export function FlipCardItem({ frente, verso }: { frente: string; verso: string 
       >
         {/* FRENTE DO CARD */}
         <div 
-          className="absolute inset-0 rounded-3xl p-6 sm:p-8 flex flex-col justify-between items-center text-center backface-hidden border border-teal-500/40 bg-gradient-to-br from-[#0c2423] via-[#091819] to-card shadow-2xl transition-all duration-300 group-hover:border-teal-400 group-hover:shadow-teal-500/10"
+          className="absolute inset-0 rounded-3xl p-6 sm:p-8 flex flex-col justify-between items-center text-center backface-hidden border border-teal-500/40 bg-gradient-to-br from-[#0c2423] via-[#091819] to-card shadow-2xl transition-[transform,opacity] duration-300 group-hover:border-teal-400 group-hover:shadow-teal-500/10"
           style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
         >
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-[11px] font-black uppercase tracking-wider text-teal-300">
@@ -392,7 +392,7 @@ export function QuizInterativoItem({
           <button
             key={idx}
             onClick={() => setResposta(idx)}
-            className={`w-full text-left min-h-[64px] sm:min-h-[72px] p-4 sm:p-5 rounded-2xl border text-sm sm:text-base font-semibold leading-relaxed transition-all shadow-sm active:scale-[0.99] flex flex-col justify-center ${
+            className={`w-full text-left min-h-[64px] sm:min-h-[72px] p-4 sm:p-5 rounded-2xl border text-sm sm:text-base font-semibold leading-relaxed transition-[transform,opacity] shadow-sm active:scale-[0.99] flex flex-col justify-center ${
               resposta === idx
                 ? op.correta
                   ? 'border-emerald-500 bg-emerald-950/60 text-emerald-100 ring-2 ring-emerald-500 shadow-md shadow-emerald-500/20'
@@ -442,7 +442,7 @@ export function SimuladorArtigo1Tempo() {
       <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-secondary/70 border border-border/80 gap-1.5">
         <button
           onClick={() => setCenario('antes')}
-          className={`min-h-[50px] sm:min-h-[56px] px-4 py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm sm:text-base font-black transition-all flex items-center justify-center gap-2 shadow-sm ${
+          className={`min-h-[50px] sm:min-h-[56px] px-4 py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm sm:text-base font-black transition-[transform,opacity] flex items-center justify-center gap-2 shadow-sm ${
             cenario === 'antes'
               ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30 scale-[1.01]'
               : 'text-muted-foreground hover:text-foreground'
@@ -453,7 +453,7 @@ export function SimuladorArtigo1Tempo() {
         </button>
         <button
           onClick={() => setCenario('depois')}
-          className={`min-h-[50px] sm:min-h-[56px] px-4 py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm sm:text-base font-black transition-all flex items-center justify-center gap-2 shadow-sm ${
+          className={`min-h-[50px] sm:min-h-[56px] px-4 py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm sm:text-base font-black transition-[transform,opacity] flex items-center justify-center gap-2 shadow-sm ${
             cenario === 'depois'
               ? 'bg-teal-600 text-white shadow-md shadow-teal-500/30 scale-[1.01]'
               : 'text-muted-foreground hover:text-foreground'
@@ -502,7 +502,7 @@ export function SimuladorArtigo2Tempo() {
       <div className="grid grid-cols-3 p-1.5 rounded-2xl bg-secondary/70 border border-border/80 gap-1.5">
         <button
           onClick={() => setCenario('revogado')}
-          className={`min-h-[50px] sm:min-h-[56px] p-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center justify-center text-center leading-tight shadow-sm ${
+          className={`min-h-[50px] sm:min-h-[56px] p-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-[transform,opacity] flex items-center justify-center text-center leading-tight shadow-sm ${
             cenario === 'revogado'
               ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/30 scale-[1.01]'
               : 'text-muted-foreground hover:text-foreground'
@@ -512,7 +512,7 @@ export function SimuladorArtigo2Tempo() {
         </button>
         <button
           onClick={() => setCenario('diminuiu')}
-          className={`min-h-[50px] sm:min-h-[56px] p-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center justify-center text-center leading-tight shadow-sm ${
+          className={`min-h-[50px] sm:min-h-[56px] p-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-[transform,opacity] flex items-center justify-center text-center leading-tight shadow-sm ${
             cenario === 'diminuiu'
               ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30 scale-[1.01]'
               : 'text-muted-foreground hover:text-foreground'
@@ -522,7 +522,7 @@ export function SimuladorArtigo2Tempo() {
         </button>
         <button
           onClick={() => setCenario('piorou')}
-          className={`min-h-[50px] sm:min-h-[56px] p-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center justify-center text-center leading-tight shadow-sm ${
+          className={`min-h-[50px] sm:min-h-[56px] p-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-[transform,opacity] flex items-center justify-center text-center leading-tight shadow-sm ${
             cenario === 'piorou'
               ? 'bg-rose-600 text-white shadow-md shadow-rose-500/30 scale-[1.01]'
               : 'text-muted-foreground hover:text-foreground'

@@ -334,7 +334,7 @@ export default function TriagemMinimalista({ onFinished, initialName, previewMod
 
           <div className="flex-1 h-[2.5px] bg-[#2B2B31] rounded-full overflow-hidden mx-1">
             <div
-              className="h-full bg-[#D9A82E] transition-all duration-300 ease-out"
+              className="h-full bg-[#D9A82E] transition-[transform,opacity] duration-300 ease-out"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -783,7 +783,7 @@ export default function TriagemMinimalista({ onFinished, initialName, previewMod
                               <button
                                 type="button"
                                 onClick={() => setGenero('m')}
-                                className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border transition-all text-sm font-bold cursor-pointer ${
+                                className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border transition-[transform,opacity] text-sm font-bold cursor-pointer ${
                                   genero === 'm'
                                     ? 'bg-[#D9A82E]/15 border-[#D9A82E] text-white shadow-sm ring-1 ring-[#D9A82E]/40'
                                     : 'bg-[#1D1D21] border-[#383840] text-[#9C968A] hover:border-[#55534C] hover:text-[#EFECE4]'
@@ -797,7 +797,7 @@ export default function TriagemMinimalista({ onFinished, initialName, previewMod
                               <button
                                 type="button"
                                 onClick={() => setGenero('f')}
-                                className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border transition-all text-sm font-bold cursor-pointer ${
+                                className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border transition-[transform,opacity] text-sm font-bold cursor-pointer ${
                                   genero === 'f'
                                     ? 'bg-[#D9A82E]/15 border-[#D9A82E] text-white shadow-sm ring-1 ring-[#D9A82E]/40'
                                     : 'bg-[#1D1D21] border-[#383840] text-[#9C968A] hover:border-[#55534C] hover:text-[#EFECE4]'

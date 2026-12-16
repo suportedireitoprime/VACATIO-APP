@@ -146,7 +146,7 @@ export default function FuncoesCarousel() {
               <motion.div
                 animate={isActive ? { scale: [0.985, 1.025, 1] } : { scale: 0.955 }}
                 transition={{ duration: isActive ? 0.65 : 0.3, ease: 'easeOut' }}
-                className={`relative flex h-full min-h-[9rem] sm:min-h-[10.5rem] flex-col overflow-hidden rounded-[1.15rem] p-3 sm:px-3.5 sm:py-3.5 backdrop-blur-md transition-opacity duration-300 ${
+                className={`relative flex h-full min-h-[9rem] sm:min-h-[10.5rem] flex-col overflow-hidden rounded-[1.15rem] p-3 sm:px-3.5 sm:py-3.5 transition-opacity duration-300 ${
                   isActive ? 'opacity-100' : 'opacity-65'
                 }`}
                 style={{
@@ -220,7 +220,7 @@ export default function FuncoesCarousel() {
             key={i}
             aria-label={`Ir para função ${i + 1}`}
             onClick={() => { pauseAutoplay(); setActiveIndex(i); scrollToIndex(i); }}
-            className={`h-1.5 rounded-full transition-all ${
+            className={`h-1.5 rounded-full transition-[transform,opacity] ${
               i === activeIndex ? 'w-5' : 'w-1.5'
             }`}
             style={{ background: i === activeIndex ? 'hsl(352 58% 44%)' : 'hsl(40 15% 90% / 0.3)' }}

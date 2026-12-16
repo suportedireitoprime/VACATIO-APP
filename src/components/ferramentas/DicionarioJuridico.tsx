@@ -126,7 +126,7 @@ const DicionarioJuridico = ({ open, onClose }: DicionarioJuridicoProps) => {
                 onClick={voice.toggle}
                 aria-label={voice.listening ? 'Parar' : 'Buscar por voz'}
                 className={cn(
-                  'w-10 h-10 rounded-xl flex items-center justify-center transition-all',
+                  'w-10 h-10 rounded-xl flex items-center justify-center transition-[transform,opacity]',
                   voice.listening
                     ? 'bg-destructive text-destructive-foreground animate-pulse'
                     : 'bg-primary text-primary-foreground'

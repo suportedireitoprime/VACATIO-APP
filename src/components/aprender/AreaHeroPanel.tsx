@@ -162,7 +162,7 @@ function StatRow({
       </div>
       <div className={`mt-1 h-1.5 w-full overflow-hidden rounded-full ${trackClass}`}>
         <div
-          className="h-full rounded-full transition-all"
+          className="h-full rounded-full transition-[transform,opacity]"
           style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: fill }}
         />
       </div>

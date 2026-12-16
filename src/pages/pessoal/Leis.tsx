@@ -112,7 +112,7 @@ export default function MinhasLeisPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.02 }}
                     onClick={() => abrir(f)}
-                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all text-left min-h-[64px]"
+                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left min-h-[64px]"
                   >
                     <div
                       className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white font-display font-black text-[12px] px-1 text-center leading-none"

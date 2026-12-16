@@ -234,7 +234,7 @@ export default function AdminLegislacaoEditar() {
             </div>
             <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${
+                className={`h-full rounded-full transition-[transform,opacity] duration-500 ${
                   globalStats.pct === 100 ? 'bg-emerald-500' : 'bg-primary'
                 }`}
                 style={{ width: `${globalStats.pct}%` }}
@@ -291,7 +291,7 @@ export default function AdminLegislacaoEditar() {
                         </div>
                         <div className="h-1 w-full rounded-full bg-secondary overflow-hidden">
                           <div
-                            className={`h-full rounded-full transition-all duration-500 ${
+                            className={`h-full rounded-full transition-[transform,opacity] duration-500 ${
                               pctCat === 100 && totalCat > 0 ? 'bg-emerald-500' : 'bg-primary'
                             }`}
                             style={{ width: `${pctCat}%` }}
@@ -511,7 +511,7 @@ function CategoriaTelaCheia({
               <button
                 key={aba.id}
                 onClick={() => setAbaData(aba.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 active:scale-95 ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-[transform,opacity] shrink-0 active:scale-95 ${
                   isAtiva
                     ? 'bg-primary text-primary-foreground shadow-sm ring-2 ring-primary/25'
                     : 'bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground border border-border/60'
@@ -1166,7 +1166,7 @@ function DetalheLeiOverlay({
                       <div className="flex items-center bg-secondary/60 rounded-lg p-0.5 border border-border/50">
                         <button
                           onClick={() => setPreviewMode('inicio')}
-                          className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
+                          className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-[transform,opacity] ${
                             previewMode === 'inicio'
                               ? 'bg-primary text-white shadow-sm'
                               : 'text-muted-foreground hover:text-foreground'
@@ -1176,7 +1176,7 @@ function DetalheLeiOverlay({
                         </button>
                         <button
                           onClick={() => setPreviewMode('recentes')}
-                          className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
+                          className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-[transform,opacity] ${
                             previewMode === 'recentes'
                               ? 'bg-primary text-white shadow-sm'
                               : 'text-muted-foreground hover:text-foreground'

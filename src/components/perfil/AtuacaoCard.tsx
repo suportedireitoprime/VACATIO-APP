@@ -51,7 +51,7 @@ export function AtuacaoCard({ userId, selected, onChange }: Props) {
             <button
               key={id}
               onClick={() => toggle(id)}
-              className={`flex items-center gap-2 p-2.5 rounded-xl border text-left transition-all ${
+              className={`flex items-center gap-2 p-2.5 rounded-xl border text-left transition-[transform,opacity] ${
                 on ? 'border-primary bg-primary/10 text-foreground'
                    : 'border-border bg-background/40 text-muted-foreground hover:border-primary/40'
               }`}

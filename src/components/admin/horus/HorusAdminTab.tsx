@@ -135,7 +135,7 @@ export function HorusAdminTab() {
         <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <p className="font-body text-xs text-muted-foreground mb-3">{qrStatus}</p>
           {qr ? (
-            <img src={qr} alt="QR Code Horus" className="mx-auto w-64 h-64 rounded-lg bg-background p-2" />
+            <img src={qr} alt="QR Code Horus" className="mx-auto w-64 h-64 rounded-lg bg-background p-2" / loading="lazy" decoding="async">
           ) : (
             <div className="mx-auto flex h-64 w-64 items-center justify-center rounded-lg border border-border bg-muted/30">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />

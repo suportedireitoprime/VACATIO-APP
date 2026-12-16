@@ -101,7 +101,7 @@ export default function JurisBlogCarousel() {
               className="snap-center shrink-0 w-[85%] md:w-[46%] lg:w-[31%] active:scale-[0.99] text-left"
             >
               <div
-                className={`relative w-full h-[170px] overflow-hidden rounded-2xl transition-all duration-300 ${
+                className={`relative w-full h-[170px] overflow-hidden rounded-2xl transition-[transform,opacity] duration-300 ${
                   isActive ? 'opacity-100 scale-100 shadow-lg' : 'opacity-60 scale-[0.94]'
                 }`}
                 style={c ? { background: c.chip } : undefined}
@@ -153,7 +153,7 @@ export default function JurisBlogCarousel() {
               key={i}
               aria-label={`Ir para artigo ${i + 1}`}
               onClick={() => { pauseAutoplay(); setActiveIndex(i); scrollToIndex(i); }}
-              className={`h-1.5 rounded-full transition-all ${
+              className={`h-1.5 rounded-full transition-[transform,opacity] ${
                 i === activeIndex ? 'w-5 bg-emerald-400' : 'w-1.5 bg-muted-foreground/30'
               }`}
             />

@@ -424,7 +424,7 @@ const AdminNarracaoBiblioteca = () => {
                 </div>
                 <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
                   <div
-                    className="h-full bg-primary transition-all duration-300"
+                    className="h-full bg-primary transition-[transform,opacity] duration-300"
                     style={{ width: `${filaPct}%` }}
                   />
                 </div>

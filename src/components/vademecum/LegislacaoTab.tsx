@@ -200,7 +200,7 @@ const LegislacaoTab = ({ searchQuery, categoriaFiltro, onClearFiltro }: Legislac
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
             onClick={() => setSelectedLei(lei)}
-            className="w-full text-left border border-border rounded-lg p-4 bg-card hover:border-primary/40 hover:bg-secondary/50 transition-all group"
+            className="w-full text-left border border-border rounded-lg p-4 bg-card hover:border-primary/40 hover:bg-secondary/50 transition-[transform,opacity] group"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">

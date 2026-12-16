@@ -77,7 +77,7 @@ export const SpotifyCapituloDetalheView: React.FC<SpotifyCapituloDetalheViewProp
                   onVoltar();
                 }}
                 aria-label="Voltar aos Capítulos"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
               </button>
@@ -86,7 +86,7 @@ export const SpotifyCapituloDetalheView: React.FC<SpotifyCapituloDetalheViewProp
               </span>
             </div>
 
-            <span className="text-[11px] font-bold text-white/90 bg-black/40 border border-white/15 px-3 py-1.5 rounded-full backdrop-blur-md">
+            <span className="text-[11px] font-bold text-white/90 bg-black/40 border border-white/15 px-3 py-1.5 rounded-full">
               {loading && chapterTracks.length === 0
                 ? 'Carregando áudios...'
                 : `${chapterTracks.length} ${chapterTracks.length === 1 ? 'áudio disponível' : 'áudios disponíveis'}`}
@@ -116,7 +116,7 @@ export const SpotifyCapituloDetalheView: React.FC<SpotifyCapituloDetalheViewProp
             <button
               type="button"
               onClick={() => onPlayCapitulo(capitulo)}
-              className="flex-1 py-3 px-5 rounded-2xl bg-white text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl hover:bg-white/95 active:scale-[0.98] transition-all cursor-pointer"
+              className="flex-1 py-3 px-5 rounded-2xl bg-white text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl hover:bg-white/95 active:scale-[0.98] transition-[transform,opacity] cursor-pointer"
             >
               <Play className="w-4 h-4 fill-black text-black" />
               <span>Ouvir Capítulo Completo</span>
@@ -130,7 +130,7 @@ export const SpotifyCapituloDetalheView: React.FC<SpotifyCapituloDetalheViewProp
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`Buscar neste capítulo (ex: Art. ${capitulo.artigoInicio})...`}
-              className="w-full rounded-2xl border border-white/15 bg-black/30 py-2.5 pl-10 pr-10 text-xs sm:text-sm text-white placeholder:text-white/50 outline-none transition focus:border-white/40 focus:bg-black/50 backdrop-blur-md"
+              className="w-full rounded-2xl border border-white/15 bg-black/30 py-2.5 pl-10 pr-10 text-xs sm:text-sm text-white placeholder:text-white/50 outline-none transition focus:border-white/40 focus:bg-black/50
             />
             {search && (
               <button
@@ -184,7 +184,7 @@ export const SpotifyCapituloDetalheView: React.FC<SpotifyCapituloDetalheViewProp
                       src={coverUrl}
                       alt=""
                       className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                    />
+                    / loading="lazy" decoding="async">
                     <span className="absolute inset-0 grid place-items-center bg-black/40 text-white transition-opacity">
                       {isCurrent && isPlaying ? (
                         <span className="flex items-end justify-center gap-[2px] h-4">

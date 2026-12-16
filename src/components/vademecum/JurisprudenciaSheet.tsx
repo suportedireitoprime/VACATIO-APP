@@ -112,7 +112,7 @@ const JurisprudenciaSheet = ({ open, onClose }: Props) => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => abrir(op.id)}
-                className="group flex items-center gap-3 rounded-2xl bg-secondary/60 border border-border hover:border-primary/50 hover:bg-secondary transition-all text-left overflow-hidden shadow-sm shadow-black/5 hover:shadow-md hover:shadow-primary/10"
+                className="group flex items-center gap-3 rounded-2xl bg-secondary/60 border border-border hover:border-primary/50 hover:bg-secondary transition-[transform,opacity] text-left overflow-hidden shadow-sm shadow-black/5 hover:shadow-md hover:shadow-primary/10"
               >
                 <div
                   className="relative w-[82px] h-[86px] shrink-0 overflow-hidden flex items-center justify-center"
@@ -125,7 +125,7 @@ const JurisprudenciaSheet = ({ open, onClose }: Props) => {
                     strokeWidth={2}
                     style={{ color: op.accent, filter: `drop-shadow(0 2px 6px ${op.accent}55)` }}
                   />
-                  <span className="absolute left-1.5 bottom-1.5 px-1.5 py-0.5 rounded-sm bg-black/50 backdrop-blur-sm text-white text-[9px] font-body font-bold tracking-wider">
+                  <span className="absolute left-1.5 bottom-1.5 px-1.5 py-0.5 rounded-sm bg-black/50 text-white text-[9px] font-body font-bold tracking-wider">
                     {op.tag}
                   </span>
                 </div>

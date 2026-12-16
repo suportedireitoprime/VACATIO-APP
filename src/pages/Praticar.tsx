@@ -100,7 +100,7 @@ export default function Praticar() {
               <button
                 key={l.id}
                 onClick={() => navigate(`/praticar/${l.slug ?? l.id}`)}
-                className="w-full flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-red-500/50 transition-all group text-left"
+                className="w-full flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-red-500/50 transition-[transform,opacity] group text-left"
               >
                 <Target className="w-5 h-5 text-red-500 shrink-0" />
                 <p className="flex-1 font-medium text-foreground group-hover:text-red-500 transition-colors">

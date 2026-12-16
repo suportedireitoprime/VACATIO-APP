@@ -53,10 +53,10 @@ const AtualizacaoTab = ({ searchQuery }: { searchQuery: string }) => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               <div className="relative z-10 h-full flex flex-col justify-end p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="w-8 h-8 rounded-lg bg-primary/20 backdrop-blur-sm flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
                     <Icon className="w-4 h-4 text-white" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/15 backdrop-blur-sm px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/15 px-2 py-0.5 rounded-full">
                     {cat.artigos.length} artigos
                   </span>
                 </div>

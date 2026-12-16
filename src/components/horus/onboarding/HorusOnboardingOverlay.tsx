@@ -126,7 +126,7 @@ export default function HorusOnboardingOverlay({
         <button
           onClick={handleSkip}
           aria-label="Pular apresentação"
-          className="absolute top-4 right-4 z-20 w-11 h-11 rounded-full bg-white/10 backdrop-blur-md text-white flex items-center justify-center active:scale-95 transition"
+          className="absolute top-4 right-4 z-20 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center active:scale-95 transition"
           style={{ marginTop: 'var(--sai-top,var(--sai-top))' }}
         >
           <X className="w-5 h-5" />

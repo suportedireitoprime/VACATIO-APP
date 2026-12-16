@@ -145,7 +145,7 @@ const ExplicacaoTab = ({ searchQuery }: { searchQuery: string }) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
             onClick={() => setSelectedExplicacao(exp)}
-            className="w-full text-left border border-border rounded-lg p-4 bg-card hover:border-primary/40 hover:bg-secondary/50 transition-all group"
+            className="w-full text-left border border-border rounded-lg p-4 bg-card hover:border-primary/40 hover:bg-secondary/50 transition-[transform,opacity] group"
           >
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">

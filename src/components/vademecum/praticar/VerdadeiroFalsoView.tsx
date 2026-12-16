@@ -144,7 +144,7 @@ export const VerdadeiroFalsoView: React.FC<VerdadeiroFalsoViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60
         <div>
           <span className="text-[11px] font-semibold text-emerald-500 uppercase tracking-wider block">
             Praticar • Certo ou Errado
@@ -203,7 +203,7 @@ export const VerdadeiroFalsoView: React.FC<VerdadeiroFalsoViewProps> = ({
                 variant="outline"
                 disabled={respostas[questaoAtual.id] !== undefined}
                 onClick={() => handleResponder(true)}
-                className={`h-14 rounded-2xl text-base font-bold gap-2.5 transition-all border-2 ${
+                className={`h-14 rounded-2xl text-base font-bold gap-2.5 transition-[transform,opacity] border-2 ${
                   respostas[questaoAtual.id] !== undefined
                     ? questaoAtual.gabarito === true
                       ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
@@ -221,7 +221,7 @@ export const VerdadeiroFalsoView: React.FC<VerdadeiroFalsoViewProps> = ({
                 variant="outline"
                 disabled={respostas[questaoAtual.id] !== undefined}
                 onClick={() => handleResponder(false)}
-                className={`h-14 rounded-2xl text-base font-bold gap-2.5 transition-all border-2 ${
+                className={`h-14 rounded-2xl text-base font-bold gap-2.5 transition-[transform,opacity] border-2 ${
                   respostas[questaoAtual.id] !== undefined
                     ? questaoAtual.gabarito === false
                       ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
