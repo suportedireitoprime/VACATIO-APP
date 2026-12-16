@@ -8,6 +8,7 @@ import brasaoRepublica from '@/assets/brasao-republica.webp';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import type { Noticia } from '@/services/noticiasService';
 import { useOverlayRegistration } from '@/lib/overlayStack';
+import { limparTextoEncoding } from '@/lib/limparTextoEncoding';
 
 const NoticiaViewerSheet = lazy(() => import('@/components/vademecum/NoticiaViewerSheet'));
 
@@ -178,8 +179,8 @@ async function fetchTodayNotificationsFresh(): Promise<NotifItem[]> {
     items.push({
       id: `diario:${r.id}`,
       kind: 'diario',
-      title,
-      subtitle: r.ementa,
+      title: limparTextoEncoding(title),
+      subtitle: limparTextoEncoding(r.ementa),
       createdAt: r.created_at,
       to: '/radar-360',
     });
@@ -188,8 +189,8 @@ async function fetchTodayNotificationsFresh(): Promise<NotifItem[]> {
     items.push({
       id: `noticia:${r.id}`,
       kind: 'noticia',
-      title: r.titulo,
-      subtitle: r.resumo || r.fonte,
+      title: limparTextoEncoding(r.titulo),
+      subtitle: limparTextoEncoding(r.resumo || r.fonte),
       createdAt: r.created_at,
       to: `/noticias?item=${encodeURIComponent(r.id)}`,
       refId: String(r.id),
@@ -200,8 +201,8 @@ async function fetchTodayNotificationsFresh(): Promise<NotifItem[]> {
     items.push({
       id: `boletim:${r.id}`,
       kind: 'boletim',
-      title: r.titulo,
-      subtitle: r.subtitulo,
+      title: limparTextoEncoding(r.titulo),
+      subtitle: limparTextoEncoding(r.subtitulo),
       createdAt: r.created_at,
       to: `/boletins?item=${encodeURIComponent(r.id)}`,
       image: r.thumb_url || r.thumbnail_url || undefined,
@@ -211,8 +212,8 @@ async function fetchTodayNotificationsFresh(): Promise<NotifItem[]> {
     items.push({
       id: `blog:${r.id}`,
       kind: 'blog',
-      title: r.titulo,
-      subtitle: r.resumo,
+      title: limparTextoEncoding(r.titulo),
+      subtitle: limparTextoEncoding(r.resumo),
       createdAt: r.data_publicacao || r.created_at,
       to: `/blog?post=${encodeURIComponent(r.id)}`,
       image: r.imagem_thumb_url || r.imagem_url || undefined,
@@ -380,8 +381,8 @@ export default function NotificationsSheet({ open, onClose }: Props) {
       >
         <header className="relative z-10 border-b border-border/50 bg-gradient-to-b from-primary/10 via-background to-background">
           <div className="px-4 pt-4 pb-4 sm:px-5 sm:pt-5 sm:pb-5 flex items-start gap-3">
-            <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 shadow-sm">
-              <Bell className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+            <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center shrink-0">
+              <Bell className="w-9 h-9 sm:w-11 sm:h-11 text-primary" strokeWidth={1.8} />
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-muted-foreground text-[10px] font-bold flex items-center justify-center border-2 border-background">
                   {unreadCount > 99 ? '99+' : unreadCount}

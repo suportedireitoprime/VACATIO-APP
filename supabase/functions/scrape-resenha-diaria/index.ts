@@ -39,6 +39,32 @@ function normalizeDateToISO(dateStr: string): string {
   return `${m[3]}-${meses[m[2].toLowerCase()]||"01"}-${m[1].padStart(2,"0")}`;
 }
 
+// Páginas do Planalto vêm em windows-1252/iso-8859-1. resp.text() assume
+// UTF-8 e transforma "nº" em "n�". Decodifica respeitando o charset do
+// cabeçalho/meta e, se sobrar caractere de substituição, tenta windows-1252.
+async function decodeResponseText(resp: Response): Promise<string> {
+  const buf = new Uint8Array(await resp.arrayBuffer());
+  const head = new TextDecoder("latin1").decode(buf.slice(0, 4096));
+  const charset = (resp.headers.get("content-type")?.match(/charset=([\w-]+)/i)?.[1]
+    || head.match(/charset=["']?([\w-]+)/i)?.[1] || "utf-8").toLowerCase();
+  let text: string;
+  try { text = new TextDecoder(charset).decode(buf); }
+  catch { text = new TextDecoder("utf-8").decode(buf); }
+  if (text.includes("\uFFFD") && charset !== "windows-1252") {
+    const alt = new TextDecoder("windows-1252").decode(buf);
+    if (!alt.includes("\uFFFD")) text = alt;
+  }
+  return text;
+}
+
+// Última linha de defesa: nunca gravar "n�" no banco.
+function limparEncoding(t: string): string {
+  return t
+    .replace(/\bn\uFFFD(?=\s*\d)/gi, "nº")
+    .replace(/(\d)\uFFFD(?=\s|$|[.,;:)\]])/g, "$1º")
+    .replace(/\uFFFD/g, "");
+}
+
 async function fetchPage(url: string): Promise<string | null> {
   // Considera conteúdo válido quando temos ao menos 1 link para ccivil_03
   // (as tabelas da resenha listam os atos apontando pra ccivil_03/_Ato...).
@@ -88,7 +114,7 @@ async function fetchPage(url: string): Promise<string | null> {
         redirect: "follow",
       });
       if (resp.ok) {
-        const t = await resp.text();
+        const t = await decodeResponseText(resp);
         if (hasContent(t)) { console.log(`Direct OK: ${t.length} chars`); return t; }
       }
   } catch (e) { console.log(`Direct attempt ${attempt} failed: ${e}`); }
@@ -102,7 +128,7 @@ async function fetchPage(url: string): Promise<string | null> {
       headers: { "Accept": "text/html", "X-Return-Format": "html" },
     });
     if (resp.ok) {
-      const t = await resp.text();
+      const t = await decodeResponseText(resp);
       console.log(`Jina response: ${t.length} chars`);
       if (hasContent(t)) { console.log(`Jina OK`); return t; }
     }
@@ -149,8 +175,8 @@ function parseResenhaHTML(html: string, pageUrl = "https://www.planalto.gov.br/c
     const ementa = ementaMatch ? ementaMatch[1].trim() : link.text;
 
     atos.push({
-      tipo_ato: tipo, numero_ato: link.text.substring(0, 200),
-      ementa: ementa.substring(0, 500), url: link.url,
+      tipo_ato: tipo, numero_ato: limparEncoding(link.text).substring(0, 200),
+      ementa: limparEncoding(ementa).substring(0, 500), url: link.url,
       data_publicacao: bestDate.raw, data_dou: bestDate.iso,
     });
   }
