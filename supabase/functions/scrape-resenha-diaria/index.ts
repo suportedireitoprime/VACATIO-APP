@@ -43,7 +43,7 @@ async function fetchPage(url: string): Promise<string | null> {
   // Considera conteúdo válido quando temos ao menos 1 link para ccivil_03
   // (as tabelas da resenha listam os atos apontando pra ccivil_03/_Ato...).
   const hasContent = (html: string) =>
-    /ccivil_03\//i.test(html);
+    /ccivil_03\//i.test(html) || /Atos Publicados/i.test(html);
 
   // Strategy 1 (PRIORITÁRIA): Browserless /content — renderiza JS e resolve
   // Strategy 1 (PRIORITÁRIA): Browserless /unblock — resolve o desafio F5
@@ -111,7 +111,7 @@ async function fetchPage(url: string): Promise<string | null> {
   return null;
 }
 
-function parseResenhaHTML(html: string): AtoExtraido[] {
+function parseResenhaHTML(html: string, pageUrl = "https://www.planalto.gov.br/ccivil_03/"): AtoExtraido[] {
   const atos: AtoExtraido[] = [];
 
   // Extract all <a> tags pointing to planalto
@@ -121,7 +121,7 @@ function parseResenhaHTML(html: string): AtoExtraido[] {
   while ((lm = linkRe.exec(html)) !== null) {
     const text = lm[2].replace(/<[^>]+>/g, "").trim();
     if (text && !(/Mensagem\s+de\s+veto/i.test(text))) {
-      try { allLinks.push({ url: new URL(lm[1], "https://www.planalto.gov.br/ccivil_03/").href, text, pos: lm.index }); } catch {}
+      try { allLinks.push({ url: new URL(lm[1], pageUrl).href, text, pos: lm.index }); } catch {}
     }
   }
 
@@ -144,7 +144,8 @@ function parseResenhaHTML(html: string): AtoExtraido[] {
     for (const d of dates) { if (d.pos <= link.pos) bestDate = d; else break; }
     if (!bestDate) continue;
 
-    const ementaMatch = link.text.match(/\s+-\s+(.+)/);
+    const tail = html.slice(link.pos, link.pos + 1200).replace(/^[\s\S]*?<\/a>/i, "").split(/<br\s*\/?>|<\/td>/i)[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const ementaMatch = (link.text + " " + tail).match(/\s+-\s+(.+)/);
     const ementa = ementaMatch ? ementaMatch[1].trim() : link.text;
 
     atos.push({
@@ -221,6 +222,7 @@ Deno.serve(async (req: Request) => {
       const base = slug.replace("-resenha-diaria", "");
       const mesNome = slug.replace("-resenha-diaria", "");
       return [
+        `https://portaldalegislacao.presidencia.gov.br/pages/resenha/${y}-${monthStr}-${base}.html`,
         `https://www.planalto.gov.br/ccivil_03/_ato2023-2026/${y}/resenha/${monthStr}_${mesNome}-${y}.htm`,
         `https://www.planalto.gov.br/ccivil_03/_ato2023-2026/${y}/resenha/${monthStr}-${mesNome}-${y}.htm`,
         `https://www4.planalto.gov.br/legislacao/portal-legis/resenha-diaria/${slug}`,
@@ -236,7 +238,7 @@ Deno.serve(async (req: Request) => {
         console.log(`Scraping custom URL: ${u}`);
         const html = await fetchPage(u);
         if (html) {
-          const parsed = parseResenhaHTML(html);
+          const parsed = parseResenhaHTML(html, u);
           allAtos.push(...parsed);
           scrapedUrls.push(`${u} (${parsed.length} atos)`);
         } else {
@@ -251,7 +253,7 @@ Deno.serve(async (req: Request) => {
           console.log(`Trying candidate for month ${m}: ${u}`);
           const html = await fetchPage(u);
           if (html) {
-            const parsed = parseResenhaHTML(html);
+            const parsed = parseResenhaHTML(html, u);
             if (parsed.length > 0) {
               allAtos.push(...parsed);
               scrapedUrls.push(`${u} (${parsed.length} atos)`);
@@ -268,7 +270,7 @@ Deno.serve(async (req: Request) => {
       for (const u of candidatesCur) {
         const html = await fetchPage(u);
         if (html) {
-          const parsed = parseResenhaHTML(html);
+          const parsed = parseResenhaHTML(html, u);
           if (parsed.length > 0) {
             allAtos.push(...parsed);
             scrapedUrls.push(`${u} (${parsed.length} atos)`);
@@ -282,7 +284,7 @@ Deno.serve(async (req: Request) => {
         for (const u of candidatesPrev) {
           const html = await fetchPage(u);
           if (html) {
-            const parsed = parseResenhaHTML(html);
+            const parsed = parseResenhaHTML(html, u);
             if (parsed.length > 0) {
               allAtos.push(...parsed);
               scrapedUrls.push(`${u} (${parsed.length} atos)`);
