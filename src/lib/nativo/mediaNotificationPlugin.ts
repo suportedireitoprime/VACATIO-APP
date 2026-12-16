@@ -10,6 +10,9 @@ export interface MediaNotificationUpdateOptions {
   artworkUrl?: string;
   canNext?: boolean;
   canPrev?: boolean;
+  progressPercent?: number;
+  route?: string;
+  category?: string;
 }
 
 export interface MediaNotificationActionEvent {

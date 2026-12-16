@@ -4,6 +4,8 @@
 //
 // Safe to call on any platform; unsupported browsers just skip it.
 
+import { atualizarNotificacaoProgresso, limparNotificacaoProgresso } from './nativo/progressoNotificacao';
+
 type SetupArgs = {
   title: string;
   artist?: string;
@@ -14,6 +16,8 @@ type SetupArgs = {
   onPause?: () => void;
   onStop?: () => void;
   onSeek?: (timeSec: number) => void;
+  rota?: string;
+  categoria?: 'audio' | 'pilula' | 'livro' | 'push';
 };
 
 const DEFAULT_ARTIST = 'Vacatio · Vade Mecum';
@@ -44,6 +48,8 @@ export function setupMediaSession({
   onPause,
   onStop,
   onSeek,
+  rota = '/audioaulas',
+  categoria = 'audio',
 }: SetupArgs): () => void {
   // Limpa sessão anterior se houver
   if (activeCleanup) {
@@ -172,12 +178,14 @@ export function setupMediaSession({
     const updateState = () => {
       ms.playbackState = audio.paused ? 'paused' : 'playing';
       updatePositionState();
+      void atualizarNotificacaoProgresso({ titulo: title, subtitulo: artist, album: album ?? 'Vacatio', tocando: !audio.paused, posicao: audio.currentTime, duracao: audio.duration, capaUrl: absArtwork, rota, categoria, forcar: true });
     };
 
     audio.addEventListener('play', updateState);
     audio.addEventListener('playing', updateState);
     audio.addEventListener('pause', updateState);
-    audio.addEventListener('timeupdate', updatePositionState);
+    const onTime = () => { updatePositionState(); void atualizarNotificacaoProgresso({ titulo: title, subtitulo: artist, album: album ?? 'Vacatio', tocando: !audio.paused, posicao: audio.currentTime, duracao: audio.duration, capaUrl: absArtwork, rota, categoria }); };
+    audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('ratechange', updatePositionState);
     audio.addEventListener('durationchange', updatePositionState);
     
@@ -190,7 +198,7 @@ export function setupMediaSession({
       audio.removeEventListener('play', updateState);
       audio.removeEventListener('playing', updateState);
       audio.removeEventListener('pause', updateState);
-      audio.removeEventListener('timeupdate', updatePositionState);
+      audio.removeEventListener('timeupdate', onTime);
       audio.removeEventListener('ratechange', updatePositionState);
       audio.removeEventListener('durationchange', updatePositionState);
       audio.removeEventListener('ended', onEnded);
@@ -205,6 +213,7 @@ export function setupMediaSession({
 }
 
 export function clearMediaSession() {
+  void limparNotificacaoProgresso();
   if (activeCleanup) {
     activeCleanup();
     activeCleanup = null;
@@ -248,6 +257,8 @@ export type RegistrarMidiaArgs = {
   onPrev?: () => void;
   onStop?: () => void;
   onSeek?: (timeSec: number) => void;
+  rota?: string;
+  categoria?: 'audio' | 'pilula' | 'livro' | 'push';
 };
 
 export function registrarMidia(args: RegistrarMidiaArgs): () => void {
@@ -261,6 +272,8 @@ export function registrarMidia(args: RegistrarMidiaArgs): () => void {
     onPause: args.onPause,
     onStop: args.onStop,
     onSeek: args.onSeek,
+    rota: args.rota,
+    categoria: args.categoria,
   });
 
   if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Accessibility, ArrowLeft, Baby, BookOpen, Briefcase, Building2, Car, ChevronRight, Clock3,
   Coins, FileText, Flame, Gavel, GraduationCap, Headphones, HeartPulse, Landmark, Leaf,
@@ -12,6 +12,7 @@ import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import { PILULAS_AREAS, PILULAS_LEI_AREA, PILULA_CP5_CORNELL, type PilulaArtigo } from '@/data/pilulas';
 import { LEIS_CATALOG, leisDaCategoriaCatalogo, type CategoriaCatalogo, type LeiCatalogItem } from '@/data/leisCatalog';
 import { haptic } from '@/lib/nativeHaptics';
+import { registrarMidia, clearMediaSession } from '@/lib/mediaSession';
 
 const fmt = (s: number) => {
   if (!Number.isFinite(s) || s < 0) s = 0;
@@ -86,6 +87,7 @@ const BrilhoJuridico = ({ compacto = false }: { compacto?: boolean }) => (
 
 const Pilulas = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [leiId, setLeiId] = useState<string | null>(null);
   const [aberta, setAberta] = useState(false);
   const [artigoAberto, setArtigoAberto] = useState<PilulaArtigo | null>(null);
@@ -169,6 +171,27 @@ const Pilulas = () => {
   }, [categoriasVisiveis, lei]);
 
   useEffect(() => {
+    const leiParam = searchParams.get('lei');
+    const artigoParam = Number(searchParams.get('artigo'));
+    if (!leiParam || !artigoParam) return;
+    const areaParam = PILULAS_AREAS.find((a) => a.id === PILULAS_LEI_AREA[leiParam]);
+    const artigo = areaParam?.artigos.find((a) => Number(a.artigo.replace(/\D/g, '')) === artigoParam && a.disponivel);
+    if (!artigo) return;
+    setLeiId(leiParam);
+    setTituloId(artigo.tituloId);
+    setArtigoAberto(artigo);
+    setTempo(Number(searchParams.get('tempo')) || 0);
+    setAberta(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!aberta || !disponivel?.audioUrl || !audioRef.current) return;
+    const cleanup = registrarMidia({ titulo: `${disponivel.artigo} · Pílula`, subtitulo: disponivel.titulo, album: 'Pílulas · Vacatio', audio: audioRef.current, rota: `/pilulas?lei=${lei?.id ?? 'cp'}&artigo=${disponivel.artigo.replace(/\D/g, '')}&tempo=${Math.floor(audioRef.current.currentTime)}&autoplay=1`, categoria: 'pilula' });
+    return () => { cleanup(); clearMediaSession(); };
+  }, [aberta, disponivel?.id]);
+
+  useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = velocidade;
   }, [velocidade, aberta]);
 
@@ -185,6 +208,7 @@ const Pilulas = () => {
     const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape') fechar(); };
     window.addEventListener('keydown', aoTeclar);
     const t = window.setTimeout(() => {
+      if (audioRef.current && tempo > 0) audioRef.current.currentTime = tempo;
       void audioRef.current?.play().catch(() => setTocando(false));
     }, 320);
     return () => {

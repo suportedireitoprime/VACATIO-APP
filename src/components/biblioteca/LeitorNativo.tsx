@@ -24,6 +24,7 @@ import { getLocalLeituraNativa, cacheLeituraOnDemand } from '@/services/leituraN
 import pageTurnAsset from '@/assets/page-turn.mp3.asset.json';
 import { useLeitorPrefs } from '@/hooks/useLeitorPrefs';
 import { useIsDesktop } from '@/hooks/use-desktop';
+import { atualizarNotificacaoProgresso } from '@/lib/nativo/progressoNotificacao';
 import AjustesPanel from './leitor/AjustesPanel';
 import PaginaConteudo from './leitor/PaginaConteudo';
 import LeitorFolhear, { type LeitorFolhearHandle } from './leitor/LeitorFolhear';
@@ -729,6 +730,12 @@ const LeitorNativo = ({
     );
     try { window.dispatchEvent(new CustomEvent('biblioteca:tracking', { detail: { key } })); } catch {}
   }, [currentIndex, paginas, status, livroTabela, livroId, bookmarks, totalPaginas]);
+
+  useEffect(() => {
+    if (status !== 'pronto' || !paginas.length) return;
+    const percentual = Math.round(((currentIndex + 1) / paginas.length) * 100);
+    void atualizarNotificacaoProgresso({ titulo: titulo || 'Continuar leitura', subtitulo: `Página ${currentIndex + 1} de ${paginas.length} · continuar mais tarde`, album: 'Biblioteca · Vacatio', tocando: false, percentual, capaUrl: capa ?? undefined, rota: '/biblioteca', categoria: 'livro' });
+  }, [status, currentIndex, paginas.length, titulo, capa]);
 
   // Rastreia tempo de leitura (apenas com aba visível e reader pronto)
   useEffect(() => {

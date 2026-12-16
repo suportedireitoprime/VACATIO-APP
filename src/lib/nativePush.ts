@@ -247,6 +247,12 @@ export async function ensureNativePushListeners() {
             lights: true,
           } as any);
         } catch {}
+        const progressoPush = Number(data.progress_percent ?? data.progresso ?? data.percentual);
+        if (Number.isFinite(progressoPush)) {
+          const { atualizarNotificacaoProgresso } = await import('./nativo/progressoNotificacao');
+          await atualizarNotificacaoProgresso({ titulo: notif.title ?? data.title ?? 'Vacatio', subtitulo: notif.body ?? data.body ?? 'Continuar', album: data.category ?? 'Vacatio', tocando: false, percentual: progressoPush, rota: data.url ?? data.route ?? '/', categoria: 'push', forcar: true });
+          return;
+        }
         await LocalNotifications.schedule({
           notifications: [{
             id: Date.now() % 2147483647,

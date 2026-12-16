@@ -54,6 +54,9 @@ public class MediaNotificationPlugin extends Plugin {
     private double mCurrentPosition = 0;
     private boolean mCanNext = true;
     private boolean mCanPrev = true;
+    private int mProgressPercent = -1;
+    private String mRoute = "/audioaulas";
+    private String mCategory = "audio";
 
     @Override
     public void load() {
@@ -142,6 +145,10 @@ public class MediaNotificationPlugin extends Plugin {
         mCurrentPosition = call.getDouble("position", mCurrentPosition);
         mCanNext = Boolean.TRUE.equals(call.getBoolean("canNext", true));
         mCanPrev = Boolean.TRUE.equals(call.getBoolean("canPrev", true));
+        Integer pp = call.getInt("progressPercent", null);
+        mProgressPercent = pp == null ? (mCurrentDuration > 0 ? (int)Math.round(Math.min(100, Math.max(0, mCurrentPosition / mCurrentDuration * 100))) : -1) : Math.min(100, Math.max(0, pp));
+        mRoute = call.getString("route", mRoute);
+        mCategory = call.getString("category", mCategory);
 
         String artworkUrl = call.getString("artworkUrl", null);
 
@@ -211,6 +218,10 @@ public class MediaNotificationPlugin extends Plugin {
             .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, mCurrentAlbum)
             .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs);
 
+        if (mProgressPercent >= 0) {
+            builder.setProgress(100, mProgressPercent, false);
+            builder.setContentText(mCurrentArtist + " · " + mProgressPercent + "%");
+        }
         if (mLastArtworkBitmap != null) {
             metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, mLastArtworkBitmap);
             metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_ART, mLastArtworkBitmap);
@@ -246,7 +257,7 @@ public class MediaNotificationPlugin extends Plugin {
         // Intent de toque no corpo da notificação (abre o app diretamente na audioaula)
         Intent contentIntent = new Intent(context, MainActivity.class);
         contentIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        contentIntent.putExtra("navigate_to", "/audioaulas");
+        contentIntent.putExtra("navigate_to", mRoute);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
         PendingIntent contentPendingIntent = PendingIntent.getActivity(context, 0, contentIntent, flags);
 
@@ -268,10 +279,15 @@ public class MediaNotificationPlugin extends Plugin {
             .setOngoing(mCurrentIsPlaying)
             .setShowWhen(false)
             .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .addAction(android.R.drawable.ic_media_previous, "Anterior", prevPI)
             .addAction(playPauseIcon, playPauseText, togglePI)
             .addAction(android.R.drawable.ic_media_next, "Próxima", nextPI);
 
+        if (mProgressPercent >= 0) {
+            builder.setProgress(100, mProgressPercent, false);
+            builder.setContentText(mCurrentArtist + " · " + mProgressPercent + "%");
+        }
         if (mLastArtworkBitmap != null) {
             builder.setLargeIcon(mLastArtworkBitmap);
         }
