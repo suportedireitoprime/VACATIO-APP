@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     const total = noticias.length;
 
     // === PRINCIPAL: Horus (broadcast opt_in_leis) ===
-    const horusText = `📰 *Notícias jurídicas de hoje*\n\n${linhas}\n\n+${total > 3 ? total - 3 : 0} outras estão te esperando no app.`;
+    const horusText = `📰 *O que importa no jurídico hoje, em 1 minuto*\n\n${linhas}\n\nToque para abrir no app e entender cada notícia sem juridiquês.`;
     const compResp = await admin.functions.invoke("horus-complemento", {
       body: {
         tipo: KIND,
@@ -70,8 +70,8 @@ Deno.serve(async (req) => {
     });
 
     // === COMPLEMENTO: Push do app (5 min depois seria ideal via cron; aqui disparo já) ===
-    const title = `📰 ${total} notícia${total > 1 ? "s" : ""} nova${total > 1 ? "s" : ""} pra você`;
-    const pushBody = top.map((n: any) => `• ${String(n.titulo).slice(0, 80)}`).join("\n");
+    const title = `📰 ${total} notícia${total > 1 ? "s" : ""} que você precisa saber hoje`;
+    const pushBody = `${top.map((n: any) => `• ${String(n.titulo).slice(0, 70)}`).join("\n")}\nToque para ler o resumo claro de cada uma.`;
     const { data: campaign } = await admin
       .from("push_campaigns")
       .insert({
