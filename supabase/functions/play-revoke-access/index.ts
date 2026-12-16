@@ -65,6 +65,10 @@ Deno.serve(async (req) => {
     }
 
     const nowIso = new Date().toISOString();
+    // latest_notification_type é INTEGER no banco e a revogação manual não
+    // tem código numérico de notificationType, então o campo fica de fora
+    // do update, preservando o último código gravado. O motivo fica em
+    // cancel_reason e no log.
     const { data: updated, error: upErr } = await admin
       .from('play_subscriptions')
       .update({
@@ -72,7 +76,6 @@ Deno.serve(async (req) => {
         cancel_reason: reason,
         auto_renewing: false,
         expires_at: nowIso,
-        latest_notification_type: 'ADMIN_REVOKE',
         latest_notification_at: nowIso,
       })
       .eq('user_id', userId)
@@ -85,7 +88,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    console.log('play-revoke-access applied', { userId, rows: updated?.length, by: callerEmail });
+    console.log('play-revoke-access applied', { userId, rows: updated?.length, by: callerEmail, reason });
     return new Response(JSON.stringify({ ok: true, userId, revoked: updated?.length ?? 0 }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

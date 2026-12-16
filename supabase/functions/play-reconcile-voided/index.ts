@@ -68,12 +68,15 @@ Deno.serve(async (req) => {
       const orderId = v.orderId as string | undefined;
       if (!purchaseToken && !orderId) continue;
 
+      // latest_notification_type é INTEGER no banco e esta reconciliação não
+      // tem código numérico de notificationType, então o campo fica de fora
+      // do update, preservando o último código gravado. O motivo fica em
+      // cancel_reason e no log do resumo.
       const patch = {
         status: 'SUBSCRIPTION_STATE_CANCELED',
         cancel_reason: `REFUND_RECONCILE${v.voidedReason != null ? `:${v.voidedReason}` : ''}`,
         auto_renewing: false,
         expires_at: nowIso,
-        latest_notification_type: 'VOIDED_PURCHASE_RECONCILE',
         latest_notification_at: nowIso,
       };
       let q = admin.from('play_subscriptions').update(patch);
@@ -92,9 +95,13 @@ Deno.serve(async (req) => {
     const nowIso = new Date().toISOString();
     const { data, error } = await admin
       .from('play_subscriptions')
+      // latest_notification_type é INTEGER no banco e o sweep não tem código
+      // numérico de notificationType, então o campo fica de fora do update,
+      // preservando o último código gravado. O motivo fica em cancel_reason
+      // e no log do resumo.
       .update({
         status: 'SUBSCRIPTION_STATE_EXPIRED',
-        latest_notification_type: 'AUTO_EXPIRE_SWEEP',
+        cancel_reason: 'AUTO_EXPIRE_SWEEP',
         latest_notification_at: nowIso,
       })
       .eq('status', 'SUBSCRIPTION_STATE_ACTIVE')
