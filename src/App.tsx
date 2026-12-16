@@ -35,6 +35,7 @@ const Router = typeof window !== "undefined" && (window as any).desktopApp?.isEl
 const routerBasename = import.meta.env.VITE_BASE_URL || "/";
 
 import PageTransition from "@/components/PageTransition";
+import RouteSkeleton from "@/components/ui/RouteSkeleton";
 import ScrollToTop from "@/components/layout/ScrollToTop";
 import ListasFlutuantesGlobais from "@/components/layout/ListasFlutuantesGlobais";
 import { resetGlobalScroll } from "@/lib/scrollUtils";
@@ -483,35 +484,8 @@ function EstudosRouter() {
 
 function LazyFallback() {
   const isDesktop = useIsDesktop();
-
-  if (isDesktop) {
-    return (
-      <div className="fixed top-0 left-0 w-full h-[3px] z-[9999] overflow-hidden bg-transparent">
-        <div className="h-full bg-primary/80 w-1/3 rounded-r-full shadow-[0_0_10px_rgba(225,29,72,0.8)] animate-pulse" style={{ animationDuration: '0.8s' }} />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="min-h-dvh bg-background p-4 pt-16 space-y-4 animate-in fade-in duration-300"
-      style={{ animationDelay: '120ms', animationFillMode: 'backwards' }}
-      aria-busy="true"
-      aria-live="polite"
-    >
-      <div className="h-8 w-48 rounded-md bg-muted/70 animate-pulse" />
-      <div className="h-4 w-64 rounded bg-muted/60 animate-pulse" />
-      <div className="space-y-3 mt-6">
-        {[1, 2, 3, 4, 5].map(i => (
-          <div
-            key={i}
-            className="h-20 rounded-xl bg-muted/60 animate-pulse"
-            style={{ animationDelay: `${i * 80}ms` }}
-          />
-        ))}
-      </div>
-    </div>
-  );
+  const location = useLocation();
+  return <RouteSkeleton pathname={location.pathname} desktop={isDesktop} />;
 }
 
 function PresenceWrapper() {
