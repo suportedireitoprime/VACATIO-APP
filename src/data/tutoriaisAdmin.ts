@@ -21,7 +21,7 @@ export type LegendaTutorial = { inicio: number; fim: number; texto: string };
 export type TutorialAdmin = {
   numero: number;
   titulo: string;
-  status: 'pronto' | 'fila' | 'neste-tutorial';
+  status: 'pronto' | 'fila' | 'neste-tutorial' | 'producao';
   duracao?: number;
   narracao?: string;
   musica?: string;
@@ -172,7 +172,17 @@ export const FASES_TUTORIAIS: FaseTutoriais[] = [
       { numero: 5, titulo: 'Buscar por palavra-chave', status: 'neste-tutorial' },
       fila(6, 'Áreas, códigos e estatutos'),
       fila(7, 'Leis estaduais'),
-      fila(8, 'Ler um artigo'),
+      {
+        // Próximo episódio em continuidade: a pessoa já pesquisou, abre
+        // o art. 155 e explicamos cada função do artigo. Em produção no
+        // artefato tutorial-vacatio-funcoes-do-artigo, ainda não pronto.
+        numero: 8,
+        titulo: 'Ler um artigo: Ideia, Explicação, Raio-X, Exemplo e Termos',
+        status: 'producao',
+        objetivo: 'Entender cada função do artigo aberto',
+        resultado: 'Você sai sabendo o que cada aba faz e quando usar',
+        nivel: 'Iniciante',
+      },
       fila(9, 'Audiolei'),
       fila(10, 'Favoritar'),
       fila(11, 'Anotações e grifo'),

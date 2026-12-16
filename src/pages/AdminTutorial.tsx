@@ -427,8 +427,14 @@ export default function AdminTutorial() {
             ) : (
               <div className="mx-auto flex aspect-[390/693] w-full max-w-[360px] flex-col items-center justify-center rounded-[2rem] border border-dashed border-white/20 bg-white/5 px-8 text-center">
                 <Clock3 className="h-10 w-10 text-zinc-500" />
-                <p className="mt-4 font-semibold">Na fila</p>
-                <p className="mt-2 text-sm text-zinc-400">Este tutorial entra aqui como prévia assim que for criado.</p>
+                <p className="mt-4 font-semibold">{selecionado.status === 'producao' ? 'Próximo episódio, em produção' : 'Na fila'}</p>
+                <p className="mt-2 text-sm text-zinc-400">
+                  {selecionado.status === 'producao'
+                    ? 'Continuidade do episódio anterior: do artigo aberto, explicamos Ideia, Explicação, Raio-X, Exemplo e Termos, o que cada função faz e quando usar. Entra aqui como prévia assim que fechar.'
+                    : 'Este tutorial entra aqui como prévia assim que for criado.'}
+                </p>
+                {selecionado.objetivo && <p className="mt-3 text-sm font-semibold text-zinc-200">{selecionado.objetivo}</p>}
+                {selecionado.resultado && <p className="mt-1 text-sm text-zinc-400">{selecionado.resultado}</p>}
               </div>
             )}
           </section>
@@ -454,6 +460,10 @@ export default function AdminTutorial() {
                           {t.status === 'pronto' ? (
                             <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-400">
                               <Check className="h-4 w-4" /> Pronto
+                            </span>
+                          ) : t.status === 'producao' ? (
+                            <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-sky-400">
+                              <Clock3 className="h-4 w-4" /> Próximo episódio
                             </span>
                           ) : t.status === 'neste-tutorial' ? (
                             <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-amber-400">
