@@ -31,8 +31,8 @@ Deno.serve(async (req) => {
     }
 
     const total = leis.length;
-    const title = `📜 ${total} lei${total > 1 ? "s" : ""} nova${total > 1 ? "s" : ""} pra você ler`;
-    const body = leis.slice(0, 3).map((l: any) => `• ${l.tipo_ato} ${l.numero_ato || ""}`.trim()).join("\n");
+    const title = `⚖️ ${total} lei${total > 1 ? "s" : ""} nova${total > 1 ? "s" : ""}. Veja o que muda para você`;
+    const body = `${leis.slice(0, 3).map((l: any) => `• ${l.tipo_ato} ${l.numero_ato || ""}`.trim()).join("\n")}\nToque para entender cada uma em linguagem simples.`;
 
     const { data: campaign } = await admin
       .from("push_campaigns")
@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
 
     // Complemento no WhatsApp (Horus reforça o push com um link que abre o app).
     const horusText =
-      `☀️ Bom dia! O *Boletim de Leis* de hoje já está no app com ${total} lei${total > 1 ? "s" : ""} nova${total > 1 ? "s" : ""}.\n\nToque no link pra abrir direto no Radar 360.`;
+      `☀️ Bom dia! O *Boletim de Leis* de hoje já está no app com ${total} lei${total > 1 ? "s" : ""} nova${total > 1 ? "s" : ""}.\n\nToque no link e veja, em linguagem simples, o que cada lei muda na prática.`;
     const compResp = await admin.functions.invoke("horus-complemento", {
       body: {
         tipo: "boletim_leis",
