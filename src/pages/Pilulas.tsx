@@ -85,6 +85,8 @@ const BrilhoJuridico = ({ compacto = false }: { compacto?: boolean }) => (
   </>
 );
 
+const CATALOGO_R2: Record<string,string> = {cp:'codigo-penal',cc:'codigo-civil',cf88:'constituicao-federal',l8112:'lei-8112',cpc:'codigo-processo-civil',cpp:'codigo-processo-penal',clt:'clt',ctn:'codigo-tributario-nacional',cdc:'codigo-defesa-consumidor',eca:'eca'};
+type CatalogoItem={artigo:string;titulo:string;cornell:{pergunta:string;resposta:string}[];resumo:string;duracaoSegundos?:number;audio:string};
 const Pilulas = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -99,12 +101,14 @@ const Pilulas = () => {
   const [tempo, setTempo] = useState(0);
   const [duracao, setDuracao] = useState(135.821);
   const [velocidade, setVelocidade] = useState(1);
+  const [catalogo, setCatalogo] = useState<PilulaArtigo[]>([]);
 
   const lei = useMemo(() => LEIS_CATALOG.find((l) => l.id === leiId) ?? null, [leiId]);
   const area = useMemo(
     () => (lei ? PILULAS_AREAS.find((a) => a.id === PILULAS_LEI_AREA[lei.id]) ?? null : null),
     [lei],
   );
+  useEffect(()=>{ const slug=leiId?CATALOGO_R2[leiId]:null; if(!slug){setCatalogo([]);return;} let vivo=true; fetch(`${import.meta.env.BASE_URL}pilulas-catalogo/${slug}.json`).then(r=>r.json()).then((itens:CatalogoItem[])=>{if(!vivo)return; setCatalogo(itens.map(x=>({id:`${slug}-${x.artigo}`,artigo:`Art. ${x.artigo}${/^\d+$/.test(x.artigo)&&Number(x.artigo)<=9?'º':''}`,titulo:x.titulo,disponivel:true,duracao:x.duracaoSegundos?`${Math.floor(x.duracaoSegundos/60)} min ${String(Math.round(x.duracaoSegundos%60)).padStart(2,'0')} s`:'2 min',audioUrl:`https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/pilulas/${slug}/${x.audio}`,cornell:x.cornell,resumo:x.resumo})));}).catch(()=>setCatalogo([])); return()=>{vivo=false};},[leiId]);
   const corPainel = area?.cor ?? lei?.iconColor ?? '#5B3DF0';
   const IconePainel = lei ? ICONES_LEI[lei.id] ?? Headphones : Headphones;
   const disponivel = artigoAberto ?? area?.artigos.find((a) => a.id === 'cp-5') ?? area?.artigos.find((a) => a.disponivel);
@@ -123,28 +127,10 @@ const Pilulas = () => {
   const artigosCronologicos: PilulaArtigo[] = useMemo(() => {
     if (!area || !tituloAtual) return [];
     const termo = normalizarBusca(busca);
-    if (termo) {
-      const inicio = Math.min(...area.titulos.map((t) => t.inicio));
-      const fim = Math.max(...area.titulos.map((t) => t.fim));
-      const todos: PilulaArtigo[] = [];
-      const numeroBuscado = /^(?:art )?(\d+)$/.exec(termo)?.[1];
-      for (let numero = inicio; numero <= fim; numero += 1) {
-        const artigo = artigoDaFaixa(numero, tituloAtual.id);
-        const casa = numeroBuscado
-          ? numero === Number(numeroBuscado)
-          : normalizarBusca(`${artigo.artigo} ${artigo.titulo}`).includes(termo);
-        if (casa) todos.push(artigo);
-      }
-      return todos;
-    }
-    const daFaixa: PilulaArtigo[] = [];
-    for (let numero = tituloAtual.inicio; numero <= tituloAtual.fim; numero += 1) {
-      daFaixa.push(artigoDaFaixa(numero, tituloAtual.id));
-    }
-    return daFaixa;
-    // artigoDaFaixa deriva de area/tituloAtual, já cobertos pelas dependências abaixo.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [area, tituloAtual, busca]);
+    const fonte = catalogo.length ? catalogo : area.artigos;
+    if (termo) return fonte.filter(a=>normalizarBusca(`${a.artigo} ${a.titulo}`).includes(termo));
+    return fonte.filter(a=>{const n=Number(a.artigo.replace(/\D/g,''));return n>=tituloAtual.inicio&&n<=tituloAtual.fim;});
+  }, [area, tituloAtual, busca, catalogo]);
   const artigosVisiveis = artigosCronologicos.slice(0, limiteArtigos);
 
   const categoriasVisiveis = useMemo(
@@ -597,7 +583,7 @@ const Pilulas = () => {
 
       <AnimatePresence>
         {aberta && disponivel?.audioUrl && (
-          <motion.div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={`Pílula do ${disponivel.artigo} do Código Penal`}>
+          <motion.div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={`Pílula do ${disponivel.artigo} da lei`}>
             <motion.button type="button" aria-label="Fechar pílula" onClick={fechar} className="absolute inset-0 h-full w-full bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} />
             <motion.section
               initial={{ y: '100%' }}
@@ -626,7 +612,7 @@ const Pilulas = () => {
                   </button>
                   <div className="mx-auto mt-2 max-w-[860px]">
                     <Gavel className="pilulas-brilho-icone h-7 w-7 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
-                    <h2 className="mt-1.5 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">{disponivel.artigo.replace('Art.', 'Artigo')} do Código Penal</h2>
+                    <h2 className="mt-1.5 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">{disponivel.artigo.replace('Art.', 'Artigo')} · {area?.lei}</h2>
                     <p className="mt-1 text-[15px] font-bold text-white/85">{disponivel.titulo}</p>
 
                     <input
