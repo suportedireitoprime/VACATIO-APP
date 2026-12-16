@@ -268,6 +268,10 @@ export default function AdminTutorial() {
                             <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-400">
                               <Check className="h-4 w-4" /> Pronto
                             </span>
+                          ) : t.status === 'neste-tutorial' ? (
+                            <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-amber-400">
+                              <Check className="h-4 w-4" /> Neste tutorial
+                            </span>
                           ) : (
                             <span className="shrink-0 text-xs text-zinc-500">Na fila</span>
                           )}
