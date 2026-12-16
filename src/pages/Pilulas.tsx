@@ -127,21 +127,22 @@ const BrilhoJuridico = ({ compacto = false }: { compacto?: boolean }) => (
 );
 
 /** Card de Favoritos e Recentes, mesmo tamanho e cor dos cards de Em alta. */
-const CardPessoal = ({ item, favoritada, aoAbrir, aoFavoritar }: {
+const CardPessoal = ({ item, favoritada, aoAbrir, aoFavoritar, compacto = false }: {
   item: PilulaSnapshot;
   favoritada: boolean;
   aoAbrir: () => void;
   aoFavoritar: () => void;
+  compacto?: boolean;
 }) => (
-  <div className="relative h-[104px] w-[232px] shrink-0 snap-start sm:w-[252px]">
+  <div className={`relative shrink-0 snap-start ${compacto ? 'h-[88px] w-[218px] sm:w-[238px]' : 'h-[104px] w-[232px] sm:w-[252px]'}`}>
     <button
       type="button"
       onClick={aoAbrir}
       className="group relative h-full w-full overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98]"
       style={{ background: fundoCor(item.cor) }}
     >
-      <Headphones className="pilulas-brilho-icone h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
-      <span className="mt-2 block truncate pr-9 font-display text-[16px] font-black leading-tight text-white">
+      <Headphones className={`pilulas-brilho-icone text-amber-200 ${compacto ? 'h-5 w-5' : 'h-6 w-6'}`} strokeWidth={1.4} aria-hidden="true" />
+      <span className={`mt-1.5 block truncate pr-9 font-display font-black leading-tight text-white ${compacto ? 'text-[14.5px]' : 'text-[16px]'}`}>
         {item.artigo_rotulo} · {item.titulo}
       </span>
       <span className="mt-1 block truncate pr-11 text-[12.5px] font-semibold text-white/75">
@@ -183,6 +184,11 @@ const Pilulas = () => {
   const { user } = useAuth();
   const [favoritos, setFavoritos] = useState<PilulaFavorita[]>(() => lerFavoritosLocais());
   const [recentes, setRecentes] = useState<PilulaRecente[]>(() => lerRecentesLocais());
+  // Favoritos e Recentes moram dentro do painel, igual nas Leis: aba
+  // organizada no painel roxo, sem secao solta abaixo da busca.
+  const [abaPessoal, setAbaPessoal] = useState<'favoritos' | 'recentes'>(() =>
+    lerRecentesLocais().length > 0 ? 'recentes' : 'favoritos',
+  );
 
   useEffect(() => {
     let vivo = true;
@@ -417,7 +423,7 @@ const Pilulas = () => {
 
       {/* Fluidez mobile: brilho e icones subindo animam so transform e opacity, compostos na GPU. Animar filter drop-shadow em cada card repintava a tela a cada quadro e travava a rolagem no Galaxy. O brilho fica estatico, pintado uma vez. */}
       {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel só no mobile, no desktop o menu lateral já navega. Dentro de uma lei o botão fica, para voltar a todas as leis. */}
-      <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
+      <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px]">
         <div
           className="absolute inset-0"
           style={{ background: lei ? fundoCor(corPainel) : 'linear-gradient(135deg, #241a5e, #3d24b8 55%, #2a1a6e)' }}
@@ -448,6 +454,54 @@ const Pilulas = () => {
                   : 'Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.'}
               </p>
             </div>
+            {!lei && !busca.trim() && (
+              <div className="mt-5 max-w-[860px]">
+                <div className="flex w-fit items-center gap-1 rounded-full border border-white/20 bg-black/30 p-1" role="tablist" aria-label="Suas pílulas">
+                  {([
+                    { id: 'favoritos' as const, titulo: 'Favoritos', Icone: Heart, total: favoritos.length },
+                    { id: 'recentes' as const, titulo: 'Recentes', Icone: History, total: recentes.length },
+                  ]).map((aba) => {
+                    const ativa = abaPessoal === aba.id;
+                    return (
+                      <button
+                        key={aba.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={ativa}
+                        onClick={() => { haptic.light(); setAbaPessoal(aba.id); }}
+                        className={`flex min-h-[40px] items-center gap-2 rounded-full px-4 text-[13px] font-bold transition-colors ${ativa ? 'bg-white text-neutral-900' : 'text-white/80 hover:text-white'}`}
+                      >
+                        <aba.Icone className={`h-4 w-4 ${ativa && aba.id === 'favoritos' ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
+                        {aba.titulo}
+                        <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-black leading-none ${ativa ? 'bg-neutral-900/10 text-neutral-900' : 'bg-white/15 text-white/85'}`}>
+                          {aba.total}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {(abaPessoal === 'favoritos' ? favoritos : recentes).length === 0 ? (
+                  <p className="mt-3 flex min-h-[52px] max-w-[520px] items-center rounded-2xl border border-dashed border-white/25 bg-black/20 px-4 text-[13px] font-medium text-white/75">
+                    {abaPessoal === 'favoritos'
+                      ? 'Toque no coração de uma pílula para guardar aqui.'
+                      : 'O que você ouvir aparece aqui, para continuar depois.'}
+                  </p>
+                ) : (
+                  <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-1 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
+                    {(abaPessoal === 'favoritos' ? favoritos : recentes).slice(0, 20).map((item) => (
+                      <CardPessoal
+                        key={`painel-${abaPessoal}-${item.pilula_id}`}
+                        item={item}
+                        compacto
+                        favoritada={ehFavorita(item.pilula_id)}
+                        aoAbrir={() => abrirPessoal(item)}
+                        aoFavoritar={() => void aoFavoritar(item)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -486,34 +540,6 @@ const Pilulas = () => {
           <>
             {!busca.trim() && (
               <>
-                {([
-                  { id: 'favoritos', titulo: 'Favoritos', Icone: Heart, corIcone: 'text-rose-500', itens: favoritos as PilulaSnapshot[], vazio: 'Toque no coração de uma pílula para guardar aqui.' },
-                  { id: 'recentes', titulo: 'Recentes', Icone: History, corIcone: 'text-violet-300', itens: recentes as PilulaSnapshot[], vazio: 'O que você ouvir aparece aqui, para continuar depois.' },
-                ]).map((secao) => (
-                  <section key={secao.id} aria-labelledby={`pilulas-${secao.id}`} className="mb-7">
-                    <div className="flex items-center gap-2 px-1">
-                      <secao.Icone className={`h-5 w-5 ${secao.corIcone}`} />
-                      <h2 id={`pilulas-${secao.id}`} className="font-display text-xl font-bold text-white">{secao.titulo}</h2>
-                    </div>
-                    {secao.itens.length === 0 ? (
-                      <p className="mt-3 flex min-h-[52px] items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.025] px-4 text-[13px] font-medium text-white/55">
-                        {secao.vazio}
-                      </p>
-                    ) : (
-                      <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-2 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
-                        {secao.itens.slice(0, 20).map((item) => (
-                          <CardPessoal
-                            key={`${secao.id}-${item.pilula_id}`}
-                            item={item}
-                            favoritada={ehFavorita(item.pilula_id)}
-                            aoAbrir={() => abrirPessoal(item)}
-                            aoFavoritar={() => void aoFavoritar(item)}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </section>
-                ))}
               <section aria-labelledby="pilulas-em-alta">
                 <div className="flex items-center gap-2 px-1">
                   <span className="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
