@@ -55,6 +55,7 @@ export default function MinhasTematicasPage() {
 
   return (
     <PessoalListLayout
+      corPainel="#7C3AED"
       title="Minhas temáticas"
       count={obras.length}
       icon={Film}

@@ -186,18 +186,19 @@ const Noticias = () => {
   return (
     <div className="min-h-dvh bg-background pb-nav-safe">
       {/* Header com gradiente */}
-      <div className="bg-gradient-to-b from-primary/30 via-primary/15 to-background pb-3">
+      <div className="pb-3">
         <PageHeader
           title="Notícias Jurídicas"
-          subtitle="Mundo Jurídico & Migalhas"
+          subtitle="Mundo Jurídico e Migalhas, o que importa no Direito hoje."
           onBack={() => navigate(-1)}
+          painel={{ cor: '#1D4ED8', Icone: Newspaper }}
           rightAction={
             <button
               onClick={() => setInfoOpen((v) => !v)}
               aria-expanded={infoOpen}
               aria-label="Sobre esta seção"
               className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                infoOpen ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                infoOpen ? 'bg-primary text-primary-foreground' : 'border border-white/30 bg-black/35 text-white hover:bg-black/55'
               }`}
             >
               <Info className="w-4 h-4" />

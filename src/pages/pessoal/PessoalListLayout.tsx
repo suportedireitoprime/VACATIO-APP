@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "@/components/vademecum/PageHeader";
-import { LucideIcon, WifiOff } from "lucide-react";
+import { Heart, LucideIcon, WifiOff } from "lucide-react";
 
 interface Props {
   title: string;
@@ -14,6 +14,9 @@ interface Props {
   loading?: boolean;
   onClose?: () => void;
   rightAction?: ReactNode;
+  /** Cor própria da lista no painel padrão. */
+  corPainel?: string;
+  subtituloPainel?: string;
 }
 
 export default function PessoalListLayout({
@@ -27,21 +30,17 @@ export default function PessoalListLayout({
   loading,
   onClose,
   rightAction,
+  corPainel = "#BE123C",
+  subtituloPainel,
 }: Props) {
   const navigate = useNavigate();
   return (
     <div className={onClose ? "pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]" : "min-h-dvh bg-background text-foreground pb-nav-safe"}>
       <PageHeader
         title={title}
-        subtitle={typeof count === "number" ? `${count} ${count === 1 ? "item" : "itens"}` : undefined}
+        subtitle={subtituloPainel ?? (typeof count === "number" ? `${count} ${count === 1 ? "item" : "itens"} guardados para você.` : undefined)}
         onBack={onClose || (() => navigate(-1))}
-        leading={
-          Icon ? (
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${accentClass}`}>
-              <Icon className="w-5 h-5" />
-            </div>
-          ) : undefined
-        }
+        painel={{ cor: corPainel, Icone: Icon ?? Heart }}
         rightAction={
           rightAction ?? (
             isOffline ? (
@@ -52,7 +51,7 @@ export default function PessoalListLayout({
           )
         }
       />
-      <div className="max-w-2xl mx-auto px-4 pt-4 pb-4 lg:max-w-5xl lg:px-6">
+      <div className="max-w-2xl mx-auto px-6 pt-6 pb-4 sm:px-8 lg:max-w-5xl lg:px-14">
         {loading && !children ? (
           <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {[0, 1, 2, 3].map((i) => (

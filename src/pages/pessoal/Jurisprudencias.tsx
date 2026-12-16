@@ -45,6 +45,7 @@ export default function MinhasJurisprudenciasPage() {
 
   return (
     <PessoalListLayout
+      corPainel="#059669"
       title="Minhas jurisprudências"
       count={favs.length}
       icon={Gavel}

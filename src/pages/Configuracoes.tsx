@@ -1,17 +1,16 @@
-import { Palette, ShieldCheck, Bell, Info, Trash2, ChevronRight, MessageCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { AppHeader } from '@/components/layout/AppHeader';
+import { ShieldCheck, Bell, Info, Trash2, ChevronRight, MessageCircle, Settings } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { PageHeader } from '@/components/vademecum/PageHeader';
 
 const Configuracoes = () => {
+  const navigate = useNavigate();
   return (
     <div className="min-h-dvh bg-background text-foreground pb-[calc(6rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))]">
-      <AppHeader
-        title={
-          <span className="flex items-center gap-1.5">
-            <Palette className="w-4 h-4 text-primary" />
-            Configurações
-          </span>
-        }
+      <PageHeader
+        title="Configurações"
+        subtitle="Conta, segurança e lembretes do seu jeito."
+        onBack={() => navigate(-1)}
+        painel={{ cor: '#334155', Icone: Settings, compacto: true }}
       />
 
 

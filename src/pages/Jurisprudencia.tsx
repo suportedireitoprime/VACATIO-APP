@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Search, Shield, Landmark, Scale, ChevronRight, Gavel, FileText, ListChecks } from 'lucide-react';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import JurisBlogCarousel from '@/components/vademecum/JurisBlogCarousel';
 import HeroOrnaments from '@/components/vademecum/HeroOrnaments';
 import { heroFigures } from '@/assets/hero-figures';
@@ -212,7 +213,7 @@ const Jurisprudencia = () => {
         className="relative overflow-hidden rounded-b-[36px] border-b border-emerald-500/30 shadow-2xl shadow-black/50"
         style={{
           background:
-            'linear-gradient(150deg, hsl(164 45% 16%) 0%, hsl(158 52% 11%) 55%, hsl(150 45% 7%) 100%)',
+            'linear-gradient(135deg, hsl(164 55% 14%) 0%, hsl(158 64% 32%) 55%, hsl(150 55% 8%) 100%)',
         }}
       >
         {/* Blindagem de overscroll superior contra vazamento do fundo */}
@@ -266,9 +267,8 @@ const Jurisprudencia = () => {
         {/* Escurecedor para legibilidade */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-emerald-950/25 to-emerald-950/70" />
 
-        {/* Glow decorativo */}
-        <div className="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-10 w-64 h-64 rounded-full bg-teal-300/10 blur-3xl pointer-events-none" />
+        {/* Brilho e icones juridicos subindo, animacao compartilhada do padrao Pilulas */}
+        <HeroAnimatedWave themeColor="#10B981" />
 
         {/* Header com voltar */}
         <div className="relative flex items-center justify-between px-4 pt-[calc(var(--sai-top,0px)+0.875rem)] pb-2">

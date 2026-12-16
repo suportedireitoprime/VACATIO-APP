@@ -113,6 +113,7 @@ export default function MeusLivrosPage() {
 
   return (
     <PessoalListLayout
+      corPainel="#DC2626"
       title="Meus livros"
       count={total}
       icon={BookOpen}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Play, Clock, Sparkles, Scale, Newspaper, ArrowRight, CheckCircle2, Moon } from 'lucide-react';
+import { Play, Clock, Sparkles, Scale, Newspaper, ArrowRight, CheckCircle2, Moon, Clapperboard } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
 import { PageHeader } from '@/components/vademecum/PageHeader';
@@ -135,16 +135,18 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
     })();
   }, [id, tipo]);
 
+  const corPainel = isNoticias ? '#C2410C' : '#B45309';
   const header = (
     <PageHeader
       title={titulo}
       subtitle={subtitulo}
       onBack={() => (view === 'lista' ? setView('cover') : navigate('/ferramentas'))}
+      painel={{ cor: corPainel, Icone: Clapperboard, compacto: true }}
     />
   );
 
   return (
-    <DesktopPageLayout hideHero activeId="boletins" title={titulo} subtitle={subtitulo} mobileHeader={header}>
+    <DesktopPageLayout activeId="boletins" title={titulo} subtitle={subtitulo} mobileHeader={header} painel={{ cor: corPainel, Icone: Clapperboard, compacto: true }}>
       <div className="px-4 sm:px-6 py-4 lg:px-0 space-y-4">
         {/* Toggle Jurídico / Notícias — estilo Radares */}
         <div className="relative grid grid-cols-2 bg-secondary/60 rounded-full p-1 border border-border">

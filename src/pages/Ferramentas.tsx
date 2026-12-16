@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Pill, ScrollText } from 'lucide-react';
+import { ChevronRight, Pill, ScrollText, Wrench } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { DESKTOP_TOOLS_FLAT, type DesktopTool } from '@/config/desktopTools';
@@ -92,14 +92,15 @@ const Ferramentas = () => {
 
   return (
     <div className="min-h-dvh bg-background">
-      <div className="relative z-10 mx-auto w-full max-w-6xl">
+      <div className="relative z-10 w-full">
         <PageHeader
           title="Ferramentas"
-          subtitle="Recursos para potencializar seus estudos"
+          subtitle="Recursos para potencializar seus estudos, tudo num lugar só."
           onBack={() => navigate('/')}
+          painel={{ cor: '#0F766E', Icone: Wrench }}
         />
 
-        <div className="space-y-6 px-4 sm:px-6 pt-4 pb-nav-safe">
+        <div className="mx-auto w-full max-w-6xl space-y-6 px-6 sm:px-8 lg:px-14 pt-6 pb-nav-safe">
           {renderSecao('Destaques', destaques)}
 
           {renderSecao('Mais ferramentas', maisFerramentas)}
