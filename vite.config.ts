@@ -49,26 +49,6 @@ export default defineConfig(({ mode }) => ({
   build: {
     // Nao gastar tempo comprimindo so para o relatorio de tamanhos.
     reportCompressedSize: false,
-    // Split heavy vendors so initial route doesn't ship them.
-    rollupOptions: {
-      output: {
-        // Só agrupar o que o caminho inicial realmente usa. Pacote de tela
-        // preguiçosa, como gráficos, S3 e sqlite, fica com a rota que o
-        // importa, senão o chunk manual entra no preload da página inicial.
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return;
-          if (id.includes("framer-motion")) return "motion";
-          if (id.includes("@tanstack/react-virtual")) return "virtual";
-          if (id.includes("dexie")) return "dexie";
-          if (id.includes("fuse.js")) return "search";
-          if (id.includes("lucide-react")) return "icons";
-          if (id.includes("@supabase")) return "supabase";
-          if (id.includes("@radix-ui")) return "radix";
-          if (id.includes("@dnd-kit")) return "dnd-kit";
-          if (id.includes("@tanstack/react-query")) return "query";
-        },
-      },
-    },
   },
 }));
 

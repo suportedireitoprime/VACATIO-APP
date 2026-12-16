@@ -38,7 +38,7 @@ import PageTransition from "@/components/PageTransition";
 import RouteSkeleton from "@/components/ui/RouteSkeleton";
 import InstantRouteFeedback from "@/components/InstantRouteFeedback";
 import ScrollToTop from "@/components/layout/ScrollToTop";
-import ListasFlutuantesGlobais from "@/components/layout/ListasFlutuantesGlobais";
+const ListasFlutuantesGlobais = lazy(() => import("@/components/layout/ListasFlutuantesGlobais"));
 import { resetGlobalScroll } from "@/lib/scrollUtils";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { routePrefetch, installRoutePrefetchOnIntent } from "@/lib/routePrefetch";
@@ -60,25 +60,25 @@ import { useProfileSummary } from "@/hooks/useProfileSummary";
 import { useIsDesktop } from "@/hooks/use-desktop";
 import { useLeituraStore } from "@/stores/useLeituraStore";
 import { useDesktopPaneStore } from "@/stores/useDesktopPaneStore";
-import DesktopSupportingPane from "@/components/desktop/DesktopSupportingPane";
+const DesktopSupportingPane = lazy(() => import("@/components/desktop/DesktopSupportingPane"));
 import brasaoImgAsset from '@/assets/brasao-republica.webp';
 const brasaoImg = brasaoImgAsset;
 import { Loader2 } from "lucide-react";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { RecordingProvider } from "@/contexts/RecordingContext";
-import { GravacaoFlutuante } from "@/components/GravacaoFlutuante";
-import { ReminderInAppBanner } from "@/components/ReminderInAppBanner";
-import HorusTakeoverNoticeDialog from "@/components/horus/HorusTakeoverNoticeDialog";
+const GravacaoFlutuante = lazy(() => import("@/components/GravacaoFlutuante").then((m) => ({ default: m.GravacaoFlutuante })));
+const ReminderInAppBanner = lazy(() => import("@/components/ReminderInAppBanner").then((m) => ({ default: m.ReminderInAppBanner })));
+const HorusTakeoverNoticeDialog = lazy(() => import("@/components/horus/HorusTakeoverNoticeDialog"));
 
-// Eagerly loaded (critical path)
-import Index from "./pages/Index.tsx";
-import PersistentHome from "./components/PersistentHome";
-import Auth from "./pages/Auth.tsx";
+// Landing fica no caminho inicial do visitante. Home interna e telas
+// publicas secundarias entram sob demanda, sem pesar a abertura.
+const PersistentHome = lazy(() => import("./components/PersistentHome"));
+const Auth = lazy(() => import("./pages/Auth.tsx"));
 import Landing from "./pages/Landing.tsx";
-import SmartLink from "./pages/SmartLink.tsx";
-import ResetPassword from "./pages/ResetPassword.tsx";
-import Onboarding from "./pages/Onboarding.tsx";
+const SmartLink = lazy(() => import("./pages/SmartLink.tsx"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
+const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
 const AdminFuncoes = lazy(() => import("./pages/AdminFuncoes.tsx"));
 const AdminRotas = lazy(() => import("./pages/AdminRotas.tsx"));
 const AdminPush = lazy(() => import("./pages/AdminPush.tsx"));
@@ -228,11 +228,11 @@ const AdminBibliotecaLeisEstaduais = lazy(() => import("./pages/AdminBibliotecaL
 const AdminBibliotecaLeisGeral = lazy(() => import("./pages/AdminBibliotecaLeisGeral.tsx"));
 const AdminLegislacaoEditar = lazy(() => import("./pages/AdminLegislacaoEditar.tsx"));
 const AdminBuscadorLeis = lazy(() => import("./pages/AdminBuscadorLeis.tsx"));
-import NovidadesRadarOverlay from "./components/NovidadesRadarOverlay";
-import GlobalDesktopHeader from "./components/layout/GlobalDesktopHeader";
+const NovidadesRadarOverlay = lazy(() => import("./components/NovidadesRadarOverlay"));
+const GlobalDesktopHeader = lazy(() => import("./components/layout/GlobalDesktopHeader"));
 import GlobalDesktopFooter from "./components/layout/GlobalDesktopFooter";
-import { DesktopSidebar } from "./components/layout/DesktopSidebar";
-import DesktopFileDropOverlay from "./components/desktop/DesktopFileDropOverlay";
+const DesktopSidebar = lazy(() => import("./components/layout/DesktopSidebar").then((m) => ({ default: m.DesktopSidebar })));
+const DesktopFileDropOverlay = lazy(() => import("./components/desktop/DesktopFileDropOverlay"));
 const ModoOffline = lazy(() => import("./pages/ModoOffline.tsx"));
 const ModoOfflineLeis = lazy(() => import("./pages/ModoOfflineLeis.tsx"));
 const ModoOfflineLivros = lazy(() => import("./pages/ModoOfflineLivros.tsx"));
@@ -690,13 +690,17 @@ function AnimatedRoutes() {
       <InstantRouteFeedback />
       <DeepLinkBootstrap />
       {user && <PresenceWrapper />}
-      {user && <NovidadesRadarOverlay />}
-      {!hideAppChrome && <DesktopSidebar />}
-      {!hideAppChrome && <GlobalDesktopHeader />}
-      <DesktopFileDropOverlay />
-      {!isChatJuridico && !isLeiDetalhe && !isBibliotecaArea && <DesktopSupportingPane />}
+      <Suspense fallback={null}>
+        {user && <NovidadesRadarOverlay />}
+        {!hideAppChrome && <DesktopSidebar />}
+        {!hideAppChrome && <GlobalDesktopHeader />}
+        <DesktopFileDropOverlay />
+        {!isChatJuridico && !isLeiDetalhe && !isBibliotecaArea && <DesktopSupportingPane />}
+      </Suspense>
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col outline-none">
-      <PersistentHome />
+      <Suspense fallback={null}>
+        <PersistentHome />
+      </Suspense>
       <Suspense fallback={<LazyFallback />}>
         <Routes location={backgroundLocation}>
           <Route path="/auth" element={<Auth />} />
@@ -959,7 +963,7 @@ const App = () => (
       <MotionConfig reducedMotion="user" transition={{ type: 'tween', duration: 0.28, ease: [0.32, 0.72, 0, 1] }}>
       <Router basename={routerBasename} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ScrollToTop />
-        <ListasFlutuantesGlobais />
+        <Suspense fallback={null}><ListasFlutuantesGlobais /></Suspense>
         <AuthProvider>
           <ThemeProvider>
             <AppBootSplash />
@@ -975,8 +979,10 @@ const App = () => (
               )}
               <OfflineStatusBadge />
               <OfflineWatcher />
-              <ReminderInAppBanner />
-              <HorusTakeoverNoticeDialog />
+              <Suspense fallback={null}>
+                <ReminderInAppBanner />
+                <HorusTakeoverNoticeDialog />
+              </Suspense>
               <AudioaulasPlayerProvider>
                 <RecordingProvider>
                   <AnimatedRoutes />
@@ -984,7 +990,7 @@ const App = () => (
                     <NarracaoMiniPlayer />
                     <GlobalAudioaulasMiniPlayer />
                   </Suspense>
-                  <GravacaoFlutuante />
+                  <Suspense fallback={null}><GravacaoFlutuante /></Suspense>
                 </RecordingProvider>
               </AudioaulasPlayerProvider>
 
