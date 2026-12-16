@@ -293,6 +293,7 @@ const HomeExplorarCatalogo = () => {
                         <button
                           key={item.to}
                           type="button"
+                          data-route={item.to}
                           onClick={() => {
                             setCatSheet(null);
                             navigate(item.to);
@@ -348,6 +349,7 @@ const HomeExplorarCatalogo = () => {
                         <button
                           key={lei.id}
                           type="button"
+                          data-route={leiPath(lei)}
                           onClick={() => {
                             setCatSheet(null);
                             navigate(leiPath(lei));

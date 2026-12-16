@@ -324,6 +324,7 @@ export const DesktopSidebar = () => {
       <button
         key={item.id}
         type="button"
+        data-route={item.path || undefined}
         onClick={() => {
           if (item.onClick) item.onClick();
           else if (item.path) navigate(item.path);
@@ -401,6 +402,7 @@ style={{ color: item.color }}
       >
         <button
           type="button"
+          data-route="/"
           onClick={() => navigate("/")}
           className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
           title="Ir para o Início"

@@ -415,6 +415,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="feed"
+                data-route="/feed"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
@@ -444,6 +445,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="leis"
+                data-route="/"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
@@ -473,6 +475,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="biblioteca"
+                data-route="/biblioteca"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
@@ -502,6 +505,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                 }}
                 data-track="bottom_nav_click"
                 data-track-destino="pilulas"
+                data-route="/pilulas"
                 className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"

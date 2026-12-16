@@ -36,6 +36,7 @@ const routerBasename = import.meta.env.VITE_BASE_URL || "/";
 
 import PageTransition from "@/components/PageTransition";
 import RouteSkeleton from "@/components/ui/RouteSkeleton";
+import InstantRouteFeedback from "@/components/InstantRouteFeedback";
 import ScrollToTop from "@/components/layout/ScrollToTop";
 import ListasFlutuantesGlobais from "@/components/layout/ListasFlutuantesGlobais";
 import { resetGlobalScroll } from "@/lib/scrollUtils";
@@ -674,6 +675,7 @@ function AnimatedRoutes() {
     <div className={`overflow-x-clip min-h-dvh flex flex-col ${hideAppChrome ? '' : 'lg:pl-[var(--desktop-sidebar-w,0px)]'} ${isPaneOpen && !isChatJuridico && !isLeiDetalhe && !isBibliotecaArea ? 'lg:pr-[320px]' : ''}`}>
       <NativeBootstrap />
       <PushNavListener />
+      <InstantRouteFeedback />
       <DeepLinkBootstrap />
       {user && <PresenceWrapper />}
       {user && <NovidadesRadarOverlay />}

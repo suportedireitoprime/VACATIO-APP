@@ -81,6 +81,7 @@ const CategoriasGrid = ({ onSelect }: CategoriasGridProps) => {
           initial={{ opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: i * 0.05, type: 'spring', stiffness: 280, damping: 22 }}
+          data-route={cat.id === 'jurisprudencia' ? '/jurisprudencia' : `/legislacao/${cat.id}`}
           onClick={() => handleCardClick(cat.id)}
           className="group relative flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 rounded-2xl bg-card/40 border border-border/60 hover:border-primary/40 active:scale-[0.98] transition-[transform,opacity] text-left overflow-hidden"
         >

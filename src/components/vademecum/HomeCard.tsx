@@ -15,6 +15,7 @@ interface HomeCardProps {
   'data-track'?: string;
   'data-track-name'?: string;
   'data-track-section'?: string;
+  'data-route'?: string;
 }
 
 /**
@@ -34,6 +35,7 @@ const HomeCardImpl = ({
   'data-track': dataTrack,
   'data-track-name': dataTrackName,
   'data-track-section': dataTrackSection,
+  'data-route': dataRoute,
 }: HomeCardProps) => (
   <motion.button
     initial={{ opacity: 0, y: 8 }}
@@ -43,6 +45,7 @@ const HomeCardImpl = ({
     data-track={dataTrack}
     data-track-name={dataTrackName}
     data-track-section={dataTrackSection}
+    data-route={dataRoute}
     className={`group relative flex flex-col justify-between w-full min-h-[118px] sm:min-h-[124px] h-auto p-3.5 sm:p-4 rounded-2xl bg-card hover:bg-secondary/60 border border-border/60 hover:border-primary/40 shadow-sm hover:shadow-xl hover:-translate-y-[2px] active:scale-[0.98] transition-[transform,opacity] duration-300 text-left overflow-hidden ${className}`}
   >
     {statusBadge && (

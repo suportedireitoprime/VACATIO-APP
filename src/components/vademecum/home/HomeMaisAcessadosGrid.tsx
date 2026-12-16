@@ -38,6 +38,7 @@ const HomeMaisAcessadosGrid = ({ shouldAnimate }: HomeMaisAcessadosGridProps) =>
             <button
               key={item.sigla}
               type="button"
+              data-route={item.to}
               onClick={() => navigate(item.to)}
               className="flex flex-col items-center gap-1.5 group active:scale-95 transition-transform cursor-pointer"
             >

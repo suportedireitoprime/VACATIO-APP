@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect, useCallback, useRef, useLayoutEffect, startTransition } from 'react';
+import RouteSkeleton from '@/components/ui/RouteSkeleton';
 import { createPortal } from 'react-dom';
 import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
@@ -257,7 +258,9 @@ const CategoriaLegislacao = () => {
     }
     return [];
   });
-  const [loadingArtigos, setLoadingArtigos] = useState(false);
+  const [loadingArtigos, setLoadingArtigos] = useState(() =>
+    Boolean(initialLei?.tabela_nome && !(getCachedArtigos(initialLei.tabela_nome)?.length)),
+  );
   const [loadedKey, setLoadedKey] = useState<string | null>(() => {
     if (initialLei?.tabela_nome) {
       const cached = getCachedArtigos(initialLei.tabela_nome);
@@ -1046,7 +1049,9 @@ const CategoriaLegislacao = () => {
       if (persisted && persisted.length > 0) settle(persisted);
     }).catch(() => {});
 
-    // 3) Fallback com skeleton apenas se nada aparecer em 180ms.
+    // 3) Skeleton imediato e primeira leva sem espera artificial: a tela
+    // antiga parada era o travamento percebido ao clicar numa lei.
+    setLoadingArtigos(true);
     const skeletonTimer = setTimeout(() => {
       if (cancelled || settled) return;
       setLoadingArtigos(true);
@@ -1067,7 +1072,7 @@ const CategoriaLegislacao = () => {
           setLoadedKey(tabelaAtual);
           setLoadingArtigos(false);
         });
-    }, 280);
+    }, 0);
 
     return () => { cancelled = true; clearTimeout(skeletonTimer); };
   }, [selectedLeiId, selectedTabelaNome]);
@@ -3626,8 +3631,8 @@ const CategoriaLegislacao = () => {
   if ((leiSlugParam || tipo === 'constituicao') && !selectedLeiId) {
     // Aguardando o efeito resolver o slug em uma lei do catálogo.
     return (
-      <div className="min-h-dvh bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      <div className="min-h-dvh bg-background">
+        <RouteSkeleton pathname={location.pathname} desktop={isDesktop} />
         <PremiumGate open={showPremiumGate} onClose={() => setShowPremiumGate(false)} feature={premiumGateFeature} description={premiumGateDesc} />
       </div>
     );

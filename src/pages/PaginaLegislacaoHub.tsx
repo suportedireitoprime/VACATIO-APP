@@ -293,6 +293,7 @@ const PaginaLegislacaoHub = ({ tipo: propTipo }: PaginaLegislacaoHubProps) => {
                     inlineTitle={true}
                     delay={Math.min(i * 0.02, 0.25)}
                     className="min-h-[108px] sm:min-h-[116px] py-4 px-3.5"
+                    data-route={leiPath(lei)}
                     onClick={() => handleOpenLei(lei)}
                     data-track="hub_card_click"
                     data-track-name={cardLabel}

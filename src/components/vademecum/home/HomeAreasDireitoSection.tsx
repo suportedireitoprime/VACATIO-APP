@@ -243,6 +243,7 @@ const HomeAreasDireitoSection = () => {
                         <button
                           key={lei.id}
                           type="button"
+                          data-route={leiPath(lei)}
                           onClick={() => {
                             setSelectedArea(null);
                             navigate(leiPath(lei));
