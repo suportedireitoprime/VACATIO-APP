@@ -172,7 +172,7 @@ const AdminAprender = () => {
                 <span className="text-muted-foreground">{pct}%</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full bg-primary transition-[transform,opacity]" style={{ width: `${pct}%` }} />
               </div>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                 <span>Livros: <b className="text-foreground">{totais.livros}</b></span>

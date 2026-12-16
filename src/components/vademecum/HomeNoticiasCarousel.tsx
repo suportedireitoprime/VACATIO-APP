@@ -143,7 +143,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
               type="button"
               onClick={prevHero}
               aria-label="Notícia anterior"
-              className="w-8 h-8 rounded-full border border-border/60 bg-card hover:bg-muted/80 flex items-center justify-center text-foreground active:scale-95 transition-all shadow-sm"
+              className="w-8 h-8 rounded-full border border-border/60 bg-card hover:bg-muted/80 flex items-center justify-center text-foreground active:scale-95 transition-[transform,opacity] shadow-sm"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -154,7 +154,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
               type="button"
               onClick={nextHero}
               aria-label="Próxima notícia"
-              className="w-8 h-8 rounded-full border border-border/60 bg-card hover:bg-muted/80 flex items-center justify-center text-foreground active:scale-95 transition-all shadow-sm"
+              className="w-8 h-8 rounded-full border border-border/60 bg-card hover:bg-muted/80 flex items-center justify-center text-foreground active:scale-95 transition-[transform,opacity] shadow-sm"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -169,7 +169,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
             prefetchNoticias().catch(() => {});
           }}
           aria-label="Ver todas as notícias jurídicas"
-          className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-card hover:bg-muted/80 px-3 py-1.5 text-[12px] font-semibold text-foreground active:scale-[0.96] transition-all shadow-sm"
+          className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-card hover:bg-muted/80 px-3 py-1.5 text-[12px] font-semibold text-foreground active:scale-[0.96] transition-[transform,opacity] shadow-sm"
         >
           <span>Ver todas</span>
           <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -206,7 +206,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.22 }}
                 onClick={() => setSelectedNoticia(heroNoticia)}
-                className="relative w-full h-[270px] lg:h-[290px] overflow-hidden rounded-2xl bg-[#141414] border border-border/60 hover:border-primary/50 shadow-md group text-left transition-all active:scale-[0.99] flex flex-col justify-between p-5"
+                className="relative w-full h-[270px] lg:h-[290px] overflow-hidden rounded-2xl bg-[#141414] border border-border/60 hover:border-primary/50 shadow-md group text-left transition-[transform,opacity] active:scale-[0.99] flex flex-col justify-between p-5"
               >
                 {/* Imagem de Fundo com tratamento e zoom suave ao passar o cursor */}
                 {heroNoticia.imagem_url ? (
@@ -279,7 +279,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedNoticia(item)}
-                  className="flex-1 flex items-center gap-3 p-2.5 rounded-2xl bg-card border border-border/60 hover:border-primary/40 hover:bg-card/90 active:scale-[0.98] transition-all text-left group shadow-xs overflow-hidden"
+                  className="flex-1 flex items-center gap-3 p-2.5 rounded-2xl bg-card border border-border/60 hover:border-primary/40 hover:bg-card/90 active:scale-[0.98] transition-[transform,opacity] text-left group shadow-xs overflow-hidden"
                 >
                   {/* Thumbnail */}
                   <div className="w-[72px] h-[72px] lg:w-[78px] lg:h-[78px] rounded-xl overflow-hidden shrink-0 relative bg-muted">
@@ -344,7 +344,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
                 className="snap-center shrink-0 w-[85%] active:scale-[0.99] text-left"
               >
                 <div
-                  className={`relative w-full h-[140px] overflow-hidden rounded-2xl bg-[#141414] transition-all duration-300 ${
+                  className={`relative w-full h-[140px] overflow-hidden rounded-2xl bg-[#141414] transition-[transform,opacity] duration-300 ${
                     isActive ? 'opacity-100 scale-100 shadow-lg' : 'opacity-60 scale-[0.94]'
                   }`}
                 >
@@ -397,7 +397,7 @@ export default function HomeNoticiasCarousel({ onOpenChange }: Props) {
             {noticias.slice(0, Math.min(noticias.length, 8)).map((_, i) => (
               <span
                 key={i}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`h-1.5 rounded-full transition-[transform,opacity] ${
                   i === activeIndex ? 'w-5 bg-primary' : 'w-1.5 bg-muted-foreground/30'
                 }`}
               />

@@ -78,7 +78,7 @@ export default function GlobalAudioaulasMiniPlayer() {
               : `calc(5.5rem + var(--sai-bottom, 0px))`,
           }}
         >
-          <div className="pointer-events-auto mx-auto max-w-md md:w-[410px] min-h-[66px] sm:min-h-[72px] rounded-2xl sm:rounded-full border border-white/20 bg-[#121214]/95 backdrop-blur-xl shadow-2xl shadow-black/90 flex items-center gap-2.5 sm:gap-3 pl-3 pr-3 py-2.5 sm:py-3 relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99]">
+          <div className="pointer-events-auto mx-auto max-w-md md:w-[410px] min-h-[66px] sm:min-h-[72px] rounded-2xl sm:rounded-full border border-white/20 bg-[#121214]/95 shadow-2xl shadow-black/90 flex items-center gap-2.5 sm:gap-3 pl-3 pr-3 py-2.5 sm:py-3 relative overflow-hidden transition-[transform,opacity] hover:scale-[1.01] active:scale-[0.99]">
             {/* Efeito de brilho/reflexo passando */}
             <motion.div
               aria-hidden

@@ -903,7 +903,7 @@ const AdminMonitorUsuarios = () => {
                             alt=""
                             referrerPolicy="no-referrer"
                             className="w-8 h-8 rounded-full object-cover bg-muted"
-                            onError={(e) => (e.currentTarget.style.display = 'none')}
+                            onError={(e) = loading="lazy" decoding="async"> (e.currentTarget.style.display = 'none')}
                           />
                         ) : (
                           <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold text-foreground uppercase">
@@ -987,7 +987,7 @@ const AdminMonitorUsuarios = () => {
                             alt=""
                             referrerPolicy="no-referrer"
                             className="w-8 h-8 rounded-full object-cover bg-muted"
-                            onError={(e) => (e.currentTarget.style.display = 'none')}
+                            onError={(e) = loading="lazy" decoding="async"> (e.currentTarget.style.display = 'none')}
                           />
                         ) : (
                           <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold text-foreground uppercase">
@@ -1116,7 +1116,7 @@ function UserRow({
             alt=""
             referrerPolicy="no-referrer"
             className="w-9 h-9 rounded-full object-cover bg-muted"
-            onError={(e) => (e.currentTarget.style.display = 'none')}
+            onError={(e) = loading="lazy" decoding="async"> (e.currentTarget.style.display = 'none')}
           />
         ) : (
           <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-foreground uppercase">

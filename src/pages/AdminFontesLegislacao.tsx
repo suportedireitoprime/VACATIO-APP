@@ -305,7 +305,7 @@ export default function AdminFontesLegislacao() {
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
             <button
               onClick={() => setEsferaAtiva('TODAS')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-2 border ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-[transform,opacity] whitespace-nowrap flex items-center gap-2 border ${
                 esferaAtiva === 'TODAS'
                   ? 'bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-500/20'
                   : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800'
@@ -327,7 +327,7 @@ export default function AdminFontesLegislacao() {
                 <button
                   key={esfera}
                   onClick={() => setEsferaAtiva(esfera)}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-2 border ${
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-[transform,opacity] whitespace-nowrap flex items-center gap-2 border ${
                     isActive
                       ? 'bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-500/20'
                       : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800'
@@ -424,7 +424,7 @@ export default function AdminFontesLegislacao() {
                 return (
                   <div
                     key={fonte.id}
-                    className="group relative flex flex-col justify-between rounded-2xl bg-slate-900/70 border border-slate-800/90 hover:border-blue-500/40 p-5 transition-all duration-200 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-0.5"
+                    className="group relative flex flex-col justify-between rounded-2xl bg-slate-900/70 border border-slate-800/90 hover:border-blue-500/40 p-5 transition-[transform,opacity] duration-200 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-0.5"
                   >
                     <div className="space-y-3.5">
                       {/* Top Badges */}

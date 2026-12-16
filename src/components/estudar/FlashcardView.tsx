@@ -226,7 +226,7 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
             {/* Progresso */}
             <div className="mt-4 h-1.5 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-amber-500 to-orange-600 transition-all"
+                className="h-full bg-gradient-to-r from-amber-500 to-orange-600 transition-[transform,opacity]"
                 style={{ width: `${((index + 1) / cards.length) * 100}%` }}
               />
             </div>

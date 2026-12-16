@@ -168,7 +168,7 @@ const CinemaPanel = ({ children }: Props) => {
                 key={i}
                 onClick={() => setIdx(i)}
                 aria-label={`Ver item ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`h-1.5 rounded-full transition-[transform,opacity] ${
                   i === idx ? 'w-6 bg-red-300' : 'w-1.5 bg-red-100/30'
                 }`}
               />

@@ -229,7 +229,7 @@ export const LicoesArtigoView: React.FC<LicoesArtigoViewProps> = ({
   return (
     <div className="flex flex-col h-full bg-card text-foreground overflow-hidden">
       {/* Subheader com Progresso da Lição e Seletor de Etapas */}
-      <div className="border-b border-border/80 bg-background/50 backdrop-blur-md px-3 sm:px-5 py-3 space-y-2.5 shrink-0">
+      <div className="border-b border-border/80 bg-background/50 px-3 sm:px-5 py-3 space-y-2.5 shrink-0">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <EtapaIcon className="w-5 h-5 shrink-0" style={{ color: etapaAtual.color }} strokeWidth={2.2} />
@@ -282,7 +282,7 @@ export const LicoesArtigoView: React.FC<LicoesArtigoViewProps> = ({
               <button
                 key={etapa.id}
                 onClick={() => handleIrParaEtapa(idx)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all shrink-0 border ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-[transform,opacity] shrink-0 border ${
                   isAtiva
                     ? 'bg-sky-500/15 text-sky-400 border-sky-500/40 shadow-sm font-semibold'
                     : isConcluida

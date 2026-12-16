@@ -15,7 +15,7 @@ const BibliotecaActionShortcuts = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex items-center justify-between gap-2 mx-1 mt-1 bg-black/40 backdrop-blur-md border border-white/10 rounded-3xl p-2 shadow-2xl">
+    <div className="flex items-center justify-between gap-2 mx-1 mt-1 bg-black/40 border border-white/10 rounded-3xl p-2 shadow-2xl">
       {SHORTCUT_ITEMS.map((item, index) => {
         const Icon = item.icon;
         return (
@@ -27,7 +27,7 @@ const BibliotecaActionShortcuts = () => {
               item.action(navigate);
             }}
             style={{ '--shimmer-delay': `${index * 150}ms` } as React.CSSProperties}
-            className="flex-1 group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-all duration-200 active:scale-95 gap-1.5 text-center select-none cursor-pointer overflow-hidden"
+            className="flex-1 group relative flex flex-col items-center justify-center py-2 px-1 rounded-[14px] hover:bg-white/5 active:bg-white/10 transition-[transform,opacity] duration-200 active:scale-95 gap-1.5 text-center select-none cursor-pointer overflow-hidden"
           >
             <Icon
               className="w-[22px] h-[22px] shrink-0 transition-transform duration-200 group-hover:scale-110"

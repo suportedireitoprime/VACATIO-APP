@@ -382,7 +382,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleAnswer(letter)}
                     disabled={answered}
-                    className={`w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all ${
+                    className={`w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-[transform,opacity] ${
                       state === 'correct' ? 'bg-emerald-500/10 border-emerald-500/60' :
                       state === 'wrong' ? 'bg-rose-500/10 border-rose-500/60' :
                       'bg-card border-border hover:border-primary/40'
@@ -433,7 +433,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
 
             <div className="mt-4 h-1.5 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-rose-500 to-red-700 transition-all"
+                className="h-full bg-gradient-to-r from-rose-500 to-red-700 transition-[transform,opacity]"
                 style={{ width: `${((index + (answered ? 1 : 0)) / questions.length) * 100}%` }}
               />
             </div>

@@ -37,7 +37,7 @@ export const CapaOtimizada = React.memo(function CapaOtimizada({
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
         className={cn(
-          "w-full h-full object-cover transition-all duration-[800ms] ease-out block",
+          "w-full h-full object-cover transition-[transform,opacity] duration-[800ms] ease-out block",
           !loaded ? "opacity-0" : "opacity-100",
           animacaoEntrada && mounted && loaded ? "scale-100" : (animacaoEntrada ? "scale-110" : "")
         )}

@@ -245,7 +245,7 @@ export const DesktopSidebar = () => {
         }}
         className={`relative w-full flex items-center ${
           collapsed ? "justify-center px-2 py-2.5" : "justify-between px-3 py-2.5"
-        } rounded-xl transition-all duration-200 cursor-pointer group ${
+        } rounded-xl transition-[transform,opacity] duration-200 cursor-pointer group ${
           active
             ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
             : "text-white/65 hover:text-white hover:bg-white/[0.04]"
@@ -327,7 +327,7 @@ export const DesktopSidebar = () => {
               src={logoVacatio}
               alt="Vacatio"
               className="w-full h-full object-cover scale-[1.08]"
-            />
+            / loading="lazy" decoding="async">
           </div>
           {!collapsed && (
             <div className="flex flex-col items-start min-w-0 leading-none">
@@ -415,7 +415,7 @@ export const DesktopSidebar = () => {
                 alt={displayName}
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
-              />
+              / loading="lazy" decoding="async">
             ) : (
               <User2 className="w-4 h-4 text-white/75" />
             )}

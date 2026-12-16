@@ -395,7 +395,7 @@ export default function RadarLegislativo() {
               transition={{ type: 'spring', stiffness: 280, damping: 26 }}
               className="overflow-hidden max-w-3xl mx-auto px-4"
             >
-              <div className="mt-1 mb-3 rounded-2xl border border-purple-500/30 bg-card/80 backdrop-blur-md p-4 space-y-2 shadow-xl">
+              <div className="mt-1 mb-3 rounded-2xl border border-purple-500/30 bg-card/80 p-4 space-y-2 shadow-xl">
                 <div className="flex items-center gap-2">
                   <ScanEye className="w-4 h-4 text-purple-400" />
                   <h3 className="font-display text-sm font-bold text-foreground">
@@ -419,19 +419,19 @@ export default function RadarLegislativo() {
 
         {/* Quick Stats Badges */}
         <div className="max-w-3xl mx-auto px-4 mt-1 grid grid-cols-3 gap-2">
-          <div className="rounded-xl border border-white/5 bg-card/40 backdrop-blur-sm p-2.5 text-center flex flex-col items-center justify-center">
+          <div className="rounded-xl border border-white/5 bg-card/40 p-2.5 text-center flex flex-col items-center justify-center">
             <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
               <Building2 className="w-3 h-3 text-blue-400" /> Câmara
             </span>
             <span className="font-display font-bold text-base text-foreground mt-0.5">{totalCamara}</span>
           </div>
-          <div className="rounded-xl border border-white/5 bg-card/40 backdrop-blur-sm p-2.5 text-center flex flex-col items-center justify-center">
+          <div className="rounded-xl border border-white/5 bg-card/40 p-2.5 text-center flex flex-col items-center justify-center">
             <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
               <Landmark className="w-3 h-3 text-emerald-400" /> Senado
             </span>
             <span className="font-display font-bold text-base text-foreground mt-0.5">{totalSenado}</span>
           </div>
-          <div className="rounded-xl border border-white/5 bg-card/40 backdrop-blur-sm p-2.5 text-center flex flex-col items-center justify-center">
+          <div className="rounded-xl border border-white/5 bg-card/40 p-2.5 text-center flex flex-col items-center justify-center">
             <span className="text-[11px] font-medium text-amber-400 flex items-center gap-1 truncate">
               <Scale className="w-3 h-3 text-amber-400" /> Altera Leis
             </span>
@@ -447,7 +447,7 @@ export default function RadarLegislativo() {
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar por número (ex: PL 5539), parlamentar, código, estatuto..."
-              className="pl-10 pr-9 h-11 bg-card/60 backdrop-blur-md border-border rounded-xl text-[14px] placeholder:text-muted-foreground/70"
+              className="pl-10 pr-9 h-11 bg-card/60 border-border rounded-xl text-[14px] placeholder:text-muted-foreground/70"
             />
             {busca && (
               <button
@@ -484,7 +484,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('todas')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-[transform,opacity] flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'todas'
                     ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-purple-400 shadow-md shadow-purple-600/30'
                     : 'bg-card/70 border-white/10 text-muted-foreground hover:text-foreground hover:bg-card'
@@ -497,7 +497,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('codigos')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-[transform,opacity] flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'codigos'
                     ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white border-indigo-400 shadow-md shadow-indigo-600/30'
                     : 'bg-card/70 border-white/10 text-indigo-300 hover:text-white hover:bg-card'
@@ -511,7 +511,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('constituicao')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-[transform,opacity] flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'constituicao'
                     ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white border-rose-400 shadow-md shadow-rose-600/30'
                     : 'bg-card/70 border-white/10 text-rose-300 hover:text-white hover:bg-card'
@@ -525,7 +525,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('estatutos')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-[transform,opacity] flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'estatutos'
                     ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white border-amber-400 shadow-md shadow-amber-600/30'
                     : 'bg-card/70 border-white/10 text-amber-300 hover:text-white hover:bg-card'
@@ -539,7 +539,7 @@ export default function RadarLegislativo() {
               <button
                 type="button"
                 onClick={() => setCategoriaNormaFiltro('leis')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-[transform,opacity] flex items-center gap-1.5 border ${
                   categoriaNormaFiltro === 'leis'
                     ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-emerald-400 shadow-md shadow-emerald-600/30'
                     : 'bg-card/70 border-white/10 text-emerald-300 hover:text-white hover:bg-card'
@@ -613,7 +613,7 @@ export default function RadarLegislativo() {
                   key={t}
                   type="button"
                   onClick={() => setTipoFiltro(t)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all border ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-[transform,opacity] border ${
                     isActive
                       ? style.activeFilter
                       : `${style.badge} hover:brightness-125`
@@ -627,7 +627,7 @@ export default function RadarLegislativo() {
             <button
               type="button"
               onClick={() => setApenasAlteracao((v) => !v)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap flex items-center gap-1 transition-all ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap flex items-center gap-1 transition-[transform,opacity] ${
                 apenasAlteracao
                   ? 'bg-amber-500 text-black border border-amber-400 font-extrabold shadow-sm'
                   : 'bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25'
@@ -746,7 +746,7 @@ export default function RadarLegislativo() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(idx * 0.02, 0.2) }}
                 onClick={() => abrirDetalhe(item)}
-                className="group relative rounded-2xl border border-white/10 bg-card/60 backdrop-blur-md p-4 transition-all duration-200 hover:border-purple-500/40 hover:bg-card/90 active:scale-[0.99] cursor-pointer shadow-lg shadow-black/20"
+                className="group relative rounded-2xl border border-white/10 bg-card/60 p-4 transition-[transform,opacity] duration-200 hover:border-purple-500/40 hover:bg-card/90 active:scale-[0.99] cursor-pointer shadow-lg shadow-black/20"
               >
                 {/* Linha superior: Tags Coloridas (Casa, Tipo PL/PLP/PEC), Código e Status */}
                 <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
@@ -1017,7 +1017,7 @@ export default function RadarLegislativo() {
                     href={selecionado.urlInteiroTeor}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 h-11 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-lg shadow-purple-600/30"
+                    className="flex-1 h-11 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-[transform,opacity] shadow-lg shadow-purple-600/30"
                   >
                     <FileText className="w-4 h-4" />
                     <span>Abrir Inteiro Teor Oficial</span>
@@ -1028,7 +1028,7 @@ export default function RadarLegislativo() {
                     href={selecionado.urlTramitacao}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 h-11 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-lg shadow-purple-600/30"
+                    className="flex-1 h-11 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-[transform,opacity] shadow-lg shadow-purple-600/30"
                   >
                     <Landmark className="w-4 h-4" />
                     <span>Ver no Portal do Congresso</span>

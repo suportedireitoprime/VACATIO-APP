@@ -416,7 +416,7 @@ const Aprender = () => {
             </div>
 
             {/* Barra única com as 3 métricas — vai abaixo, não atrapalha a arte */}
-            <div className="relative mt-4 rounded-xl bg-black/85 text-white backdrop-blur-sm ring-1 ring-black/20 shadow-lg">
+            <div className="relative mt-4 rounded-xl bg-black/85 text-white ring-1 ring-black/20 shadow-lg">
               <div className="grid grid-cols-3 divide-x divide-white/10">
                 <div className="flex flex-col items-center justify-center px-2 py-2.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">Matérias</span>
@@ -450,7 +450,7 @@ const Aprender = () => {
                 onPointerEnter={() => prefetchAprenderAula(proxima.aula_id)}
                 onFocus={() => prefetchAprenderAula(proxima.aula_id)}
                 onTouchStart={() => prefetchAprenderAula(proxima.aula_id)}
-                className="group relative w-full overflow-hidden rounded-2xl border border-border bg-card text-left transition-all hover:border-primary/40 hover:shadow-md active:scale-[0.995]"
+                className="group relative w-full overflow-hidden rounded-2xl border border-border bg-card text-left transition-[transform,opacity] hover:border-primary/40 hover:shadow-md active:scale-[0.995]"
               >
                 {proximaCover?.cover && (
                   <>
@@ -488,7 +488,7 @@ const Aprender = () => {
                     <div className="mt-2 flex items-center gap-2">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20">
                         <div
-                          className="h-full rounded-full bg-primary transition-all"
+                          className="h-full rounded-full bg-primary transition-[transform,opacity]"
                           style={{ width: `${proxima.pct}%` }}
                         />
                       </div>
@@ -529,7 +529,7 @@ const Aprender = () => {
                       onPointerEnter={() => prefetchAprenderArea(a.slug, uid)}
                       onFocus={() => prefetchAprenderArea(a.slug, uid)}
                       onTouchStart={() => prefetchAprenderArea(a.slug, uid)}
-                      className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-all hover:border-primary/40 hover:shadow-sm active:scale-[0.995] sm:p-3.5"
+                      className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-[transform,opacity] hover:border-primary/40 hover:shadow-sm active:scale-[0.995] sm:p-3.5"
                     >
                       {iconEntry ? (
                         <div className="relative flex h-16 w-16 shrink-0 items-center justify-center sm:h-[72px] sm:w-[72px] aprender-icon-shine">
@@ -580,7 +580,7 @@ const Aprender = () => {
                         </p>
                         <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
                           <div
-                            className="h-full rounded-full transition-all"
+                            className="h-full rounded-full transition-[transform,opacity]"
                             style={{ width: `${areaPct}%`, background: 'hsl(var(--primary))' }}
                           />
                         </div>
@@ -625,7 +625,7 @@ const StatRow = ({
       </div>
       <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-black/15">
         <div
-          className="h-full rounded-full transition-all"
+          className="h-full rounded-full transition-[transform,opacity]"
           style={{
             width: `${Math.max(0, Math.min(100, pct))}%`,
             background: green ? '#16a34a' : '#111',

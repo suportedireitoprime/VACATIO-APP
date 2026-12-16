@@ -1420,13 +1420,13 @@ const CategoriaLegislacao = () => {
                 <button
                   onClick={() => { setSelectedAno(null); setSearchLeisOrd(''); }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
                   <FileText className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -1462,7 +1462,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.015 }}
                     onClick={() => setOpenLeiOrd(lei)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden min-h-[82px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden min-h-[82px]"
                   >
                     <div className="w-1.5 bg-primary rounded-l-2xl shrink-0" />
                     <div className="flex items-center gap-3 p-4 flex-1 min-w-0">
@@ -1507,13 +1507,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
                 <FileText className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -1533,7 +1533,7 @@ const CategoriaLegislacao = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => setSelectedAno(ano)}
-                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-all group flex items-center gap-4"
+                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-[transform,opacity] group flex items-center gap-4"
                 style={{ borderLeft: '3px solid hsl(var(--primary))' }}
               >
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -1574,13 +1574,13 @@ const CategoriaLegislacao = () => {
                 <button
                   onClick={() => { setSelectedAnoDecreto(null); setSearchDecretos(''); }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
                   <ScrollText className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -1616,7 +1616,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.015 }}
                     onClick={() => setOpenDecreto(dec)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden min-h-[82px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden min-h-[82px]"
                   >
                     <div className="w-1.5 bg-primary rounded-l-2xl shrink-0" />
                     <div className="flex items-center gap-3 p-4 flex-1 min-w-0">
@@ -1661,13 +1661,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
                 <ScrollText className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -1687,7 +1687,7 @@ const CategoriaLegislacao = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => setSelectedAnoDecreto(ano)}
-                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-all group flex items-center gap-4"
+                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-[transform,opacity] group flex items-center gap-4"
                 style={{ borderLeft: '3px solid hsl(var(--primary))' }}
               >
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -1763,7 +1763,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: Math.min(i * 0.01, 0.5) }}
                     onClick={() => setOpenSumula(sumula)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden min-h-[82px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden min-h-[82px]"
                   >
                     <div
                       className="w-1.5 rounded-l-2xl shrink-0"
@@ -1839,13 +1839,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
                 <Gavel className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -1865,7 +1865,7 @@ const CategoriaLegislacao = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => setSelectedTribunal(trib.id)}
-                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-all group flex items-center gap-4"
+                className="w-full text-left rounded-xl p-5 bg-card hover:bg-secondary/50 transition-[transform,opacity] group flex items-center gap-4"
                 style={{ borderLeft: `3px solid ${trib.iconColor}` }}
               >
                 <div
@@ -2050,7 +2050,7 @@ const CategoriaLegislacao = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: ci * 0.02 }}
                     onClick={() => setExpandedTitulo(isCapExpanded ? null : capKey)}
-                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden h-[112px] md:h-[120px]"
+                    className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] flex overflow-hidden h-[112px] md:h-[120px]"
                   >
                     <div className="w-2 rounded-l-2xl shrink-0" style={{ background: leiAccent }} />
                     <div className="p-4 md:p-5 flex-1 min-w-0 flex flex-col justify-center">
@@ -2098,7 +2098,7 @@ const CategoriaLegislacao = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: ti * 0.02 }}
                   onClick={() => setExpandedTitulo(isTitExpanded ? null : titKey)}
-                  className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden h-[124px] md:h-[132px]"
+                  className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] flex overflow-hidden h-[124px] md:h-[132px]"
                 >
                   <div className="w-2 rounded-l-2xl shrink-0" style={{ background: leiAccent }} />
                   <div className="p-4 md:p-5 flex-1 min-w-0 flex flex-col justify-center">
@@ -2135,7 +2135,7 @@ const CategoriaLegislacao = () => {
                           <div key={ci}>
                             <button
                               onClick={() => setExpandedTitulo(isCapExpanded ? titKey : capKey)}
-                              className="w-full text-left rounded-xl bg-card/70 hover:bg-secondary/60 transition-all flex overflow-hidden border border-border/40 h-[104px] md:h-[112px]"
+                              className="w-full text-left rounded-xl bg-card/70 hover:bg-secondary/60 transition-[transform,opacity] flex overflow-hidden border border-border/40 h-[104px] md:h-[112px]"
                             >
                               <div className="p-3 md:p-4 flex-1 min-w-0">
                                 {f.tag ? (
@@ -2200,7 +2200,7 @@ const CategoriaLegislacao = () => {
                     <button
                       key={a.id}
                       onClick={() => openArtigoWithRecent(a)}
-                      className="aspect-square rounded-xl bg-secondary/70 hover:bg-primary hover:text-primary-foreground active:scale-95 transition-all text-foreground font-bold text-sm md:text-base flex items-center justify-center border border-border/40"
+                      className="aspect-square rounded-xl bg-secondary/70 hover:bg-primary hover:text-primary-foreground active:scale-95 transition-[transform,opacity] text-foreground font-bold text-sm md:text-base flex items-center justify-center border border-border/40"
                       title={`Art. ${a.numero}`}
                     >
                       {formatNumero(a.numero)}
@@ -2232,7 +2232,7 @@ const CategoriaLegislacao = () => {
                         <button
                           key={a.id}
                           onClick={() => openArtigoWithRecent(a)}
-                          className="aspect-square rounded-xl bg-secondary/70 hover:bg-primary hover:text-primary-foreground active:scale-95 transition-all text-foreground font-bold text-sm md:text-base flex items-center justify-center border border-border/40"
+                          className="aspect-square rounded-xl bg-secondary/70 hover:bg-primary hover:text-primary-foreground active:scale-95 transition-[transform,opacity] text-foreground font-bold text-sm md:text-base flex items-center justify-center border border-border/40"
                           title={`Art. ${a.numero}`}
                         >
                           {formatNumero(a.numero)}
@@ -2302,13 +2302,13 @@ const CategoriaLegislacao = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.02 }}
-                className="rounded-2xl bg-card hover:bg-secondary/60 transition-all flex overflow-hidden"
+                className="rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] flex overflow-hidden"
               >
                 <div className="w-1.5 bg-primary rounded-l-2xl shrink-0" />
                 <div className="flex items-center gap-3 p-3.5 flex-1 min-w-0">
                   <button
                     onClick={() => togglePlayAudio(audioUrl)}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-[transform,opacity] ${
                       isPlaying
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-primary/15 text-primary hover:bg-primary/25'
@@ -2521,7 +2521,7 @@ const CategoriaLegislacao = () => {
                           textoAnterior: (item as any).textoAnterior
                         });
                       }}
-                      className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-all group flex overflow-hidden h-[120px]"
+                      className="w-full text-left rounded-2xl bg-card hover:bg-secondary/60 transition-[transform,opacity] group flex overflow-hidden h-[120px]"
                     >
                       <div className="w-1.5 bg-primary rounded-l-2xl shrink-0" />
                       <div className="flex flex-col flex-1 min-w-0 p-4 justify-center">
@@ -2860,7 +2860,7 @@ const CategoriaLegislacao = () => {
           type="button"
           onClick={goBack}
           aria-label="Voltar"
-          className={`fixed left-[calc(1rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-50 w-12 h-12 rounded-full flex lg:hidden items-center justify-center active:scale-95 transition-all duration-300 touch-manipulation select-none overflow-hidden ${
+          className={`fixed left-[calc(1rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-50 w-12 h-12 rounded-full flex lg:hidden items-center justify-center active:scale-95 transition-[transform,opacity] duration-300 touch-manipulation select-none overflow-hidden ${
             isScrolled
               ? 'bg-black/85 backdrop-blur-2xl border border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.75)] ring-1 ring-white/20 scale-[1.02]'
               : 'bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
@@ -3171,7 +3171,7 @@ const CategoriaLegislacao = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('art')}
-                    className={`min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold whitespace-nowrap transition-[transform,opacity] cursor-pointer ${
                       activeTab !== 'cap'
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-white/70 hover:text-white'
@@ -3186,7 +3186,7 @@ const CategoriaLegislacao = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('cap')}
-                    className={`min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold whitespace-nowrap transition-[transform,opacity] cursor-pointer ${
                       activeTab === 'cap'
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-white/70 hover:text-white'
@@ -3198,7 +3198,7 @@ const CategoriaLegislacao = () => {
                   <button
                     type="button"
                     onClick={() => setShowEmentaDialog(true)}
-                    className="min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold text-white/75 hover:text-white hover:bg-white/[0.06] whitespace-nowrap active:scale-95 transition-all cursor-pointer"
+                    className="min-h-[40px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[12px] font-card font-semibold text-white/75 hover:text-white hover:bg-white/[0.06] whitespace-nowrap active:scale-95 transition-[transform,opacity] cursor-pointer"
                   >
                     <ScrollText className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">Ementa</span>
@@ -3266,11 +3266,11 @@ const CategoriaLegislacao = () => {
         )}
 
         {isDesktop && (
-          <div className="fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-all">
-            <div className="flex bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl rounded-full overflow-hidden">
+          <div className="fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-[transform,opacity]">
+            <div className="flex bg-[#161618]/90 border border-white/15 shadow-xl rounded-full overflow-hidden">
               <button
                 onClick={() => setFontSizeScale(Math.max(0.8, (fontSizeScale || 1) - 0.1))}
-                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-xs cursor-pointer"
+                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-[transform,opacity] font-display font-bold text-xs cursor-pointer"
                 title="Diminuir Fonte"
               >
                 A-
@@ -3278,7 +3278,7 @@ const CategoriaLegislacao = () => {
               <div className="w-px bg-white/10" />
               <button
                 onClick={() => setFontSizeScale(Math.min(1.5, (fontSizeScale || 1) + 0.1))}
-                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-all font-display font-bold text-sm cursor-pointer"
+                className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-[transform,opacity] font-display font-bold text-sm cursor-pointer"
                 title="Aumentar Fonte"
               >
                 A+
@@ -3287,7 +3287,7 @@ const CategoriaLegislacao = () => {
             <button
               onClick={() => setFocusMode(!focusMode)}
               title={focusMode ? "Sair do Modo Compacto" : "Modo Compacto"}
-              className="w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90 backdrop-blur-xl border border-white/15 shadow-xl text-white hover:bg-white/15 transition-all cursor-pointer"
+              className="w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90 border border-white/15 shadow-xl text-white hover:bg-white/15 transition-[transform,opacity] cursor-pointer"
             >
               {focusMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>

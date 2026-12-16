@@ -44,7 +44,7 @@ const SobreApp = () => {
       <div className="p-4 lg:p-8 space-y-6 max-w-lg lg:max-w-4xl mx-auto pb-16">
         {/* Logo + Title */}
         <div className="flex flex-col items-center gap-3 py-6">
-          <img src={vacatioLogo} alt="Vacatio" className="w-20 h-20 rounded-2xl object-cover border-2 border-primary/30" />
+          <img src={vacatioLogo} alt="Vacatio" className="w-20 h-20 rounded-2xl object-cover border-2 border-primary/30" / loading="lazy" decoding="async">
           <h2 className="font-display text-2xl font-bold text-foreground">Vacatio</h2>
           <p className="text-sm text-muted-foreground font-body">Vade Mecum Jurídico Profissional • Versão {APP_VERSION}</p>
         </div>

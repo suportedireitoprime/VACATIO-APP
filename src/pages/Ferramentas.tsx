@@ -46,7 +46,7 @@ const Ferramentas = () => {
             data-track="ferramenta_abrir"
             data-ferramenta-id={tool.id}
             data-ferramenta-nome={tool.label}
-            className="flex flex-col items-start justify-between p-4 rounded-2xl bg-card border border-border/60 shadow-sm hover:border-primary/40 active:scale-[0.99] transition-all group text-left gap-3 relative cursor-pointer"
+            className="flex flex-col items-start justify-between p-4 rounded-2xl bg-card border border-border/60 shadow-sm hover:border-primary/40 active:scale-[0.99] transition-[transform,opacity] group text-left gap-3 relative cursor-pointer"
           >
             <div className="flex justify-between items-start w-full">
               <Icon

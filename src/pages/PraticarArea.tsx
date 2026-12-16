@@ -152,7 +152,7 @@ export default function PraticarArea() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(i, 12) * 0.03 }}
-                  className="w-full flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-red-500/50 transition-all group text-left"
+                  className="w-full flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-red-500/50 transition-[transform,opacity] group text-left"
                 >
                   <button
                     onClick={() => navigate(`/praticar/${l.slug ?? l.id}`)}

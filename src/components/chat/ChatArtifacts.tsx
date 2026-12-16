@@ -33,7 +33,7 @@ export const FlipFlashcards = ({ cards, onClose }: { cards: Flashcard[]; onClose
         <p className="text-white/80 text-sm font-body">
           <span className="font-bold text-accent">{i + 1}</span> / {total}
         </p>
-        <button onClick={onClose} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center backdrop-blur">
+        <button onClick={onClose} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
           <X className="w-5 h-5 text-white" />
         </button>
       </div>
@@ -87,7 +87,7 @@ export const FlipFlashcards = ({ cards, onClose }: { cards: Flashcard[]; onClose
           <button
             onClick={() => go(-1)}
             disabled={i === 0}
-            className="w-12 h-12 rounded-full bg-white/10 backdrop-blur flex items-center justify-center disabled:opacity-30 active:scale-95"
+            className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center disabled:opacity-30 active:scale-95"
           >
             <ChevronLeft className="w-6 h-6 text-white" />
           </button>
@@ -95,7 +95,7 @@ export const FlipFlashcards = ({ cards, onClose }: { cards: Flashcard[]; onClose
             {cards.map((_, idx) => (
               <span
                 key={idx}
-                className={`h-1.5 rounded-full transition-all ${idx === i ? 'w-6 bg-accent' : 'w-1.5 bg-white/30'}`}
+                className={`h-1.5 rounded-full transition-[transform,opacity] ${idx === i ? 'w-6 bg-accent' : 'w-1.5 bg-white/30'}`}
               />
             ))}
           </div>
@@ -188,7 +188,7 @@ export const QuestoesRunner = ({ questoes, onClose }: { questoes: Questao[]; onC
                       key={idx}
                       disabled={answered}
                       onClick={() => { setPicked(p => ({ ...p, [i]: idx })); setTimeout(() => setReveal(r => ({ ...r, [i]: true })), 250); }}
-                      className={`w-full text-left p-3.5 rounded-2xl border-2 font-body text-[14px] transition-all ${
+                      className={`w-full text-left p-3.5 rounded-2xl border-2 font-body text-[14px] transition-[transform,opacity] ${
                         showResult && isCorrect
                           ? 'bg-emerald-500/15 border-emerald-500 text-foreground'
                           : showResult && isPicked && !isCorrect

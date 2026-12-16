@@ -215,7 +215,7 @@ Gere um resumo deste artigo jurídico. Retorne ESTRITAMENTE um objeto JSON váli
               </div>
 
               {gerandoNumero && (
-                <div className="absolute inset-x-0 bottom-0 top-0 z-10 flex flex-col items-center justify-center gap-3 rounded-t-3xl bg-background/85 backdrop-blur-sm">
+                <div className="absolute inset-x-0 bottom-0 top-0 z-10 flex flex-col items-center justify-center gap-3 rounded-t-3xl bg-background/85">
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
                   <p className="font-display text-sm text-foreground uppercase tracking-wide">
                     Gerando resumo do {gerandoNumero}

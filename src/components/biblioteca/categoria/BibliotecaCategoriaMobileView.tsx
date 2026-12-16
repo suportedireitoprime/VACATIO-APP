@@ -87,7 +87,7 @@ export const BibliotecaCategoriaMobileView: React.FC<BibliotecaCategoriaMobileVi
           src={colecao.cover}
           alt=""
           className="absolute inset-0 w-full h-full object-cover opacity-40"
-        />
+        / loading="lazy" decoding="async">
         <div className="relative h-full flex flex-col justify-end px-4 pb-3 text-white">
           <p className="text-[9px] uppercase tracking-[0.22em] font-bold text-white/80">
             {colecao.eyebrow}

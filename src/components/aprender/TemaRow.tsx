@@ -43,7 +43,7 @@ const TemaRow = ({ numero, titulo, totalAulas, emPreparo, pct, onClick }: Props)
         </div>
         <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full transition-all bg-primary"
+            className="h-full rounded-full transition-[transform,opacity] bg-primary"
             style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
           />
         </div>

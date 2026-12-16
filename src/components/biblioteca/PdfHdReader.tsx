@@ -263,7 +263,7 @@ const PdfHdReader = ({ titulo, urlClaro, urlEscuro, initialEdicao, initialModo, 
   const reader = (
     <div className="fixed inset-0 z-[1300] h-[100dvh] flex flex-col" style={{ background: edicao === 'escuro' ? '#0B0B0D' : '#E7E4DC' }}>
       <header
-        className={`shrink-0 bg-neutral-950/95 border-b border-white/10 px-3 flex items-center gap-2 ${telaEstreita ? 'absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/85 to-black/40 border-b-0' : 'backdrop-blur'}`}
+        className={`shrink-0 bg-neutral-950/95 border-b border-white/10 px-3 flex items-center gap-2 ${telaEstreita ? 'absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/85 to-black/40 border-b-0' : '
         style={{ paddingTop: 'calc(var(--sai-top, 0px) + 6px)', paddingBottom: 6, minHeight: 56 }}
       >
         <button onClick={onClose} aria-label="Voltar" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">

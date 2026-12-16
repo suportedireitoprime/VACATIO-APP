@@ -116,7 +116,7 @@ function TopBar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-[transform,opacity] duration-300 ${
         scrolled ? 'bg-background/85 backdrop-blur-md border-b border-primary/20' : 'bg-transparent'
       }`}
       style={{
@@ -127,7 +127,7 @@ function TopBar() {
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-4 lg:px-8 h-16">
         <Link to="/landing" className="flex items-center gap-2.5">
-          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover" />
+          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover" / loading="lazy" decoding="async">
           <div className="flex flex-col leading-none">
             <span className="font-display text-2xl text-foreground tracking-wide">
               VACATIO
@@ -392,7 +392,7 @@ function Hero() {
                 src={logo}
                 alt="Vacatio"
                 className="w-11 h-11 rounded-lg object-cover border-2 border-primary/50 shadow-2xl"
-              />
+              / loading="lazy" decoding="async">
               <div className="h-px w-20 bg-gradient-to-r from-primary/60 to-transparent" />
               <span className="font-body text-[10px] uppercase tracking-[0.3em] text-primary/80">
                 Est. 2026
@@ -452,7 +452,7 @@ function Hero() {
               <Link
                 to="/auth"
                 onClick={() => trackStartJourney('hero_desktop')}
-                className="group inline-flex items-center gap-2 bg-gradient-to-r from-[hsl(352,58%,44%)] to-[hsl(348,80%,42%)] text-white font-display tracking-wide text-lg px-8 py-4 rounded-xl hover:brightness-110 active:scale-95 transition-all shadow-hazard lp-sheen lp-sheen-loop"
+                className="group inline-flex items-center gap-2 bg-gradient-to-r from-[hsl(352,58%,44%)] to-[hsl(348,80%,42%)] text-white font-display tracking-wide text-lg px-8 py-4 rounded-xl hover:brightness-110 active:scale-95 transition-[transform,opacity] shadow-hazard lp-sheen lp-sheen-loop"
               >
                 INICIAR JORNADA
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -545,7 +545,7 @@ function Hero() {
           <Link
             to="/auth"
             onClick={() => trackStartJourney('hero_mobile')}
-            className="group relative w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[hsl(352,58%,44%)] to-[hsl(348,80%,42%)] text-white font-display tracking-wide text-[19px] px-6 py-4 rounded-2xl active:scale-[0.98] transition-all shadow-[0_10px_30px_-8px_hsl(var(--primary)/0.65)] lp-sheen lp-sheen-loop"
+            className="group relative w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[hsl(352,58%,44%)] to-[hsl(348,80%,42%)] text-white font-display tracking-wide text-[19px] px-6 py-4 rounded-2xl active:scale-[0.98] transition-[transform,opacity] shadow-[0_10px_30px_-8px_hsl(var(--primary)/0.65)] lp-sheen lp-sheen-loop"
           >
             INICIAR JORNADA
             <ArrowRight className="w-5 h-5" />
@@ -679,8 +679,8 @@ function FeatureVisual({ src, alt, invert = false }: { src: string; alt: string;
       className="relative rounded-xl overflow-hidden border-2 border-primary/30 shadow-hazard"
     >
       <div className={`absolute inset-0 ${invert ? 'bg-gradient-to-tr from-primary/20 to-transparent' : 'bg-gradient-to-tr from-background/70 to-transparent'}`} />
-      <img src={src} alt={alt} className="w-full h-full object-cover" />
-      <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-background/80 backdrop-blur border border-primary/40 px-2.5 py-1 rounded font-body text-[10px] uppercase tracking-widest text-primary">
+      <img src={src} alt={alt} className="w-full h-full object-cover" / loading="lazy" decoding="async">
+      <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-background/80 border border-primary/40 px-2.5 py-1 rounded font-body text-[10px] uppercase tracking-widest text-primary">
         <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
         Preview
       </div>
@@ -1094,7 +1094,7 @@ function HowItWorks() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-80px' }}
               transition={{ duration: 0.5, delay: i * 0.15 }}
-              className="border-2 border-background/20 bg-background/10 backdrop-blur rounded-xl p-6"
+              className="border-2 border-background/20 bg-background/10 rounded-xl p-6"
             >
               <div className="font-display text-7xl leading-none opacity-40 mb-4">{s.n}</div>
               <h3 className="font-display text-3xl uppercase mb-2">{s.t}</h3>
@@ -1325,7 +1325,7 @@ function Footer() {
     <footer className="bg-background border-t border-border py-12 px-5 lg:px-8">
       <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-3">
-          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover" />
+          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover" / loading="lazy" decoding="async">
           <div>
             <div className="font-display text-xl leading-none">VACATIO</div>
             <div className="font-body text-xs text-muted-foreground">Vade Mecum Jurídico · 2026</div>

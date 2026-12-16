@@ -277,7 +277,7 @@ const AdminNarracaoApresentacao = () => {
               )}
             </div>
             <div className="h-2 rounded-full bg-muted overflow-hidden">
-              <div className="h-full bg-primary transition-all" style={{ width: `${lendoPdf ? pctPdf : pct}%` }} />
+              <div className="h-full bg-primary transition-[transform,opacity]" style={{ width: `${lendoPdf ? pctPdf : pct}%` }} />
             </div>
             {job?.ativo && !lendoPdf && (
               <p className="mt-1.5 text-[11px] font-body text-muted-foreground">
@@ -416,7 +416,7 @@ const AdminNarracaoApresentacao = () => {
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {slides.slice(0, 8).map((s, i) => (
-                    <img key={i} src={s.thumb} alt={`Slide ${i + 1}`} className="w-full h-auto rounded-lg border border-border" />
+                    <img key={i} src={s.thumb} alt={`Slide ${i + 1}`} className="w-full h-auto rounded-lg border border-border" / loading="lazy" decoding="async">
                   ))}
                 </div>
               </>

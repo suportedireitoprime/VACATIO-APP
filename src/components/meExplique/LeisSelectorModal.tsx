@@ -193,7 +193,7 @@ export default function LeisSelectorModal({ open, onClose, onConfirm }: Props) {
                         void haptic.selection();
                         setLeiSelecionada(l);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-[transform,opacity] ${
                         ativa
                           ? 'bg-primary text-primary-foreground font-bold shadow-sm'
                           : 'bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300 border border-zinc-800/80'
@@ -241,7 +241,7 @@ export default function LeisSelectorModal({ open, onClose, onConfirm }: Props) {
                         void haptic.selection();
                         setArtigoNumero(art);
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                      className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-[transform,opacity] ${
                         artigoNumero === art
                           ? 'bg-primary/20 text-primary border border-primary/40 font-bold'
                           : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800/60'
@@ -282,7 +282,7 @@ export default function LeisSelectorModal({ open, onClose, onConfirm }: Props) {
             <button
               onClick={handleConfirmar}
               disabled={!artigoNumero.trim()}
-              className="w-full h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-98 disabled:opacity-50 transition-all"
+              className="w-full h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-98 disabled:opacity-50 transition-[transform,opacity]"
             >
               <Sparkles className="h-4 w-4" />
               <span>Explicar Art. {artigoNumero || '...'} da {leiSelecionada.sigla}</span>

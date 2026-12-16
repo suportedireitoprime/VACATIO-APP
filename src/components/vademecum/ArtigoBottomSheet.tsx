@@ -2631,7 +2631,7 @@ Separe cada julgado com:
       classified.type === 'paragrafo' ? 'mt-3.5' : '';
 
     const highlightBg = isCurrentNarratingLine
-      ? 'animate-narracao-active border-l-4 border-primary text-foreground rounded-r-xl py-2.5 px-3 -mx-2.5 ring-1 ring-primary/40 shadow-sm shadow-primary/20 transition-all duration-500 ease-out'
+      ? 'animate-narracao-active border-l-4 border-primary text-foreground rounded-r-xl py-2.5 px-3 -mx-2.5 ring-1 ring-primary/40 shadow-sm shadow-primary/20 transition-[transform,opacity] duration-500 ease-out'
       : isModifiedLine
       ? 'bg-violet-500/20 border-l-3 border-violet-400 pl-3 rounded-r-lg'
       : !modificationInfo && showRedacao && EDITORIAL_NOTE_TEST_REGEX.test(line)
@@ -2807,7 +2807,7 @@ Separe cada julgado com:
             {!highlightMode && (
               <button 
                 onClick={handleSheetClose} 
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition-all flex items-center justify-center shrink-0 shadow-sm" 
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition-[transform,opacity] flex items-center justify-center shrink-0 shadow-sm" 
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5 text-black" />
@@ -2997,7 +2997,7 @@ Separe cada julgado com:
             )}
             {/* Brasão watermark fixo */}
             <div className="sticky top-1/2 -translate-y-1/2 left-0 right-0 flex items-center justify-center pointer-events-none z-0" style={{ height: 0 }}>
-              <img src={brasaoImg} alt="" className="w-48 h-48 opacity-[0.06] object-contain" />
+              <img src={brasaoImg} alt="" className="w-48 h-48 opacity-[0.06] object-contain" / loading="lazy" decoding="async">
             </div>
 
             <div
@@ -3062,7 +3062,7 @@ Separe cada julgado com:
                               }
                             }
                           }}
-                          className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition-all duration-300 ${
+                          className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition-[transform,opacity] duration-300 ${
                             isChipActive
                               ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30 scale-105 ring-2 ring-primary/60'
                               : 'bg-secondary/70 text-muted-foreground hover:text-foreground hover:bg-secondary'
@@ -3843,7 +3843,7 @@ Separe cada julgado com:
                 className="relative z-[80] flex flex-col items-center justify-end gap-1.5 -mt-11 min-h-[6.25rem] min-w-[5.75rem] touch-manipulation select-none"
                 aria-label={voicePhase === 'recording' ? 'Parar gravação' : 'Gravar voz'}
               >
-                <span className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-lg ring-4 ring-card transition-all duration-300 ${voicePhase === 'recording' ? 'bg-red-500 shadow-red-500/40 scale-105' : voicePhase === 'processing' ? 'bg-secondary' : 'bg-amber-400 shadow-amber-400/40'}`}>
+                <span className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-lg ring-4 ring-card transition-[transform,opacity] duration-300 ${voicePhase === 'recording' ? 'bg-red-500 shadow-red-500/40 scale-105' : voicePhase === 'processing' ? 'bg-secondary' : 'bg-amber-400 shadow-amber-400/40'}`}>
                   {voicePhase === 'recording' && (
                     <>
                       <span className="absolute inset-0 rounded-full bg-red-500/40 animate-ping" style={{ animationDuration: '1.2s' }} />
@@ -3871,7 +3871,7 @@ Separe cada julgado com:
                 aria-label={narracaoPlaying ? 'Pausar narração' : effectiveNarracaoUrl ? 'Ouvir narração' : 'Narração indisponível'}
               >
                 <span
-                  className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-lg ring-4 ring-card transition-all duration-300 ${
+                  className={`relative w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-lg ring-4 ring-card transition-[transform,opacity] duration-300 ${
                     narracaoPlaying
                       ? 'bg-primary shadow-primary/40 scale-105'
                       : effectiveNarracaoUrl
@@ -4139,7 +4139,7 @@ Separe cada julgado com:
                         setShowPraticarSheet(false);
                       }
                     }}
-                    className="w-10 h-10 rounded-full bg-secondary/80 hover:bg-secondary border border-border/60 flex items-center justify-center text-foreground transition-all active:scale-95 shrink-0 shadow-sm"
+                    className="w-10 h-10 rounded-full bg-secondary/80 hover:bg-secondary border border-border/60 flex items-center justify-center text-foreground transition-[transform,opacity] active:scale-95 shrink-0 shadow-sm"
                     aria-label="Voltar"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -4337,7 +4337,7 @@ Separe cada julgado com:
                                 <button
                                   key={item.id}
                                   onClick={() => setActivePraticarMode(item.id)}
-                                  className="w-full flex items-center gap-4 p-4 min-h-[82px] rounded-2xl bg-[#18181b] hover:bg-[#202024] active:scale-[0.99] border border-white/10 hover:border-white/20 transition-all text-left shadow-sm group"
+                                  className="w-full flex items-center gap-4 p-4 min-h-[82px] rounded-2xl bg-[#18181b] hover:bg-[#202024] active:scale-[0.99] border border-white/10 hover:border-white/20 transition-[transform,opacity] text-left shadow-sm group"
                                 >
                                   {/* Ícone direto sem fundo ou moldura quadrada */}
                                   <Icon
@@ -4369,7 +4369,7 @@ Separe cada julgado com:
                                       {item.desc}
                                     </div>
                                   </div>
-                                  <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+                                  <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0" />
                                 </button>
                               );
                             })}
@@ -4569,7 +4569,7 @@ Separe cada julgado com:
         <div className="fixed right-8 top-1/2 -translate-y-1/2 z-[10000] flex flex-col items-stretch gap-3">
           <button
             onClick={(e) => { handleNarrarButtonPress(e as any); }}
-            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md transition-all ${
+            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 transition-[transform,opacity] ${
               narracaoPlaying
                 ? 'bg-primary text-black scale-105'
                 : effectiveNarracaoUrl
@@ -4597,7 +4597,7 @@ Separe cada julgado com:
               }
               setShowPraticarSheet(true);
             }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Praticar"
           >
             <Target className="w-5 h-5 shrink-0" />
@@ -4611,7 +4611,7 @@ Separe cada julgado com:
               }
               setShowAnotacoesSheet(true);
             }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Anotações"
           >
             <StickyNote className="w-5 h-5 shrink-0" />
@@ -4625,7 +4625,7 @@ Separe cada julgado com:
               }
               setActiveActionMenu('grifar');
             }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Grifar"
           >
             <Feather className="w-5 h-5 shrink-0" />
@@ -4637,7 +4637,7 @@ Separe cada julgado com:
               if (!requireOnline('Videoaulas')) return;
               strictGateFeature('videoaula', () => setShowVideoaulasListSheet(true));
             }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Videoaulas"
           >
             <Play className="w-5 h-5 shrink-0" />
@@ -4645,7 +4645,7 @@ Separe cada julgado com:
           </button>
           <button
             onClick={() => { setActiveActionMenu(null); handleCopy(); }}
-            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary transition-all"
+            className="group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 bg-card/95 text-foreground hover:bg-secondary transition-[transform,opacity]"
             title="Copiar artigo"
           >
             <Copy className="w-5 h-5 shrink-0" />
@@ -4653,7 +4653,7 @@ Separe cada julgado com:
           </button>
           <button
             onClick={() => setActiveActionMenu('funcoes')}
-            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 backdrop-blur-md transition-all ${activeActionMenu === 'funcoes' ? 'bg-primary/20 text-primary' : 'bg-card/95 text-foreground hover:bg-secondary'}`}
+            className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 shadow-xl border border-white/10 transition-[transform,opacity] ${activeActionMenu === 'funcoes' ? 'bg-primary/20 text-primary' : 'bg-card/95 text-foreground hover:bg-secondary'}`}
             title="Mais Funções"
           >
             <LayoutGrid className="w-5 h-5 shrink-0" />
@@ -4672,7 +4672,7 @@ Separe cada julgado com:
           className="fixed z-[10002] -translate-x-1/2 -translate-y-full"
           style={{ left: selectionPill.x, top: selectionPill.y - 8 }}
         >
-          <div className="flex items-center gap-1 rounded-full bg-[#1C1C1E] backdrop-blur-md border border-white/10 shadow-2xl shadow-black/50 px-1.5 py-1">
+          <div className="flex items-center gap-1 rounded-full bg-[#1C1C1E] border border-white/10 shadow-2xl shadow-black/50 px-1.5 py-1">
             {effectiveNarracaoUrl && (
               <>
                 <button
@@ -4732,7 +4732,7 @@ Separe cada julgado com:
             transform: hoveredCrossRef.rect.top > 250 ? 'translateY(-100%)' : 'none'
           }}
         >
-          <div className="w-[300px] p-4 rounded-xl border border-border/50 bg-popover/95 backdrop-blur-md shadow-2xl text-popover-foreground">
+          <div className="w-[300px] p-4 rounded-xl border border-border/50 bg-popover/95 shadow-2xl text-popover-foreground">
             <h4 className="font-bold text-sm text-primary mb-1">{hoveredCrossRef.artigo.numero}</h4>
             <p className="text-xs leading-relaxed line-clamp-4 text-foreground/80">{hoveredCrossRef.artigo.caput}</p>
           </div>

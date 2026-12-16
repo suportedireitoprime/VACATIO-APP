@@ -277,7 +277,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
         >
           <button 
             onClick={() => setSelectedCapitulo(null)}
-            className="w-10 h-10 rounded-full bg-black/20 border border-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/20 active:scale-95 transition-all shadow-sm shrink-0"
+            className="w-10 h-10 rounded-full bg-black/20 border border-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/20 active:scale-95 transition-[transform,opacity] shadow-sm shrink-0"
           >
             <ArrowLeft className="w-5 h-5 text-white drop-shadow-md" />
           </button>
@@ -358,7 +358,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
                   </div>
                   <button 
                     onClick={() => setSelectedArtigo(null)}
-                    className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-secondary/80 active:scale-95 transition-all"
+                    className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-secondary/80 active:scale-95 transition-[transform,opacity]"
                   >
                     <X className="w-5 h-5 text-foreground" />
                   </button>
@@ -396,7 +396,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
                         {isGerando ? (
                           <Loader2 className="w-5 h-5 animate-spin text-primary shrink-0" />
                         ) : (
-                          <ChevronRight className="w-5 h-5 text-muted-foreground/70 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                          <ChevronRight className="w-5 h-5 text-muted-foreground/70 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0" />
                         )}
                       </button>
                     );
@@ -434,7 +434,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
                 alt=""
                 className="absolute inset-y-0 right-0 h-full w-auto object-contain object-right transition-opacity duration-1400 ease-in-out"
                 style={{ opacity: i === heroIdx ? 1 : 0 }}
-                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                onError={(e) = loading="lazy" decoding="async"> { e.currentTarget.style.display = 'none'; }}
               />
             ))}
           </div>
@@ -446,7 +446,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
             <button 
               onClick={onClose}
               style={{ top: 'calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 12px)' }}
-              className="absolute left-4 w-10 h-10 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/20 text-white shadow-sm active:scale-95 transition-all"
+              className="absolute left-4 w-10 h-10 flex items-center justify-center rounded-full bg-black/20 backdrop-blur-md border border-white/20 text-white shadow-sm active:scale-95 transition-[transform,opacity]"
             >
               <ArrowLeft className="w-5 h-5 drop-shadow-md" />
             </button>
@@ -508,7 +508,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
               <button
                 key={i}
                 onClick={() => setSelectedCapitulo(cap)}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3 text-left transition-all hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
+                className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3 text-left transition-[transform,opacity] hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
               >
                 <div className="relative h-14 w-14 shrink-0 flex items-center justify-center sm:h-16 sm:w-16">
                   <Brain className="h-9 w-9 text-[#C084FC] drop-shadow-sm transition-transform group-hover:scale-110" strokeWidth={1.5} />
@@ -538,7 +538,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
                   </p>
                   <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/40">
                     <div
-                      className="h-full rounded-full bg-purple-400 transition-all"
+                      className="h-full rounded-full bg-purple-400 transition-[transform,opacity]"
                       style={{ width: `${capPct}%` }}
                     />
                   </div>

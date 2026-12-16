@@ -184,7 +184,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                 whileHover={{ scale: 1.03, y: -3 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => handleTocarAula(aula)}
-                className={`group relative aspect-square rounded-2xl overflow-hidden border transition-all cursor-pointer shadow-lg select-none ${
+                className={`group relative aspect-square rounded-2xl overflow-hidden border transition-[transform,opacity] cursor-pointer shadow-lg select-none ${
                   isSelected
                     ? 'border-rose-500 shadow-rose-900/40 ring-2 ring-rose-500/40'
                     : 'border-white/10 hover:border-white/25 hover:shadow-xl'
@@ -199,7 +199,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
 
                 {/* Botão Play Flutuante */}
                 <div
-                  className={`absolute top-2.5 right-2.5 z-10 transition-all duration-200 ${
+                  className={`absolute top-2.5 right-2.5 z-10 transition-[transform,opacity] duration-200 ${
                     isThisPlaying
                       ? 'opacity-100 scale-100'
                       : 'opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100'
@@ -221,7 +221,7 @@ export const AudioaulasListaAulas = React.memo(function AudioaulasListaAulas({
                     e.stopPropagation();
                     alternarFavorito(aula);
                   }}
-                  className="absolute top-2.5 left-2.5 z-10 p-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-rose-400 hover:text-white transition-transform active:scale-90"
+                  className="absolute top-2.5 left-2.5 z-10 p-1.5 rounded-full bg-black/60 border border-white/15 text-rose-400 hover:text-white transition-transform active:scale-90"
                   title="Remover dos favoritos"
                 >
                   <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-white/80'}`} />

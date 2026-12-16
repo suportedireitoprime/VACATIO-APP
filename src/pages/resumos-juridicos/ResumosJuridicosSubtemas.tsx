@@ -66,7 +66,7 @@ export default function ResumosJuridicosSubtemas() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(i * 0.01, 0.2) }}
                 onClick={() => setSelected(r)}
-                className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-all text-left"
+                className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
               >
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                   <FileText className="w-5 h-5 text-primary" />

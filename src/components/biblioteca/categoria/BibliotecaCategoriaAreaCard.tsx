@@ -234,7 +234,7 @@ export const BibliotecaCategoriaAreaCard = memo(function BibliotecaCategoriaArea
         </span>
       </span>
 
-      <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 transition-all group-hover:translate-x-0.5 group-hover:text-zinc-300" strokeWidth={1.8} />
+      <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 transition-[transform,opacity] group-hover:translate-x-0.5 group-hover:text-zinc-300" strokeWidth={1.8} />
     </button>
   );
 });

@@ -11,7 +11,7 @@ export function NoticiaLidaTag({ lida, compact = false, className = '' }: Notici
   return (
     <span
       aria-label={lida ? 'Notícia já lida' : 'Notícia ainda não lida'}
-      className={`inline-flex items-center gap-1 rounded-full border font-bold uppercase tracking-wider shrink-0 backdrop-blur-sm ${
+      className={`inline-flex items-center gap-1 rounded-full border font-bold uppercase tracking-wider shrink-0 ${
         compact ? 'px-1.5 py-px text-[8.5px]' : 'px-2 py-0.5 text-[9.5px]'
       } ${
         lida

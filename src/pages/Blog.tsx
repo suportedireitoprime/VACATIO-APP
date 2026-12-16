@@ -381,7 +381,7 @@ const Blog = () => {
                   onClick={() => setInfoOpen((v) => !v)}
                   aria-expanded={infoOpen}
                   aria-label="Sobre o Blog"
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-[transform,opacity] ${
                     infoOpen
                       ? 'bg-primary text-primary-foreground shadow-md'
                       : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80'
@@ -440,7 +440,7 @@ const Blog = () => {
                 type="button"
                 onClick={() => handleTabChange('em-alta')}
                 aria-label="Ver todos os artigos em alta"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-card font-semibold bg-secondary/80 hover:bg-secondary text-foreground border border-border/50 shadow-sm transition-all active:scale-95 cursor-pointer touch-manipulation shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-card font-semibold bg-secondary/80 hover:bg-secondary text-foreground border border-border/50 shadow-sm transition-[transform,opacity] active:scale-95 cursor-pointer touch-manipulation shrink-0"
               >
                 <span>Ver todos</span>
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground stroke-[2.5]" />
@@ -461,7 +461,7 @@ const Blog = () => {
                   <div
                     key={post.id}
                     onClick={() => openPost(post)}
-                    className="snap-start shrink-0 w-[270px] sm:w-[300px] rounded-2xl border border-border/50 bg-card/70 backdrop-blur-md overflow-hidden hover:border-primary/40 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-between"
+                    className="snap-start shrink-0 w-[270px] sm:w-[300px] rounded-2xl border border-border/50 bg-card/70 backdrop-blur-md overflow-hidden hover:border-primary/40 hover:shadow-xl transition-[transform,opacity] cursor-pointer group flex flex-col justify-between"
                   >
                     <div className="aspect-[16/9] w-full relative overflow-hidden bg-black/50">
                       <BlogCoverImage
@@ -533,7 +533,7 @@ const Blog = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => handleTabChange(tab.id)}
-                    className={`snap-start min-h-[44px] px-5 py-2.5 rounded-full text-[13.5px] font-card font-medium flex items-center justify-center whitespace-nowrap transition-all active:scale-95 touch-manipulation cursor-pointer ${
+                    className={`snap-start min-h-[44px] px-5 py-2.5 rounded-full text-[13.5px] font-card font-medium flex items-center justify-center whitespace-nowrap transition-[transform,opacity] active:scale-95 touch-manipulation cursor-pointer ${
                       isSelected
                         ? 'bg-primary text-white shadow-md shadow-primary/25 font-semibold'
                         : 'bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary hover:text-foreground'
@@ -570,7 +570,7 @@ const Blog = () => {
                   setDisplayLimit(25);
                 }}
                 placeholder="Pesquisar artigos por tema ou palavra-chave..."
-                className="w-full h-11 pl-10 pr-9 rounded-2xl bg-secondary/40 border border-border/60 text-xs sm:text-sm text-foreground font-card placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary/60 focus:bg-secondary/70 focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
+                className="w-full h-11 pl-10 pr-9 rounded-2xl bg-secondary/40 border border-border/60 text-xs sm:text-sm text-foreground font-card placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary/60 focus:bg-secondary/70 focus:ring-2 focus:ring-primary/20 transition-[transform,opacity] shadow-inner"
               />
               {searchQuery && (
                 <button
@@ -603,7 +603,7 @@ const Blog = () => {
                       transition={{ delay: Math.min(idx, 8) * 0.02, duration: 0.2 }}
                       onClick={() => openPost(post)}
                       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 148px' }}
-                      className="group relative flex items-stretch bg-card/75 backdrop-blur-md border border-border/50 rounded-2xl hover:border-primary/40 active:bg-secondary/30 transition-all cursor-pointer overflow-hidden shadow-sm hover:shadow-md"
+                      className="group relative flex items-stretch bg-card/75 backdrop-blur-md border border-border/50 rounded-2xl hover:border-primary/40 active:bg-secondary/30 transition-[transform,opacity] cursor-pointer overflow-hidden shadow-sm hover:shadow-md"
                     >
                       {/* Capa do lado esquerdo */}
                       <div className="w-28 sm:w-36 shrink-0 relative overflow-hidden bg-black/40 border-r border-border/30">

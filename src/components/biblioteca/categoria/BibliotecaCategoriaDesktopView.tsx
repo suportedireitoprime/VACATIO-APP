@@ -273,7 +273,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
               {ultimoLivro && (
                 <button
                   onClick={() => setLivroAberto(ultimoLivro as any)}
-                  className="group flex items-center gap-3 p-1.5 pr-4 rounded-xl border border-border bg-card hover:border-primary/40 hover:bg-secondary/40 transition-all shadow-sm text-left shrink-0"
+                  className="group flex items-center gap-3 p-1.5 pr-4 rounded-xl border border-border bg-card hover:border-primary/40 hover:bg-secondary/40 transition-[transform,opacity] shadow-sm text-left shrink-0"
                 >
                   <div className="w-10 h-12 rounded bg-muted overflow-hidden shrink-0">
                     {ultimoLivro.capa ? (
@@ -281,7 +281,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                         src={directImg(ultimoLivro.capa, 100)}
                         alt={ultimoLivro.titulo}
                         className="w-full h-full object-cover"
-                      />
+                      / loading="lazy" decoding="async">
                     ) : (
                       <div className="w-full h-full bg-primary/10" />
                     )}

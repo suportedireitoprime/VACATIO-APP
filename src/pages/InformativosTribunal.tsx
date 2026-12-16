@@ -242,7 +242,7 @@ function EdicaoSheet({ tribunal, edicao, onClose }: { tribunal: 'STJ' | 'STF'; e
             <button
               key={v.id}
               onClick={() => setAtivo(v)}
-              className="w-full text-left rounded-xl border border-border bg-secondary/40 hover:bg-secondary hover:border-primary/40 transition-all p-3 flex flex-col gap-1.5"
+              className="w-full text-left rounded-xl border border-border bg-secondary/40 hover:bg-secondary hover:border-primary/40 transition-[transform,opacity] p-3 flex flex-col gap-1.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold truncate">
@@ -297,7 +297,7 @@ function InformativosTribunalInner({ tribunal }: { tribunal: 'STJ' | 'STF' }) {
           <button
             onClick={() => navigate(-1)}
             aria-label="Voltar"
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
+            className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none"
           >
             <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
           </button>
@@ -312,7 +312,7 @@ function InformativosTribunalInner({ tribunal }: { tribunal: 'STJ' | 'STF' }) {
           <div className="w-11 h-11" />
         </div>
         <div className="relative px-6 pb-8 pt-4 flex flex-col items-center text-center">
-          <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm flex items-center justify-center shadow-xl shadow-black/40">
+          <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shadow-xl shadow-black/40">
             <Icon className="w-8 h-8 text-white" strokeWidth={2.2} />
           </div>
           <h2 className="mt-4 font-display uppercase tracking-wider text-white text-2xl font-bold drop-shadow">
@@ -347,7 +347,7 @@ function InformativosTribunalInner({ tribunal }: { tribunal: 'STJ' | 'STF' }) {
           <button
             key={ed.edicao}
             onClick={() => setAberta(ed)}
-            className="w-full flex items-center gap-3 rounded-2xl bg-secondary/60 border border-border hover:border-primary/50 hover:bg-secondary transition-all text-left overflow-hidden shadow-sm shadow-black/5"
+            className="w-full flex items-center gap-3 rounded-2xl bg-secondary/60 border border-border hover:border-primary/50 hover:bg-secondary transition-[transform,opacity] text-left overflow-hidden shadow-sm shadow-black/5"
           >
             <div className="relative w-[82px] h-[86px] shrink-0 flex items-center justify-center" style={{ background: cfg.gradient }}>
               <FileText className="relative w-8 h-8 text-white/95" strokeWidth={2} />

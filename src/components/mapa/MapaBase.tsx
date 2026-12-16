@@ -186,12 +186,12 @@ export function MapaBase({
       )}
 
       {permissionDenied && !carregando && (
-        <div className="absolute inset-x-3 top-3 rounded-xl bg-background/90 px-3 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur">
+        <div className="absolute inset-x-3 top-3 rounded-xl bg-background/90 px-3 py-2 text-xs text-muted-foreground shadow-sm">
           Ative a permissão de localização para ver onde você está no mapa.
         </div>
       )}
       {!permissionDenied && erroGps && !carregando && (
-        <div className="absolute inset-x-3 top-3 rounded-xl bg-background/90 px-3 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur">
+        <div className="absolute inset-x-3 top-3 rounded-xl bg-background/90 px-3 py-2 text-xs text-muted-foreground shadow-sm">
           {erroGps}
         </div>
       )}
@@ -201,7 +201,7 @@ export function MapaBase({
           type="button"
           onClick={recentralizar}
           aria-label="Centralizar no meu local"
-          className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/90 text-primary shadow-md backdrop-blur active:scale-95"
+          className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/90 text-primary shadow-md active:scale-95"
         >
           <Navigation2 className="h-5 w-5" />
         </button>

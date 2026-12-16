@@ -279,7 +279,7 @@ export function AudioaulasOverlay({
                   onClose();
                 }
               }}
-              className="w-10 h-10 rounded-full bg-black/25 border border-white/20 backdrop-blur-md flex items-center justify-center text-white hover:bg-black/40 active:scale-95 transition-all shadow-md shrink-0"
+              className="w-10 h-10 rounded-full bg-black/25 border border-white/20 backdrop-blur-md flex items-center justify-center text-white hover:bg-black/40 active:scale-95 transition-[transform,opacity] shadow-md shrink-0"
               aria-label={selectedCapitulo ? 'Voltar aos capítulos' : 'Voltar'}
             >
               <ArrowLeft className="w-5 h-5 text-white drop-shadow-md" />
@@ -310,7 +310,7 @@ export function AudioaulasOverlay({
                   haptic.light();
                   onClose();
                 }}
-                className="w-10 h-10 rounded-full bg-black/25 border border-white/20 backdrop-blur-md flex items-center justify-center text-white hover:bg-black/40 active:scale-95 transition-all shadow-md shrink-0"
+                className="w-10 h-10 rounded-full bg-black/25 border border-white/20 flex items-center justify-center text-white hover:bg-black/40 active:scale-95 transition-[transform,opacity] shadow-md shrink-0"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5 text-white drop-shadow-md" />
@@ -324,7 +324,7 @@ export function AudioaulasOverlay({
           {!selectedCapitulo && (
             <div className="mt-4 flex flex-col gap-2.5">
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl bg-black/30 backdrop-blur-md border border-white/15 p-2.5 text-center flex flex-col items-center justify-center shadow-sm">
+                <div className="rounded-xl bg-black/30 border border-white/15 p-2.5 text-center flex flex-col items-center justify-center shadow-sm">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-white/70">
                     Capítulos
                   </span>
@@ -332,7 +332,7 @@ export function AudioaulasOverlay({
                     {allCapitulos.length}
                   </span>
                 </div>
-                <div className="rounded-xl bg-black/30 backdrop-blur-md border border-white/15 p-2.5 text-center flex flex-col items-center justify-center shadow-sm">
+                <div className="rounded-xl bg-black/30 border border-white/15 p-2.5 text-center flex flex-col items-center justify-center shadow-sm">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-white/70">
                     Audioleis
                   </span>
@@ -349,7 +349,7 @@ export function AudioaulasOverlay({
               {totalAulasDisponiveis > 0 && (
                 <button
                   onClick={handlePlayAll}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white text-red-600 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg active:scale-[0.98] transition-all hover:bg-white/95"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white text-red-600 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg active:scale-[0.98] transition-[transform,opacity] hover:bg-white/95"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>Reproduzir todas em sequência ({totalAulasDisponiveis})</span>
@@ -410,7 +410,7 @@ export function AudioaulasOverlay({
                   return (
                     <div
                       key={aula.id || idx}
-                      className={`p-3.5 rounded-2xl border transition-all flex items-center gap-3.5 ${
+                      className={`p-3.5 rounded-2xl border transition-[transform,opacity] flex items-center gap-3.5 ${
                         isCurrent
                           ? 'bg-red-500/15 border-red-500/40 shadow-lg shadow-red-500/10'
                           : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
@@ -573,7 +573,7 @@ export function AudioaulasOverlay({
                         haptic.selection();
                         setSelectedCapitulo(cap);
                       }}
-                      className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md p-3 text-left transition-all hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
+                      className="group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/20 p-3 text-left transition-[transform,opacity] hover:bg-black/30 active:scale-[0.99] sm:p-3.5 shadow-sm"
                     >
                       {/* Ícone de Fones no estilo transparente padronizado */}
                       <div className="relative h-14 w-14 shrink-0 flex items-center justify-center sm:h-16 sm:w-16">
@@ -640,7 +640,7 @@ export function AudioaulasOverlay({
                     return (
                       <div
                         key={aula.id || idx}
-                        className={`p-3.5 rounded-2xl border transition-all flex items-center gap-3.5 ${
+                        className={`p-3.5 rounded-2xl border transition-[transform,opacity] flex items-center gap-3.5 ${
                           isCurrent
                             ? 'bg-red-500/15 border-red-500/40 shadow-lg shadow-red-500/10'
                             : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
@@ -716,7 +716,7 @@ export function AudioaulasOverlay({
       {/* ──────────────── MINI PLAYER INLINE FLUTUANTE ──────────────── */}
       {atualId && (
         <div className="px-4 pt-2 shrink-0">
-          <div className="p-3 rounded-2xl bg-red-600/90 border border-red-400/40 text-white shadow-2xl backdrop-blur-md flex items-center justify-between gap-3">
+          <div className="p-3 rounded-2xl bg-red-600/90 border border-red-400/40 text-white shadow-2xl flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-black/30 flex items-center justify-center shrink-0">
                 {tocando ? (

@@ -53,7 +53,7 @@ export default function HeroImageCard({ image, onPresetChange, onActiveChange, o
               src={image.imagem_url}
               alt={image.tag}
               className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[95%] w-auto object-contain object-bottom"
-              onError={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '0.2'; }}
+              onError={(e) = loading="lazy" decoding="async"> { (e.currentTarget as HTMLImageElement).style.opacity = '0.2'; }}
             />
           </div>
           <div className="flex-1 min-w-0 space-y-1.5">

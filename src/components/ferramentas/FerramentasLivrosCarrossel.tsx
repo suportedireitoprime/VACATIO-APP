@@ -320,10 +320,10 @@ export const FerramentasLivrosCarrossel = () => {
             haptic.selection();
             navigate('/bibliotecas/classicos');
           }}
-          className="group pointer-events-auto shrink-0 mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] active:opacity-70 backdrop-blur-md border border-white/15 hover:border-white/25 text-[12px] font-semibold text-foreground/90 hover:text-white transition-all shadow-sm"
+          className="group pointer-events-auto shrink-0 mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] active:opacity-70 border border-white/15 hover:border-white/25 text-[12px] font-semibold text-foreground/90 hover:text-white transition-[transform,opacity] shadow-sm"
         >
           <span>Ver todos</span>
-          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
+          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,opacity]" />
         </button>
       </div>
 
@@ -349,7 +349,7 @@ export const FerramentasLivrosCarrossel = () => {
               className="snap-center shrink-0 w-[85%] md:w-[46%] lg:w-[31%] active:scale-[0.99] text-left"
             >
               <div
-                className={`relative w-full h-[140px] overflow-hidden rounded-2xl transition-all duration-300 flex transform-gpu will-change-transform bg-brand-gradient ${
+                className={`relative w-full h-[140px] overflow-hidden rounded-2xl transition-[transform,opacity] duration-300 flex transform-gpu will-change-transform bg-brand-gradient ${
                   isActive ? 'opacity-100 scale-100 shadow-lg' : 'opacity-85 scale-[0.98]'
                 }`}
               >
@@ -406,7 +406,7 @@ export const FerramentasLivrosCarrossel = () => {
 
                 {/* Detalhes à direita */}
                 <div className="relative flex-1 min-w-0 flex flex-col justify-end px-3.5 pb-3 pt-3 z-[1]">
-                  <span className="self-start flex items-center gap-1 text-[9.5px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider text-white mb-1.5 bg-black/35 backdrop-blur-sm">
+                  <span className="self-start flex items-center gap-1 text-[9.5px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider text-white mb-1.5 bg-black/35">
                     <Library className="w-2.5 h-2.5" />
                     Clássico
                   </span>
@@ -417,7 +417,7 @@ export const FerramentasLivrosCarrossel = () => {
                   <p className="font-display text-white text-[14px] font-semibold leading-snug line-clamp-2 drop-shadow-sm">
                     {livro.titulo}
                   </p>
-                  <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-md">
+                  <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/20 border border-white/30 flex items-center justify-center shadow-md">
                     <ArrowUpRight className="w-3 h-3 text-white" strokeWidth={2.2} />
                   </div>
                 </div>

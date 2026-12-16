@@ -85,11 +85,11 @@ const IntroLivro = ({
       >
         <div className="flex items-center gap-2">
           <span
-            className={`w-2 h-2 rounded-full transition-all ${step === 0 ? 'w-6 bg-primary' : ''}`}
+            className={`w-2 h-2 rounded-full transition-[transform,opacity] ${step === 0 ? 'w-6 bg-primary' : ''}`}
             style={{ background: step === 0 ? undefined : chipBg }}
           />
           <span
-            className={`w-2 h-2 rounded-full transition-all ${step === 1 ? 'w-6 bg-primary' : ''}`}
+            className={`w-2 h-2 rounded-full transition-[transform,opacity] ${step === 1 ? 'w-6 bg-primary' : ''}`}
             style={{ background: step === 1 ? undefined : chipBg }}
           />
         </div>
@@ -126,7 +126,7 @@ const IntroLivro = ({
                 }}
               >
                 {capa ? (
-                  <img src={capa} alt={titulo} className="w-full h-full object-cover" />
+                  <img src={capa} alt={titulo} className="w-full h-full object-cover" / loading="lazy" decoding="async">
                 ) : (
                   <div
                     className="w-full h-full flex items-center justify-center"
@@ -327,7 +327,7 @@ const IntroLivro = ({
 
       {/* Bottom CTA */}
       <div
-        className="relative z-10 shrink-0 px-6 pt-3 pb-6 border-t backdrop-blur"
+        className="relative z-10 shrink-0 px-6 pt-3 pb-6 border-t
         style={{
           borderColor: tema.border,
           background: dark ? 'rgba(0,0,0,0.35)' : `${tema.bg}dd`,

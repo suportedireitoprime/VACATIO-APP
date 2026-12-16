@@ -177,7 +177,7 @@ function SectionCard({
       {status === 'running' && total > 0 && (
         <div className="mt-3">
           <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
-            <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-primary transition-[transform,opacity]" style={{ width: `${progress}%` }} />
           </div>
           <div className="text-[11px] text-muted-foreground mt-1">{done} de {total} · {progress}%</div>
         </div>

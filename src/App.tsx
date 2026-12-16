@@ -16,6 +16,7 @@ if (typeof window !== "undefined") {
   }
   initAnalytics();
   initNavTelemetry();
+  installRoutePrefetchOnIntent();
   import("@/lib/enableMouseDragScroll").then((m) => m.enableMouseDragScroll());
   import("@/lib/appMetrics").then((m) => m.startAppMetrics());
 }
@@ -37,7 +38,7 @@ import PageTransition from "@/components/PageTransition";
 import ScrollToTop from "@/components/layout/ScrollToTop";
 import { resetGlobalScroll } from "@/lib/scrollUtils";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { routePrefetch } from "@/lib/routePrefetch";
+import { routePrefetch, installRoutePrefetchOnIntent } from "@/lib/routePrefetch";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import OfflineStatusBadge from "@/components/OfflineStatusBadge";
 import OfflineWatcher from "@/components/OfflineWatcher";

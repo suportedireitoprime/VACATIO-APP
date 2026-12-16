@@ -264,7 +264,7 @@ const HeroTribunal = ({ onAcessar, onConhecer }: Props) => {
                 opacity: 0.55 + push * 0.4,
                 filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.5))',
               }}
-            />
+            / loading="lazy" decoding="async">
           );
         })}
       </div>

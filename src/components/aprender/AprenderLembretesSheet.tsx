@@ -71,7 +71,7 @@ const AprenderLembretesSheet = ({ open, onOpenChange }: Props) => {
               <button
                 key={opt.id}
                 onClick={() => toggle(opt.id)}
-                className={`w-full flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                className={`w-full flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-[transform,opacity] ${
                   active ? 'border-primary/40 bg-card shadow-sm' : 'border-border bg-card/50'
                 }`}
               >
@@ -106,7 +106,7 @@ const AprenderLembretesSheet = ({ open, onOpenChange }: Props) => {
           </button>
         </div>
 
-        <div className="border-t border-border bg-background/95 backdrop-blur px-4 py-3 pb-[calc(var(--sai-bottom)+12px)]">
+        <div className="border-t border-border bg-background/95 px-4 py-3 pb-[calc(var(--sai-bottom)+12px)]">
           <Button className="w-full h-12 rounded-xl font-semibold" onClick={goConfigure}>
             Salvar preferências
           </Button>

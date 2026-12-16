@@ -29,7 +29,7 @@ const TemaTabs = ({ value, onChange }: Props) => {
             role="tab"
             aria-selected={active}
             onClick={() => onChange(id)}
-            className={`group relative flex h-9 min-w-0 items-center justify-center gap-1 rounded-full px-1.5 text-[12px] font-semibold transition-all sm:h-10 sm:gap-1.5 sm:px-3 sm:text-sm ${
+            className={`group relative flex h-9 min-w-0 items-center justify-center gap-1 rounded-full px-1.5 text-[12px] font-semibold transition-[transform,opacity] sm:h-10 sm:gap-1.5 sm:px-3 sm:text-sm ${
               active
                 ? 'bg-primary text-primary-foreground shadow-[0_1px_0_0_rgba(0,0,0,0.08)] ring-1 ring-primary/60'
                 : 'text-muted-foreground hover:text-foreground'

@@ -435,7 +435,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                 }
               }}
               aria-label="Atalho anterior"
-              className="w-8 h-8 rounded-full border border-white/10 bg-card hover:bg-neutral-800 flex items-center justify-center text-foreground hover:text-primary transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="w-8 h-8 rounded-full border border-white/10 bg-card hover:bg-neutral-800 flex items-center justify-center text-foreground hover:text-primary transition-[transform,opacity] active:scale-95 cursor-pointer shadow-sm"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -452,7 +452,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                 }
               }}
               aria-label="Próximo atalho"
-              className="w-8 h-8 rounded-full border border-white/10 bg-card hover:bg-neutral-800 flex items-center justify-center text-foreground hover:text-primary transition-all active:scale-95 cursor-pointer shadow-sm"
+              className="w-8 h-8 rounded-full border border-white/10 bg-card hover:bg-neutral-800 flex items-center justify-center text-foreground hover:text-primary transition-[transform,opacity] active:scale-95 cursor-pointer shadow-sm"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -546,7 +546,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                     openThis();
                   }}
                   draggable={false}
-                  className={`border-0 w-[124px] sm:w-[136px] h-[106px] sm:h-[114px] shrink-0 snap-center rounded-2xl relative flex flex-col text-left cursor-pointer select-none transition-all duration-300 shadow-md group outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                  className={`border-0 w-[124px] sm:w-[136px] h-[106px] sm:h-[114px] shrink-0 snap-center rounded-2xl relative flex flex-col text-left cursor-pointer select-none transition-[transform,opacity] duration-300 shadow-md group outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                     isCenter ? 'scale-105 z-20 shadow-xl' : 'scale-95 opacity-80 z-10'
                   }`}
                   style={{ touchAction: 'manipulation' }}
@@ -557,7 +557,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                     style={{ background: `linear-gradient(135deg, ${baseColor} 0%, ${shade(baseColor, -0.3)} 100%)` }}
                   >
                     <LawIcon
-                      className="absolute -right-2 -bottom-2 w-16 h-16 sm:w-20 sm:h-20 text-white/[0.15] drop-shadow-md group-hover:scale-105 group-hover:text-white/[0.2] transition-all duration-300"
+                      className="absolute -right-2 -bottom-2 w-16 h-16 sm:w-20 sm:h-20 text-white/[0.15] drop-shadow-md group-hover:scale-105 group-hover:text-white/[0.2] transition-[transform,opacity] duration-300"
                       strokeWidth={1.3}
                     />
                     <div
@@ -573,7 +573,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                       className={`absolute -top-3.5 sm:-top-4 right-0 h-[88px] sm:h-[94px] w-auto max-w-none object-contain pointer-events-none z-10 transition-transform duration-300 ${
                         isCenter ? 'scale-105' : 'scale-100'
                       }`}
-                    />
+                    / loading="lazy" decoding="async">
                   )}
 
                   {/* Conteúdo visível (Sigla da lei no fundo e ícone no canto superior) */}
@@ -597,7 +597,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                         )}
                       </div>
                       <ChevronRight
-                        className="w-3.5 h-3.5 text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-all duration-200 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] mb-0.5"
+                        className="w-3.5 h-3.5 text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-[transform,opacity] duration-200 shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] mb-0.5"
                         strokeWidth={2.4}
                       />
                     </div>
@@ -654,7 +654,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                     type="button"
                     onClick={() => setModalOpen(false)}
                     aria-label="Fechar"
-                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-neutral-300 hover:text-white flex items-center justify-center border border-white/10 transition-all cursor-pointer shrink-0"
+                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-neutral-300 hover:text-white flex items-center justify-center border border-white/10 transition-[transform,opacity] cursor-pointer shrink-0"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -676,7 +676,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                           setModalOpen(false);
                           onOpenLei(lei.id);
                         }}
-                        className="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-[#18181B] hover:bg-[#202024] active:scale-[0.99] border border-white/10 hover:border-white/20 transition-all text-left shadow-sm group relative overflow-visible"
+                        className="w-full flex items-center gap-3.5 p-3 rounded-2xl bg-[#18181B] hover:bg-[#202024] active:scale-[0.99] border border-white/10 hover:border-white/20 transition-[transform,opacity] text-left shadow-sm group relative overflow-visible"
                       >
                         {/* Posição no Ranking */}
                         <div className="w-7 text-center shrink-0">
@@ -717,7 +717,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                               src={ilustracao}
                               alt={lei.sigla}
                               className="absolute -top-3.5 right-0 h-[66px] w-auto max-w-none object-contain drop-shadow-[0_5px_10px_rgba(0,0,0,0.65)] group-hover:scale-105 transition-transform duration-200 pointer-events-none z-10"
-                            />
+                            / loading="lazy" decoding="async">
                           ) : (
                             <LawIcon className="relative z-10 w-6 h-6 text-white" strokeWidth={1.8} />
                           )}
@@ -744,7 +744,7 @@ function HomeAtalhosLeisCarousel({ onOpenLei }: Props) {
                           </div>
                         </div>
 
-                        <ChevronRight className="w-5 h-5 text-neutral-500 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <ChevronRight className="w-5 h-5 text-neutral-500 group-hover:text-white group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0" />
                       </button>
                     );
                   })}

@@ -163,7 +163,7 @@ export const CasosPraticosView: React.FC<CasosPraticosViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60
         <div>
           <span className="text-[11px] font-semibold text-indigo-500 uppercase tracking-wider block">
             Praticar • Casos Práticos
@@ -229,7 +229,7 @@ export const CasosPraticosView: React.FC<CasosPraticosViewProps> = ({
                     key={alt.id}
                     disabled={!!respostaDada}
                     onClick={() => handleEscolher(alt.id)}
-                    className={`w-full p-4 rounded-xl text-left transition-all border flex items-start gap-3.5 ${
+                    className={`w-full p-4 rounded-xl text-left transition-[transform,opacity] border flex items-start gap-3.5 ${
                       respostaDada
                         ? alt.correta
                           ? 'bg-emerald-500/10 border-emerald-500 text-emerald-300 shadow-sm'

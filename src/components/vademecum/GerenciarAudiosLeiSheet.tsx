@@ -167,7 +167,7 @@ export default function GerenciarAudiosLeiSheet({ open, onClose, tabelaNome, lei
 
         {/* Footer */}
         {filtered.length > 0 && (
-          <div className="px-4 py-3 border-t border-border/60 bg-background/95 backdrop-blur">
+          <div className="px-4 py-3 border-t border-border/60 bg-background/95">
             <button
               onClick={handleDownloadAll}
               className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90"

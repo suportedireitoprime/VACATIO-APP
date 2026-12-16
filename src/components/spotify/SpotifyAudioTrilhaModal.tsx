@@ -248,7 +248,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
               </div>
               <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden p-0.5">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 transition-all duration-500 shadow-sm shadow-emerald-500/50"
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 transition-[transform,opacity] duration-500 shadow-sm shadow-emerald-500/50"
                   style={{ width: `${Math.max(4, percentual)}%` }}
                 />
               </div>
@@ -290,7 +290,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
                     {/* Badge flutuante do Artigo */}
                     <div className="mb-2">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border transition-all ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border transition-[transform,opacity] ${
                           isCompleted
                             ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/30'
                             : isCurrent
@@ -309,7 +309,7 @@ export const SpotifyAudioTrilhaModal: React.FC<SpotifyAudioTrilhaModalProps> = (
                       whileTap={{ scale: 0.92 }}
                       whileHover={isUnlocked ? { scale: 1.06 } : {}}
                       aria-label={`${track.numeroFormatado} - ${isCompleted ? 'Concluído' : isUnlocked ? 'Disponível' : 'Bloqueado'}`}
-                      className={`relative w-16 h-16 sm:w-18 sm:h-18 rounded-full flex items-center justify-center transition-all ${
+                      className={`relative w-16 h-16 sm:w-18 sm:h-18 rounded-full flex items-center justify-center transition-[transform,opacity] ${
                         isCompleted
                           ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-lg shadow-emerald-600/30 ring-4 ring-emerald-400/30'
                           : isCurrent

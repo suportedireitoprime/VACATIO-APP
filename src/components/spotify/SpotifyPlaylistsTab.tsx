@@ -172,7 +172,7 @@ export const SpotifyPlaylistsTab: React.FC = () => {
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs shadow-md transition-all hover:scale-105 active:scale-95"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs shadow-md transition-[transform,opacity] hover:scale-105 active:scale-95"
         >
           <Plus className="w-4 h-4" />
           Nova Playlist
@@ -185,7 +185,7 @@ export const SpotifyPlaylistsTab: React.FC = () => {
           <div
             key={pl.id}
             onClick={() => setActivePlaylist(pl)}
-            className="p-4 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-white/5 hover:border-white/15 flex items-center justify-between gap-3 cursor-pointer transition-all hover:scale-[1.01]"
+            className="p-4 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-white/5 hover:border-white/15 flex items-center justify-between gap-3 cursor-pointer transition-[transform,opacity] hover:scale-[1.01]"
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500/20 to-sky-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">

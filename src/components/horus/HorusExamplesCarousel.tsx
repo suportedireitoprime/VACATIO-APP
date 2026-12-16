@@ -118,7 +118,7 @@ export default function HorusExamplesCarousel() {
             return (
               <div
                 key={ex.id}
-                className="absolute top-1/2 left-1/2 transition-all duration-700 ease-bounce-out"
+                className="absolute top-1/2 left-1/2 transition-[transform,opacity] duration-700 ease-bounce-out"
                 style={{
                   width: cardW,
                   height: 150,
@@ -187,7 +187,7 @@ export default function HorusExamplesCarousel() {
             <button
               key={i}
               onClick={() => setIndex(i)}
-              className="h-1.5 rounded-full transition-all duration-300"
+              className="h-1.5 rounded-full transition-[transform,opacity] duration-300"
               style={{
                 width: i === index ? 16 : 6,
                 background: i === index ? EXAMPLES[index].color : 'rgba(255,255,255,0.25)',

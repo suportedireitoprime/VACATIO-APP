@@ -87,7 +87,7 @@ export const AudioaulasBuscaView: React.FC<AudioaulasBuscaViewProps> = ({
             onVoltar();
           }}
           aria-label="Voltar para o início de áudio aulas"
-          className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+          className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
         </button>
@@ -114,7 +114,7 @@ export const AudioaulasBuscaView: React.FC<AudioaulasBuscaViewProps> = ({
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
           placeholder="O que você quer ouvir agora? Ex: Homicídio, CLT, CF/88..."
-          className="w-full h-14 sm:h-16 pl-12 pr-12 text-sm sm:text-base font-medium rounded-2xl sm:rounded-3xl bg-zinc-900/90 border border-white/15 text-white placeholder-zinc-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 shadow-2xl backdrop-blur-md outline-none transition-all"
+          className="w-full h-14 sm:h-16 pl-12 pr-12 text-sm sm:text-base font-medium rounded-2xl sm:rounded-3xl bg-zinc-900/90 border border-white/15 text-white placeholder-zinc-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 shadow-2xl outline-none transition-[transform,opacity]"
         />
         {termo && (
           <button
@@ -146,7 +146,7 @@ export const AudioaulasBuscaView: React.FC<AudioaulasBuscaViewProps> = ({
                   key={sug}
                   type="button"
                   onClick={() => handleSelecionarSugestao(sug)}
-                  className="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-all cursor-pointer shadow-sm"
+                  className="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-[transform,opacity] cursor-pointer shadow-sm"
                 >
                   {sug}
                 </button>
@@ -166,7 +166,7 @@ export const AudioaulasBuscaView: React.FC<AudioaulasBuscaViewProps> = ({
                   key={item.nome}
                   type="button"
                   onClick={() => handleSelecionarSugestao(item.nome)}
-                  className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-white/10 text-left transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer group shadow-md"
+                  className="p-3 rounded-2xl bg-zinc-900/60 hover:bg-zinc-800 border border-white/10 text-left transition-[transform,opacity] hover:scale-[1.02] active:scale-[0.98] cursor-pointer group shadow-md"
                 >
                   <p className="text-xs sm:text-sm font-bold text-white group-hover:text-sky-300 transition-colors line-clamp-1">
                     {item.nome}
@@ -215,7 +215,7 @@ export const AudioaulasBuscaView: React.FC<AudioaulasBuscaViewProps> = ({
                 return (
                   <div
                     key={aula.id}
-                    className={`rounded-2xl border transition-all duration-300 backdrop-blur-md overflow-hidden ${
+                    className={`rounded-2xl border transition-[transform,opacity] duration-300 overflow-hidden ${
                       isAtivo
                         ? 'bg-sky-500/15 border-sky-500/40 shadow-lg shadow-sky-950/50'
                         : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 hover:border-white/20'

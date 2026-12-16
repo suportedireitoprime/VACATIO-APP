@@ -63,7 +63,7 @@ export function AppHeader({
       className={cn(
         "sticky top-0 z-40 w-full",
         translucent
-          ? "bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60"
+          ? "bg-background/75 supports-[backdrop-filter]:bg-background/60"
           : "bg-background",
         "transition-[border-color,box-shadow] duration-200",
         scrolled

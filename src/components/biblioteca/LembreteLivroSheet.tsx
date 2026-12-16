@@ -213,7 +213,7 @@ export default function LembreteLivroSheet({
             <div className="flex items-center gap-4">
               <div className="w-16 h-24 rounded-lg overflow-hidden bg-muted shrink-0 shadow-lg ring-1 ring-border/60">
                 {livro.capa ? (
-                  <img src={directImg(livro.capa, 240)} alt="" className="w-full h-full object-cover" />
+                  <img src={directImg(livro.capa, 240)} alt="" className="w-full h-full object-cover" / loading="lazy" decoding="async">
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <BookOpen className="w-5 h-5 text-muted-foreground" />
@@ -296,7 +296,7 @@ export default function LembreteLivroSheet({
                     key={i}
                     type="button"
                     onClick={() => toggleDay(i)}
-                    className={`flex-1 h-10 rounded-lg text-sm font-bold transition-all ${
+                    className={`flex-1 h-10 rounded-lg text-sm font-bold transition-[transform,opacity] ${
                       active
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-card border border-border/60 text-muted-foreground'
@@ -316,7 +316,7 @@ export default function LembreteLivroSheet({
               <button
                 type="button"
                 onClick={() => trySelectChannel('push')}
-                className={`relative rounded-2xl border p-3 text-left transition-all ${
+                className={`relative rounded-2xl border p-3 text-left transition-[transform,opacity] ${
                   channel === 'push'
                     ? 'border-primary bg-primary/10'
                     : 'border-border/60 bg-card'
@@ -329,7 +329,7 @@ export default function LembreteLivroSheet({
               <button
                 type="button"
                 onClick={() => trySelectChannel('horus')}
-                className={`relative rounded-2xl border p-3 text-left transition-all ${
+                className={`relative rounded-2xl border p-3 text-left transition-[transform,opacity] ${
                   channel === 'horus'
                     ? 'border-primary bg-primary/10'
                     : 'border-border/60 bg-card'
@@ -348,7 +348,7 @@ export default function LembreteLivroSheet({
           </section>
         </div>
 
-        <div className="border-t border-border/60 bg-background/95 backdrop-blur px-5 py-3 flex gap-2">
+        <div className="border-t border-border/60 bg-background/95 px-5 py-3 flex gap-2">
           {hasExistingHere && (
             <Button variant="outline" onClick={handleDesativar} disabled={loading} className="flex-1">
               <Trash2 className="w-4 h-4 mr-1.5" /> Desativar

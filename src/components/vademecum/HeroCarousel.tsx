@@ -99,7 +99,7 @@ const HeroCarousel = () => {
   const novidadesButton = (
     <button
       onClick={() => { setBadgeCount(0); navigate('/novidades'); }}
-      className="absolute top-3 right-4 md:top-5 md:right-6 lg:top-6 lg:right-10 z-20 w-9 h-9 md:w-10 md:h-10 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center border border-white/10 hover:bg-black/50 transition-colors"
+      className="absolute top-3 right-4 md:top-5 md:right-6 lg:top-6 lg:right-10 z-20 w-9 h-9 md:w-10 md:h-10 rounded-full bg-black/30 flex items-center justify-center border border-white/10 hover:bg-black/50 transition-colors"
     >
       <Bell className="w-[18px] h-[18px] md:w-5 md:h-5 text-white" />
       {badgeCount > 0 && (
@@ -247,7 +247,7 @@ const HeroCarousel = () => {
           <button
             key={i}
             onClick={() => emblaApi?.scrollTo(i)}
-            className={`rounded-full transition-all duration-300 ${
+            className={`rounded-full transition-[transform,opacity] duration-300 ${
               i === selectedIndex
                 ? 'w-5 h-1.5 lg:w-7 lg:h-2 bg-primary'
                 : 'w-1.5 h-1.5 lg:w-2 lg:h-2 bg-white/40'

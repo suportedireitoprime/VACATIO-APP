@@ -154,7 +154,7 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
         </div>
         <div className="max-w-md mx-auto w-full mt-2 h-1 rounded-full bg-white/10 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-amber-400 to-primary transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-amber-400 to-primary transition-[transform,opacity] duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -177,7 +177,7 @@ const PostsResumidosViewer = ({ post, onClose }: PostsResumidosViewerProps) => {
                   className="w-full h-full shrink-0 snap-center flex items-center justify-center px-4 py-2"
                 >
                   <div
-                    className={`w-full max-w-[360px] aspect-[4/5] max-h-full rounded-3xl border border-amber-500/25 bg-gradient-to-br from-[#231a0e] via-[#17120b] to-[#0f0c08] shadow-2xl p-5 sm:p-6 flex flex-col justify-between overflow-hidden transition-all duration-300 ${
+                    className={`w-full max-w-[360px] aspect-[4/5] max-h-full rounded-3xl border border-amber-500/25 bg-gradient-to-br from-[#231a0e] via-[#17120b] to-[#0f0c08] shadow-2xl p-5 sm:p-6 flex flex-col justify-between overflow-hidden transition-[transform,opacity] duration-300 ${
                       idx === current ? 'scale-100 opacity-100' : 'scale-[0.94] opacity-70'
                     }`}
                   >

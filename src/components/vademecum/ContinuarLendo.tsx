@@ -104,7 +104,7 @@ export const ContinuarLendo = () => {
       >
         <button
           onClick={() => navigate(entry.path)}
-          className="group relative w-full flex items-center gap-3 p-3.5 rounded-2xl bg-primary/10 border border-primary/25 shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
+          className="group relative w-full flex items-center gap-3 p-3.5 rounded-2xl bg-primary/10 border border-primary/25 shadow-sm hover:shadow-md active:scale-[0.99] transition-[transform,opacity]"
         >
           {/* Text content */}
           <div className="flex-1 min-w-0 text-left">

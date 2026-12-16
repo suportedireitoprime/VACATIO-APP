@@ -30,7 +30,7 @@ export default function CategoriaFiltroBar({
           <button
             key={c.key}
             onClick={() => onChange(c.key)}
-            className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all border ${
+            className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-[transform,opacity] border ${
               active
                 ? 'bg-primary text-primary-foreground border-primary shadow'
                 : 'bg-muted text-muted-foreground border-transparent'

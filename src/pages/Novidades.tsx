@@ -462,7 +462,7 @@ export default function Novidades() {
             onClick={() => loadData(true)}
             disabled={refreshing}
             aria-label="Atualizar dados"
-            className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center active:scale-95 transition-all text-muted-foreground hover:text-foreground touch-manipulation"
+            className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center active:scale-95 transition-[transform,opacity] text-muted-foreground hover:text-foreground touch-manipulation"
           >
             <RefreshCw
               className={`w-4 h-4 ${
@@ -486,7 +486,7 @@ export default function Novidades() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Pesquisar por número da lei, ano, data ou ementa..."
-              className="w-full h-11 pl-10 pr-10 rounded-xl bg-card/70 border border-white/10 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 text-sm placeholder:text-muted-foreground/70 outline-none transition-all"
+              className="w-full h-11 pl-10 pr-10 rounded-xl bg-card/70 border border-white/10 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 text-sm placeholder:text-muted-foreground/70 outline-none transition-[transform,opacity]"
             />
             {searchTerm && (
               <button
@@ -504,7 +504,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("todos")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 transition-[transform,opacity] ${
                 tipoFiltro === "todos"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -515,7 +515,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("emenda")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-[transform,opacity] ${
                 tipoFiltro === "emenda"
                   ? "bg-emerald-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -526,7 +526,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("complementar")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-[transform,opacity] ${
                 tipoFiltro === "complementar"
                   ? "bg-rose-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -537,7 +537,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("lei")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-[transform,opacity] ${
                 tipoFiltro === "lei"
                   ? "bg-amber-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -548,7 +548,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("mp")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-[transform,opacity] ${
                 tipoFiltro === "mp"
                   ? "bg-purple-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -559,7 +559,7 @@ export default function Novidades() {
             <button
               type="button"
               onClick={() => setTipoFiltro("decreto")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0 flex items-center gap-1.5 transition-[transform,opacity] ${
                 tipoFiltro === "decreto"
                   ? "bg-sky-500 text-white shadow-sm"
                   : "bg-card/70 border border-white/10 text-muted-foreground hover:text-foreground"
@@ -627,7 +627,7 @@ export default function Novidades() {
                 <div
                   key={lei.id}
                   onClick={() => setSelectedLeiCard(lei)}
-                  className={`w-[84vw] sm:w-[350px] md:w-[370px] shrink-0 snap-start rounded-2xl bg-gradient-to-b ${colors.glow} bg-card/85 border ${colors.border} p-4 flex flex-col justify-between shadow-lg cursor-pointer hover:shadow-emerald-500/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all`}
+                  className={`w-[84vw] sm:w-[350px] md:w-[370px] shrink-0 snap-start rounded-2xl bg-gradient-to-b ${colors.glow} bg-card/85 border ${colors.border} p-4 flex flex-col justify-between shadow-lg cursor-pointer hover:shadow-emerald-500/5 hover:-translate-y-0.5 active:scale-[0.98] transition-[transform,opacity]`}
                 >
                   <div>
                     {/* Top Header do Card: Tipo de Ato + DATA OFICIAL DO PLANALTO */}
@@ -703,7 +703,7 @@ export default function Novidades() {
                   <div
                     key={`feed-${lei.id}`}
                     onClick={() => setSelectedLeiCard(lei)}
-                    className={`rounded-2xl bg-card/80 border ${colors.border} p-4 flex flex-col justify-between shadow-md cursor-pointer hover:bg-card hover:-translate-y-0.5 active:scale-[0.98] transition-all`}
+                    className={`rounded-2xl bg-card/80 border ${colors.border} p-4 flex flex-col justify-between shadow-md cursor-pointer hover:bg-card hover:-translate-y-0.5 active:scale-[0.98] transition-[transform,opacity]`}
                   >
                     <div>
                       {/* Top Header: Tipo de Ato + DATA DE PUBLICAÇÃO */}

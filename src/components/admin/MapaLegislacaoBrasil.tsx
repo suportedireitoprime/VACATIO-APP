@@ -40,7 +40,7 @@ export const MapaLegislacaoBrasil: React.FC<MapaLegislacaoBrasilProps> = ({
   };
 
   return (
-    <div className="rounded-2xl bg-slate-900/70 border border-slate-800/90 p-5 sm:p-7 space-y-6 shadow-xl backdrop-blur-sm">
+    <div className="rounded-2xl bg-slate-900/70 border border-slate-800/90 p-5 sm:p-7 space-y-6 shadow-xl">
       {/* Top Header do Módulo do Mapa */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/70 pb-5">
         <div>
@@ -135,7 +135,7 @@ export const MapaLegislacaoBrasil: React.FC<MapaLegislacaoBrasilProps> = ({
                     }}
                     onMouseEnter={() => setUfHover(estado.uf)}
                     onMouseLeave={() => setUfHover(null)}
-                    className={`relative flex flex-col items-center justify-center rounded-xl p-1 sm:p-2 transition-all duration-200 border text-center ${
+                    className={`relative flex flex-col items-center justify-center rounded-xl p-1 sm:p-2 transition-[transform,opacity] duration-200 border text-center ${
                       isDimmed ? 'opacity-30' : 'opacity-100'
                     } ${
                       isSelected

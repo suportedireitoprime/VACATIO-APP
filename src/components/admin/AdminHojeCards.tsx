@@ -455,7 +455,7 @@ export function AdminHojeCards() {
               <button
                 type="button"
                 onClick={() => fetchRows('online5m', new Date())}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary hover:bg-secondary/80 text-foreground border border-border/60 transition-all active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary hover:bg-secondary/80 text-foreground border border-border/60 transition-[transform,opacity] active:scale-95 cursor-pointer"
               >
                 <RefreshCw className={cn('w-3 h-3', loading && 'animate-spin')} />
                 Atualizar
@@ -518,7 +518,7 @@ export function AdminHojeCards() {
                     )}
                   >
                     {r.avatar_url ? (
-                      <img src={r.avatar_url} alt="" referrerPolicy="no-referrer" className="w-10 h-10 shrink-0 rounded-full object-cover bg-muted" onError={(e) => (e.currentTarget.style.display = 'none')} />
+                      <img src={r.avatar_url} alt="" referrerPolicy="no-referrer" className="w-10 h-10 shrink-0 rounded-full object-cover bg-muted" onError={(e) = loading="lazy" decoding="async"> (e.currentTarget.style.display = 'none')} />
                     ) : (
                       <div className="w-10 h-10 shrink-0 rounded-full bg-secondary border border-border/60 flex items-center justify-center font-display text-[15px] font-bold text-muted-foreground uppercase">
                         {r.title.charAt(0)}

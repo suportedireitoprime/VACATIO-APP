@@ -225,10 +225,10 @@ function GuiaDispositivosBar({
             <button
               key={disp.id}
               onClick={() => onSelecionarDispositivo(disp.id)}
-              className={`relative px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 shrink-0 flex items-center gap-1.5 active:scale-95 ${
+              className={`relative px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-[transform,opacity] duration-300 shrink-0 flex items-center gap-1.5 active:scale-95 ${
                 ativo
-                  ? 'text-white shadow-lg backdrop-blur-md'
-                  : 'bg-[#22272e]/85 text-slate-300 hover:text-white hover:bg-white/10 ring-1 ring-white/5 backdrop-blur-sm'
+                  ? 'text-white shadow-lg
+                  : 'bg-[#22272e]/85 text-slate-300 hover:text-white hover:bg-white/10 ring-1 ring-white/5
               }`}
               title={`Ir para ${disp.label} — ${disp.titulo}`}
             >
@@ -277,14 +277,14 @@ const SlideImagemVisualizadorEControle: React.FC<SlideImagemControleProps> = ({
             src={imageUrl} 
             alt="Ilustração de Legal Design" 
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            onError={(e) => {
+            onError={(e) = loading="lazy" decoding="async"> {
               (e.target as HTMLElement).style.display = 'none';
             }}
           />
         </div>
         <button
           onClick={() => setModalZoom(true)}
-          className="absolute bottom-2.5 right-2.5 p-2 rounded-xl bg-black/60 backdrop-blur-md border border-white/20 text-white hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
+          className="absolute bottom-2.5 right-2.5 p-2 rounded-xl bg-black/60 backdrop-blur-md border border-white/20 text-white hover:bg-black/80 transition-[transform,opacity] opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
           title="Expandir Imagem"
         >
           <Eye className="w-4 h-4" />
@@ -297,7 +297,7 @@ const SlideImagemVisualizadorEControle: React.FC<SlideImagemControleProps> = ({
           className="fixed inset-0 z-[100000] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
         >
           <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl border border-white/20 shadow-2xl">
-            <img src={imageUrl} alt="Zoom" className="w-full h-full object-contain" />
+            <img src={imageUrl} alt="Zoom" className="w-full h-full object-contain" / loading="lazy" decoding="async">
             <button
               onClick={() => setModalZoom(false)}
               className="absolute top-3 right-3 p-2 rounded-xl bg-black/70 text-white hover:bg-black"
@@ -1739,10 +1739,10 @@ const AdminAprenderLeisLaboratorio = () => {
               {slides.map((_, idx) => (
                 <div 
                   key={idx} 
-                  className="flex-1 h-1 rounded-full overflow-hidden bg-secondary/80 transition-all duration-300"
+                  className="flex-1 h-1 rounded-full overflow-hidden bg-secondary/80 transition-[transform,opacity] duration-300"
                 >
                   <div 
-                    className={`h-full transition-all duration-300 ${
+                    className={`h-full transition-[transform,opacity] duration-300 ${
                       idx < slideIndex 
                         ? 'bg-teal-400' 
                         : idx === slideIndex 
@@ -1758,7 +1758,7 @@ const AdminAprenderLeisLaboratorio = () => {
             <div className="flex items-center justify-between gap-3 pt-0.5">
               <button
                 onClick={handleSairDaAula}
-                className="w-9 h-9 rounded-full bg-secondary/60 hover:bg-secondary text-muted-foreground hover:text-foreground transition-all flex items-center justify-center cursor-pointer active:scale-95 shrink-0"
+                className="w-9 h-9 rounded-full bg-secondary/60 hover:bg-secondary text-muted-foreground hover:text-foreground transition-[transform,opacity] flex items-center justify-center cursor-pointer active:scale-95 shrink-0"
                 title="Fechar aula"
               >
                 <X className="w-4 h-4" />
@@ -1830,7 +1830,7 @@ const AdminAprenderLeisLaboratorio = () => {
 
           {/* RODAPÉ DA TELA TODA: Minimalista, Ergonômico & Sofisticado com Margem de Segurança */}
           <footer 
-            className="shrink-0 z-30 w-full px-5 py-3.5 border-t border-border/40 bg-background/95 backdrop-blur-md flex items-center justify-between gap-4"
+            className="shrink-0 z-30 w-full px-5 py-3.5 border-t border-border/40 bg-background/95 flex items-center justify-between gap-4"
             style={{
               paddingBottom: 'calc(var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + 0.85rem)',
               paddingLeft: 'calc(var(--sai-left, env(safe-area-inset-left, 0px)) + 1rem)',
@@ -1840,7 +1840,7 @@ const AdminAprenderLeisLaboratorio = () => {
             <button
               onClick={slideAnterior}
               disabled={slideIndex === 0}
-              className="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary/60 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary/60 disabled:opacity-30 disabled:pointer-events-none transition-[transform,opacity] flex items-center gap-1.5 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Anterior</span>
@@ -1853,7 +1853,7 @@ const AdminAprenderLeisLaboratorio = () => {
             {slideIndex < slides.length - 1 ? (
               <button
                 onClick={proximoSlide}
-                className="min-h-[44px] px-6 py-2 rounded-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-teal-500/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-6 py-2 rounded-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-teal-500/20 active:scale-95 transition-[transform,opacity] flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Próximo</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1864,7 +1864,7 @@ const AdminAprenderLeisLaboratorio = () => {
                   handleSairDaAula();
                   toast.success('Parabéns! Você concluiu a aula com sucesso!');
                 }}
-                className="min-h-[44px] px-6 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-6 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 active:scale-95 transition-[transform,opacity] flex items-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Concluir</span>
@@ -1891,7 +1891,7 @@ const AdminAprenderLeisLaboratorio = () => {
           <div className="flex p-1.5 rounded-2xl bg-secondary/80 border border-border/70 max-w-sm mx-auto shadow-sm">
             <button
               onClick={() => setAbaAtiva('aula')}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-[transform,opacity] flex items-center justify-center gap-2 cursor-pointer ${
                 abaAtiva === 'aula'
                   ? 'bg-card text-foreground shadow-md'
                   : 'text-muted-foreground hover:text-foreground'
@@ -1902,7 +1902,7 @@ const AdminAprenderLeisLaboratorio = () => {
             </button>
             <button
               onClick={() => setAbaAtiva('imagens')}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-[transform,opacity] flex items-center justify-center gap-2 cursor-pointer ${
                 abaAtiva === 'imagens'
                   ? 'bg-card text-foreground shadow-md'
                   : 'text-muted-foreground hover:text-foreground'
@@ -1983,7 +1983,7 @@ const AdminAprenderLeisLaboratorio = () => {
                 <div className="pt-2">
                   <button
                     onClick={() => handleIniciarAula('combo')}
-                    className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-[transform,opacity] cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-white" />
                     <span>Iniciar Aula no Player (Tela Toda)</span>

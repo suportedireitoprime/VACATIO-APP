@@ -812,7 +812,7 @@ export default function AdminOmniRoute() {
                   variant="outline"
                   size="sm"
                   onClick={() => setShowConfig(!showConfig)}
-                  className="border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs gap-1.5 h-9 rounded-xl transition-all"
+                  className="border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs gap-1.5 h-9 rounded-xl transition-[transform,opacity]"
                 >
                   <Settings className="w-3.5 h-3.5 text-white/70" />
                   {showConfig ? 'Ocultar' : 'Configurar'}
@@ -823,7 +823,7 @@ export default function AdminOmniRoute() {
                   size="sm"
                   onClick={checkConnection}
                   disabled={connStatus === 'checking'}
-                  className="bg-amber-500 hover:bg-amber-600 text-black font-semibold text-xs gap-1.5 h-9 rounded-xl shadow-lg shadow-amber-500/20 transition-all"
+                  className="bg-amber-500 hover:bg-amber-600 text-black font-semibold text-xs gap-1.5 h-9 rounded-xl shadow-lg shadow-amber-500/20 transition-[transform,opacity]"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${connStatus === 'checking' ? 'animate-spin' : ''}`} />
                   Testar Conexão
@@ -883,7 +883,7 @@ export default function AdminOmniRoute() {
         {/* 1. PRIMEIRA FUNÇÃO EM LISTA: TESTAR OMNIROUTE */}
         {/* ============================================================== */}
         <div className="pt-1">
-          <div className="bg-[#141416] hover:bg-[#18181c] border border-[#F59E0B]/35 hover:border-[#F59E0B]/50 rounded-2xl shadow-xl shadow-black/40 transition-all">
+          <div className="bg-[#141416] hover:bg-[#18181c] border border-[#F59E0B]/35 hover:border-[#F59E0B]/50 rounded-2xl shadow-xl shadow-black/40 transition-[transform,opacity]">
             <button
               type="button"
               onClick={() => setShowOmniRouteTestSheet(true)}
@@ -909,7 +909,7 @@ export default function AdminOmniRoute() {
                 <span className="!font-sans text-[11px] text-[#FBBF24] font-medium hidden sm:inline">
                   Abrir Testes
                 </span>
-                <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-[#FBBF24] group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-[#FBBF24] group-hover:translate-x-0.5 transition-[transform,opacity]" />
               </div>
             </button>
           </div>
@@ -959,7 +959,7 @@ export default function AdminOmniRoute() {
               return (
                 <div
                   key={feature.key}
-                  className="bg-[#141416] hover:bg-[#18181c] border border-white/10 hover:border-white/20 rounded-2xl shadow-lg transition-all"
+                  className="bg-[#141416] hover:bg-[#18181c] border border-white/10 hover:border-white/20 rounded-2xl shadow-lg transition-[transform,opacity]"
                 >
                   <button
                     type="button"
@@ -1009,7 +1009,7 @@ export default function AdminOmniRoute() {
                           </span>
                         </div>
                       )}
-                      <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                      <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-[transform,opacity]" />
                     </div>
                   </button>
                 </div>
@@ -1103,7 +1103,7 @@ export default function AdminOmniRoute() {
                         <button
                           type="button"
                           onClick={() => handleFeatureProviderChange(selectedFeature.key, 'omniroute')}
-                          className={`py-2 px-3 rounded-lg text-xs font-medium transition-all text-center cursor-pointer ${
+                          className={`py-2 px-3 rounded-lg text-xs font-medium transition-[transform,opacity] text-center cursor-pointer ${
                             (routingConfigs[selectedFeature.key]?.provider ?? selectedFeature.defaultProvider) === 'omniroute'
                               ? 'bg-amber-500 text-black font-bold shadow-md shadow-amber-500/25'
                               : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1114,7 +1114,7 @@ export default function AdminOmniRoute() {
                         <button
                           type="button"
                           onClick={() => handleFeatureProviderChange(selectedFeature.key, 'gemini_propria')}
-                          className={`py-2 px-3 rounded-lg text-xs font-medium transition-all text-center cursor-pointer ${
+                          className={`py-2 px-3 rounded-lg text-xs font-medium transition-[transform,opacity] text-center cursor-pointer ${
                             (routingConfigs[selectedFeature.key]?.provider ?? selectedFeature.defaultProvider) === 'gemini_propria'
                               ? 'bg-zinc-700 text-white font-bold'
                               : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1223,7 +1223,7 @@ export default function AdminOmniRoute() {
                               src={featureTestResults[selectedFeature.key]?.imageUrl}
                               alt="Preview da imagem gerada"
                               className="w-full h-44 object-cover"
-                            />
+                            / loading="lazy" decoding="async">
                           </div>
                         )}
 
@@ -1314,7 +1314,7 @@ export default function AdminOmniRoute() {
             <button
               type="button"
               onClick={() => setMainTab('texto')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm !font-sans font-semibold transition-all duration-200 cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm !font-sans font-semibold transition-[transform,opacity] duration-200 cursor-pointer ${
                 mainTab === 'texto'
                   ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25'
                   : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1327,7 +1327,7 @@ export default function AdminOmniRoute() {
             <button
               type="button"
               onClick={() => setMainTab('imagem')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm !font-sans font-semibold transition-all duration-200 cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm !font-sans font-semibold transition-[transform,opacity] duration-200 cursor-pointer ${
                 mainTab === 'imagem'
                   ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25'
                   : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1340,7 +1340,7 @@ export default function AdminOmniRoute() {
             <button
               type="button"
               onClick={() => setMainTab('visao')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm !font-sans font-semibold transition-all duration-200 cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm !font-sans font-semibold transition-[transform,opacity] duration-200 cursor-pointer ${
                 mainTab === 'visao'
                   ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25'
                   : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1353,7 +1353,7 @@ export default function AdminOmniRoute() {
             <button
               type="button"
               onClick={() => setMainTab('audio')}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm !font-sans font-semibold transition-all duration-200 cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm !font-sans font-semibold transition-[transform,opacity] duration-200 cursor-pointer ${
                 mainTab === 'audio'
                   ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25'
                   : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1447,7 +1447,7 @@ export default function AdminOmniRoute() {
                       key={sug}
                       type="button"
                       onClick={() => setTextPrompt(sug)}
-                      className="text-xs bg-white/5 hover:bg-white/10 active:opacity-70 border border-white/10 px-2.5 py-1.5 rounded-lg text-white/80 hover:text-white transition-all"
+                      className="text-xs bg-white/5 hover:bg-white/10 active:opacity-70 border border-white/10 px-2.5 py-1.5 rounded-lg text-white/80 hover:text-white transition-[transform,opacity]"
                     >
                       {sug}
                     </button>
@@ -1483,7 +1483,7 @@ export default function AdminOmniRoute() {
                   <Button
                     onClick={handleRunTextTest}
                     disabled={textLoading}
-                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs sm:text-sm px-6 h-11 rounded-xl shadow-lg shadow-amber-500/20 shrink-0 gap-2 transition-all active:opacity-70"
+                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs sm:text-sm px-6 h-11 rounded-xl shadow-lg shadow-amber-500/20 shrink-0 gap-2 transition-[transform,opacity] active:opacity-70"
                   >
                     {textLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                     {textLoading ? 'Gerando Resposta...' : 'Executar Teste'}
@@ -1601,7 +1601,7 @@ export default function AdminOmniRoute() {
                   <Button
                     onClick={handleRunImageGeneration}
                     disabled={imageLoading}
-                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs sm:text-sm px-6 h-11 rounded-xl shadow-lg shadow-amber-500/20 gap-2 active:opacity-70 transition-all !font-sans cursor-pointer"
+                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs sm:text-sm px-6 h-11 rounded-xl shadow-lg shadow-amber-500/20 gap-2 active:opacity-70 transition-[transform,opacity] !font-sans cursor-pointer"
                   >
                     {imageLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
                     {imageLoading ? 'Gerando Imagem...' : 'Gerar Imagem'}
@@ -1629,14 +1629,14 @@ export default function AdminOmniRoute() {
                         src={imageUrl}
                         alt="Resultado do teste de imagem"
                         className="w-full h-auto object-cover max-h-[500px] transition-transform duration-300 group-hover:scale-[1.02]"
-                      />
+                      / loading="lazy" decoding="async">
                     </div>
 
                     <div className="flex justify-center gap-3 pt-2">
                       <a
                         href={imageUrl}
                         download={`omniroute-${Date.now()}.jpg`}
-                        className="inline-flex items-center gap-1.5 text-xs text-white font-medium bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl border border-white/15 transition-all active:opacity-70 !font-sans"
+                        className="inline-flex items-center gap-1.5 text-xs text-white font-medium bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl border border-white/15 transition-[transform,opacity] active:opacity-70 !font-sans"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Baixar Imagem
@@ -1645,7 +1645,7 @@ export default function AdminOmniRoute() {
                         href={imageUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs text-amber-400 font-medium bg-amber-500/10 hover:bg-amber-500/20 px-4 py-2 rounded-xl border border-amber-500/20 transition-all active:opacity-70 !font-sans"
+                        className="inline-flex items-center gap-1.5 text-xs text-amber-400 font-medium bg-amber-500/10 hover:bg-amber-500/20 px-4 py-2 rounded-xl border border-amber-500/20 transition-[transform,opacity] active:opacity-70 !font-sans"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         Abrir em Nova Aba
@@ -1710,7 +1710,7 @@ export default function AdminOmniRoute() {
                       src={visionImageBase64}
                       alt="Preview da análise"
                       className="w-16 h-16 object-cover rounded-lg border border-white/10"
-                    />
+                    / loading="lazy" decoding="async">
                     <div className="text-xs text-white/70">
                       <span className="text-emerald-400 font-medium flex items-center gap-1 !font-sans">
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1735,7 +1735,7 @@ export default function AdminOmniRoute() {
                   <Button
                     onClick={handleRunVisionAnalysis}
                     disabled={visionLoading || !visionImageBase64}
-                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs sm:text-sm px-6 h-11 rounded-xl shadow-lg shadow-amber-500/20 gap-2 active:opacity-70 transition-all !font-sans cursor-pointer"
+                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs sm:text-sm px-6 h-11 rounded-xl shadow-lg shadow-amber-500/20 gap-2 active:opacity-70 transition-[transform,opacity] !font-sans cursor-pointer"
                   >
                     {visionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
                     {visionLoading ? 'Analisando Imagem...' : 'Analisar Imagem'}
@@ -1899,7 +1899,7 @@ export default function AdminOmniRoute() {
                   <Button
                     onClick={handleTranscribeAudio}
                     disabled={audioLoading || !audioBlob}
-                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs sm:text-sm px-6 h-11 rounded-xl shadow-lg shadow-amber-500/20 gap-2 active:opacity-70 transition-all !font-sans cursor-pointer"
+                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-bold text-xs sm:text-sm px-6 h-11 rounded-xl shadow-lg shadow-amber-500/20 gap-2 active:opacity-70 transition-[transform,opacity] !font-sans cursor-pointer"
                   >
                     {audioLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileAudio className="w-4 h-4" />}
                     {audioLoading ? 'Transcrevendo Áudio...' : 'Transcrever Áudio com IA'}

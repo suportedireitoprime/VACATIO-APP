@@ -57,7 +57,7 @@ const ItemsList = ({ items, variant, fromRight }: { items: Item[]; variant: Vari
           <motion.div
             key={it.label}
             {...reveal(i)}
-            className="rounded-2xl p-4 text-center backdrop-blur-md border border-primary/20"
+            className="rounded-2xl p-4 text-center border border-primary/20"
             style={{ background: 'hsl(var(--card) / 0.55)' }}
           >
             <it.icon
@@ -97,7 +97,7 @@ const ItemsList = ({ items, variant, fromRight }: { items: Item[]; variant: Vari
         <motion.div
           key={it.label}
           {...reveal(i)}
-          className="flex gap-3 items-start rounded-2xl p-4 backdrop-blur-md border border-primary/20"
+          className="flex gap-3 items-start rounded-2xl p-4 border border-primary/20"
           style={{ background: 'hsl(var(--card) / 0.6)' }}
         >
           <it.icon

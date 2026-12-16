@@ -127,7 +127,7 @@ const TeoriaTab = ({ aulas, progresso, onNavigate }: Props) => {
 
                 {/* Tooltip Hover/Title */}
                 <div className="absolute top-1/2 -translate-y-1/2 left-full ml-4 w-40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none md:block hidden">
-                  <div className="bg-black/80 backdrop-blur-md border border-white/10 rounded-lg p-2 shadow-xl">
+                  <div className="bg-black/80 border border-white/10 rounded-lg p-2 shadow-xl">
                     <p className="text-xs font-bold text-white line-clamp-2">{au.titulo}</p>
                   </div>
                 </div>

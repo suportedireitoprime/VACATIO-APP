@@ -163,7 +163,7 @@ export default function DesktopOnboardingOverlay() {
                 {STEPS.map((_, i) => (
                   <span
                     key={i}
-                    className={`h-1.5 rounded-full transition-all ${
+                    className={`h-1.5 rounded-full transition-[transform,opacity] ${
                       i === step ? 'w-8 bg-primary' : 'w-1.5 bg-muted-foreground/30'
                     }`}
                   />

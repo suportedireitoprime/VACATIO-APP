@@ -50,7 +50,7 @@ const HomeSearchSpotlight = ({
         type="button"
         onClick={handleOpenSearch}
         aria-label="Pesquisar leis, artigos ou temas"
-        className="relative z-10 overflow-hidden w-full flex items-center gap-3 px-4 py-3.5 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-left hover:bg-black active:scale-[0.98] transition-all cursor-pointer"
+        className="relative z-10 overflow-hidden w-full flex items-center gap-3 px-4 py-3.5 rounded-full bg-[#09090B] border border-white/15 shadow-lg text-left hover:bg-black active:scale-[0.98] transition-[transform,opacity] cursor-pointer"
       >
         {!prefersReducedMotion && (
           <motion.span

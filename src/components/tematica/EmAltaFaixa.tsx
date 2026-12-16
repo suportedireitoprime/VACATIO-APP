@@ -63,7 +63,7 @@ export default function EmAltaFaixa({ obras, onAbrir }: Props) {
                 <div
                   className={cn(
                     "absolute top-1.5 left-1.5 min-w-[22px] h-6 px-1.5 rounded-md flex items-center justify-center",
-                    "bg-black/80 backdrop-blur border border-red-500/50",
+                    "bg-black/80 border border-red-500/50",
                     "text-red-400 font-black text-xs tabular-nums",
                   )}
                 >

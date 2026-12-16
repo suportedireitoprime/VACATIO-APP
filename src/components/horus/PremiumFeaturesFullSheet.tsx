@@ -120,7 +120,7 @@ export default function PremiumFeaturesFullSheet({ open, onClose }: Props) {
         side="bottom"
         className="p-0 border-none bg-transparent shadow-none max-h-[90dvh] h-[90dvh]"
       >
-        <div className="mx-auto max-w-lg h-full rounded-t-3xl overflow-hidden bg-background/95 backdrop-blur-xl border border-white/10 flex flex-col">
+        <div className="mx-auto max-w-lg h-full rounded-t-3xl overflow-hidden bg-background/95 border border-white/10 flex flex-col">
           <div className="relative px-6 pt-4 pb-3 border-b border-white/5 shrink-0">
             <div className="mx-auto w-10 h-1 rounded-full bg-foreground/20 mb-3" />
             <button

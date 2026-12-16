@@ -291,7 +291,7 @@ export default function Radar360() {
               <button
                 key={key}
                 onClick={() => setSelectedDate(day)}
-                className={`relative flex-1 flex flex-col items-center justify-center gap-1 py-3 min-h-[64px] rounded-2xl transition-all shadow-lg shadow-black/20 ${
+                className={`relative flex-1 flex flex-col items-center justify-center gap-1 py-3 min-h-[64px] rounded-2xl transition-[transform,opacity] shadow-lg shadow-black/20 ${
                   isSelected ? 'bg-primary shadow-primary/30' : 'bg-card/40 text-foreground hover:bg-card/60'
                 }`}
               >
@@ -366,7 +366,7 @@ export default function Radar360() {
               onClick={() => openDetail(item)}
               className="border border-border rounded-2xl px-4 py-4 bg-card hover:border-primary/30 transition-colors cursor-pointer flex gap-3 items-start h-[140px] overflow-hidden"
             >
-              <img src={brasaoImg} alt="" className="w-10 h-10 flex-shrink-0 mt-0.5" />
+              <img src={brasaoImg} alt="" className="w-10 h-10 flex-shrink-0 mt-0.5" / loading="lazy" decoding="async">
               <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Badge className={`${c.badge} border text-[11px] px-2 py-0.5 font-semibold`}>

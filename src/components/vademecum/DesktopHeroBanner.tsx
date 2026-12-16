@@ -26,7 +26,7 @@ const DesktopHeroBanner = ({ typingHint = 'Buscar lei...', onSearchClick }: Prop
         className="absolute inset-0 w-full h-full object-cover object-center"
         width={1920}
         height={512}
-      />
+      / loading="lazy" decoding="async">
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/40" />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
 
@@ -49,7 +49,7 @@ const DesktopHeroBanner = ({ typingHint = 'Buscar lei...', onSearchClick }: Prop
           {/* Search bar */}
           <button
             onClick={onSearchClick}
-            className="group relative w-full max-w-2xl flex items-center h-16 pl-6 pr-20 rounded-2xl bg-card/90 backdrop-blur border-2 border-primary/40 shadow-2xl shadow-primary/20 hover:border-primary/70 transition-colors text-left"
+            className="group relative w-full max-w-2xl flex items-center h-16 pl-6 pr-20 rounded-2xl bg-card/90 border-2 border-primary/40 shadow-2xl shadow-primary/20 hover:border-primary/70 transition-colors text-left"
           >
             <Search className="w-5 h-5 text-primary shrink-0 mr-3" />
             <span className="text-foreground/80 text-base xl:text-lg font-body truncate">

@@ -202,7 +202,7 @@ export const CarrosselEvolucaoNormativa: React.FC<CarrosselEvolucaoNormativaProp
                   setSlideIndex(idx);
                   onSelecionarEsfera(esfera.id);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-[transform,opacity] ${
                   slideIndex === idx
                     ? 'bg-blue-600 text-white shadow-md'
                     : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
@@ -237,7 +237,7 @@ export const CarrosselEvolucaoNormativa: React.FC<CarrosselEvolucaoNormativaProp
       </div>
 
       {/* Conteúdo do Slide Ativo */}
-      <div className={`p-6 sm:p-8 bg-gradient-to-br ${slideAtual.corGradiente} border-b ${slideAtual.corBorda} transition-all duration-300`}>
+      <div className={`p-6 sm:p-8 bg-gradient-to-br ${slideAtual.corGradiente} border-b ${slideAtual.corBorda} transition-[transform,opacity] duration-300`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Coluna 1: Informações Gerais da Esfera (7 colunas) */}
           <div className="lg:col-span-7 space-y-5">

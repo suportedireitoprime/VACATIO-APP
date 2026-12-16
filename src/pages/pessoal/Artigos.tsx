@@ -97,7 +97,7 @@ const ArtigosPage = () => {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       onClick={() => abrir(f)}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/40 transition-all text-left"
+                      className="w-full flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/40 transition-[transform,opacity] text-left"
                     >
                       <div className="w-10 h-10 rounded-lg bg-rose-500/15 flex items-center justify-center shrink-0">
                         <Heart className="w-5 h-5 text-rose-400 fill-rose-400" />

@@ -1966,7 +1966,7 @@ const LeitorNativo = ({
 
       {/* Banner de Preview (5 páginas) */}
       {isPreview && status === 'pronto' && (
-        <div className="absolute bottom-4 left-4 right-4 bg-primary/95 backdrop-blur-md rounded-2xl p-4 text-primary-foreground shadow-2xl border border-primary-foreground/20 text-center animate-in fade-in slide-in-from-bottom-4 z-[9999]">
+        <div className="absolute bottom-4 left-4 right-4 bg-primary/95 rounded-2xl p-4 text-primary-foreground shadow-2xl border border-primary-foreground/20 text-center animate-in fade-in slide-in-from-bottom-4 z-[9999]">
           <p className="font-bold text-sm mb-1">Prévia do livro (5 págs)</p>
           <p className="text-xs opacity-90 mb-3">Assine o Premium para liberar a leitura completa deste livro e de todo o acervo.</p>
           <button

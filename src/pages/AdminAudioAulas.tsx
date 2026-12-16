@@ -439,7 +439,7 @@ export default function AdminAudioAulas() {
               href={DRIVE_ROOT_FOLDER_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-semibold transition-all hover:scale-105"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-semibold transition-[transform,opacity] hover:scale-105"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Abrir no Google Drive
@@ -569,7 +569,7 @@ export default function AdminAudioAulas() {
         {/* ════════════════════════════════════════════════════════════════════════════
             LISTA 2: LEIS (COM ALTERNÂNCIA: EXPORTAR PLANILHAS VS LINKS DO DRIVE)
         ════════════════════════════════════════════════════════════════════════════ */}
-        <Card className="border border-white/10 bg-slate-900/60 backdrop-blur-xl p-5 sm:p-6 rounded-3xl shadow-xl space-y-5">
+        <Card className="border border-white/10 bg-slate-900/60 p-5 sm:p-6 rounded-3xl shadow-xl space-y-5">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-white/5">
             <div>
               <div className="flex items-center gap-2">
@@ -590,7 +590,7 @@ export default function AdminAudioAulas() {
               <button
                 type="button"
                 onClick={() => setModoAlternancia('exportar')}
-                className={`flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs font-semibold transition-[transform,opacity] flex items-center justify-center gap-1.5 ${
                   modoAlternancia === 'exportar'
                     ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/20'
                     : 'text-slate-400 hover:text-white'
@@ -602,7 +602,7 @@ export default function AdminAudioAulas() {
               <button
                 type="button"
                 onClick={() => setModoAlternancia('links')}
-                className={`flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 md:flex-initial px-4 py-2 rounded-xl text-xs font-semibold transition-[transform,opacity] flex items-center justify-center gap-1.5 ${
                   modoAlternancia === 'links'
                     ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/20'
                     : 'text-slate-400 hover:text-white'
@@ -650,7 +650,7 @@ export default function AdminAudioAulas() {
                       key={lei.id}
                       type="button"
                       onClick={() => setSelectedLeiId(lei.id)}
-                      className={`shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold transition-all border ${
+                      className={`shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold transition-[transform,opacity] border ${
                         isSelected
                           ? 'bg-sky-500 text-white border-sky-400 shadow-lg shadow-sky-500/20'
                           : 'bg-black/30 border-white/10 text-slate-300 hover:bg-white/5 hover:text-white'
@@ -713,7 +713,7 @@ export default function AdminAudioAulas() {
                     size="lg"
                     disabled={isExportingCsv || loadingArtigos || artigos.length === 0}
                     onClick={handleExportCsv}
-                    className="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold px-8 py-5 rounded-2xl shadow-xl shadow-sky-500/20 transition-all hover:scale-[1.02] text-sm gap-2"
+                    className="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold px-8 py-5 rounded-2xl shadow-xl shadow-sky-500/20 transition-[transform,opacity] hover:scale-[1.02] text-sm gap-2"
                   >
                     <Download className="w-4 h-4" />
                     {isExportingCsv ? 'Gerando...' : `Baixar Planilha CSV (${artigos.length} Artigos)`}
@@ -723,7 +723,7 @@ export default function AdminAudioAulas() {
                     href={DRIVE_ROOT_FOLDER_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-semibold transition-all"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-semibold transition-[transform,opacity]"
                   >
                     <FolderOpen className="w-4 h-4 text-sky-400" />
                     Abrir Pasta no Google Drive

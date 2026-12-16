@@ -68,7 +68,7 @@ export default function HabilidadesFloatingBar({ ativa, onChange, contagens = {}
                   setAberto(false);
                 }}
                 className={cn(
-                  "w-full flex items-center gap-3 px-4 h-12 rounded-2xl border text-sm font-semibold transition-all mb-3",
+                  "w-full flex items-center gap-3 px-4 h-12 rounded-2xl border text-sm font-semibold transition-[transform,opacity] mb-3",
                   !ativa
                     ? "bg-white/15 border-white/30 text-white"
                     : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10",
@@ -92,7 +92,7 @@ export default function HabilidadesFloatingBar({ ativa, onChange, contagens = {}
                         setAberto(false);
                       }}
                       className={cn(
-                        "flex items-center gap-2.5 px-3 h-14 rounded-2xl border text-left transition-all",
+                        "flex items-center gap-2.5 px-3 h-14 rounded-2xl border text-left transition-[transform,opacity]",
                         isActive ? h.chipActive : h.chipBg,
                         "hover:brightness-110 active:scale-[0.98]",
                       )}
@@ -138,7 +138,7 @@ export default function HabilidadesFloatingBar({ ativa, onChange, contagens = {}
           onClick={() => setAberto(true)}
           className={cn(
             "pointer-events-auto flex items-center gap-2.5 h-12 pl-2 pr-4 rounded-full",
-            "backdrop-blur-2xl border shadow-[0_12px_40px_-12px_rgba(220,38,38,0.7)]",
+            " border shadow-[0_12px_40px_-12px_rgba(220,38,38,0.7)]",
             ativa
               ? `${habilidadeAtiva?.chipActive} border-transparent`
               : "bg-red-950/80 border-red-500/40 text-red-50",

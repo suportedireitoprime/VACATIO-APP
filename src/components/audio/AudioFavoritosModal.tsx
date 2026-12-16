@@ -116,7 +116,7 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
 
           {/* Topbar com Glassmorphism e Safe Area */}
           <header
-            className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] backdrop-blur-xl shadow-lg ${
+            className={`relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] shadow-lg ${
               isPurple
                 ? 'bg-gradient-to-r from-purple-950/70 via-[#0a0715]/95 to-black'
                 : 'bg-gradient-to-r from-blue-950/70 via-[#070d1a]/95 to-black'
@@ -132,7 +132,7 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
                     onClose();
                   }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
                 </button>
@@ -174,7 +174,7 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
                     <span className="hidden sm:inline">Tocar Todas</span>
                   </button>
                 )}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 shadow-sm backdrop-blur-md font-card">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 shadow-sm font-card">
                   <Heart className={`w-3.5 h-3.5 ${isPurple ? 'text-purple-400 fill-purple-400' : 'text-rose-400 fill-rose-400'}`} />
                   <span>{totalFavoritos} {totalFavoritos === 1 ? 'item' : 'itens'}</span>
                 </span>
@@ -195,7 +195,7 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
                     value={busca}
                     onChange={(e) => setBusca(e.target.value)}
                     placeholder="Buscar nos seus favoritos..."
-                    className="w-full h-11 pl-10 pr-10 py-2.5 text-sm font-card font-medium bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/12 rounded-xl text-white placeholder-zinc-400 outline-none shadow-md backdrop-blur-md transition-all"
+                    className="w-full h-11 pl-10 pr-10 py-2.5 text-sm font-card font-medium bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.09] border border-white/12 rounded-xl text-white placeholder-zinc-400 outline-none shadow-md transition-[transform,opacity]"
                   />
                   {busca && (
                     <button
@@ -243,7 +243,7 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
                         <div
                           key={`${aula.id}-${idx}`}
                           onClick={() => onTocarAula && onTocarAula(aula, aulasFiltradas)}
-                          className={`w-full group flex items-center justify-between gap-3.5 p-3 sm:p-4 rounded-2xl border transition-all duration-200 text-left cursor-pointer backdrop-blur-md shadow-md ${
+                          className={`w-full group flex items-center justify-between gap-3.5 p-3 sm:p-4 rounded-2xl border transition-[transform,opacity] duration-200 text-left cursor-pointer shadow-md ${
                             isThisPlaying
                               ? 'bg-blue-950/40 border-blue-500/50 shadow-blue-900/30 ring-1 ring-blue-500/30'
                               : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 hover:border-primary/40'
@@ -346,7 +346,7 @@ export const AudioFavoritosModal: React.FC<AudioFavoritosModalProps> = ({
                           if (onPlayTrack) onPlayTrack(item);
                           else playTrack(item);
                         }}
-                        className="w-full group flex items-center justify-between gap-3.5 p-3 sm:p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-500/40 transition-all duration-200 text-left cursor-pointer backdrop-blur-md shadow-md"
+                        className="w-full group flex items-center justify-between gap-3.5 p-3 sm:p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-500/40 transition-[transform,opacity] duration-200 text-left cursor-pointer shadow-md"
                       >
                         <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 font-bold text-xs shrink-0">
                           {item.artigoNumero}

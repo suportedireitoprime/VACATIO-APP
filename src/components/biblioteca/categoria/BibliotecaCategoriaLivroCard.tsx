@@ -95,7 +95,7 @@ export const BibliotecaCategoriaLivroCard = memo(function BibliotecaCategoriaLiv
       <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-border/40">
         {pct > 0 && (
           <div
-            className="h-full bg-primary transition-all duration-500"
+            className="h-full bg-primary transition-[transform,opacity] duration-500"
             style={{ width: `${pct}%` }}
           />
         )}

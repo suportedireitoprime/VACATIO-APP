@@ -759,7 +759,7 @@ Formato JSON estrito:
                       <button
                         key={key}
                         onClick={() => setCategoriaAtiva(key)}
-                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[transform,opacity] border ${
                           ativo 
                             ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
                             : 'bg-card border-border/80 text-muted-foreground hover:text-foreground hover:bg-secondary/40'
@@ -820,7 +820,7 @@ Formato JSON estrito:
                     <div
                       key={lei.id}
                       onClick={() => selecionarLei(lei)}
-                      className="group rounded-2xl border border-border/70 hover:border-primary/50 bg-card hover:bg-card/90 p-4 space-y-3 cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md flex flex-col justify-between"
+                      className="group rounded-2xl border border-border/70 hover:border-primary/50 bg-card hover:bg-card/90 p-4 space-y-3 cursor-pointer transition-[transform,opacity] duration-200 shadow-sm hover:shadow-md flex flex-col justify-between"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
@@ -856,7 +856,7 @@ Formato JSON estrito:
                         </div>
                         <div className="w-full h-1.5 rounded-full bg-secondary/80 overflow-hidden">
                           <div 
-                            className={`h-full transition-all duration-300 ${
+                            className={`h-full transition-[transform,opacity] duration-300 ${
                               pct === 100 ? 'bg-emerald-500' : pct > 0 ? 'bg-blue-500' : 'bg-muted-foreground/20'
                             }`}
                             style={{ width: `${pct}%` }}
@@ -937,7 +937,7 @@ Formato JSON estrito:
               {/* Barra de Progresso da Lei */}
               <div className="w-full h-2 rounded-full bg-secondary overflow-hidden">
                 <div 
-                  className="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-[transform,opacity] duration-300"
                   style={{ width: `${leiSelecionada.porcentagem || 0}%` }}
                 />
               </div>
@@ -955,7 +955,7 @@ Formato JSON estrito:
                   {executando ? (
                     <button
                       onClick={handleParar}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-destructive hover:bg-destructive/90 text-white text-xs font-bold transition-all shadow-md"
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-destructive hover:bg-destructive/90 text-white text-xs font-bold transition-[transform,opacity] shadow-md"
                     >
                       <Square className="w-4 h-4 fill-white" />
                       <span>Pausar Robô</span>
@@ -980,7 +980,7 @@ Formato JSON estrito:
 
                       <button
                         onClick={() => handleIniciarLote('tudo')}
-                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold transition-all shadow-md shadow-blue-500/20"
+                        className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold transition-[transform,opacity] shadow-md shadow-blue-500/20"
                       >
                         <Play className="w-3.5 h-3.5 fill-white" />
                         <span>Gerar até finalizar tudo</span>
@@ -1025,7 +1025,7 @@ Formato JSON estrito:
                     </div>
                     <div className="w-full h-2 rounded-full bg-secondary overflow-hidden">
                       <div 
-                        className="h-full bg-emerald-500 transition-all duration-300"
+                        className="h-full bg-emerald-500 transition-[transform,opacity] duration-300"
                         style={{ width: `${(progressoLote.concluidos / progressoLote.total) * 100}%` }}
                       />
                     </div>
@@ -1082,7 +1082,7 @@ Formato JSON estrito:
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                   <button
                     onClick={() => setFiltroArtigoStatus('todos')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-[transform,opacity] border ${
                       filtroArtigoStatus === 'todos'
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'bg-card border-border/80 text-muted-foreground hover:text-foreground'
@@ -1092,7 +1092,7 @@ Formato JSON estrito:
                   </button>
                   <button
                     onClick={() => setFiltroArtigoStatus('pendentes')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-[transform,opacity] border ${
                       filtroArtigoStatus === 'pendentes'
                         ? 'bg-amber-500 text-white border-amber-500'
                         : 'bg-card border-border/80 text-muted-foreground hover:text-foreground'
@@ -1102,7 +1102,7 @@ Formato JSON estrito:
                   </button>
                   <button
                     onClick={() => setFiltroArtigoStatus('concluidos')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-[transform,opacity] border ${
                       filtroArtigoStatus === 'concluidos'
                         ? 'bg-emerald-500 text-white border-emerald-500'
                         : 'bg-card border-border/80 text-muted-foreground hover:text-foreground'
@@ -1153,7 +1153,7 @@ Formato JSON estrito:
                     return (
                       <div
                         key={art.id}
-                        className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                        className={`p-4 rounded-2xl border transition-[transform,opacity] flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                           isProcessing 
                             ? 'border-blue-500 bg-blue-500/10 shadow-sm ring-1 ring-blue-500' 
                             : art.tem_aula 
@@ -1234,7 +1234,7 @@ Formato JSON estrito:
                             <button
                               onClick={() => handleGerarIndividual(art)}
                               disabled={executando}
-                              className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold transition-all shadow-sm disabled:opacity-50"
+                              className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold transition-[transform,opacity] shadow-sm disabled:opacity-50"
                             >
                               <Sparkles className="w-3.5 h-3.5" />
                               <span>Gerar Aula</span>
@@ -1340,7 +1340,7 @@ Formato JSON estrito:
 
                 <button
                   onClick={() => setAulaInspecionando(null)}
-                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold transition-all"
+                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold transition-[transform,opacity]"
                 >
                   Fechar
                 </button>

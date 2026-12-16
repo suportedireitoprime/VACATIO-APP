@@ -131,7 +131,7 @@ export default function GrifoFotoSheet({ open, onClose }: Props) {
               )}
 
               {preview && (
-                <img src={preview} alt="foto" className="w-full max-h-56 object-contain rounded-xl border border-border" />
+                <img src={preview} alt="foto" className="w-full max-h-56 object-contain rounded-xl border border-border" / loading="lazy" decoding="async">
               )}
 
               {loading && (

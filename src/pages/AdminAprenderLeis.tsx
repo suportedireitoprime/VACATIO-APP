@@ -84,7 +84,7 @@ const AdminAprenderLeis = () => {
                     {item.descricao}
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0" />
               </button>
             );
           })}

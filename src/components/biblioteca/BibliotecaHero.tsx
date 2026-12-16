@@ -47,7 +47,7 @@ const BibliotecaHero = ({ children }: Props) => {
         src={`${import.meta.env.BASE_URL}images/biblioteca-greece-desktop.jpg`}
         alt="Biblioteca Jurídica"
         className="hidden lg:block absolute inset-0 w-full h-full object-cover object-top z-0 pointer-events-none select-none"
-      />
+      / loading="lazy" decoding="async">
 
       {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
       <HeroAnimatedWave colorScheme="red" />
@@ -58,7 +58,7 @@ const BibliotecaHero = ({ children }: Props) => {
           <button
             onClick={() => { haptic.selection(); navigate('/'); }}
             aria-label="Voltar"
-            className="grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-black/40 border border-white/10 text-white backdrop-blur-md transition-colors hover:bg-black/60 active:opacity-70"
+            className="grid w-12 h-12 sm:w-[52px] sm:h-[52px] shrink-0 place-items-center rounded-full bg-black/40 border border-white/10 text-white transition-colors hover:bg-black/60 active:opacity-70"
           >
             <ArrowLeft className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.4} />
           </button>
