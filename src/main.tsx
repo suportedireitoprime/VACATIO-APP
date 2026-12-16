@@ -71,8 +71,15 @@ if (Capacitor.isNativePlatform()) {
 if (typeof window !== "undefined") {
   (window as any).__REACT_MOUNTED__ = true;
   try {
+    sessionStorage.removeItem('vacatio_boot_attempts');
     sessionStorage.removeItem('vacatio_boot_reload_at');
     sessionStorage.removeItem('vacatio_boot_cleared_at');
+    // Recuperação automática do vigia deixa ?_v= na URL; montou, limpa.
+    const bootUrl = new URL(window.location.href);
+    if (bootUrl.searchParams.has('_v')) {
+      bootUrl.searchParams.delete('_v');
+      window.history.replaceState(null, '', bootUrl.toString());
+    }
   } catch { /* noop */ }
 }
 
@@ -117,7 +124,12 @@ if ('serviceWorker' in navigator) {
   const isProd = import.meta.env.PROD;
 
   if (isProd && !isInIframe && !isPreview && !Capacitor.isNativePlatform()) {
-    navigator.serviceWorker.register('/sw-cache.js').catch(() => {});
+    // updateViaCache none: o navegador nunca usa a cópia HTTP antiga
+    // do service worker, que a origem servia com cache de até 4 horas.
+    navigator.serviceWorker
+      .register('/sw-cache.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update())
+      .catch(() => {});
   } else {
     // Cleanup any stale SW in dev/preview/iframe to prevent module caching issues
     navigator.serviceWorker.getRegistrations().then((regs) =>
