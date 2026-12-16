@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { invocarAssistenteJuridica } from '@/lib/omniRouteClient';
 import { getLeisCatalog, fetchArtigosPaginado } from '@/services/legislacaoService';
+import { chaveArtigoCanonica } from '@/lib/chaveArtigo';
 
 const MODES = ['explicacao', 'exemplo', 'termos', 'sugerir_perguntas'] as const;
 
@@ -129,7 +130,7 @@ class ExplicacaoWorker {
         const { data: cacheData } = await (supabase as any).rpc('contar_cache_por_lei', { p_tabela: lei.tabela_nome });
         if (cacheData) {
           (cacheData as any[]).forEach((row: any) => {
-            cacheMap.set(row.artigo_numero, new Set(row.modos_cached || []));
+            cacheMap.set(chaveArtigoCanonica(row.artigo_numero), new Set(row.modos_cached || []));
           });
         }
       } catch {
@@ -144,7 +145,7 @@ class ExplicacaoWorker {
         const artigoNum = art.numero || art.id;
         this.update({ currentArtigo: artigoNum, leiProgress: ai + 1 });
 
-        const cachedModes = cacheMap.get(artigoNum) || new Set<string>();
+        const cachedModes = cacheMap.get(chaveArtigoCanonica(artigoNum)) || new Set<string>();
         const missingModes = MODES.filter(m => !cachedModes.has(m));
 
         if (missingModes.length === 0) {
@@ -175,7 +176,7 @@ class ExplicacaoWorker {
 
             await supabase.from('artigo_ai_cache').insert({
               tabela_codigo: lei.tabela_nome,
-              numero_artigo: artigoNum,
+              numero_artigo: chaveArtigoCanonica(artigoNum),
               tipo: mode,
               conteudo: reply,
             });

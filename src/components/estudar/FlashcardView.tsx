@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Button } from '@/components/ui/button';
 import GeracaoAnimacaoOverlay from '@/components/vademecum/GeracaoAnimacaoOverlay';
+import { chaveArtigoCanonica, variantesChaveArtigo, variantesTabelaLei, preferirLinhaCanonica } from '@/lib/chaveArtigo';
 
 interface Flashcard {
   frente: string;
@@ -29,9 +30,7 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
   const [flipped, setFlipped] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
 
-  const numLimpo = useMemo(() => {
-    return String(artigoNumero || '').replace(/^[^\d]*/, '').replace(/\D.*$/, '').trim() || String(artigoNumero || '').trim();
-  }, [artigoNumero]);
+  const numLimpo = useMemo(() => chaveArtigoCanonica(artigoNumero), [artigoNumero]);
 
   const load = async (forceRegen = false) => {
     setLoading(true);
@@ -45,12 +44,12 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
     try {
       if (!forceRegen) {
         // 1. Tenta carregar do Supabase (compartilhado entre todas as telas)
-        const { data: cached } = await supabase
+        const { data: cachedRows } = await supabase
           .from('study_flashcards' as any)
-          .select('cards')
-          .or(`tabela_nome.eq.${tabelaNome},tabela_nome.eq.${leiNome}`)
-          .eq('artigo_numero', numLimpo)
-          .maybeSingle();
+          .select('tabela_nome, artigo_numero, cards')
+          .in('tabela_nome', variantesTabelaLei(tabelaNome, leiNome))
+          .in('artigo_numero', variantesChaveArtigo(numLimpo));
+        const cached = preferirLinhaCanonica(cachedRows as any[], numLimpo);
 
         if (cached && Array.isArray((cached as any).cards) && (cached as any).cards.length) {
           setCards((cached as any).cards as Flashcard[]);
@@ -60,7 +59,10 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
 
         // 2. Tenta carregar do cache local
         try {
-          const localData = localStorage.getItem(cacheKey1) || localStorage.getItem(cacheKey2);
+          const localData = [cacheKey1, cacheKey2, ...variantesChaveArtigo(numLimpo).flatMap((v) => [
+            `vacatio_flashcards_v2_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
+            `vacatio_flashcards_v2_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
+          ])].map((k) => localStorage.getItem(k)).find(Boolean);
           if (localData) {
             const parsed = JSON.parse(localData);
             const lista = parsed?.cards || parsed?.flashcards || parsed;

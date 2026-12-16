@@ -12,6 +12,8 @@
  * 7. Jurisprudência (3 julgados reais STF/STJ com links oficiais)
  */
 
+import { chaveArtigoCanonica } from '@/lib/chaveArtigo';
+
 export interface ArtigoExplicadoData {
   tabela: string;
   numero: string;
@@ -294,7 +296,7 @@ export function getArtigoExplicadoManual(
   modo: string
 ): string | null {
   if (!tabelaNome || numeroArtigo === null || numeroArtigo === undefined) return null;
-  const numClean = String(numeroArtigo).replace(/\D+/g, '').trim();
+  const numClean = chaveArtigoCanonica(numeroArtigo).replace('º', '');
   
   // Tenta encontrar em ECA
   const isEca = /ECA|ESTATUTO.*CRIANCA|estatuto-eca/i.test(tabelaNome);

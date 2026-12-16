@@ -27,6 +27,8 @@ const PASSOS_GERACAO_QUESTOES = [
 ];
 
 import { formatCapituloDisplay } from '@/lib/capituloFormat';
+import { chaveArtigoCanonica, variantesChaveArtigo, variantesTabelaLei, preferirLinhaCanonica } from '@/lib/chaveArtigo';
+import { LEIS_CATALOG } from '@/data/leisCatalog';
 
 type ArtigoType = any;
 type CapGroup = { capitulo: string; titulo?: string; artigos: ArtigoType[] };
@@ -88,7 +90,7 @@ function extrairTextoCompleto(artigo: any, numLimpo: string): string {
 }
 
 function formatQuestoesPrompt(lei: string, artigo: any): string {
-  const numLimpo = String(artigo.numero || '').replace(/^[^\d]*/, '').trim();
+  const numLimpo = chaveArtigoCanonica(artigo.numero);
   const textoLegal = extrairTextoCompleto(artigo, numLimpo);
 
   return `LEGISLAÇÃO: ${lei}
@@ -149,7 +151,7 @@ REGRAS RÍGIDAS:
 }
 
 function gerarQuestoesFallback(artigo: any, lei: string): QuestoesPacote {
-  const numLimpo = String(artigo.numero || '').replace(/^[^\d]*/, '').trim();
+  const numLimpo = chaveArtigoCanonica(artigo.numero);
   const textoLegal = extrairTextoCompleto(artigo, numLimpo);
   const frases = textoLegal.split(/[;.:\n]+/).map(f => f.trim()).filter(f => f.length > 15);
   const f1 = frases[0] || `O dispositivo do Art. ${numLimpo} estabelece preceito fundamental aplicável na matéria.`;
@@ -361,12 +363,13 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
     setRespostas({});
     setFinalizado(false);
 
-    const numLimpo = String(artigo.numero || '').replace(/^[^\d]*/, '').trim();
+    const numLimpo = chaveArtigoCanonica(artigo.numero);
     const cacheKey = `vacatio_questoes_v2_${leiNome.toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
 
     // 1. Tenta carregar do cache local
     try {
-      const cached = localStorage.getItem(cacheKey);
+      const cached = [cacheKey, ...variantesChaveArtigo(numLimpo).map((v) => `vacatio_questoes_v2_${leiNome.toLowerCase().replace(/\s+/g, '_')}_art_${v}`)]
+        .map((k) => localStorage.getItem(k)).find(Boolean);
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed?.questoes?.length >= 3) {
@@ -380,12 +383,13 @@ export function QuestoesOverlay({ capituloGroups, leiNome, onClose, onArtigoSele
 
     // 1.1 Tenta carregar do Supabase study_questions (sincronização com QuizView)
     try {
-      const { data: cachedDb } = await supabase
+      const codigoLei = LEIS_CATALOG.find((l) => l.nome === leiNome)?.tabela_nome;
+      const { data: cachedRows } = await supabase
         .from('study_questions' as any)
-        .select('questions')
-        .or(`tabela_nome.eq.${leiNome},tabela_nome.eq.${numLimpo}`)
-        .eq('artigo_numero', numLimpo)
-        .maybeSingle();
+        .select('tabela_nome, artigo_numero, questions')
+        .in('tabela_nome', variantesTabelaLei(codigoLei, leiNome))
+        .in('artigo_numero', variantesChaveArtigo(numLimpo));
+      const cachedDb = preferirLinhaCanonica(cachedRows as any[], numLimpo);
 
       if (cachedDb && Array.isArray((cachedDb as any).questions) && (cachedDb as any).questions.length >= 3) {
         const questoesNorm: QuestaoItem[] = ((cachedDb as any).questions as any[]).map((q: any, i: number) => {

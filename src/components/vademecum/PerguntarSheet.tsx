@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import ReactMarkdown from 'react-markdown';
 import { supabase } from '@/integrations/supabase/client';
 import { useKeyboardHeight, scrollCampoParaVisivel } from '@/hooks/useKeyboardListeners';
+import { variantesChaveArtigo, preferirLinhaCanonica } from '@/lib/chaveArtigo';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -38,12 +39,12 @@ const PerguntarSheet = ({ open, onClose, tabelaNome, artigoNumero, artigoTexto }
     // Try cache first
     supabase
       .from('artigo_ai_cache')
-      .select('conteudo')
+      .select('numero_artigo, conteudo')
       .eq('tabela_codigo', tabelaNome)
-      .eq('numero_artigo', artigoNumero)
+      .in('numero_artigo', variantesChaveArtigo(artigoNumero))
       .eq('tipo', 'sugerir_perguntas')
-      .maybeSingle()
-      .then(({ data: cache }) => {
+      .then(({ data: cacheRows }) => {
+        const cache = preferirLinhaCanonica(cacheRows as any[], artigoNumero);
         if (cache?.conteudo) {
           try {
             const parsed = JSON.parse(cache.conteudo as string);

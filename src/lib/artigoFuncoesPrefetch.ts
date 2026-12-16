@@ -9,6 +9,7 @@
  *     antes e ficam em cache — o sheet monta com os dados prontos.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { chaveArtigoCanonica, variantesChaveArtigo, preferirLinhaCanonica } from '@/lib/chaveArtigo';
 
 type Entry<T = unknown> = { data?: T; promise?: Promise<T>; ts: number };
 
@@ -203,12 +204,11 @@ export function loadTermosExistentes(tabela: string, numero: string): Promise<st
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
     const { data } = await supabase
       .from('artigo_ai_cache')
-      .select('conteudo')
+      .select('numero_artigo, conteudo')
       .eq('tabela_codigo', tabela)
-      .eq('numero_artigo', numero)
-      .eq('tipo', 'termos')
-      .maybeSingle();
-    const conteudo = (data?.conteudo as string | undefined) || null;
+      .in('numero_artigo', variantesChaveArtigo(numero))
+      .eq('tipo', 'termos');
+    const conteudo = (preferirLinhaCanonica(data as any[], numero)?.conteudo as string | undefined) || null;
     if (conteudo) setLocalAiCache(tabela, numero, 'termos', conteudo);
     return conteudo;
   });

@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { gerarArtigoPDF, type ArtigoPdfModo } from '@/lib/artigoPdf';
 import { gerarArtigoImage } from '@/lib/artigoImage';
+import { chaveArtigoCanonica, variantesChaveArtigo, preferirLinhaCanonica } from '@/lib/chaveArtigo';
 
 interface Props {
   open: boolean;
@@ -64,13 +65,13 @@ const BaixarArtigoSheet = ({ open, onClose, artigo, tabelaNome, leiLabel }: Prop
     if (!artigo || !tabelaNome) return undefined;
     try {
       // 1) cache
-      const { data: cached } = await supabase
+      const { data: cachedRows } = await supabase
         .from('artigo_ai_cache')
-        .select('conteudo')
+        .select('numero_artigo, conteudo')
         .eq('tabela_codigo', tabelaNome)
-        .eq('numero_artigo', artigo.numero)
-        .eq('tipo', tipo)
-        .maybeSingle();
+        .in('numero_artigo', variantesChaveArtigo(artigo.numero))
+        .eq('tipo', tipo);
+      const cached = preferirLinhaCanonica(cachedRows as any[], artigo.numero);
       if (cached?.conteudo) return cached.conteudo as string;
 
       // 2) gerar
@@ -80,7 +81,7 @@ const BaixarArtigoSheet = ({ open, onClose, artigo, tabelaNome, leiLabel }: Prop
       supabase
         .from('artigo_ai_cache')
         .upsert(
-          { tabela_codigo: tabelaNome, numero_artigo: artigo.numero, tipo, conteudo: data.reply },
+          { tabela_codigo: tabelaNome, numero_artigo: chaveArtigoCanonica(artigo.numero), tipo, conteudo: data.reply },
           { onConflict: 'tabela_codigo,numero_artigo,tipo' }
         )
         .then(() => {});

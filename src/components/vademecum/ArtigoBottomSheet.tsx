@@ -81,6 +81,7 @@ import { useNarracaoFlutuante } from '@/stores/useNarracaoFlutuante';
 import { useLeituraStore } from '@/stores/useLeituraStore';
 import { useLocation } from 'react-router-dom';
 import { getArtigoExplicadoManual } from '@/data/artigosExplicadosData';
+import { chaveArtigoCanonica, variantesChaveArtigo, preferirLinhaCanonica } from '@/lib/chaveArtigo';
 import { 
   IdeiaTabContent, 
   ExplicacaoTabContent, 
@@ -1285,14 +1286,13 @@ const ArtigoBottomSheet = ({
         }
         if (!cachedRaw) cachedRaw = getLocalAiCache(tabelaNome, artigo.numero, 'grifo_magico');
         if (!cachedRaw && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
-          const { data: cached } = await supabase
+          const { data: cachedRows } = await supabase
             .from('artigo_ai_cache')
-            .select('conteudo')
+            .select('numero_artigo, conteudo')
             .eq('tabela_codigo', tabelaNome)
-            .eq('numero_artigo', artigo.numero)
-            .eq('tipo', 'grifo_magico')
-            .maybeSingle();
-          cachedRaw = (cached?.conteudo as string) || null;
+            .in('numero_artigo', variantesChaveArtigo(artigo.numero))
+            .eq('tipo', 'grifo_magico');
+          cachedRaw = (preferirLinhaCanonica(cachedRows as any[], artigo.numero)?.conteudo as string) || null;
         }
         if (cancelled || !cachedRaw) return;
         try {
@@ -1503,14 +1503,13 @@ const ArtigoBottomSheet = ({
       const { getLocalAiCache, setLocalAiCache, deleteLocalAiCache } = await import('@/lib/aiCacheLocal');
       let cachedRaw: string | null = getLocalAiCache(tabelaNome, artigo.numero, 'grifo_magico');
       if (!cachedRaw && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
-        const { data: cached } = await supabase
+        const { data: cachedRows } = await supabase
           .from('artigo_ai_cache')
-          .select('conteudo')
+          .select('numero_artigo, conteudo')
           .eq('tabela_codigo', tabelaNome)
-          .eq('numero_artigo', artigo.numero)
-          .eq('tipo', 'grifo_magico')
-          .maybeSingle();
-        cachedRaw = (cached?.conteudo as string) || null;
+          .in('numero_artigo', variantesChaveArtigo(artigo.numero))
+          .eq('tipo', 'grifo_magico');
+        cachedRaw = (preferirLinhaCanonica(cachedRows as any[], artigo.numero)?.conteudo as string) || null;
         if (cachedRaw) setLocalAiCache(tabelaNome, artigo.numero, 'grifo_magico', cachedRaw);
       }
 
@@ -1524,7 +1523,7 @@ const ArtigoBottomSheet = ({
           await supabase.from('artigo_ai_cache')
             .delete()
             .eq('tabela_codigo', tabelaNome)
-            .eq('numero_artigo', artigo.numero)
+            .in('numero_artigo', variantesChaveArtigo(artigo.numero))
             .eq('tipo', 'grifo_magico');
         }
       }
@@ -1600,7 +1599,7 @@ PRECISÃO
           // Save valid data to cache
           await supabase.from('artigo_ai_cache').upsert({
             tabela_codigo: tabelaNome,
-            numero_artigo: artigo.numero,
+            numero_artigo: chaveArtigoCanonica(artigo.numero),
             tipo: 'grifo_magico',
             conteudo: payload,
           }, { onConflict: 'tabela_codigo,numero_artigo,tipo' });
@@ -1967,15 +1966,18 @@ PRECISÃO
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     supabase
       .from('artigo_ai_cache')
-      .select('tipo, conteudo')
+      .select('numero_artigo, tipo, conteudo')
       .eq('tabela_codigo', tabelaNome)
-      .eq('numero_artigo', artigo.numero)
+      .in('numero_artigo', variantesChaveArtigo(artigo.numero))
       .in('tipo', modes)
       .then(({ data }) => {
         if (data && data.length > 0) {
           const cached: Record<string, string> = {};
           import('@/lib/aiCacheLocal').then(({ setLocalAiCache }) => {
-            data.forEach((row: any) => {
+            const canonica = chaveArtigoCanonica(artigo.numero);
+            [...(data as any[])].sort((a, b) =>
+              (a.numero_artigo === canonica ? 1 : 0) - (b.numero_artigo === canonica ? 1 : 0),
+            ).forEach((row: any) => {
               cached[row.tipo] = row.conteudo;
               setLocalAiCache(tabelaNome, artigo.numero, row.tipo, row.conteudo);
             });
@@ -2033,12 +2035,12 @@ PRECISÃO
       // Check DB cache first
       supabase
       .from('artigo_ai_cache')
-      .select('conteudo')
+      .select('numero_artigo, conteudo')
       .eq('tabela_codigo', cacheKey.tabela)
-      .eq('numero_artigo', cacheKey.numero)
+      .in('numero_artigo', variantesChaveArtigo(cacheKey.numero))
       .eq('tipo', cacheKey.modo)
-      .maybeSingle()
-      .then(({ data: cached }) => {
+      .then(({ data: cachedRows }) => {
+        const cached = preferirLinhaCanonica(cachedRows as any[], cacheKey.numero);
         if (cached?.conteudo) {
           setLocalAiCache(cacheKey.tabela, cacheKey.numero, cacheKey.modo, cached.conteudo as string);
           setAiContent(prev => ({ ...prev, [activeTab]: cached.conteudo as string }));
@@ -2176,7 +2178,7 @@ Separe cada julgado com:
               // Save to DB cache
               supabase.from('artigo_ai_cache').upsert({
                 tabela_codigo: cacheKey.tabela,
-                numero_artigo: cacheKey.numero,
+                numero_artigo: chaveArtigoCanonica(cacheKey.numero),
                 tipo: cacheKey.modo,
                 conteudo: reply,
               }, { onConflict: 'tabela_codigo,numero_artigo,tipo' }).then(() => {});

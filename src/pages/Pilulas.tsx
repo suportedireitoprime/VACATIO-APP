@@ -47,12 +47,16 @@ const fundoCor = (cor: string) =>
 
 // Rótulo curto embaixo do bloco de sigla, igual ao Dia a Dia do início.
 const ROTULO_CODIGO: Record<string, string> = {
-  cp: 'Penal', cc: 'Civil', cpc: 'Proc. Civil', cpp: 'Proc. Penal',
+  cp: 'Penal', cc: 'Civil', cpc: 'Processo Civil', cpp: 'Processo Penal',
   ctn: 'Tributário', cdc: 'Consumidor', clt: 'Trabalho', ctb: 'Trânsito',
-  ce: 'Eleitoral', cpm: 'Penal Militar', cppm: 'Proc. Penal Militar',
+  ce: 'Eleitoral', cpm: 'Penal Militar', cppm: 'Processo Penal Militar',
   cflor: 'Florestal', ccom: 'Comercial', cba: 'Aeronáutica',
-  cagua: 'Águas', cmin: 'Minas', ctel: 'Telecom',
+  cagua: 'Águas', cmin: 'Minas', ctel: 'Telecomunicações',
 };
+
+// Prioridade um das Pilulas: só os códigos principais em destaque colorido.
+// Os demais códigos e categorias descem em cinza elegante, sem abreviação.
+const CODIGOS_PRINCIPAIS = ['cp', 'cc', 'cpc', 'cpp', 'clt', 'ctn', 'cdc', 'ctb'];
 
 // Cor de cada categoria no Explorar Catálogo, mesma paleta do início.
 const COR_CATEGORIA: Record<string, string> = {
@@ -81,7 +85,7 @@ const ICONES_LEI: Record<string, LucideIcon> = {
 };
 
 const CATEGORIAS: { id: CategoriaCatalogo; rotulo: string; Icone: LucideIcon; formato: 'quadrado' | 'retangulo' | 'lista' }[] = [
-  { id: 'codigos', rotulo: 'Códigos', Icone: BookOpen, formato: 'quadrado' },
+  { id: 'codigos', rotulo: 'Códigos principais', Icone: BookOpen, formato: 'quadrado' },
   { id: 'estatutos', rotulo: 'Estatutos', Icone: ScrollText, formato: 'retangulo' },
   { id: 'constituicoes', rotulo: 'Constituições', Icone: Landmark, formato: 'lista' },
   { id: 'leis-penais', rotulo: 'Leis Penais', Icone: Gavel, formato: 'lista' },
@@ -123,21 +127,22 @@ const BrilhoJuridico = ({ compacto = false }: { compacto?: boolean }) => (
 );
 
 /** Card de Favoritos e Recentes, mesmo tamanho e cor dos cards de Em alta. */
-const CardPessoal = ({ item, favoritada, aoAbrir, aoFavoritar }: {
+const CardPessoal = ({ item, favoritada, aoAbrir, aoFavoritar, compacto = false }: {
   item: PilulaSnapshot;
   favoritada: boolean;
   aoAbrir: () => void;
   aoFavoritar: () => void;
+  compacto?: boolean;
 }) => (
-  <div className="relative h-[104px] w-[232px] shrink-0 snap-start sm:w-[252px]">
+  <div className={`relative shrink-0 snap-start ${compacto ? 'h-[88px] w-[218px] sm:w-[238px]' : 'h-[104px] w-[232px] sm:w-[252px]'}`}>
     <button
       type="button"
       onClick={aoAbrir}
       className="group relative h-full w-full overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98]"
       style={{ background: fundoCor(item.cor) }}
     >
-      <Headphones className="pilulas-brilho-icone h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
-      <span className="mt-2 block truncate pr-9 font-display text-[16px] font-black leading-tight text-white">
+      <Headphones className={`pilulas-brilho-icone text-amber-200 ${compacto ? 'h-5 w-5' : 'h-6 w-6'}`} strokeWidth={1.4} aria-hidden="true" />
+      <span className={`mt-1.5 block truncate pr-9 font-display font-black leading-tight text-white ${compacto ? 'text-[14.5px]' : 'text-[16px]'}`}>
         {item.artigo_rotulo} · {item.titulo}
       </span>
       <span className="mt-1 block truncate pr-11 text-[12.5px] font-semibold text-white/75">
@@ -179,6 +184,11 @@ const Pilulas = () => {
   const { user } = useAuth();
   const [favoritos, setFavoritos] = useState<PilulaFavorita[]>(() => lerFavoritosLocais());
   const [recentes, setRecentes] = useState<PilulaRecente[]>(() => lerRecentesLocais());
+  // Favoritos e Recentes moram dentro do painel, igual nas Leis: aba
+  // organizada no painel roxo, sem secao solta abaixo da busca.
+  const [abaPessoal, setAbaPessoal] = useState<'favoritos' | 'recentes'>(() =>
+    lerRecentesLocais().length > 0 ? 'recentes' : 'favoritos',
+  );
 
   useEffect(() => {
     let vivo = true;
@@ -413,7 +423,7 @@ const Pilulas = () => {
 
       {/* Fluidez mobile: brilho e icones subindo animam so transform e opacity, compostos na GPU. Animar filter drop-shadow em cada card repintava a tela a cada quadro e travava a rolagem no Galaxy. O brilho fica estatico, pintado uma vez. */}
       {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel só no mobile, no desktop o menu lateral já navega. Dentro de uma lei o botão fica, para voltar a todas as leis. */}
-      <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
+      <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px]">
         <div
           className="absolute inset-0"
           style={{ background: lei ? fundoCor(corPainel) : 'linear-gradient(135deg, #241a5e, #3d24b8 55%, #2a1a6e)' }}
@@ -444,6 +454,54 @@ const Pilulas = () => {
                   : 'Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.'}
               </p>
             </div>
+            {!lei && !busca.trim() && (
+              <div className="mt-5 max-w-[860px]">
+                <div className="flex w-fit items-center gap-1 rounded-full border border-white/20 bg-black/30 p-1" role="tablist" aria-label="Suas pílulas">
+                  {([
+                    { id: 'favoritos' as const, titulo: 'Favoritos', Icone: Heart, total: favoritos.length },
+                    { id: 'recentes' as const, titulo: 'Recentes', Icone: History, total: recentes.length },
+                  ]).map((aba) => {
+                    const ativa = abaPessoal === aba.id;
+                    return (
+                      <button
+                        key={aba.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={ativa}
+                        onClick={() => { haptic.light(); setAbaPessoal(aba.id); }}
+                        className={`flex min-h-[40px] items-center gap-2 rounded-full px-4 text-[13px] font-bold transition-colors ${ativa ? 'bg-white text-neutral-900' : 'text-white/80 hover:text-white'}`}
+                      >
+                        <aba.Icone className={`h-4 w-4 ${ativa && aba.id === 'favoritos' ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
+                        {aba.titulo}
+                        <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-black leading-none ${ativa ? 'bg-neutral-900/10 text-neutral-900' : 'bg-white/15 text-white/85'}`}>
+                          {aba.total}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {(abaPessoal === 'favoritos' ? favoritos : recentes).length === 0 ? (
+                  <p className="mt-3 flex min-h-[52px] max-w-[520px] items-center rounded-2xl border border-dashed border-white/25 bg-black/20 px-4 text-[13px] font-medium text-white/75">
+                    {abaPessoal === 'favoritos'
+                      ? 'Toque no coração de uma pílula para guardar aqui.'
+                      : 'O que você ouvir aparece aqui, para continuar depois.'}
+                  </p>
+                ) : (
+                  <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-1 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
+                    {(abaPessoal === 'favoritos' ? favoritos : recentes).slice(0, 20).map((item) => (
+                      <CardPessoal
+                        key={`painel-${abaPessoal}-${item.pilula_id}`}
+                        item={item}
+                        compacto
+                        favoritada={ehFavorita(item.pilula_id)}
+                        aoAbrir={() => abrirPessoal(item)}
+                        aoFavoritar={() => void aoFavoritar(item)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -482,34 +540,6 @@ const Pilulas = () => {
           <>
             {!busca.trim() && (
               <>
-                {([
-                  { id: 'favoritos', titulo: 'Favoritos', Icone: Heart, corIcone: 'text-rose-500', itens: favoritos as PilulaSnapshot[], vazio: 'Toque no coração de uma pílula para guardar aqui.' },
-                  { id: 'recentes', titulo: 'Recentes', Icone: History, corIcone: 'text-violet-300', itens: recentes as PilulaSnapshot[], vazio: 'O que você ouvir aparece aqui, para continuar depois.' },
-                ]).map((secao) => (
-                  <section key={secao.id} aria-labelledby={`pilulas-${secao.id}`} className="mb-7">
-                    <div className="flex items-center gap-2 px-1">
-                      <secao.Icone className={`h-5 w-5 ${secao.corIcone}`} />
-                      <h2 id={`pilulas-${secao.id}`} className="font-display text-xl font-bold text-white">{secao.titulo}</h2>
-                    </div>
-                    {secao.itens.length === 0 ? (
-                      <p className="mt-3 flex min-h-[52px] items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.025] px-4 text-[13px] font-medium text-white/55">
-                        {secao.vazio}
-                      </p>
-                    ) : (
-                      <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-2 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
-                        {secao.itens.slice(0, 20).map((item) => (
-                          <CardPessoal
-                            key={`${secao.id}-${item.pilula_id}`}
-                            item={item}
-                            favoritada={ehFavorita(item.pilula_id)}
-                            aoAbrir={() => abrirPessoal(item)}
-                            aoFavoritar={() => void aoFavoritar(item)}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </section>
-                ))}
               <section aria-labelledby="pilulas-em-alta">
                 <div className="flex items-center gap-2 px-1">
                   <span className="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
@@ -577,6 +607,15 @@ const Pilulas = () => {
             ) : (
               categoriasVisiveis.map((categoria) => (
                 <section key={categoria.id} id={`pilulas-secao-${categoria.id}`} data-pilulas-secao className="mt-8 scroll-mt-6" aria-labelledby={`pilulas-cat-${categoria.id}`}>
+                  {categoria.id === 'estatutos' && !busca.trim() && (
+                    <div className="mb-8 border-t border-white/10 pt-7">
+                      <div className="flex items-center gap-2 px-1">
+                        <span className="h-5 w-1 shrink-0 rounded-full bg-zinc-400" aria-hidden="true" />
+                        <h2 className="font-home-title text-[22px] uppercase text-white">Mais no catálogo</h2>
+                      </div>
+                      <p className="mt-1 px-1 text-sm text-white/55">Estatutos, constituições e demais leis, em cinza elegante.</p>
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 px-1">
                     <span className="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                     <h2 id={`pilulas-cat-${categoria.id}`} className="font-home-title text-[22px] uppercase text-white">{categoria.rotulo}</h2>
@@ -586,7 +625,7 @@ const Pilulas = () => {
                     // Igual ao Dia a Dia do início: bloco colorido com a sigla
                     // e o nome curto embaixo, organizado em grade.
                     <div className="mt-4 grid grid-cols-4 gap-3 md:grid-cols-8">
-                      {categoria.leis.map((item) => {
+                      {categoria.leis.filter((item) => busca.trim() || CODIGOS_PRINCIPAIS.includes(item.id)).map((item) => {
                         const cor = item.iconColor ?? '#5B3DF0';
                         return (
                           <button
@@ -610,7 +649,7 @@ const Pilulas = () => {
                                 </span>
                               )}
                             </span>
-                            <span className="w-full truncate text-center text-[11.5px] font-medium text-white/80 sm:text-xs">
+                            <span className="flex min-h-[28px] w-full items-start justify-center text-center text-[11.5px] font-medium leading-tight text-white/80 sm:text-xs">
                               {ROTULO_CODIGO[item.id] ?? item.nome}
                             </span>
                           </button>
@@ -619,15 +658,34 @@ const Pilulas = () => {
                     </div>
                   )}
 
+                  {categoria.id === 'codigos' && !busca.trim() && categoria.leis.some((item) => !CODIGOS_PRINCIPAIS.includes(item.id)) && (
+                    <div className="mt-7">
+                      <h3 className="px-1 text-[13px] font-bold uppercase tracking-[0.14em] text-white/55">Outros códigos</h3>
+                      <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                        {categoria.leis.filter((item) => !CODIGOS_PRINCIPAIS.includes(item.id)).map((item) => {
+                          const Icone = ICONES_LEI[item.id] ?? BookOpen;
+                          return (
+                            <button key={item.id} type="button" onClick={() => abrirLei(item)} className="flex min-h-[58px] items-center gap-3 rounded-2xl border border-white/10 border-l-white/25 border-r-white/25 bg-zinc-900/80 px-4 py-3 text-left transition-transform hover:border-white/30 active:scale-[0.99]">
+                              <Icone className="h-5 w-5 shrink-0 text-zinc-300" strokeWidth={1.6} aria-hidden="true" />
+                              <span className="min-w-0 flex-1 text-[14px] font-bold leading-snug text-white">{item.nome}</span>
+                              <ChevronRight className="h-4 w-4 shrink-0 text-white/35" aria-hidden="true" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {categoria.id === 'codigos' && !busca.trim() && (
-                    // Explorar Catálogo igual ao do início, mas colorido:
-                    // cada categoria na sua cor, toque desce até a seção.
+                    // Explorar Catálogo sem abreviação: códigos principais em
+                    // cor, demais categorias em cinza elegante com contorno
+                    // nas laterais e ícone sem placa colorida atrás.
                     <div className="mt-9">
                       <div className="flex items-center gap-2 px-1">
                         <span className="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                         <h2 className="font-home-title text-[22px] uppercase text-white">Explorar Catálogo</h2>
                       </div>
-                      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
+                      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4 lg:gap-3">
                         {categoriasVisiveis.map((cat) => {
                           const cor = COR_CATEGORIA[cat.id] ?? '#5B3DF0';
                           return (
@@ -638,15 +696,15 @@ const Pilulas = () => {
                                 haptic.light();
                                 document.getElementById(`pilulas-secao-${cat.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                               }}
-                              className="group flex min-h-[64px] items-center justify-between gap-2.5 rounded-2xl border border-white/15 px-4 py-3.5 text-left text-[13.5px] font-semibold text-white shadow-lg shadow-black/30 transition-transform hover:border-white/35 active:scale-[0.98]"
-                              style={{ background: fundoCor(cor) }}
+                              className={`group flex min-h-[72px] items-center justify-between gap-2.5 rounded-2xl px-4 py-3.5 text-left text-[13.5px] font-semibold text-white transition-transform active:scale-[0.98] ${cat.id === 'codigos' ? 'border border-white/15 shadow-lg shadow-black/30 hover:border-white/35' : 'border border-white/10 border-l-white/25 border-r-white/25 bg-zinc-900/80 hover:border-white/30'}`}
+                              style={cat.id === 'codigos' ? { background: fundoCor(cor) } : undefined}
                             >
                               <span className="flex min-w-0 items-center gap-2.5">
                                 <cat.Icone className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110" strokeWidth={1.7} aria-hidden="true" />
                                 <span className="min-w-0">
-                                  <span className="block truncate">{cat.rotulo}</span>
+                                  <span className="block leading-tight">{cat.rotulo}</span>
                                   <span className="block text-[11px] font-medium text-white/75">
-                                    {cat.leis.length} {cat.leis.length === 1 ? 'lei' : 'leis'}
+                                    {cat.id === 'codigos' ? CODIGOS_PRINCIPAIS.length : cat.leis.length} {cat.leis.length === 1 ? 'lei' : 'leis'}
                                   </span>
                                 </span>
                               </span>
@@ -667,11 +725,9 @@ const Pilulas = () => {
                             key={item.id}
                             type="button"
                             onClick={() => abrirLei(item)}
-                            className="relative flex h-[104px] flex-col overflow-hidden rounded-[20px] border border-white/10 p-3.5 text-left transition-transform hover:border-white/30 active:scale-[0.98] sm:h-[112px]"
-                            style={{ background: fundoCor(item.iconColor ?? '#5B3DF0') }}
+                            className="relative flex h-[104px] flex-col overflow-hidden rounded-[20px] border border-white/10 border-l-white/25 border-r-white/25 bg-gradient-to-b from-zinc-800/90 to-zinc-900 p-3.5 text-left transition-transform hover:border-white/30 active:scale-[0.98] sm:h-[112px]"
                           >
-                            <BrilhoJuridico compacto />
-                            <Icone className="pilulas-brilho-icone relative z-10 h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+                            <Icone className="relative z-10 h-6 w-6 text-zinc-200" strokeWidth={1.4} aria-hidden="true" />
                             <span className="relative z-10 mt-auto block">
                               <span className="line-clamp-2 block font-display text-[13.5px] font-black leading-tight text-white">{item.nome}</span>
                               <span className="mt-0.5 block truncate text-[11.5px] font-semibold text-white/70">{item.descricao}</span>
@@ -686,17 +742,14 @@ const Pilulas = () => {
                     <div className="mt-4 grid gap-2.5 lg:grid-cols-2">
                       {categoria.leis.map((item) => {
                         const Icone = ICONES_LEI[item.id] ?? categoria.Icone;
-                        const cor = item.iconColor ?? '#8B74FF';
                         return (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => abrirLei(item)}
-                            className="flex min-h-[64px] items-center gap-3 rounded-2xl [content-visibility:auto] [contain-intrinsic-size:auto_64px] border border-white/[0.08] bg-white/[0.035] px-3.5 py-2.5 text-left transition-transform hover:border-white/25 active:scale-[0.99]"
+                            className="flex min-h-[64px] items-center gap-3 rounded-2xl [content-visibility:auto] [contain-intrinsic-size:auto_64px] border border-white/10 border-l-white/25 border-r-white/25 bg-zinc-900/80 px-3.5 py-2.5 text-left transition-transform hover:border-white/30 active:scale-[0.99]"
                           >
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${cor}26` }}>
-                              <Icone className="h-5 w-5" style={{ color: cor }} strokeWidth={1.6} aria-hidden="true" />
-                            </span>
+                            <Icone className="h-6 w-6 shrink-0 text-zinc-200" strokeWidth={1.6} aria-hidden="true" />
                             <span className="min-w-0 flex-1">
                               <span className="line-clamp-2 block text-[14px] font-bold leading-snug text-white">{item.nome}</span>
                               <span className="mt-0.5 block truncate text-[12px] font-medium text-white/55">{item.descricao}</span>
