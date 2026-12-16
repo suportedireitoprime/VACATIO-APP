@@ -126,11 +126,19 @@ export async function saveNativePushToken(token?: string): Promise<RegisterResul
   }
 
   const platform = Capacitor.getPlatform() as 'android' | 'ios' | 'web';
-  const { error } = await supabase.from('device_tokens').upsert(
+  let { error } = await supabase.from('device_tokens').upsert(
     // Reativa o token caso tenha sido marcado como invalidado (reinstalação)
     { user_id: userId, token, platform, invalidated_at: null, invalid_reason: null },
     { onConflict: 'token' },
   );
+  // VPS antiga pode não ter as colunas de invalidação. Sem elas, grava o
+  // token nas colunas base em vez de perder o registro inteiro.
+  if (error && /invalidated_at|invalid_reason|42703|PGRST204/.test(`${error.code || ''} ${error.message}`)) {
+    ({ error } = await supabase.from('device_tokens').upsert(
+      { user_id: userId, token, platform },
+      { onConflict: 'token' },
+    ));
+  }
 
   if (error) {
     console.warn('Push token save failed', error);
