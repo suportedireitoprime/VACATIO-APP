@@ -36,14 +36,11 @@ const FERRAMENTAS: Ferramenta[] = [
   { id: 'blog', label: 'Blog', sub: 'Artigos', route: '/blog', color: '#DB2777', icon: ScrollText },
 ];
 
-// Nome completo sempre visivel, sem abreviacao nem corte: a fonte
-// encolhe conforme o tamanho do nome para caber no card de 124px
-// no mobile e 136px no desktop, descontados respiro e seta.
-function labelSize(label: string) {
-  if (label.length >= 10) return 'text-[15px] sm:text-[17px]';
-  if (label.length >= 8) return 'text-[17px] sm:text-[19px]';
-  return 'text-[19px] sm:text-[21px]';
-}
+// Titulo de todas as ferramentas no mesmo tamanho, sempre: 15px no
+// mobile e 17px no desktop, medida que cabe o nome mais longo
+// (Biblioteca, Audioaulas) inteiro no card, sem abreviacao nem corte.
+// O bloco de texto compensa a escala do card central para o titulo
+// nao parecer maior no centro do que nos lados.
 
 const GAP = 14;
 const sidePad = 'calc(50% - 63px)';
@@ -298,8 +295,11 @@ export default function FerramentasHomeCarousel() {
                       strokeWidth={1.8}
                     />
                     <div className="flex justify-between items-end mt-auto">
-                      <div className="flex flex-col min-w-0 flex-1">
-                        <span className={`font-display text-white ${labelSize(ferramenta.label)} font-black tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] leading-none whitespace-nowrap`}>
+                      <div
+                        className="flex flex-col min-w-0 flex-1 origin-bottom-left transition-transform duration-300"
+                        style={{ transform: `scale(${isCenter ? 1 / 1.05 : 1 / 0.95})` }}
+                      >
+                        <span className="font-display text-white text-[15px] sm:text-[17px] font-black tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] leading-none whitespace-nowrap">
                           {ferramenta.label}
                         </span>
                         <span className="text-white/80 text-[9px] sm:text-[10px] font-bold uppercase tracking-wide mt-0.5 whitespace-nowrap">
