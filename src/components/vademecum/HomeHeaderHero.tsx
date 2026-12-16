@@ -103,7 +103,7 @@ const HomeHeaderHero = ({
         {/* Imagem de Capa do Painel do Início (LCP) */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
           <img
-            src="/images/hero-themis-v4.webp"
+            src={`${import.meta.env.BASE_URL}images/hero-themis-v4.webp`}
             alt=""
             aria-hidden="true"
             width={1280}
