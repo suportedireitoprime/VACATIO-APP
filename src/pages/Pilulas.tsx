@@ -126,44 +126,6 @@ const BrilhoJuridico = ({ compacto = false }: { compacto?: boolean }) => (
   </>
 );
 
-/** Card de Favoritos e Recentes, mesmo tamanho e cor dos cards de Em alta. */
-const CardPessoal = ({ item, favoritada, aoAbrir, aoFavoritar, compacto = false }: {
-  item: PilulaSnapshot;
-  favoritada: boolean;
-  aoAbrir: () => void;
-  aoFavoritar: () => void;
-  compacto?: boolean;
-}) => (
-  <div className={`relative shrink-0 snap-start ${compacto ? 'h-[88px] w-[218px] sm:w-[238px]' : 'h-[104px] w-[232px] sm:w-[252px]'}`}>
-    <button
-      type="button"
-      onClick={aoAbrir}
-      className="group relative h-full w-full overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98]"
-      style={{ background: fundoCor(item.cor) }}
-    >
-      <Headphones className={`pilulas-brilho-icone text-amber-200 ${compacto ? 'h-5 w-5' : 'h-6 w-6'}`} strokeWidth={1.4} aria-hidden="true" />
-      <span className={`mt-1.5 block truncate pr-9 font-display font-black leading-tight text-white ${compacto ? 'text-[14.5px]' : 'text-[16px]'}`}>
-        {item.artigo_rotulo} · {item.titulo}
-      </span>
-      <span className="mt-1 block truncate pr-11 text-[12.5px] font-semibold text-white/75">
-        {item.lei_nome}{item.duracao ? ` · ${item.duracao}` : ''}
-      </span>
-      <span className="absolute bottom-3.5 right-3.5 grid h-9 w-9 place-items-center rounded-full bg-white text-neutral-900 transition-transform group-hover:scale-105">
-        <Play className="ml-0.5 h-5 w-5 fill-current" />
-      </span>
-    </button>
-    <button
-      type="button"
-      onClick={aoFavoritar}
-      aria-pressed={favoritada}
-      aria-label={favoritada ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-      className="absolute right-2.5 top-2.5 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/35 text-white transition-transform active:scale-90"
-    >
-      <Heart className={`h-5 w-5 ${favoritada ? 'fill-rose-500 text-rose-500' : ''}`} />
-    </button>
-  </div>
-);
-
 const CATALOGO_R2: Record<string,string> = {cp:'codigo-penal',cc:'codigo-civil',cf88:'constituicao-federal',l8112:'lei-8112',cpc:'codigo-processo-civil',cpp:'codigo-processo-penal',clt:'clt',ctn:'codigo-tributario-nacional',cdc:'codigo-defesa-consumidor',eca:'eca'};
 type CatalogoItem={artigo:string;titulo:string;cornell:{pergunta:string;resposta:string}[];resumo:string;duracaoSegundos?:number;audio:string};
 const Pilulas = () => {
@@ -184,11 +146,10 @@ const Pilulas = () => {
   const { user } = useAuth();
   const [favoritos, setFavoritos] = useState<PilulaFavorita[]>(() => lerFavoritosLocais());
   const [recentes, setRecentes] = useState<PilulaRecente[]>(() => lerRecentesLocais());
-  // Favoritos e Recentes moram dentro do painel, igual nas Leis: aba
-  // organizada no painel roxo, sem secao solta abaixo da busca.
-  const [abaPessoal, setAbaPessoal] = useState<'favoritos' | 'recentes'>(() =>
-    lerRecentesLocais().length > 0 ? 'recentes' : 'favoritos',
-  );
+  // Favoritos e Recentes viram icones no painel, igual ao inicio do
+  // painel de Leis. A lista abre em gaveta lateral direita, sem card
+  // solto dentro do painel roxo. Pedido de Mason em 2026-12-16.
+  const [gavetaPessoal, setGavetaPessoal] = useState<'favoritos' | 'recentes' | null>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -199,6 +160,18 @@ const Pilulas = () => {
     });
     return () => { vivo = false; };
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!gavetaPessoal) return;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape') setGavetaPessoal(null); };
+    window.addEventListener('keydown', aoTeclar);
+    return () => {
+      document.body.style.overflow = anterior;
+      window.removeEventListener('keydown', aoTeclar);
+    };
+  }, [gavetaPessoal]);
 
   const numeroDoArtigo = (rotulo: string) => rotulo.match(/([0-9]+(?:-[A-Za-z])?)/)?.[1] ?? rotulo;
   const snapshotDe = (leiItem: LeiCatalogItem, artigo: PilulaArtigo, cor: string): PilulaSnapshot => ({
@@ -441,65 +414,43 @@ const Pilulas = () => {
           >
             <ArrowLeft className="h-4 w-4" /> {lei ? 'Todas as leis' : 'Voltar'}
           </button>
-          <div className="mt-auto pt-5">
-            <IconePainel className="pilulas-brilho-icone h-9 w-9 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
-            <h1 className="mt-2.5 font-serif text-[32px] font-bold italic leading-[1.05] text-white sm:text-[40px]">
-              {lei ? lei.nome : 'Pílulas'}
-            </h1>
-            <div className="mt-3 flex max-w-xl items-stretch gap-2.5">
-              <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
-              <p className="font-serif text-[14px] italic leading-relaxed text-white/85 sm:text-[15px]">
-                {lei
-                  ? `${lei.descricao} · Pílulas em áudio, um artigo por vez`
-                  : 'Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.'}
-              </p>
+          <div className="mt-auto flex items-end justify-between gap-4 pt-5">
+            <div className="min-w-0">
+              <IconePainel className="pilulas-brilho-icone h-9 w-9 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+              <h1 className="mt-2.5 font-serif text-[32px] font-bold italic leading-[1.05] text-white sm:text-[40px]">
+                {lei ? lei.nome : 'Pílulas'}
+              </h1>
+              <div className="mt-3 flex max-w-xl items-stretch gap-2.5">
+                <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
+                <p className="font-serif text-[14px] italic leading-relaxed text-white/85 sm:text-[15px]">
+                  {lei
+                    ? `${lei.descricao} · Pílulas em áudio, um artigo por vez`
+                    : 'Um artigo por vez, em áudio curto, para entender hoje e lembrar amanhã.'}
+                </p>
+              </div>
             </div>
-            {!lei && !busca.trim() && (
-              <div className="mt-5 max-w-[860px]">
-                <div className="flex w-fit items-center gap-1 rounded-full border border-white/20 bg-black/30 p-1" role="tablist" aria-label="Suas pílulas">
-                  {([
-                    { id: 'favoritos' as const, titulo: 'Favoritos', Icone: Heart, total: favoritos.length },
-                    { id: 'recentes' as const, titulo: 'Recentes', Icone: History, total: recentes.length },
-                  ]).map((aba) => {
-                    const ativa = abaPessoal === aba.id;
-                    return (
-                      <button
-                        key={aba.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={ativa}
-                        onClick={() => { haptic.light(); setAbaPessoal(aba.id); }}
-                        className={`flex min-h-[40px] items-center gap-2 rounded-full px-4 text-[13px] font-bold transition-colors ${ativa ? 'bg-white text-neutral-900' : 'text-white/80 hover:text-white'}`}
-                      >
-                        <aba.Icone className={`h-4 w-4 ${ativa && aba.id === 'favoritos' ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
-                        {aba.titulo}
-                        <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-black leading-none ${ativa ? 'bg-neutral-900/10 text-neutral-900' : 'bg-white/15 text-white/85'}`}>
-                          {aba.total}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {(abaPessoal === 'favoritos' ? favoritos : recentes).length === 0 ? (
-                  <p className="mt-3 flex min-h-[52px] max-w-[520px] items-center rounded-2xl border border-dashed border-white/25 bg-black/20 px-4 text-[13px] font-medium text-white/75">
-                    {abaPessoal === 'favoritos'
-                      ? 'Toque no coração de uma pílula para guardar aqui.'
-                      : 'O que você ouvir aparece aqui, para continuar depois.'}
-                  </p>
-                ) : (
-                  <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-1 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
-                    {(abaPessoal === 'favoritos' ? favoritos : recentes).slice(0, 20).map((item) => (
-                      <CardPessoal
-                        key={`painel-${abaPessoal}-${item.pilula_id}`}
-                        item={item}
-                        compacto
-                        favoritada={ehFavorita(item.pilula_id)}
-                        aoAbrir={() => abrirPessoal(item)}
-                        aoFavoritar={() => void aoFavoritar(item)}
-                      />
-                    ))}
-                  </div>
-                )}
+            {!lei && (
+              <div className="flex shrink-0 items-center gap-2.5 pb-0.5" aria-label="Suas pílulas">
+                {([
+                  { id: 'favoritos' as const, titulo: 'Favoritos', Icone: Heart, total: favoritos.length },
+                  { id: 'recentes' as const, titulo: 'Recentes', Icone: History, total: recentes.length },
+                ]).map((acao) => (
+                  <button
+                    key={acao.id}
+                    type="button"
+                    onClick={() => { haptic.light(); setGavetaPessoal(acao.id); }}
+                    title={acao.titulo}
+                    aria-label={`${acao.titulo}, ${acao.total} ${acao.total === 1 ? 'pílula' : 'pílulas'}`}
+                    aria-haspopup="dialog"
+                    className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/25 bg-black/65 text-white shadow-lg transition-transform hover:bg-black/80 active:scale-95 lg:flex lg:h-11 lg:w-auto lg:items-center lg:gap-2 lg:px-4"
+                  >
+                    <acao.Icone className={`h-6 w-6 lg:h-[18px] lg:w-[18px] ${acao.id === 'favoritos' && acao.total > 0 ? 'fill-rose-500 text-rose-500' : ''}`} strokeWidth={2.2} aria-hidden="true" />
+                    <span className="hidden text-[13px] font-bold lg:inline">{acao.titulo}</span>
+                    <span className="absolute -right-1 -top-1 grid min-h-[20px] min-w-[20px] place-items-center rounded-full bg-white px-1 text-[11px] font-black leading-none text-neutral-900 lg:static lg:min-h-[18px] lg:min-w-[18px] lg:bg-white/15 lg:text-white/85">
+                      {acao.total}
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -896,6 +847,139 @@ const Pilulas = () => {
           </section>
         )}
       </main>
+
+
+      <AnimatePresence>
+        {gavetaPessoal && (() => {
+          const itens = gavetaPessoal === 'favoritos' ? favoritos : recentes;
+          const IconeGaveta = gavetaPessoal === 'favoritos' ? Heart : History;
+          const tituloGaveta = gavetaPessoal === 'favoritos' ? 'Favoritos' : 'Recentes';
+          return (
+            <div className="fixed inset-0 z-[80]">
+              <motion.button
+                type="button"
+                aria-label="Fechar lista"
+                onClick={() => setGavetaPessoal(null)}
+                className="absolute inset-0 h-full w-full cursor-default bg-black/60 backdrop-blur-sm"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}
+              />
+              <motion.section
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${tituloGaveta} das Pílulas`}
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 32, stiffness: 300, mass: 0.9 }}
+                className="absolute right-0 top-0 flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#121013] shadow-2xl shadow-black sm:border-l sm:border-white/10"
+              >
+                <div
+                  className="relative shrink-0 overflow-hidden px-6 pb-5 pt-[calc(1.25rem+var(--sai-top,0px))]"
+                  style={{ background: 'linear-gradient(135deg, #241a5e, #3d24b8 55%, #2a1a6e)' }}
+                >
+                  <div className="absolute -right-14 -top-14 h-44 w-44 rounded-full border-[26px] border-white/10" aria-hidden="true" />
+                  <div className="relative z-10 flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <IconeGaveta className={`h-8 w-8 text-amber-200 ${gavetaPessoal === 'favoritos' ? 'fill-rose-500 text-rose-400' : ''}`} strokeWidth={1.5} aria-hidden="true" />
+                      <h2 className="mt-2 font-serif text-[28px] font-bold italic leading-none text-white">{tituloGaveta}</h2>
+                      <p className="mt-1.5 text-[13px] font-medium text-white/75">
+                        {itens.length === 0
+                          ? 'Nenhuma pílula aqui ainda'
+                          : `${itens.length} ${itens.length === 1 ? 'pílula guardada' : 'pílulas guardadas'} para ouvir`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setGavetaPessoal(null)}
+                      aria-label="Fechar"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/30 bg-black/35 text-white transition-transform active:scale-90"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+                  <div className="relative z-10 mt-4 flex w-fit items-center gap-1 rounded-full border border-white/20 bg-black/30 p-1" role="tablist" aria-label="Suas pílulas">
+                    {([
+                      { id: 'favoritos' as const, titulo: 'Favoritos', Icone: Heart, total: favoritos.length },
+                      { id: 'recentes' as const, titulo: 'Recentes', Icone: History, total: recentes.length },
+                    ]).map((aba) => {
+                      const ativa = gavetaPessoal === aba.id;
+                      return (
+                        <button
+                          key={aba.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={ativa}
+                          onClick={() => { haptic.light(); setGavetaPessoal(aba.id); }}
+                          className={`flex min-h-[40px] items-center gap-2 rounded-full px-4 text-[13px] font-bold transition-colors ${ativa ? 'bg-white text-neutral-900' : 'text-white/80 hover:text-white'}`}
+                        >
+                          <aba.Icone className={`h-4 w-4 ${ativa && aba.id === 'favoritos' ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" />
+                          {aba.titulo}
+                          <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-black leading-none ${ativa ? 'bg-neutral-900/10 text-neutral-900' : 'bg-white/15 text-white/85'}`}>
+                            {aba.total}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
+                  {itens.length === 0 ? (
+                    <div className="grid place-items-center rounded-3xl border border-dashed border-white/15 bg-white/[0.03] px-6 py-12 text-center">
+                      <IconeGaveta className="h-10 w-10 text-white/35" strokeWidth={1.3} aria-hidden="true" />
+                      <p className="mt-3 max-w-[280px] text-sm leading-relaxed text-white/60">
+                        {gavetaPessoal === 'favoritos'
+                          ? 'Toque no coração de uma pílula para guardar aqui.'
+                          : 'O que você ouvir aparece aqui, para continuar depois.'}
+                      </p>
+                    </div>
+                  ) : (
+                    <ul className="space-y-2.5">
+                      {itens.slice(0, 50).map((item) => {
+                        const favoritada = ehFavorita(item.pilula_id);
+                        return (
+                          <li key={`gaveta-${gavetaPessoal}-${item.pilula_id}`} className="flex items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.04] p-2 pl-2.5 transition-colors hover:border-white/25">
+                            <button
+                              type="button"
+                              onClick={() => { setGavetaPessoal(null); abrirPessoal(item); }}
+                              aria-label={`Ouvir ${item.artigo_rotulo}, ${item.titulo}, ${item.lei_nome}`}
+                              className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                            >
+                              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-white shadow-md" style={{ background: fundoCor(item.cor) }}>
+                                <Headphones className="h-5 w-5 text-amber-200" strokeWidth={1.5} aria-hidden="true" />
+                              </span>
+                              <span className="min-w-0 flex-1 py-1">
+                                <span className="block truncate font-display text-[14.5px] font-bold leading-tight text-white">
+                                  {item.artigo_rotulo} · {item.titulo}
+                                </span>
+                                <span className="mt-0.5 block truncate text-[12.5px] font-medium text-white/55">
+                                  {item.lei_nome}{item.duracao ? ` · ${item.duracao}` : ''}
+                                </span>
+                              </span>
+                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-neutral-900" aria-hidden="true">
+                                <Play className="ml-0.5 h-4 w-4 fill-current" />
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void aoFavoritar(item)}
+                              aria-pressed={favoritada}
+                              aria-label={favoritada ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white/80 transition-transform hover:bg-white/10 active:scale-90"
+                            >
+                              <Heart className={`h-5 w-5 ${favoritada ? 'fill-rose-500 text-rose-500' : ''}`} />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </motion.section>
+            </div>
+          );
+        })()}
+      </AnimatePresence>
 
       <AnimatePresence>
         {aberta && disponivel?.audioUrl && (
