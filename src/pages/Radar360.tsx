@@ -48,7 +48,7 @@ function formatFullDate(date: Date): string {
 }
 function cleanText(t: string | null): string | null {
   if (!t) return null;
-  return corrigirCaracteres(t.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\u00A0/g, ' ').replace(/\r/g, '')).trim();
+  return corrigirCaracteres(t.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\u00A0/g, ' ').replace(/\\r\\n|\\n/g, '\n').replace(/\\t/g, ' ').replace(/\r/g, '')).trim();
 }
 
 // Registros antigos da resenha foram gravados com a página do Planalto
@@ -65,7 +65,7 @@ function corrigirCaracteres(t: string): string {
 // Título e ementa vêm com quebras e tabulações do HTML do Planalto
 function textoDoCard(t: string | null): string {
   if (!t) return '';
-  return corrigirCaracteres(t).replace(/\s+/g, ' ').trim();
+  return corrigirCaracteres(t.replace(/\\[rnt]/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 function normalizarBusca(t: string): string {
