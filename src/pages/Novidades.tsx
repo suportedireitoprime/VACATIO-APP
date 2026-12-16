@@ -455,22 +455,6 @@ export default function Novidades() {
       <PageHeader
         title="Novidades"
         subtitle="Leis e atos normativos publicados no Portal do Planalto com datas oficiais"
-        onBack={() => navigate(-1)}
-        rightAction={
-          <button
-            type="button"
-            onClick={() => loadData(true)}
-            disabled={refreshing}
-            aria-label="Atualizar dados"
-            className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center active:scale-95 transition-[transform,opacity] text-muted-foreground hover:text-foreground touch-manipulation"
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${
-                refreshing ? "animate-spin text-primary" : ""
-              }`}
-            />
-          </button>
-        }
       />
 
       <main className="flex-1 overflow-y-auto pb-nav-safe">
