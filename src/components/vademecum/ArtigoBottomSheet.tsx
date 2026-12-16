@@ -87,9 +87,9 @@ import {
   ExplicacaoTabContent, 
   DesdobramentoTabContent, 
   ExemploTabContent, 
-  TermosTabContent, 
-  JurisprudenciaTabContent 
+  TermosTabContent
 } from './artigoAbasRenderers';
+import { JurisprudenciaCorpusTab } from './JurisprudenciaCorpusTab';
 
 
 import { LEIS_SUPABASE_URL, LEIS_SUPABASE_ANON_KEY, LEIS_SUPABASE_PROJECT_ID } from "@/lib/legislacaoBackend";
@@ -1949,7 +1949,7 @@ PRECISÃO
     if (!artigo || !tabelaNome) return;
 
     // Pre-fetch all cached modes from DB at once
-    const modes = ['ideia', 'explicacao', 'desdobramento', 'exemplo', 'termos', 'jurisprudencia'];
+    const modes = ['ideia', 'explicacao', 'desdobramento', 'exemplo', 'termos']; // jurisprudencia vem da API do Corpus927, regra de Mason em 2026-12-16
     // Hidrata do mirror local / bundle manual primeiro (funciona offline)
     (async () => {
       const { getLocalAiCache } = await import('@/lib/aiCacheLocal');
@@ -2005,7 +2005,7 @@ PRECISÃO
 
   // Fetch AI content: check manual bundle / DB cache first, then generate
   useEffect(() => {
-    if (activeTab === 'artigo' || !artigo) return;
+    if (activeTab === 'artigo' || activeTab === 'jurisprudencia' || !artigo) return;
     if (aiContent[activeTab] || aiLoading[activeTab]) return;
     if (modificationInfo && activeTab !== 'explicacao') return;
 
@@ -3475,26 +3475,16 @@ Separe cada julgado com:
           </TabsContent>
 
           <TabsContent value="jurisprudencia" className="px-5 pb-[calc(8rem+var(--sai-bottom,var(--sai-bottom)))] pt-4">
-            {aiLoading.jurisprudencia ? (
-              <div className="flex flex-col items-center justify-center py-12 gap-3">
-                <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                <p className="text-sm text-muted-foreground font-body">Pesquisando julgados dos Tribunais Superiores...</p>
-              </div>
-            ) : aiContent.jurisprudencia ? (
-              <JurisprudenciaTabContent
-                content={aiContent.jurisprudencia}
-                tabelaNome={tabelaNome}
-                artigoNumero={artigo.numero}
-                onExploreMore={() => {
-                  if (tabelaNome && artigo?.numero) {
-                    navigate(`/jurisprudencia/${tabelaNome}/${encodeURIComponent(String(artigo.numero))}`);
-                  }
-                }}
-                fontSize={fontSize}
-              />
-            ) : (
-              <p className="text-muted-foreground text-sm text-center py-8">Clique na aba para carregar a jurisprudência.</p>
-            )}
+            <JurisprudenciaCorpusTab
+              tabelaNome={tabelaNome}
+              artigoNumero={artigo.numero}
+              onExploreMore={() => {
+                if (tabelaNome && artigo?.numero) {
+                  navigate(`/jurisprudencia/${tabelaNome}/${encodeURIComponent(String(artigo.numero))}`);
+                }
+              }}
+              fontSize={fontSize}
+            />
           </TabsContent>
 
         </Tabs>

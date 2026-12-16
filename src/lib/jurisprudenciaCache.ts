@@ -124,7 +124,7 @@ export async function revalidateJurisprudencia(
 /** Dispara em background, deduplicado. Silencia erros. */
 export function prefetchJurisprudenciaArtigo(slug?: string | null, numero?: string | number | null) {
   if (!slug || numero == null) return;
-  const num = String(numero);
+  const num = numeroCorpus(numero);
   const k = key(slug, num);
   if (inflight.has(k)) return;
   const cached = readJurisCache(slug, num);
@@ -134,4 +134,80 @@ export function prefetchJurisprudenciaArtigo(slug?: string | null, numero?: stri
     inflight.delete(k);
   });
   inflight.set(k, p);
+}
+
+/** Número na forma que a API do Corpus927 espera: sem ordinal e sem ponto de milhar. */
+export function numeroCorpus(numero: string | number): string {
+  return String(numero).replace(/[º°]/g, '').replace(/\.(?=\d{3}\b)/g, '').trim();
+}
+
+/**
+ * Descobre o vínculo da lei no Corpus927 quando ainda não há mapa salvo,
+ * mesmo caminho da tela cheia de jurisprudência. Retorna null sem vínculo
+ * confiável, nunca inventa correspondência.
+ */
+async function descobrirLeiCorpus(slug: string) {
+  const catalogHit = LEIS_CATALOG.find(
+    (l) =>
+      l.id.toLowerCase() === slug.toLowerCase() ||
+      l.tabela_nome.toLowerCase() === slug.toLowerCase() ||
+      l.sigla.toLowerCase() === slug.toLowerCase()
+  );
+  const { data: lei } = await leisSupabase
+    .from('vade_mecum_leis')
+    .select('slug, nome, numero_lei, ano_lei')
+    .or(`slug.eq.${slug},tabela_nome.eq.${slug}`)
+    .maybeSingle();
+  const nomeBusca = lei?.nome || catalogHit?.nome || slug;
+  const numeroLei = lei?.numero_lei || catalogHit?.descricao?.match(/\d[\d.]*/)?.[0] || null;
+  try {
+    const resp = await fetch(`${LEIS_SUPABASE_URL}/functions/v1/corpus927-descobrir`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...leisAuthHeaders() },
+      body: JSON.stringify({
+        slug_local: slug,
+        nome: nomeBusca,
+        numero_lei: numeroLei,
+        ano_lei: lei?.ano_lei || null,
+        apply: true,
+      }),
+    });
+    const json = await resp.json().catch(() => ({}));
+    if (!resp.ok || !json.confident || !json.matched) return null;
+    return {
+      corpus_lei_id: json.matched.corpus_lei_id as number,
+      nome_exibicao: nomeBusca || json.matched.nome,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Busca precedentes reais do artigo na API do Corpus927, regra de Mason em
+ * 2026-12-16: jurisprudência da aba vem dessa API, nunca de texto gerado.
+ * Usa cache local quando fresco, revalida quando velho e descobre o vínculo
+ * da lei quando o mapa ainda não existe. Lei sem vínculo ou sem precedente
+ * retorna entrada vazia, para a tela mostrar estado vazio honesto.
+ */
+export async function buscarJurisprudenciaCorpus(
+  slug: string,
+  numero: string | number
+): Promise<JurisCacheEntry> {
+  const num = numeroCorpus(numero);
+  const cached = readJurisCache(slug, num);
+  if (cached && Date.now() - cached.savedAt < 24 * 60 * 60 * 1000) return cached;
+  const mapa = cached?.leiInfo || (await resolveMapa(slug)) || (await descobrirLeiCorpus(slug));
+  if (!mapa || mapa.corpus_lei_id === -1) {
+    return { leiInfo: mapa, categorias: [], totalItens: 0, savedAt: Date.now() };
+  }
+  const json = await fetchCorpus(mapa.corpus_lei_id, num);
+  const entry: JurisCacheEntry = {
+    leiInfo: mapa,
+    categorias: json.categorias || [],
+    totalItens: json.total_itens || 0,
+    savedAt: Date.now(),
+  };
+  writeJurisCache(slug, num, entry);
+  return entry;
 }
