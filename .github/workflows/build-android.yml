@@ -2616,6 +2616,12 @@ jobs:
           dst = drawable_dir / 'notification_icon.png'
           shutil.copy(src, dst)
           print(f'✅ notification_icon copiado -> {dst}')
+          # O manifesto e os lembretes locais pedem ic_stat_vacatio. A
+          # regeneracao da plataforma apaga o drawable do repo, entao a
+          # build precisa instalar o mesmo PNG tambem com esse nome.
+          dst_stat = drawable_dir / 'ic_stat_vacatio.png'
+          shutil.copy(src, dst_stat)
+          print(f'✅ ic_stat_vacatio copiado -> {dst_stat}')
 
           # colors.xml — adiciona notification_color=#E61942 (idempotente)
           colors = Path('android/app/src/main/res/values/colors.xml')
