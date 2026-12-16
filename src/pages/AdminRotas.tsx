@@ -161,7 +161,7 @@ export default function AdminRotas() {
             </div>
           </div>
           <div className="mt-3 h-2 rounded-full bg-background overflow-hidden">
-            <div className="h-full bg-red-600 transition-all" style={{ width: `${ROTAS_INVENTARIO.length ? (marcadas / ROTAS_INVENTARIO.length) * 100 : 0}%` }} />
+            <div className="h-full bg-red-600 transition-[transform,opacity]" style={{ width: `${ROTAS_INVENTARIO.length ? (marcadas / ROTAS_INVENTARIO.length) * 100 : 0}%` }} />
           </div>
         </div>
 

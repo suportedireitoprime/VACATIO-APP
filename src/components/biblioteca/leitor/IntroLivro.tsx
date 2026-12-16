@@ -88,11 +88,11 @@ const IntroLivro = ({
       >
         <div className="flex items-center gap-2">
           <span
-            className={`w-2 h-2 rounded-full transition-all ${step === 0 ? 'w-6 bg-primary' : ''}`}
+            className={`w-2 h-2 rounded-full transition-[transform,opacity] ${step === 0 ? 'w-6 bg-primary' : ''}`}
             style={{ background: step === 0 ? undefined : chipBg }}
           />
           <span
-            className={`w-2 h-2 rounded-full transition-all ${step === 1 ? 'w-6 bg-primary' : ''}`}
+            className={`w-2 h-2 rounded-full transition-[transform,opacity] ${step === 1 ? 'w-6 bg-primary' : ''}`}
             style={{ background: step === 1 ? undefined : chipBg }}
           />
         </div>

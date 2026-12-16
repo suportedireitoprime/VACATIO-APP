@@ -29,7 +29,7 @@ export const SpotifyMiniPlayer: React.FC = () => {
 
   return (
     <div
-      className="fixed left-0 right-0 px-3 max-w-md mx-auto sm:max-w-xl md:max-w-2xl transition-all duration-300"
+      className="fixed left-0 right-0 px-3 max-w-md mx-auto sm:max-w-xl md:max-w-2xl transition-[transform,opacity] duration-300"
       style={{
         zIndex: Z_LAYERS.miniPlayer,
         bottom: navOffset
@@ -39,12 +39,12 @@ export const SpotifyMiniPlayer: React.FC = () => {
     >
       <div
         onClick={() => setExpanded(true)}
-        className="relative overflow-hidden rounded-2xl bg-zinc-900/95 border border-white/10 backdrop-blur-xl shadow-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer select-none transition-all hover:bg-zinc-800/90 hover:border-white/20 active:scale-[0.99]"
+        className="relative overflow-hidden rounded-2xl bg-zinc-900/95 border border-white/10 backdrop-blur-xl shadow-2xl p-2.5 flex items-center justify-between gap-3 cursor-pointer select-none transition-[transform,opacity] hover:bg-zinc-800/90 hover:border-white/20 active:scale-[0.99]"
       >
         {/* Barra de Progresso no topo do Mini-Player */}
         <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-white/10">
           <div
-            className="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-150"
+            className="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-[transform,opacity] duration-150"
             style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
           />
         </div>

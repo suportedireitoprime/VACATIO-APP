@@ -488,7 +488,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
         <button
           type="button"
           onClick={() => src && setZoomedImage({ src, alt: typeof alt === 'string' ? alt : undefined })}
-          className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/80 hover:bg-secondary text-foreground text-xs font-semibold border border-border/60 shadow-sm transition-all active:scale-95 cursor-pointer"
+          className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/80 hover:bg-secondary text-foreground text-xs font-semibold border border-border/60 shadow-sm transition-[transform,opacity] active:scale-95 cursor-pointer"
         >
           <ZoomIn className="w-3.5 h-3.5 text-primary" />
           <span>Toque para dar zoom</span>
@@ -671,7 +671,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
             {/* Barra de progresso de leitura suave no topo */}
             <div className="absolute top-0 inset-x-0 h-1 bg-white/10 z-40 pointer-events-none">
               <div
-                className="h-full bg-gradient-to-r from-primary to-[#FF6B6B] transition-all duration-150"
+                className="h-full bg-gradient-to-r from-primary to-[#FF6B6B] transition-[transform,opacity] duration-150"
                 style={{ width: `${scrollProgress}%` }}
               />
             </div>
@@ -701,7 +701,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 <button
                   onClick={onClose}
                   aria-label="Abaixar artigo"
-                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                  className="pointer-events-auto w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
                 >
                   <ChevronDown className="w-5 h-5" strokeWidth={2.5} />
                 </button>
@@ -715,7 +715,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                         navigate('/blog', { state: { postId: post.id } });
                       }}
                       aria-label="Ir para o Blog"
-                      className="inline-flex items-center gap-1.5 h-11 px-3.5 rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground text-xs font-semibold shadow-xl hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-11 px-3.5 rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground text-xs font-semibold shadow-xl hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
                     >
                       <ArrowUpRight className="w-4 h-4" />
                       Ir para
@@ -729,7 +729,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                       setCommentsOpen(true);
                     }}
                     aria-label="Comentários"
-                    className="w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                    className="w-11 h-11 flex items-center justify-center rounded-full bg-card/95 backdrop-blur-md border border-border text-foreground shadow-xl hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
                   >
                     <MessageCircle className="w-5 h-5" />
                   </button>
@@ -749,7 +749,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                     <button
                       type="button"
                       onClick={cycleSpeed}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-[10px] font-bold border border-emerald-500/30 cursor-pointer active:scale-95 transition-all"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-[10px] font-bold border border-emerald-500/30 cursor-pointer active:scale-95 transition-[transform,opacity]"
                       title="Toque para alternar velocidade (1x, 1.25x, 1.5x, 2x)"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
@@ -824,7 +824,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                   <button
                     type="button"
                     onClick={toggleConcluido}
-                    className={`w-full max-w-sm py-4 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 shadow-xl active:scale-95 transition-all cursor-pointer ${
+                    className={`w-full max-w-sm py-4 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 shadow-xl active:scale-95 transition-[transform,opacity] cursor-pointer ${
                       concluido
                         ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/30'
                         : 'bg-primary text-primary-foreground hover:brightness-110 shadow-primary/30'
@@ -854,7 +854,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                   <button
                     onClick={decFont}
                     aria-label="Diminuir fonte"
-                    className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-90 transition-all text-white cursor-pointer"
+                    className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-90 transition-[transform,opacity] text-white cursor-pointer"
                   >
                     <Minus className="w-4 h-4" strokeWidth={2.5} />
                   </button>
@@ -864,7 +864,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                   <button
                     onClick={incFont}
                     aria-label="Aumentar fonte"
-                    className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-90 transition-all text-white cursor-pointer"
+                    className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center active:scale-90 transition-[transform,opacity] text-white cursor-pointer"
                   >
                     <Plus className="w-4 h-4" strokeWidth={2.5} />
                   </button>
@@ -883,7 +883,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 onClick={togglePlay}
                 data-track="blog_sheet_narrar"
                 aria-label={isPlaying ? 'Pausar narração' : currentTime > 0 ? 'Continuar narração' : 'Narrar artigo'}
-                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 transition-all cursor-pointer"
+                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 transition-[transform,opacity] cursor-pointer"
               >
                 {isLoadingAudio ? <Loader2 className="w-5 h-5 shrink-0 animate-spin" /> : isPlaying ? <Pause className="w-5 h-5 shrink-0 fill-current" /> : <Play className="w-5 h-5 shrink-0 fill-current" />}
                 <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">
@@ -900,7 +900,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 onClick={toggleLike}
                 data-track="blog_sheet_favoritar"
                 aria-label={liked ? 'Desfavoritar' : 'Favoritar'}
-                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
               >
                 <Heart className={`w-5 h-5 shrink-0 ${liked ? 'text-rose-500 fill-rose-500' : ''}`} />
                 <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">{liked ? 'Favorito' : 'Favoritar'}</span>
@@ -911,7 +911,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 data-track="blog_sheet_fonte"
                 aria-label="Tamanho da fonte"
                 aria-expanded={fontOpen}
-                className={`flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md active:scale-95 transition-all cursor-pointer ${fontOpen ? 'bg-primary/20 text-primary' : 'bg-card/95 text-foreground hover:bg-secondary'}`}
+                className={`flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md active:scale-95 transition-[transform,opacity] cursor-pointer ${fontOpen ? 'bg-primary/20 text-primary' : 'bg-card/95 text-foreground hover:bg-secondary'}`}
               >
                 <Type className="w-5 h-5 shrink-0" />
                 <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">Fonte</span>
@@ -921,7 +921,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 onClick={() => { haptic.selection(); setShareOpen(true); }}
                 data-track="blog_sheet_compartilhar"
                 aria-label="Compartilhar artigo"
-                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
               >
                 <Share2 className="w-5 h-5 shrink-0" />
                 <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">Compartilhar</span>
@@ -931,7 +931,7 @@ export default function BlogPostSheet({ post, onClose, showGoTo = false, inline 
                 onClick={() => { haptic.selection(); toggleConcluido(); }}
                 data-track="blog_sheet_concluir"
                 aria-label={concluido ? 'Leitura concluída' : 'Marcar como lido'}
-                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-all cursor-pointer"
+                className="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 w-14 lg:w-auto rounded-2xl px-2 lg:px-3.5 py-2.5 lg:py-3.5 shadow-xl border border-white/10 backdrop-blur-md bg-card/95 text-foreground hover:bg-secondary active:scale-95 transition-[transform,opacity] cursor-pointer"
               >
                 <CheckCircle2 className={`w-5 h-5 shrink-0 ${concluido ? 'text-emerald-400' : ''}`} />
                 <span className="font-display text-[10px] lg:text-[13px] font-bold tracking-wide whitespace-nowrap">{concluido ? 'Lido' : 'Concluir'}</span>
