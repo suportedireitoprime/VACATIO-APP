@@ -227,8 +227,8 @@ function GuiaDispositivosBar({
               onClick={() => onSelecionarDispositivo(disp.id)}
               className={`relative px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-[transform,opacity] duration-300 shrink-0 flex items-center gap-1.5 active:scale-95 ${
                 ativo
-                  ? 'text-white shadow-lg
-                  : 'bg-[#22272e]/85 text-slate-300 hover:text-white hover:bg-white/10 ring-1 ring-white/5
+                  ? 'text-white shadow-lg '
+                  : 'bg-[#22272e]/85 text-slate-300 hover:text-white hover:bg-white/10 ring-1 ring-white/5 '
               }`}
               title={`Ir para ${disp.label} — ${disp.titulo}`}
             >
@@ -284,7 +284,7 @@ const SlideImagemVisualizadorEControle: React.FC<SlideImagemControleProps> = ({
         </div>
         <button
           onClick={() => setModalZoom(true)}
-          className="absolute bottom-2.5 right-2.5 p-2 rounded-xl bg-black/60 backdrop-blur-md border border-white/20 text-white hover:bg-black/80 transition-[transform,opacity] opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
+          className="absolute bottom-2.5 right-2.5 p-2 rounded-xl bg-black/60  border border-white/20 text-white hover:bg-black/80 transition-[transform,opacity] opacity-0 group-hover:opacity-100 shadow-md cursor-pointer"
           title="Expandir Imagem"
         >
           <Eye className="w-4 h-4" />
@@ -294,10 +294,10 @@ const SlideImagemVisualizadorEControle: React.FC<SlideImagemControleProps> = ({
       {modalZoom && (
         <div 
           onClick={() => setModalZoom(false)}
-          className="fixed inset-0 z-[100000] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
+          className="fixed inset-0 z-[100000] bg-black/90  flex items-center justify-center p-4 cursor-zoom-out"
         >
           <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl border border-white/20 shadow-2xl">
-            <img src={imageUrl} alt="Zoom" className="w-full h-full object-contain" / loading="lazy" decoding="async">
+            <img src={imageUrl} alt="Zoom" className="w-full h-full object-contain" />
             <button
               onClick={() => setModalZoom(false)}
               className="absolute top-3 right-3 p-2 rounded-xl bg-black/70 text-white hover:bg-black"
@@ -1727,7 +1727,7 @@ const AdminAprenderLeisLaboratorio = () => {
           
           {/* TOPO DA TELA TODA: Minimalista, Elegante & Ergonômico (HIG / Linear Design com Margem de Segurança) */}
           <header 
-            className="shrink-0 z-30 w-full px-4 sm:px-6 pb-2.5 bg-background/95 backdrop-blur-md flex flex-col gap-2.5 border-b border-border/40"
+            className="shrink-0 z-30 w-full px-4 sm:px-6 pb-2.5 bg-background/95  flex flex-col gap-2.5 border-b border-border/40"
             style={{
               paddingTop: 'calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 0.75rem)',
               paddingLeft: 'calc(var(--sai-left, env(safe-area-inset-left, 0px)) + 1rem)',
@@ -1830,7 +1830,7 @@ const AdminAprenderLeisLaboratorio = () => {
 
           {/* RODAPÉ DA TELA TODA: Minimalista, Ergonômico & Sofisticado com Margem de Segurança */}
           <footer 
-            className="shrink-0 z-30 w-full px-5 py-3.5 border-t border-border/40 bg-background/95 flex items-center justify-between gap-4"
+            className="shrink-0 z-30 w-full px-5 py-3.5 border-t border-border/40 bg-background/95  flex items-center justify-between gap-4"
             style={{
               paddingBottom: 'calc(var(--sai-bottom, env(safe-area-inset-bottom, 0px)) + 0.85rem)',
               paddingLeft: 'calc(var(--sai-left, env(safe-area-inset-left, 0px)) + 1rem)',

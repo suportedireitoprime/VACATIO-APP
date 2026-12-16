@@ -208,7 +208,7 @@ export const SpotifyPesquisarTab: React.FC<SpotifyPesquisarTabProps> = ({ onSele
                         src={getLeiCover(lei.id)}
                         alt={lei.nome}
                         className="w-full h-full object-cover object-right group-hover:scale-105 transition-transform"
-                      / loading="lazy" decoding="async">
+                       loading="lazy" decoding="async" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs sm:text-sm font-bold text-white truncate">
@@ -262,7 +262,7 @@ export const SpotifyPesquisarTab: React.FC<SpotifyPesquisarTabProps> = ({ onSele
                       src={getLeiCover(lei.id)}
                       alt={lei.nome}
                       className="w-full h-full object-cover object-right group-hover:scale-105 transition-transform"
-                    / loading="lazy" decoding="async">
+                     loading="lazy" decoding="async" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-bold text-white truncate">

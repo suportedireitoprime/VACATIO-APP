@@ -138,7 +138,7 @@ const DesktopSidebar = ({ activeTab, onTabChange }: DesktopSidebarProps) => {
             aria-expanded={false}
           >
             {false ? (
-              <img src={(profile as any).avatar_url} alt={displayName} className="w-full h-full object-cover" / loading="lazy" decoding="async">
+              <img src={(profile as any).avatar_url} alt={displayName} className="w-full h-full object-cover"  loading="lazy" decoding="async" />
             ) : (
               <span className="font-display text-lg font-bold text-primary">{initial}</span>
             )}
@@ -147,7 +147,7 @@ const DesktopSidebar = ({ activeTab, onTabChange }: DesktopSidebarProps) => {
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl overflow-hidden bg-primary/15 flex items-center justify-center border-2 border-primary/40 shrink-0">
               {false ? (
-                <img src={(profile as any).avatar_url} alt={displayName} className="w-full h-full object-cover" / loading="lazy" decoding="async">
+                <img src={(profile as any).avatar_url} alt={displayName} className="w-full h-full object-cover"  loading="lazy" decoding="async" />
               ) : (
                 <span className="font-display text-lg font-bold text-primary" aria-hidden="true">{initial}</span>
               )}
@@ -292,11 +292,11 @@ const DesktopSidebar = ({ activeTab, onTabChange }: DesktopSidebarProps) => {
       <div className="p-4 border-t border-border">
         {collapsed ? (
           <div className="flex justify-center">
-            <img src={vacatioLogo} alt="Vacatio" className="w-5 h-5 rounded-full object-cover opacity-50" / loading="lazy" decoding="async">
+            <img src={vacatioLogo} alt="Vacatio" className="w-5 h-5 rounded-full object-cover opacity-50"  loading="lazy" decoding="async" />
           </div>
         ) : (
           <div className="flex items-center justify-between">
-            <img src={vacatioLogo} alt="Vacatio" className="w-6 h-6 rounded-lg object-cover opacity-70" / loading="lazy" decoding="async">
+            <img src={vacatioLogo} alt="Vacatio" className="w-6 h-6 rounded-lg object-cover opacity-70"  loading="lazy" decoding="async" />
             <p className="text-[10px] font-body text-muted-foreground">© 2026 Vacatio</p>
           </div>
         )}

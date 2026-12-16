@@ -55,14 +55,14 @@ const DesktopPromo = () => {
             src={desktopImg}
             alt="Vacatio no Desktop"
             className="w-full h-40 object-cover opacity-80"
-          / loading="lazy" decoding="async">
+           loading="lazy" decoding="async" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/50 to-transparent" />
           <div className="absolute bottom-3.5 left-4 right-4 flex items-center gap-3">
             <img
               src={vacatioLogo}
               alt="Vacatio"
               className="w-10 h-10 rounded-xl shadow-md border border-white/20"
-            / loading="lazy" decoding="async">
+             loading="lazy" decoding="async" />
             <div>
               <h2 className="font-display font-bold text-base text-white leading-tight">
                 Vacatio no Computador

@@ -231,7 +231,7 @@ export const GeracaoAnimacaoOverlay = ({
                 alt=""
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 h-28 w-28 drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)] select-none"
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
 
               <div className="relative mx-auto mb-5 h-32 w-32">
                 <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 100 100">

@@ -121,7 +121,7 @@ export function CenaAnimadaBlock({ payload }: { payload: any }) {
               )}
             </div>
 
-            <p className="mt-2 rounded-xl bg-background/60 px-3 py-2 text-sm text-foreground
+            <p className="mt-2 rounded-xl bg-background/60 px-3 py-2 text-sm text-foreground ">
               {cena.narracao}
             </p>
           </motion.div>

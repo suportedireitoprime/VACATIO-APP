@@ -213,11 +213,11 @@ export default function OutrasNormasLista() {
           className="absolute inset-0 w-full h-full object-cover"
           width={1600}
           height={900}
-        / loading="lazy" decoding="async">
+         loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/10" />
         <div className="relative h-full flex flex-col justify-end px-5 pb-4">
           <div className="flex items-center gap-3">
-            <img src={brasaoImgAsset} alt="" className="w-10 h-10 opacity-90" / loading="lazy" decoding="async">
+            <img src={brasaoImgAsset} alt="" className="w-10 h-10 opacity-90"  loading="lazy" decoding="async" />
             <div>
               <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground tracking-tight">
                 {meta.titulo}
@@ -274,7 +274,7 @@ export default function OutrasNormasLista() {
             onClick={() => openDetail(item)}
             className="w-full text-left border border-border rounded-2xl px-4 py-4 bg-card hover:border-primary/30 transition-colors flex gap-3 items-start min-h-[100px]"
           >
-            <img src={brasaoImgAsset} alt="" className="w-9 h-9 flex-shrink-0 mt-0.5" / loading="lazy" decoding="async">
+            <img src={brasaoImgAsset} alt="" className="w-9 h-9 flex-shrink-0 mt-0.5"  loading="lazy" decoding="async" />
             <div className="flex-1 min-w-0 flex flex-col gap-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge className="bg-primary/15 text-primary border-primary/20 border text-[11px] px-2 py-0.5 font-semibold">

@@ -778,7 +778,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
                           src={vacatioLogo}
                           alt="Vacatio"
                           className="w-14 h-14 object-contain"
-                        / loading="lazy" decoding="async">
+                         loading="lazy" decoding="async" />
                       </motion.div>
 
                       <motion.div

@@ -806,7 +806,7 @@ function PersonalizadoLista({ onOpen }: { onOpen: (titulo: string, url: string) 
           <div className="flex gap-4 items-start py-4">
             <div className="w-20 h-28 shrink-0 rounded-lg overflow-hidden bg-muted border border-border/50 relative flex flex-col items-center justify-center shadow-inner">
               {coverPreview ? (
-                <img src={coverPreview} alt="Capa" className="w-full h-full object-cover" / loading="lazy" decoding="async">
+                <img src={coverPreview} alt="Capa" className="w-full h-full object-cover"  loading="lazy" decoding="async" />
               ) : (
                 <>
                   {isProcessing ? <Loader2 className="w-6 h-6 text-muted-foreground animate-spin mb-2" /> : <BookOpen className="w-6 h-6 text-muted-foreground mb-2" />}

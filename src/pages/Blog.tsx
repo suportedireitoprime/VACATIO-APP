@@ -436,7 +436,7 @@ const Blog = () => {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
-                      <div className="absolute top-2.5 left-2.5 z-10"><span className="inline-flex min-w-8 h-7 px-2 items-center justify-center rounded-full bg-violet-700/90 border border-violet-300/40 font-display text-white text-[13px] sm:text-sm font-bold shadow-lg + 1}</span></div>
+                      <div className="absolute top-2.5 left-2.5 z-10"><span className="inline-flex min-w-8 h-7 px-2 items-center justify-center rounded-full bg-violet-700/90 border border-violet-300/40 font-display text-white text-[13px] sm:text-sm font-bold shadow-lg">{rank + 1}</span></div>
                       {/* Tag Lido / Não lido visível */}
                       <div className="absolute bottom-2.5 left-2.5 z-10">
                         <NoticiaLidaTag lida={isRead} />

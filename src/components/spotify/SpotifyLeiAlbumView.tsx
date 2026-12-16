@@ -299,7 +299,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
             src={coverUrl}
             alt=""
             className="w-full h-full object-cover object-right opacity-30 select-none scale-105"
-          / loading="lazy" decoding="async">
+           loading="lazy" decoding="async" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/35" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
         </div>
@@ -479,7 +479,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
                         src={capCover}
                         alt=""
                         className="w-full h-full object-cover object-right transition-transform group-hover:scale-110"
-                      / loading="lazy" decoding="async">
+                       loading="lazy" decoding="async" />
                     ) : (
                       <Headphones className="h-7 w-7 text-white drop-shadow-sm transition-transform group-hover:scale-110" />
                     )}
@@ -580,7 +580,7 @@ export const SpotifyLeiAlbumView: React.FC<SpotifyLeiAlbumViewProps> = ({
                             src={coverUrl}
                             alt=""
                             className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                          / loading="lazy" decoding="async">
+                           loading="lazy" decoding="async" />
                           <span className="absolute inset-0 grid place-items-center bg-black/40 text-white transition-opacity">
                             {isCurrent && isPlaying ? (
                               <span className="flex items-end justify-center gap-[2px] h-4">

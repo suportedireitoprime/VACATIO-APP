@@ -213,7 +213,7 @@ export const SpotifyExpandedPlayer: React.FC = () => {
                   src={currentTrack.coverUrl}
                   alt={currentTrack.leiNome}
                   className="w-full h-full object-cover select-none"
-                / loading="lazy" decoding="async">
+                 loading="lazy" decoding="async" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                 <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-[10px] font-bold text-zinc-200 border border-white/10">
                   {currentTrack.numeroFormatado || currentTrack.artigoNumero}

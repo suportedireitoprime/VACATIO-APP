@@ -160,7 +160,7 @@ export const AudioaulasHero: React.FC<AudioaulasHeroProps> = React.memo(
             <div className="absolute inset-0 hidden sm:block bg-gradient-to-r from-[#070f1e]/60 via-transparent to-transparent" />
 
             {/* Badge do Cenário Atual flutuando no canto inferior direito */}
-            <div className="absolute bottom-3 right-3 z-10 hidden sm:flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 text-white shadow-xl">
+            <div className="absolute bottom-3 right-3 z-10 hidden sm:flex items-center gap-2 bg-black/60  px-3 py-1 rounded-full border border-white/10 text-white shadow-xl">
               <span className="text-xs font-bold">{cenarioAtual.tag}</span>
               <span className="w-1 h-1 rounded-full bg-white/40" />
               <span className="text-[11px] text-zinc-300 font-medium">{cenarioAtual.descricao}</span>
@@ -194,7 +194,7 @@ export const AudioaulasHero: React.FC<AudioaulasHeroProps> = React.memo(
                 areaAtual ? navigate('/audioaulas') : navigate('/');
               }}
               aria-label="Voltar"
-              className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+              className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
             </button>
@@ -207,7 +207,7 @@ export const AudioaulasHero: React.FC<AudioaulasHeroProps> = React.memo(
                   onBuscar();
                 }}
                 aria-label="Pesquisar áudio aulas"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0 cursor-pointer"
               >
                 <Search className="w-6 h-6 text-white drop-shadow" strokeWidth={2.2} />
               </button>
@@ -234,7 +234,7 @@ export const AudioaulasHero: React.FC<AudioaulasHeroProps> = React.memo(
 
             {/* Tag de Narrações Disponíveis com Altura Confortável e Animação de Reflexo */}
             <div className="mt-3.5 flex items-center">
-              <span className="tag-narracoes-shine inline-flex items-center gap-2 px-4 py-2.5 sm:px-4.5 sm:py-3 min-h-[42px] sm:min-h-[46px] rounded-xl sm:rounded-2xl bg-black/45 text-white border border-white/20 font-bold text-xs sm:text-[13px] shadow-lg
+              <span className="tag-narracoes-shine inline-flex items-center gap-2 px-4 py-2.5 sm:px-4.5 sm:py-3 min-h-[42px] sm:min-h-[46px] rounded-xl sm:rounded-2xl bg-black/45 text-white border border-white/20 font-bold text-xs sm:text-[13px] shadow-lg ">
                 <Headphones className="w-4 h-4 text-zinc-200 shrink-0" />
                 <span className="tracking-wide">
                   {!loading && totalAulas > 0

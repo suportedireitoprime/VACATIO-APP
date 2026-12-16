@@ -189,7 +189,7 @@ export const CacaPalavrasView: React.FC<CacaPalavrasViewProps> = ({
     <div className="flex flex-col h-full bg-card text-foreground">
       {/* Header */}
       {!hideHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-card/60 ">
         <div>
           <span className="text-[11px] font-semibold text-cyan-500 uppercase tracking-wider block">
             Praticar • Caça-Palavras Jurídico

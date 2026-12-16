@@ -336,7 +336,7 @@ export const AudioRecentesModal: React.FC<AudioRecentesModalProps> = ({
                                 src={track.coverUrl}
                                 alt={track.titulo}
                                 className="w-full h-full object-cover"
-                              / loading="lazy" decoding="async">
+                               loading="lazy" decoding="async" />
                             ) : (
                               <Headphones className="w-6 h-6 text-purple-400" />
                             )}

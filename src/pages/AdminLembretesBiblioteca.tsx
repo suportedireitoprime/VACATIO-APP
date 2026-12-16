@@ -163,7 +163,7 @@ const AdminLembretesBiblioteca = () => {
                 <li key={l.livro_id} className="flex items-center gap-3 py-2">
                   <span className="text-xs w-5 text-muted-foreground">{i + 1}</span>
                   {l.livro_capa ? (
-                    <img src={l.livro_capa} alt="" className="w-9 h-12 object-cover rounded" / loading="lazy" decoding="async">
+                    <img src={l.livro_capa} alt="" className="w-9 h-12 object-cover rounded"  loading="lazy" decoding="async" />
                   ) : (
                     <div className="w-9 h-12 rounded bg-muted flex items-center justify-center"><BookOpen className="w-4 h-4 text-muted-foreground" /></div>
                   )}

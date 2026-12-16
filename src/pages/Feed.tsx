@@ -536,7 +536,7 @@ const Feed = () => {
                         src={selectedNoticia.imagem_url}
                         alt={selectedNoticia.titulo}
                         className="w-full h-full object-cover"
-                      / loading="lazy" decoding="async">
+                       loading="lazy" decoding="async" />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#121215] via-transparent to-black/40" />
                     </div>
                   )}

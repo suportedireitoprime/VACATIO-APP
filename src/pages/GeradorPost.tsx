@@ -149,7 +149,7 @@ function SlideRenderer({ slide, index, useImages }: { slide: SlideData; index: n
 
   const Logo = () => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 32 }}>
-      <img src={logoImg} alt="" style={{ width: 64, height: 64, borderRadius: '50%', border: '3px solid rgba(184,134,11,0.4)' }} crossOrigin="anonymous" / loading="lazy" decoding="async">
+      <img src={logoImg} alt="" style={{ width: 64, height: 64, borderRadius: '50%', border: '3px solid rgba(184,134,11,0.4)' }} crossOrigin="anonymous"  loading="lazy" decoding="async" />
       <div>
         <div style={{ fontSize: 26, fontWeight: 700, color: textColor, textShadow: effectiveDark ? '0 1px 6px rgba(0,0,0,0.3)' : 'none' }}>Vacatio</div>
         <div style={{ fontSize: 18, color: effectiveDark ? 'rgba(255,255,255,0.5)' : GOLD }}>Vade Mecum Jurídico Profissional</div>

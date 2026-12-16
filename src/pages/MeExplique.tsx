@@ -508,7 +508,7 @@ const MeExplique = () => {
             alt=""
             aria-hidden="true"
             className="w-full h-full object-cover object-center sm:object-right select-none opacity-45 filter brightness-75 contrast-110"
-          / loading="lazy" decoding="async">
+           loading="lazy" decoding="async" />
           {/* Overlay escurecido suave e vinheta para contraste perfeito */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/75" />
           <div className="absolute top-10 left-1/2 -translate-x-1/2 w-80 h-80 bg-primary/15 blur-[90px] rounded-full pointer-events-none" />
@@ -587,7 +587,7 @@ const MeExplique = () => {
                 src={ladyJusticeAvatar}
                 alt="Professor IA"
                 className="w-full h-full object-cover rounded-full"
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
             </div>
 
             <h3 className="mt-2.5 font-display text-[14px] sm:text-[15px] font-bold text-white group-hover:text-primary transition-colors leading-snug">
@@ -686,7 +686,7 @@ const MeExplique = () => {
             alt=""
             aria-hidden="true"
             className="w-full h-full object-cover object-center opacity-15 filter brightness-[0.25] blur-[4px]"
-          / loading="lazy" decoding="async">
+           loading="lazy" decoding="async" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/75 to-black/95" />
           <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary/10 blur-3xl rounded-full" />
           <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary/5 blur-3xl rounded-full" />
@@ -852,7 +852,7 @@ const MeExplique = () => {
                   src={ladyJusticeAvatar}
                   alt="Professor IA"
                   className="w-full h-full object-cover rounded-full"
-                / loading="lazy" decoding="async">
+                 loading="lazy" decoding="async" />
               </div>
             </div>
 

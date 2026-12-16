@@ -321,7 +321,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                 alt=""
                 aria-hidden
                 className="absolute inset-0 w-full h-full object-cover opacity-30 blur-2xl scale-110"
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
               <div
                 className="absolute inset-0"
                 style={{
@@ -384,7 +384,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                 src={brasaoImg}
                 alt=""
                 className="w-16 h-16 object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]"
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
               <span className="text-white text-xs uppercase tracking-[0.4em] font-bold">
                 Próxima norma
               </span>
@@ -438,7 +438,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                   src={brasaoImg}
                   alt="Brasão da República"
                   className="w-28 h-28 md:w-36 md:h-36 object-contain mb-6 drop-shadow-[0_6px_20px_rgba(0,0,0,0.6)]"
-                / loading="lazy" decoding="async">
+                 loading="lazy" decoding="async" />
                 <span
                   className="inline-block text-xs uppercase tracking-[0.3em] font-bold px-4 py-1.5 rounded-full mb-4 bg-white/10 text-white"
                 >
@@ -473,7 +473,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                       src={brasaoImg}
                       alt="Brasão da República"
                       className="w-12 h-12 md:w-14 md:h-14 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]"
-                    / loading="lazy" decoding="async">
+                     loading="lazy" decoding="async" />
                     {scene.tipo_label && (
                       <span
                         className="inline-block text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-full"

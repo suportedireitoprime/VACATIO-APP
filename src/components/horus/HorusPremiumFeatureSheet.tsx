@@ -60,7 +60,7 @@ export default function HorusPremiumFeatureSheet({ open, onClose, capability }: 
                 alt="Horus"
                 className="w-full h-full object-contain relative z-0"
                 draggable={false}
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
               <motion.div
                 aria-hidden
                 className="absolute inset-0 z-10 pointer-events-none"

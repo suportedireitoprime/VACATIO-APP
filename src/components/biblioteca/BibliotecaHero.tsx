@@ -47,7 +47,7 @@ const BibliotecaHero = ({ children }: Props) => {
         src={`${import.meta.env.BASE_URL}images/biblioteca-greece-desktop.webp`}
         alt="Biblioteca Jurídica"
         className="hidden lg:block absolute inset-0 w-full h-full object-cover object-top z-0 pointer-events-none select-none"
-      / loading="lazy" decoding="async">
+       loading="lazy" decoding="async" />
 
       {/* Onda 3D Fluida e Animada na base (substitui o painel diagonal rígido) */}
       <HeroAnimatedWave colorScheme="red" />

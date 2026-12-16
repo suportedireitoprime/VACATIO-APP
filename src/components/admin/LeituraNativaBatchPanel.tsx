@@ -303,7 +303,7 @@ export default function LeituraNativaBatchPanel() {
               return (
                 <div key={c.id} className="flex items-center gap-2 p-2 text-xs">
                   <div className="w-6 h-6 rounded overflow-hidden bg-secondary flex-shrink-0">
-                    <img src={c.cover} alt="" className="w-full h-full object-cover" / loading="lazy" decoding="async">
+                    <img src={c.cover} alt="" className="w-full h-full object-cover"  loading="lazy" decoding="async" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-foreground truncate flex items-center gap-1.5">

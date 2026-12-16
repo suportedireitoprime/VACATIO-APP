@@ -132,7 +132,7 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
             alt=""
             aria-hidden
             className="w-full h-full object-cover opacity-25 blur-3xl scale-150"
-          / loading="lazy" decoding="async">
+           loading="lazy" decoding="async" />
           <div className="absolute inset-0 bg-gradient-to-b from-primary/25 via-zinc-950/90 to-black" />
         </div>
 

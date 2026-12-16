@@ -1218,7 +1218,7 @@ export default function AdminOmniRoute() {
                               src={featureTestResults[selectedFeature.key]?.imageUrl}
                               alt="Preview da imagem gerada"
                               className="w-full h-44 object-cover"
-                            / loading="lazy" decoding="async">
+                             loading="lazy" decoding="async" />
                           </div>
                         )}
 
@@ -1624,7 +1624,7 @@ export default function AdminOmniRoute() {
                         src={imageUrl}
                         alt="Resultado do teste de imagem"
                         className="w-full h-auto object-cover max-h-[500px] transition-transform duration-300 group-hover:scale-[1.02]"
-                      / loading="lazy" decoding="async">
+                       loading="lazy" decoding="async" />
                     </div>
 
                     <div className="flex justify-center gap-3 pt-2">
@@ -1705,7 +1705,7 @@ export default function AdminOmniRoute() {
                       src={visionImageBase64}
                       alt="Preview da análise"
                       className="w-16 h-16 object-cover rounded-lg border border-white/10"
-                    / loading="lazy" decoding="async">
+                     loading="lazy" decoding="async" />
                     <div className="text-xs text-white/70">
                       <span className="text-emerald-400 font-medium flex items-center gap-1 !font-sans">
                         <CheckCircle2 className="w-3.5 h-3.5" />

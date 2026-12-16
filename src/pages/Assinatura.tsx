@@ -817,7 +817,7 @@ export default function Assinatura() {
                   <div className="text-center space-y-4">
                     <p className="text-sm font-medium text-foreground">Escaneie o QR Code ou copie o código</p>
                     <div className="inline-block p-4 bg-white rounded-2xl shadow-md">
-                      <img src={`data:image/png;base64,${pixQrImage}`} alt="QR Code PIX" className="w-52 h-52" / loading="lazy" decoding="async">
+                      <img src={`data:image/png;base64,${pixQrImage}`} alt="QR Code PIX" className="w-52 h-52"  loading="lazy" decoding="async" />
                     </div>
                     <div className="relative">
                       <Input readOnly value={pixPayload || ''} className="rounded-xl h-11 pr-12 text-xs font-mono" />

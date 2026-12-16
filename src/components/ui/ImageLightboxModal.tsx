@@ -332,7 +332,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
                 alt={alt}
                 draggable={false}
                 className="max-w-[95vw] max-h-[80vh] object-contain rounded-lg shadow-2xl pointer-events-none select-none"
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
             </motion.div>
           ) : (
             <div className="text-sm text-zinc-500">Imagem indisponível</div>

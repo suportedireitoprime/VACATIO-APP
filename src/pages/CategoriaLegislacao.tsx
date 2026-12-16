@@ -1479,13 +1479,13 @@ const CategoriaLegislacao = () => {
                 <button
                   onClick={() => { setSelectedAno(null); setSearchLeisOrd(''); }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                   <FileText className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -1566,13 +1566,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                 <FileText className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -1633,13 +1633,13 @@ const CategoriaLegislacao = () => {
                 <button
                   onClick={() => { setSelectedAnoDecreto(null); setSearchDecretos(''); }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                   <ScrollText className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -1720,13 +1720,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                 <ScrollText className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -1780,13 +1780,13 @@ const CategoriaLegislacao = () => {
                 <button
                   onClick={() => { setSelectedTribunal(null); setSearchSumulas(''); }}
                   aria-label="Voltar"
-                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                  className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
                 >
                   <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                   <Gavel className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -1898,13 +1898,13 @@ const CategoriaLegislacao = () => {
               <button
                 onClick={goBack}
                 aria-label="Voltar"
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition touch-manipulation select-none shrink-0"
               >
                 <ArrowLeft className="w-6 h-6 text-white drop-shadow" />
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-white/15  flex items-center justify-center">
                 <Gavel className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -2764,7 +2764,7 @@ const CategoriaLegislacao = () => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setOverlayPanel(null)}
-              className="fixed inset-0 z-[59] bg-background/60
+              className="fixed inset-0 z-[59] bg-background/60 "
             />
             <motion.div
               key={overlayPanel}
@@ -2787,7 +2787,7 @@ const CategoriaLegislacao = () => {
               )}
               <div className="flex-1 overflow-y-auto pb-[calc(1rem+var(--sai-bottom,0px))] overscroll-contain">
                 {/* Header */}
-                <div className="flex items-center justify-between gap-3 px-4 md:px-6 py-3 border-b border-white/5 shrink-0 bg-background/95 sticky top-0 z-10 rounded-t-2xl">
+                <div className="flex items-center justify-between gap-3 px-4 md:px-6 py-3 border-b border-white/5 shrink-0 bg-background/95  sticky top-0 z-10 rounded-t-2xl">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     {!isDesktop && (
                       <button onClick={() => setOverlayPanel(null)} className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center">
@@ -3015,8 +3015,8 @@ const CategoriaLegislacao = () => {
           aria-label="Voltar"
           className={`fixed left-[calc(1rem+var(--sai-left,0px))] top-[calc(var(--sai-top,0px)+12px)] z-50 w-12 h-12 rounded-full flex lg:hidden items-center justify-center active:scale-95 transition-[transform,opacity] duration-300 touch-manipulation select-none overflow-hidden ${
             isScrolled
-              ? 'bg-black/85 border border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.75)] ring-1 ring-white/20 scale-[1.02]'
-              : 'bg-black/40 border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
+              ? 'bg-black/85 backdrop-blur-2xl border border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.75)] ring-1 ring-white/20 scale-[1.02]'
+              : 'bg-black/40  border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
           }`}
         >
           <ArrowLeft className="w-6 h-6 text-white drop-shadow relative z-10" />
@@ -3225,7 +3225,7 @@ const CategoriaLegislacao = () => {
         })()}
 
         <Dialog open={showEmentaDialog} onOpenChange={setShowEmentaDialog}>
-          <DialogContent className="max-w-lg border-red-400/30 bg-gradient-to-b from-red-950/60 to-background/95 shadow-2xl">
+          <DialogContent className="max-w-lg border-red-400/30 bg-gradient-to-b from-red-950/60 to-background/95  shadow-2xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-red-200 font-bold tracking-wide">
                 <ScrollText className="w-4 h-4 text-red-400" />
@@ -3242,7 +3242,7 @@ const CategoriaLegislacao = () => {
 
 
         {/* Status bar blur shield durante a rolagem dos artigos */}
-        <div className="fixed top-0 left-0 right-0 h-[var(--sai-top,0px)] bg-background/95 z-30 pointer-events-none" aria-hidden="true" />
+        <div className="fixed top-0 left-0 right-0 h-[var(--sai-top,0px)] bg-background/95  z-30 pointer-events-none" aria-hidden="true" />
 
         <div id="lei-conteudo" className={`mx-auto px-2 sm:px-4 md:px-6 pt-4 pb-[calc(2.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] space-y-5 scroll-mt-2 ${isDesktop ? 'max-w-[1080px]' : 'max-w-5xl'}`} style={{ fontSize: `${fontSizeScale || 1}rem` }}>
 
@@ -3427,7 +3427,7 @@ const CategoriaLegislacao = () => {
 
         {isDesktop && (
           <div ref={controlesLeituraRef} className={`fixed bottom-5 right-6 z-40 flex items-center gap-2 transition-[transform,opacity] ${controlesVisiveis ? '' : 'lei-controles-pausados'}`}>
-            <div className="flex bg-[#161618]/90 border border-white/15 shadow-xl rounded-full overflow-hidden">
+            <div className="flex bg-[#161618]/90  border border-white/15 shadow-xl rounded-full overflow-hidden">
               <button
                 onClick={() => setFontSizeScale(Math.max(0.8, (fontSizeScale || 1) - 0.1))}
                 className="lei-controle-shine w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 transition-[transform,opacity] font-display font-bold text-xs cursor-pointer"
@@ -3447,7 +3447,7 @@ const CategoriaLegislacao = () => {
             <button
               onClick={() => setFocusMode(!focusMode)}
               title={focusMode ? "Sair do Modo Compacto" : "Modo Compacto"}
-              className="lei-controle-shine lei-controle-shine-atraso-2 w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90 border border-white/15 shadow-xl text-white hover:bg-white/15 transition-[transform,opacity] cursor-pointer"
+              className="lei-controle-shine lei-controle-shine-atraso-2 w-10 h-10 rounded-full flex items-center justify-center bg-[#161618]/90  border border-white/15 shadow-xl text-white hover:bg-white/15 transition-[transform,opacity] cursor-pointer"
             >
               {focusMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>

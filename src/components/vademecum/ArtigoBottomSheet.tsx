@@ -3018,7 +3018,7 @@ Separe cada julgado com:
             )}
             {/* Brasão watermark fixo */}
             <div className="sticky top-1/2 -translate-y-1/2 left-0 right-0 flex items-center justify-center pointer-events-none z-0" style={{ height: 0 }}>
-              <img src={brasaoImg} alt="" className="w-48 h-48 opacity-[0.06] object-contain" / loading="lazy" decoding="async">
+              <img src={brasaoImg} alt="" className="w-48 h-48 opacity-[0.06] object-contain"  loading="lazy" decoding="async" />
             </div>
 
             <div

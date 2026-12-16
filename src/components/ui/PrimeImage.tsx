@@ -369,7 +369,7 @@ export function PrimeImageBase({
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover filter blur-md scale-110 opacity-70 z-0 transition-opacity duration-300 pointer-events-none"
-          / loading="lazy" decoding="async">
+           loading="lazy" decoding="async" />
         )}
 
         {/* Skeleton de alta precisão calibrado para o tema dark (Zero Flash Branco) */}

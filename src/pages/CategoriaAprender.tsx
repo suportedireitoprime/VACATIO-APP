@@ -39,7 +39,7 @@ const CategoriaAprender = () => {
           src={cover}
           alt={categoria.nome}
           className="absolute inset-0 w-full h-full object-cover"
-        / loading="lazy" decoding="async">
+         loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-background" />
 
         {/* Back button padronizado */}

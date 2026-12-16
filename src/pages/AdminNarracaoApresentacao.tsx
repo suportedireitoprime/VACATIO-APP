@@ -416,7 +416,7 @@ const AdminNarracaoApresentacao = () => {
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {slides.slice(0, 8).map((s, i) => (
-                    <img key={i} src={s.thumb} alt={`Slide ${i + 1}`} className="w-full h-auto rounded-lg border border-border" / loading="lazy" decoding="async">
+                    <img key={i} src={s.thumb} alt={`Slide ${i + 1}`} className="w-full h-auto rounded-lg border border-border"  loading="lazy" decoding="async" />
                   ))}
                 </div>
               </>

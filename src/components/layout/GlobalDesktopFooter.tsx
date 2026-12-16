@@ -21,7 +21,7 @@ const GlobalDesktopFooter = () => {
   return (
     <footer className="w-full border-t border-border/40 bg-background/50 mt-auto py-12 px-8 xl:px-12 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-muted-foreground z-10 relative">
       <div className="flex items-center gap-4">
-        <img src={vacatioLogo} alt="Vacatio" className="w-8 h-8 rounded-lg opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-[transform,opacity]" / loading="lazy" decoding="async">
+        <img src={vacatioLogo} alt="Vacatio" className="w-8 h-8 rounded-lg opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-[transform,opacity]"  loading="lazy" decoding="async" />
         <p>© 2026 Vacatio - Direito Prime. Todos os direitos reservados.</p>
       </div>
       <div className="flex gap-6">

@@ -213,7 +213,7 @@ export default function LembreteLivroSheet({
             <div className="flex items-center gap-4">
               <div className="w-16 h-24 rounded-lg overflow-hidden bg-muted shrink-0 shadow-lg ring-1 ring-border/60">
                 {livro.capa ? (
-                  <img src={directImg(livro.capa, 240)} alt="" className="w-full h-full object-cover" / loading="lazy" decoding="async">
+                  <img src={directImg(livro.capa, 240)} alt="" className="w-full h-full object-cover"  loading="lazy" decoding="async" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <BookOpen className="w-5 h-5 text-muted-foreground" />

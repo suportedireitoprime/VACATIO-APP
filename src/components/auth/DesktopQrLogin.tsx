@@ -198,7 +198,7 @@ const DesktopQrLogin = () => {
             <Loader2 className="w-10 h-10 text-black animate-spin" />
           )}
           {qrDataUrl && (status === 'pending' || status === 'claimed') && (
-            <img src={qrDataUrl} alt="QR-code de login" className="w-full h-full object-contain" / loading="lazy" decoding="async">
+            <img src={qrDataUrl} alt="QR-code de login" className="w-full h-full object-contain"  loading="lazy" decoding="async" />
           )}
           {status === 'expired' && (
             <div className="flex flex-col items-center gap-2 text-black">

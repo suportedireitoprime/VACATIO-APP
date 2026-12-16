@@ -127,7 +127,7 @@ function TopBar() {
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-4 lg:px-8 h-16">
         <Link to="/landing" className="flex items-center gap-2.5">
-          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover" / loading="lazy" decoding="async">
+          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover"  loading="lazy" decoding="async" />
           <div className="flex flex-col leading-none">
             <span className="font-display text-2xl text-foreground tracking-wide">
               VACATIO
@@ -392,7 +392,7 @@ function Hero() {
                 src={logo}
                 alt="Vacatio"
                 className="w-11 h-11 rounded-lg object-cover border-2 border-primary/50 shadow-2xl"
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
               <div className="h-px w-20 bg-gradient-to-r from-primary/60 to-transparent" />
               <span className="font-body text-[10px] uppercase tracking-[0.3em] text-primary/80">
                 Est. 2026
@@ -679,7 +679,7 @@ function FeatureVisual({ src, alt, invert = false }: { src: string; alt: string;
       className="relative rounded-xl overflow-hidden border-2 border-primary/30 shadow-hazard"
     >
       <div className={`absolute inset-0 ${invert ? 'bg-gradient-to-tr from-primary/20 to-transparent' : 'bg-gradient-to-tr from-background/70 to-transparent'}`} />
-      <img src={src} alt={alt} className="w-full h-full object-cover" / loading="lazy" decoding="async">
+      <img src={src} alt={alt} className="w-full h-full object-cover"  loading="lazy" decoding="async" />
       <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-background/80 border border-primary/40 px-2.5 py-1 rounded font-body text-[10px] uppercase tracking-widest text-primary">
         <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
         Preview
@@ -1325,7 +1325,7 @@ function Footer() {
     <footer className="bg-background border-t border-border py-12 px-5 lg:px-8">
       <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-3">
-          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover" / loading="lazy" decoding="async">
+          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover"  loading="lazy" decoding="async" />
           <div>
             <div className="font-display text-xl leading-none">VACATIO</div>
             <div className="font-body text-xs text-muted-foreground">Vade Mecum Jurídico · 2026</div>

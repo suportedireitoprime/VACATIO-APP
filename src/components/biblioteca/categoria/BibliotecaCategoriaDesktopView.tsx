@@ -337,7 +337,7 @@ export const BibliotecaCategoriaDesktopView: React.FC<BibliotecaCategoriaDesktop
                         src={directImg(ultimoLivro.capa, 100)}
                         alt={ultimoLivro.titulo}
                         className="w-full h-full object-cover"
-                      / loading="lazy" decoding="async">
+                       loading="lazy" decoding="async" />
                     ) : (
                       <div className="w-full h-full bg-primary/10" />
                     )}

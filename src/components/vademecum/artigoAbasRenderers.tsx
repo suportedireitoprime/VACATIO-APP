@@ -60,7 +60,7 @@ export const IdeiaTabContent: React.FC<IdeiaTabContentProps> = ({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22 }}
-        className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/10 via-secondary/40 to-card p-4 sm:p-6 shadow-xl
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/10 via-secondary/40 to-card p-4 sm:p-6 shadow-xl "
       >
         {/* Glow suave e discreto */}
         <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/15 rounded-full blur-3xl pointer-events-none" />

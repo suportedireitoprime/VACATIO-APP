@@ -347,7 +347,7 @@ const ApresentacaoPlayer = () => {
                 alt={`Slide ${idx + 1} de ${apres.titulo}`}
                 decoding="sync"
                 className="w-full h-auto rounded-2xl shadow-2xl"
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
             ) : (
               <div className="aspect-video rounded-2xl bg-white/10" />
             )}
@@ -355,7 +355,7 @@ const ApresentacaoPlayer = () => {
         </div>
         {/* Mantém todas as imagens em cache do navegador para trocas instantâneas. */}
         <div className="hidden" aria-hidden>
-          {slides.map((s) => (s.imagem_url ? <img key={s.slide_index} src={s.imagem_url} alt="" / loading="lazy" decoding="async"> : null))}
+          {slides.map((s) => (s.imagem_url ? <img key={s.slide_index} src={s.imagem_url} alt=""  loading="lazy" decoding="async" /> : null))}
         </div>
       </div>
 

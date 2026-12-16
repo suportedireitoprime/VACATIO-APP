@@ -683,7 +683,7 @@ export default function AdminNarracaoArtigos() {
         /* ══════════════════════════════════════════════════════════════════ */
         <div>
           {/* Cabeçalho com botão para voltar à lista de leis */}
-          <div className="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur-md">
+          <div className="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 ">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
               <button
                 onClick={() => setLeiSelecionada(null)}
@@ -717,7 +717,7 @@ export default function AdminNarracaoArtigos() {
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-16 space-y-6">
             {/* MENU DE ALTERNÂNCIA MINIMALISTA (SEGMENTED CONTROL / TABS) */}
-            <div className="bg-slate-900/90 border border-slate-800 p-1 rounded-2xl shadow-lg
+            <div className="bg-slate-900/90 border border-slate-800 p-1 rounded-2xl shadow-lg ">
               <div className="grid grid-cols-3 gap-1">
                 {/* Aba 1: Pasta & Estatísticas */}
                 <button
@@ -1250,7 +1250,7 @@ export default function AdminNarracaoArtigos() {
 
           {/* MINI-PLAYER FLUTUANTE DE ÁUDIO QUANDO ESTIVER REPRODUZINDO */}
           {audioTocandoId && (
-            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border border-cyan-500/50 shadow-2xl shadow-cyan-950/80 rounded-2xl px-5 py-3 flex items-center gap-4 backdrop-blur-md animate-in slide-in-from-bottom-5 duration-200">
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border border-cyan-500/50 shadow-2xl shadow-cyan-950/80 rounded-2xl px-5 py-3 flex items-center gap-4  animate-in slide-in-from-bottom-5 duration-200">
               <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
               <div className="text-xs">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Reproduzindo Narração</span>

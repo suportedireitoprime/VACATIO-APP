@@ -173,7 +173,7 @@ export default function NovidadesRadarOverlay() {
             onAnimationComplete={() => setLanded(true)}
             className="absolute -top-24 -left-4 z-20 w-32 h-32 sm:w-36 sm:h-36 drop-shadow-[0_18px_20px_rgba(0,0,0,0.55)]"
           >
-            <img src={horusAsset} alt="Horus" className="w-full h-full object-contain" / loading="lazy" decoding="async">
+            <img src={horusAsset} alt="Horus" className="w-full h-full object-contain"  loading="lazy" decoding="async" />
           </motion.div>
 
           {/* Balão de fala estilo gibi */}
@@ -229,7 +229,7 @@ export default function NovidadesRadarOverlay() {
                 src={brasaoAsset}
                 alt=""
                 className="absolute -right-8 -top-4 w-40 h-40 opacity-20 mix-blend-luminosity"
-              / loading="lazy" decoding="async">
+               loading="lazy" decoding="async" />
               <div className="absolute inset-0 bg-gradient-to-t from-[hsl(340_55%_12%)] via-transparent to-transparent" />
               <div className="relative p-4 flex items-center justify-end">
 
