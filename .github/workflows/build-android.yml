@@ -1721,6 +1721,15 @@ jobs:
           -dontwarn com.google.firebase.ktx.**
           -dontwarn com.google.firebase.**
           -dontwarn com.google.android.gms.**
+
+          # WorkManager/Room: WorkDatabase_Impl e instanciado por reflexao pelo
+          # WorkManagerInitializer (androidx.startup) antes da MainActivity.
+          # Sem keep, o R8 remove o construtor vazio e o app fecha na abertura
+          # com NoSuchMethodException (crash provado nas builds 362 a 367).
+          -keep class androidx.work.** { *; }
+          -keep class androidx.startup.** { *; }
+          -keep class * extends androidx.room.RoomDatabase { <init>(); }
+          -keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }
           PRO
 
           # ============ Baseline Profile ============
