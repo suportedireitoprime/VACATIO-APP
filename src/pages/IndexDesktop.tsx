@@ -332,7 +332,7 @@ const IndexDesktop = () => {
         {ultimasRecentes.length > 0 && (
           <section className="space-y-3.5">
             <div className="flex items-center justify-between px-1">
-              <h3 className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2">
+              <h3 className="font-home-title text-foreground text-[22px] uppercase flex items-center gap-2">
                 <span className="w-1 h-5 rounded-full bg-amber-400 shrink-0" />
                 <span>Continuar de onde parou</span>
               </h3>

@@ -362,6 +362,7 @@ body {
 }
 
 @layer utilities {
+  .font-home-title { font-family: 'Bebas Neue', 'Barlow', system-ui, sans-serif; font-weight: 400; letter-spacing: 0.075em; }
   .font-display { font-family: 'Plus Jakarta Sans', 'Barlow', system-ui, sans-serif; letter-spacing: -0.01em; }
   .font-body    { font-family: 'Barlow', system-ui, sans-serif; }
   .font-legal   { font-family: 'Barlow', Georgia, serif; }

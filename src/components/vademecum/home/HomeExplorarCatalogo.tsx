@@ -128,7 +128,7 @@ const HomeExplorarCatalogo = () => {
       <div className="flex items-center justify-between px-1">
         <h3
           id="home-explorar-catalogo-heading"
-          className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2"
+          className="font-home-title text-foreground text-[22px] uppercase flex items-center gap-2"
         >
           <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
           <span className="truncate">Explorar Catálogo</span>
