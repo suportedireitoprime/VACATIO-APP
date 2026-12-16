@@ -1,0 +1,286 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Check, Clock3, Music, Pause, Play, RotateCcw, ShieldAlert, VolumeX } from 'lucide-react';
+import { PageHeader } from '@/components/vademecum/PageHeader';
+import { useAuth } from '@/hooks/useAuth';
+import { isAdminEmail } from '@/lib/adminEmails';
+import { FASES_TUTORIAIS, TUTORIAL_MEDIA_BASE, type TutorialAdmin } from '@/data/tutoriaisAdmin';
+
+const formatarTempo = (s: number) => {
+  const m = Math.floor(s / 60);
+  const seg = Math.floor(s % 60);
+  return `${m}:${String(seg).padStart(2, '0')}`;
+};
+
+function PreviaTutorial({ tutorial }: { tutorial: TutorialAdmin }) {
+  const narracaoRef = useRef<HTMLAudioElement | null>(null);
+  const musicaRef = useRef<HTMLAudioElement | null>(null);
+  const [tocando, setTocando] = useState(false);
+  const [tempo, setTempo] = useState(0);
+  const [musicaMuda, setMusicaMuda] = useState(false);
+  const [erroAudio, setErroAudio] = useState(false);
+  const duracao = tutorial.duracao ?? 0;
+
+  const cena = useMemo(
+    () => tutorial.cenas?.find((c) => tempo >= c.inicio && tempo < c.fim) ?? tutorial.cenas?.[tutorial.cenas.length - 1],
+    [tutorial, tempo],
+  );
+  const legenda = useMemo(
+    () => tutorial.legendas?.find((l) => tempo >= l.inicio && tempo < l.fim),
+    [tutorial, tempo],
+  );
+
+  useEffect(() => {
+    setTocando(false);
+    setTempo(0);
+    setErroAudio(false);
+  }, [tutorial.numero]);
+
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      const audio = narracaoRef.current;
+      if (audio && !audio.paused) setTempo(audio.currentTime);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const aplicarMusica = (tocar: boolean) => {
+    const musica = musicaRef.current;
+    if (!musica) return;
+    musica.loop = true;
+    musica.muted = musicaMuda;
+    // Ducking: música bem baixa sob a narração, sobe um pouco nas pontas.
+    const t = narracaoRef.current?.currentTime ?? 0;
+    musica.volume = t < 1.5 || t > duracao - 2 ? 0.16 : 0.05;
+    if (tocar) musica.play().catch(() => {});
+    else musica.pause();
+  };
+
+  useEffect(() => {
+    if (tocando) aplicarMusica(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tempo, musicaMuda]);
+
+  const alternar = async () => {
+    const audio = narracaoRef.current;
+    if (!audio) return;
+    if (tocando) {
+      audio.pause();
+      aplicarMusica(false);
+      setTocando(false);
+      return;
+    }
+    if (audio.ended || audio.currentTime >= duracao - 0.1) {
+      audio.currentTime = 0;
+      if (musicaRef.current) musicaRef.current.currentTime = 0;
+      setTempo(0);
+    }
+    try {
+      // Narração e música destravam juntas no mesmo toque.
+      await audio.play();
+      aplicarMusica(true);
+      setTocando(true);
+      setErroAudio(false);
+    } catch {
+      setErroAudio(true);
+      setTocando(false);
+    }
+  };
+
+  const reiniciar = () => {
+    const audio = narracaoRef.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    if (musicaRef.current) musicaRef.current.currentTime = 0;
+    setTempo(0);
+    if (!tocando) void alternar();
+  };
+
+  const dedo = cena?.dedo;
+  const tocouAgora = dedo?.toqueEm !== undefined && tempo >= dedo.toqueEm && tempo < dedo.toqueEm + 0.7;
+
+  return (
+    <div className="mx-auto w-full max-w-[360px]">
+      <div
+        role="button"
+        aria-label={tocando ? 'Pausar tutorial' : 'Tocar tutorial'}
+        onClick={() => void alternar()}
+        className="relative aspect-[390/693] w-full cursor-pointer select-none overflow-hidden rounded-[2rem] border border-white/15 bg-black shadow-2xl"
+      >
+        {cena && (
+          <img
+            key={cena.imagem}
+            src={`${TUTORIAL_MEDIA_BASE}${cena.imagem}`}
+            alt={`Tela real do Vacatio, ${tutorial.titulo}`}
+            className="absolute inset-0 h-full w-full object-cover"
+            draggable={false}
+          />
+        )}
+        {dedo && (
+          <div
+            className="pointer-events-none absolute z-10 transition-all duration-700 ease-out"
+            style={{ left: `${dedo.x * 100}%`, top: `${dedo.y * 100}%` }}
+          >
+            {tocouAgora && (
+              <span className="absolute -left-7 -top-7 h-14 w-14 animate-ping rounded-full border-2 border-red-500/80" />
+            )}
+            <span
+              className={`block h-11 w-8 -translate-x-1/2 -translate-y-2 rounded-t-full rounded-b-[2rem] border border-black/20 bg-gradient-to-b from-[#f2c29b] to-[#d99a68] shadow-[0_10px_18px_rgba(0,0,0,0.45)] transition-transform duration-150 ${tocouAgora ? 'scale-y-90' : ''} ${dedo.apontar ? '-rotate-12' : 'rotate-6'}`}
+            >
+              <span className="mx-auto mt-1 block h-3.5 w-4 rounded-full bg-[#f7dcc4]/90" />
+            </span>
+          </div>
+        )}
+        {legenda && (
+          <div className="pointer-events-none absolute inset-x-3 bottom-16 z-10 flex justify-center">
+            <p className="max-w-full truncate rounded-full bg-black/75 px-4 py-1.5 text-center text-[15px] font-semibold text-white">
+              {legenda.texto}
+            </p>
+          </div>
+        )}
+        {!tocando && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/35">
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-red-600 text-white shadow-xl">
+              <Play className="ml-1 h-10 w-10" fill="currentColor" />
+            </span>
+          </div>
+        )}
+        <div className="absolute inset-x-0 bottom-0 z-20 h-1.5 bg-white/20">
+          <div className="h-full bg-red-600 transition-[width] duration-150" style={{ width: `${duracao ? Math.min(100, (tempo / duracao) * 100) : 0}%` }} />
+        </div>
+      </div>
+
+      {erroAudio && (
+        <p className="mt-3 rounded-xl bg-red-500/15 px-4 py-3 text-sm text-red-200">
+          O áudio não destravou neste aparelho. Toque de novo no celular para tentar.
+        </p>
+      )}
+
+      <div className="mt-4 flex items-center justify-center gap-3">
+        <button type="button" onClick={() => void alternar()} className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white" aria-label={tocando ? 'Pausar' : 'Tocar'}>
+          {tocando ? <Pause className="h-6 w-6" fill="currentColor" /> : <Play className="ml-0.5 h-6 w-6" fill="currentColor" />}
+        </button>
+        <button type="button" onClick={reiniciar} className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white" aria-label="Reiniciar">
+          <RotateCcw className="h-5 w-5" />
+        </button>
+        <span className="min-w-[92px] text-center text-sm tabular-nums text-zinc-300">
+          {formatarTempo(tempo)} de {formatarTempo(duracao)}
+        </span>
+        <button
+          type="button"
+          onClick={() => setMusicaMuda((v) => !v)}
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white"
+          aria-label={musicaMuda ? 'Ligar música de fundo' : 'Silenciar música de fundo'}
+        >
+          {musicaMuda ? <VolumeX className="h-5 w-5" /> : <Music className="h-5 w-5" />}
+        </button>
+      </div>
+      <p className="mt-2 text-center text-xs text-zinc-500">Toque no celular para pausar e retomar.</p>
+
+      <audio
+        ref={narracaoRef}
+        src={tutorial.narracao ? `${TUTORIAL_MEDIA_BASE}${tutorial.narracao}` : undefined}
+        preload="auto"
+        onEnded={() => { setTocando(false); aplicarMusica(false); setTempo(duracao); }}
+        onPause={() => setTocando(false)}
+        onPlay={() => setTocando(true)}
+      />
+      <audio ref={musicaRef} src={tutorial.musica ? `${TUTORIAL_MEDIA_BASE}${tutorial.musica}` : undefined} preload="auto" loop />
+    </div>
+  );
+}
+
+export default function AdminTutorial() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const todos = FASES_TUTORIAIS.flatMap((f) => f.tutoriais);
+  const prontos = todos.filter((t) => t.status === 'pronto');
+  const [selecionado, setSelecionado] = useState<TutorialAdmin>(prontos[0] ?? todos[0]);
+
+  if (loading) return null;
+  if (!isAdminEmail(user?.email)) {
+    return (
+      <main className="min-h-screen bg-[#0a0a0c] px-6 py-16 text-white">
+        <div className="mx-auto max-w-md rounded-3xl bg-white/5 p-8 text-center">
+          <ShieldAlert className="mx-auto h-10 w-10 text-red-500" />
+          <h1 className="mt-4 text-xl font-bold">Só para admin</h1>
+          <p className="mt-2 text-sm text-zinc-400">As prévias dos tutoriais ficam nas Funções Admin enquanto são criadas.</p>
+          <button type="button" onClick={() => navigate('/')} className="mt-6 rounded-full bg-red-600 px-6 py-3 font-semibold text-white">
+            Voltar ao início
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#0a0a0c] text-white">
+      <PageHeader title="Tutorial" onBack={() => navigate('/admin-funcoes')} />
+      <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-6 sm:px-8 lg:px-14">
+        <p className="max-w-2xl text-sm leading-relaxed text-zinc-400">
+          Prévias dos tutoriais das funções do Vacatio mobile, em código, só para admin ver como vão ficar antes de ir para o aluno.
+        </p>
+        <div className="mt-5 flex items-center gap-4">
+          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-red-600" style={{ width: `${(prontos.length / todos.length) * 100}%` }} />
+          </div>
+          <span className="text-sm font-semibold text-zinc-200">{prontos.length} de {todos.length} prontos</span>
+        </div>
+
+        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,420px)_1fr]">
+          <section aria-label="Prévia do tutorial">
+            <h2 className="mb-4 text-center text-lg font-bold">
+              {selecionado.numero}. {selecionado.titulo}
+            </h2>
+            {selecionado.status === 'pronto' ? (
+              <PreviaTutorial tutorial={selecionado} />
+            ) : (
+              <div className="mx-auto flex aspect-[390/693] w-full max-w-[360px] flex-col items-center justify-center rounded-[2rem] border border-dashed border-white/20 bg-white/5 px-8 text-center">
+                <Clock3 className="h-10 w-10 text-zinc-500" />
+                <p className="mt-4 font-semibold">Na fila</p>
+                <p className="mt-2 text-sm text-zinc-400">Este tutorial entra aqui como prévia assim que for criado.</p>
+              </div>
+            )}
+          </section>
+
+          <section aria-label="Playlist dos tutoriais" className="min-w-0">
+            {FASES_TUTORIAIS.map((fase) => (
+              <div key={fase.id} className="mb-8">
+                <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-zinc-400">{fase.titulo}</h3>
+                <ul className="space-y-2">
+                  {fase.tutoriais.map((t) => {
+                    const ativo = t.numero === selecionado.numero;
+                    return (
+                      <li key={t.numero}>
+                        <button
+                          type="button"
+                          onClick={() => setSelecionado(t)}
+                          className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${ativo ? 'border-red-600/70 bg-red-600/10' : 'border-white/10 bg-white/[0.04] hover:bg-white/[0.08]'}`}
+                        >
+                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${t.status === 'pronto' ? 'bg-red-600 text-white' : 'bg-white/10 text-zinc-400'}`}>
+                            {t.numero}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate font-medium">{t.titulo}</span>
+                          {t.status === 'pronto' ? (
+                            <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-400">
+                              <Check className="h-4 w-4" /> Pronto
+                            </span>
+                          ) : (
+                            <span className="shrink-0 text-xs text-zinc-500">Na fila</span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}

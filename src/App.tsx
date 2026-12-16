@@ -79,6 +79,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
 const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
 const AdminFuncoes = lazy(() => import("./pages/AdminFuncoes.tsx"));
 const AdminRotas = lazy(() => import("./pages/AdminRotas.tsx"));
+const AdminTutorial = lazy(() => import("./pages/AdminTutorial.tsx"));
 const AdminPush = lazy(() => import("./pages/AdminPush.tsx"));
 const AdminCadastros = lazy(() => import("./pages/AdminCadastros.tsx"));
 const AdminPushSection = lazy(() => import("./pages/AdminPushSection.tsx"));
@@ -813,6 +814,7 @@ function AnimatedRoutes() {
           <Route path="/compressao-imagens" element={<ProtectedRoute><PageTransition><CompressaoImagens /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-funcoes" element={<ProtectedRoute><PageTransition><AdminFuncoes /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-rotas" element={<ProtectedRoute><PageTransition><AdminRotas /></PageTransition></ProtectedRoute>} />
+          <Route path="/admin-tutorial" element={<ProtectedRoute><AdminOnlyRoute><PageTransition><AdminTutorial /></PageTransition></AdminOnlyRoute></ProtectedRoute>} />
           <Route path="/admin-funcoes-assinantes" element={<ProtectedRoute><PageTransition><AdminFuncoesAssinantes /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-lembretes" element={<ProtectedRoute><PageTransition><AdminLembretes /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-lembretes/biblioteca" element={<ProtectedRoute><PageTransition><AdminLembretesBiblioteca /></PageTransition></ProtectedRoute>} />
