@@ -345,9 +345,8 @@ const ApresentacaoPlayer = () => {
               <img
                 src={slide.imagem_url}
                 alt={`Slide ${idx + 1} de ${apres.titulo}`}
-                decoding="sync"
                 className="w-full h-auto rounded-2xl shadow-2xl"
-               loading="lazy" decoding="async" />
+                loading="lazy" decoding="async" />
             ) : (
               <div className="aspect-video rounded-2xl bg-white/10" />
             )}

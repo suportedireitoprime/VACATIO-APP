@@ -83,10 +83,13 @@ const sheetVariants = cva(
 interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
     VariantProps<typeof sheetVariants>,
-    OverlayLayerProps {}
+    OverlayLayerProps {
+  /** true quando a própria folha já tem botão de fechar customizado, para não duplicar o X. */
+  hideCloseButton?: boolean;
+}
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", className, children, level, zIndex, style, ...props }, ref) => (
+  ({ side = "right", className, children, level, zIndex, style, hideCloseButton, ...props }, ref) => (
     <SheetPortal>
       <SheetOverlay level={level} zIndex={zIndex} />
       <SheetPrimitive.Content
@@ -96,6 +99,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
         {...props}
       >
         {children}
+        {!hideCloseButton && (
         <SheetPrimitive.Close
           aria-label="Fechar"
           className="absolute right-[calc(0.75rem+var(--sai-right,0px))] top-[calc(0.75rem+var(--sai-top,0px))] flex h-11 w-11 items-center justify-center rounded-full bg-secondary/80 opacity-90 ring-offset-background transition-opacity hover:bg-secondary hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none sm:right-4 sm:top-4"
@@ -103,6 +107,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
           <X className="h-6 w-6" strokeWidth={2} />
           <span className="sr-only">Fechar</span>
         </SheetPrimitive.Close>
+        )}
       </SheetPrimitive.Content>
     </SheetPortal>
   ),
