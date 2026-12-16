@@ -21,6 +21,7 @@ async function registerSw() {
   const p = btoa(JSON.stringify(swCfg));
   return await navigator.serviceWorker.register(`/firebase-messaging-sw.js?p=${p}`, {
     scope: "/firebase-cloud-messaging-push-scope",
+    updateViaCache: "none",
   });
 }
 

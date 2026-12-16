@@ -230,26 +230,37 @@
     <script type="module" src="/src/main.tsx"></script>
     <script>
       // Vigia de abertura: se o módulo principal não montar, o splash em
-      // HTML ficaria congelado para sempre. Isso acontece quando o
-      // aparelho pega um index de um deploy e os arquivos com hash de
-      // outro, ou cache antigo depois de muitos deploys seguidos.
-      // Recarrega uma vez sozinho para pegar o index novo. Se persistir,
-      // limpa só cache e service worker e recarrega de novo sozinho, sem
-      // tocar em login, dados salvos ou leis offline. O botão manual só
-      // aparece se nem a limpeza automática resolver. Provado em
-      // 2026-12-14: asset do deploy anterior responde 404 na Vercel
-      // depois que o deploy novo cai, então index velho trava aqui.
+      // HTML ficaria congelado. Isso acontece quando o aparelho pega um
+      // index de um deploy e os arquivos com hash de outro, ou cache
+      // antigo depois de muitos deploys seguidos.
+      // Regras (conserto de 2026-12-16, print do Mason preso na tela
+      // manual): só falha do módulo principal dispara recuperação, erro
+      // de script secundário não. Espera generosa para rede lenta.
+      // Recuperação sempre automática, sem botão manual: recarrega
+      // fresco, depois limpa só cache e service worker e recarrega,
+      // sem tocar em login, dados salvos ou leis offline. Se ainda
+      // assim não montar, espera e tenta de novo sozinho.
       (function () {
-        var KEY = 'vacatio_boot_reload_at';
-        var CLEARED = 'vacatio_boot_cleared_at';
+        var KEY = 'vacatio_boot_attempts';
+        var MAX_ATTEMPTS = 3;
+        var WINDOW_MS = 5 * 60 * 1000;
+        var WAIT_MS = 20000;
+        var recovering = false;
+        function readAttempts() {
+          try {
+            var raw = JSON.parse(sessionStorage.getItem(KEY) || '[]');
+            var now = Date.now();
+            return raw.filter(function (t) { return now - t < WINDOW_MS; });
+          } catch (e) { return []; }
+        }
         function reloadFresh() {
           var url = new URL(window.location.href);
           url.searchParams.set('_v', String(Date.now()));
           window.location.replace(url.toString());
         }
         function clearAndReload() {
-          try { sessionStorage.setItem(CLEARED, String(Date.now())); } catch (e) {}
-          var done = function () { reloadFresh(); };
+          var done = false;
+          var finish = function () { if (!done) { done = true; reloadFresh(); } };
           var jobs = [];
           if ('caches' in window) {
             jobs.push(caches.keys().then(function (keys) {
@@ -261,43 +272,41 @@
               return Promise.all(regs.map(function (r) { return r.unregister(); }));
             }).catch(function () {}));
           }
-          Promise.all(jobs).then(done, done);
-          setTimeout(done, 3000);
-        }
-        function showRecovery() {
-          if (document.getElementById('vacatio-fatal-error')) return;
-          var errDiv = document.createElement('div');
-          errDiv.id = 'vacatio-fatal-error';
-          errDiv.style.cssText = 'position:fixed;bottom:24px;left:16px;right:16px;background:rgba(20,5,10,0.95);border:1px solid #e11d48;padding:16px;border-radius:12px;z-index:100000;color:#fecdd3;font-size:12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.8);';
-          errDiv.innerHTML = '<div style="font-weight:bold;margin-bottom:4px;color:#fff;">A abertura travou numa versão antiga</div><div style="opacity:0.8;margin-bottom:12px;">Toque para limpar o cache e entrar. Seu login e seus dados ficam.</div><button id="vacatio-boot-recover" style="background:#e11d48;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;">Limpar cache e entrar</button>';
-          document.body.appendChild(errDiv);
-          document.getElementById('vacatio-boot-recover').onclick = function () {
-            try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(CLEARED); } catch (e) {}
-            clearAndReload();
-          };
+          Promise.all(jobs).then(finish, finish);
+          setTimeout(finish, 3000);
         }
         function checkBoot() {
-          if (window.__REACT_MOUNTED__) return;
-          var last = 0;
-          var cleared = 0;
-          try {
-            last = parseInt(sessionStorage.getItem(KEY) || '0', 10);
-            cleared = parseInt(sessionStorage.getItem(CLEARED) || '0', 10);
-          } catch (e) {}
-          if (Date.now() - cleared < 60000) { showRecovery(); return; }
-          if (Date.now() - last < 60000) { clearAndReload(); return; }
-          try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-          reloadFresh();
+          if (window.__REACT_MOUNTED__ || recovering) return;
+          var attempts = readAttempts();
+          if (attempts.length >= MAX_ATTEMPTS) {
+            // Sem botão manual: espera a janela passar e tenta de novo
+            // sozinho. O splash continua na tela enquanto isso.
+            try { sessionStorage.removeItem(KEY); } catch (e) {}
+            setTimeout(checkBoot, 60000);
+            return;
+          }
+          recovering = true;
+          attempts.push(Date.now());
+          try { sessionStorage.setItem(KEY, JSON.stringify(attempts)); } catch (e) {}
+          if (attempts.length === 1) reloadFresh();
+          else clearAndReload();
         }
         // Falha ao baixar o módulo principal não dispara erro comum na
-        // janela, vem como erro de recurso na fase de captura.
+        // janela, vem como erro de recurso na fase de captura. Só o
+        // módulo principal conta; script secundário que falha não pode
+        // derrubar a abertura nem disparar limpeza de cache.
         window.addEventListener('error', function (e) {
           var t = e && e.target;
-          if (!window.__REACT_MOUNTED__ && t && t.tagName === 'SCRIPT') {
+          // O Vite remove id do script no build; o módulo principal é
+          // o arquivo de entrada /assets/index-*.js (dev: /src/main.tsx).
+          var isMain = t && t.tagName === 'SCRIPT' && t.src &&
+            (/\/assets\/index-[^/]+\.js(\?|$)/.test(t.src) ||
+             /\/src\/main\.tsx(\?|$)/.test(t.src));
+          if (!window.__REACT_MOUNTED__ && isMain) {
             setTimeout(checkBoot, 500);
           }
         }, true);
-        setTimeout(checkBoot, 9000);
+        setTimeout(checkBoot, WAIT_MS);
       })();
     </script>
   </body>

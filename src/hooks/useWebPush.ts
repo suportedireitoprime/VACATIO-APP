@@ -46,7 +46,7 @@ export function useWebPush() {
       }
       const reg =
         (await navigator.serviceWorker.getRegistration(SW_PATH)) ||
-        (await navigator.serviceWorker.register(SW_PATH));
+        (await navigator.serviceWorker.register(SW_PATH, { updateViaCache: 'none' }));
       await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
