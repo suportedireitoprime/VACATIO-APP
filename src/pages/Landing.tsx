@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 
 import logoAsset from '@/assets/logo-vacatio-v2.png.asset.json';
-import logoBundled from '@/assets/bundled/logo-vacatio-v2.webp';
+import logoBundled from '@/assets/bundled/logo-vacatio-v2-434.webp';
 import landingVademecumV2 from '@/assets/landing-vademecum-v2.webp';
 import landingBibliotecaAsset from '@/assets/landing-biblioteca.webp.asset.json';
 import landingBibliotecaBundled from '@/assets/bundled/landing-biblioteca.webp';
@@ -127,7 +127,7 @@ function TopBar() {
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-4 lg:px-8 h-16">
         <Link to="/landing" className="flex items-center gap-2.5">
-          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover"  loading="lazy" decoding="async" />
+          <img src={logo} alt="Vacatio" width={36} height={36} className="w-9 h-9 rounded-md object-cover"  loading="lazy" decoding="async" />
           <div className="flex flex-col leading-none">
             <span className="font-display text-2xl text-foreground tracking-wide">
               VACATIO
@@ -359,6 +359,7 @@ function Hero() {
           <img
             src={authCourtroomScene}
             alt="Tribunal brasileiro — Direito Penal"
+            width={1024} height={1536}
             className="absolute inset-0 w-full h-full object-cover"
             loading="eager"
             {...({ fetchpriority: 'high' } as Record<string, string>)}
@@ -372,6 +373,7 @@ function Hero() {
           <img
             src={imgDireitoDoTrabalho}
             alt="Direito do Trabalho"
+            width={1024} height={1024}
             className="absolute inset-0 w-full h-full object-cover"
             loading="eager"
           />
@@ -391,6 +393,7 @@ function Hero() {
               <img
                 src={logo}
                 alt="Vacatio"
+                width={44} height={44}
                 className="w-11 h-11 rounded-lg object-cover border-2 border-primary/50 shadow-2xl"
                loading="lazy" decoding="async" />
               <div className="h-px w-20 bg-gradient-to-r from-primary/60 to-transparent" />
@@ -490,6 +493,7 @@ function Hero() {
           <img
             src={authCourtroomScene}
             alt="Tribunal brasileiro"
+            width={1024} height={1536}
             className="absolute inset-0 w-full h-full object-cover"
             loading="eager"
             {...({ fetchpriority: 'high' } as Record<string, string>)}
@@ -510,6 +514,7 @@ function Hero() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.15, duration: 0.6 }}
+              width={96} height={97}
               className="w-24 h-auto mx-auto mb-3 opacity-40 drop-shadow-[0_4px_18px_hsl(var(--primary)/0.45)]"
             />
             <span className="inline-block mb-2 font-body text-[10px] uppercase tracking-[0.4em] text-primary/90">
@@ -575,6 +580,7 @@ function Hero() {
                   <img
                     src={b.url}
                     alt={b.label}
+                    width={64} height={64}
                     className="h-16 w-auto object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
                     loading="lazy"
                     decoding="async"
@@ -679,7 +685,7 @@ function FeatureVisual({ src, alt, invert = false }: { src: string; alt: string;
       className="relative rounded-xl overflow-hidden border-2 border-primary/30 shadow-hazard"
     >
       <div className={`absolute inset-0 ${invert ? 'bg-gradient-to-tr from-primary/20 to-transparent' : 'bg-gradient-to-tr from-background/70 to-transparent'}`} />
-      <img src={src} alt={alt} className="w-full h-full object-cover"  loading="lazy" decoding="async" />
+      <img src={src} alt={alt} width={1200} height={900} className="w-full h-full object-cover"  loading="lazy" decoding="async" />
       <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-background/80 border border-primary/40 px-2.5 py-1 rounded font-body text-[10px] uppercase tracking-widest text-primary">
         <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
         Preview
@@ -1325,7 +1331,7 @@ function Footer() {
     <footer className="bg-background border-t border-border py-12 px-5 lg:px-8">
       <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-3">
-          <img src={logo} alt="Vacatio" className="w-9 h-9 rounded-md object-cover"  loading="lazy" decoding="async" />
+          <img src={logo} alt="Vacatio" width={36} height={36} className="w-9 h-9 rounded-md object-cover"  loading="lazy" decoding="async" />
           <div>
             <div className="font-display text-xl leading-none">VACATIO</div>
             <div className="font-body text-xs text-muted-foreground">Vade Mecum Jurídico · 2026</div>

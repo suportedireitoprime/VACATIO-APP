@@ -9,7 +9,7 @@ import { Capacitor } from "@capacitor/core";
 // inicial — o <link rel="preload"> é injetado ANTES do createRoot, garantindo download
 // paralelo ao parse do JS. Sem isso, a webp só começa a baixar depois do primeiro render.
 import horusOwlUrl from "./assets/horus/horus-owl.webp?url";
-import vacatioLogoUrl from "./assets/bundled/logo-vacatio-v2.webp?url";
+import vacatioLogoUrl from "./assets/bundled/logo-vacatio-v2-434.webp?url";
 
 function preloadImage(url: string) {
   const link = document.createElement("link");
