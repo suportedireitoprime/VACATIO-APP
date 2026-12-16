@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { getPresenceState } from '@/hooks/usePresenceTracker';
+import { fetchAdminUserIdentities } from '@/lib/adminUserIdentity';
 import {
   Wifi,
   Clock,
@@ -33,6 +34,7 @@ interface PresenceUser {
   user_id: string;
   email: string;
   display_name: string;
+  avatar_url?: string | null;
   current_route: string;
   online_at: string;
 }
@@ -273,6 +275,7 @@ const AdminMonitorUsuarios = () => {
               user_id: p.user_id,
               email: p.email,
               display_name: p.display_name,
+              avatar_url: p.avatar_url ?? null,
               current_route: p.current_route,
               online_at: p.online_at,
             });
@@ -285,6 +288,12 @@ const AdminMonitorUsuarios = () => {
     const interval = setInterval(poll, 2000);
     return () => clearInterval(interval);
   }, []);
+
+  // Foto por usuário, resolvida da mesma fonte do "Online hoje" do Admin.
+  // Antes o mapa só era preenchido com quem tinha sessão no dia selecionado
+  // e só com profiles.avatar_url: quem estava online agora, sem sessão no
+  // dia ou com foto só no login Google, aparecia sem foto.
+  const [avatarMap, setAvatarMap] = useState<Record<string, string | null>>({});
 
   // Fetch aggregate history
   const fetchHistory = useCallback(async () => {
@@ -368,8 +377,35 @@ const AdminMonitorUsuarios = () => {
     return () => clearInterval(interval);
   }, [fetchHistory]);
 
-  // Avatars + tempo do dia por usuário (batch)
-  const [avatarMap, setAvatarMap] = useState<Record<string, string | null>>({});
+  useEffect(() => {
+    const targets = [
+      ...realtimeUsers.map((u) => ({ userId: u.user_id, email: u.email })),
+      ...last5min.map((u) => ({ userId: u.user_id, email: u.email })),
+      ...today.map((u) => ({ userId: u.user_id, email: u.email })),
+      ...dateUsers.map((u) => ({ userId: u.user_id, email: u.email })),
+    ].filter((t) => t.userId);
+    if (!targets.length) return;
+    let cancel = false;
+    fetchAdminUserIdentities(targets).then((identities) => {
+      if (cancel) return;
+      setAvatarMap((prev) => {
+        const next = { ...prev };
+        for (const t of targets) {
+          const identity = identities.get(t.userId!) || (t.email ? identities.get(t.email.toLowerCase()) : undefined);
+          // Nunca apaga foto conhecida numa atualização que voltou vazia.
+          if (identity?.avatarUrl) next[t.userId!] = identity.avatarUrl;
+        }
+        for (const u of realtimeUsers) {
+          if (u.avatar_url) next[u.user_id] = u.avatar_url;
+        }
+        return next;
+      });
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [realtimeUsers, last5min, today, dateUsers]);
+
   const [dayMinutesMap, setDayMinutesMap] = useState<Record<string, number>>({});
 
   // Fetch users for the chosen calendar date (append-only sessions)
@@ -400,14 +436,19 @@ const AdminMonitorUsuarios = () => {
       // Busca avatares e tempo do dia em batch
       const uids = [...new Set(rows.map((r) => r.user_id))].filter(Boolean);
       if (uids.length > 0) {
-        // Avatares via profiles
-        const { data: profiles } = await supabase
-          .from('profiles' as any)
-          .select('id, avatar_url')
-          .in('id', uids);
-        const aMap: Record<string, string | null> = {};
-        for (const p of (profiles as any[]) || []) aMap[p.id] = p.avatar_url || null;
-        setAvatarMap(aMap);
+        // Avatares da mesma fonte do "Online hoje" (foto do Google inclusive),
+        // somando ao mapa atual sem apagar foto já conhecida de outra lista.
+        const identities = await fetchAdminUserIdentities(
+          rows.map((r) => ({ userId: r.user_id, email: r.email })),
+        );
+        setAvatarMap((prev) => {
+          const next = { ...prev };
+          for (const r of rows) {
+            const identity = identities.get(r.user_id) || (r.email ? identities.get(r.email.toLowerCase()) : undefined);
+            if (identity?.avatarUrl) next[r.user_id] = identity.avatarUrl;
+          }
+          return next;
+        });
 
         // Tempo do dia via user_activity_log (contagem × ~1min por ping)
         const { data: actLogs } = await supabase
@@ -439,7 +480,6 @@ const AdminMonitorUsuarios = () => {
       }
     } else {
       setDateUsers([]);
-      setAvatarMap({});
       setDayMinutesMap({});
     }
     setLoadingDate(false);
@@ -582,7 +622,7 @@ const AdminMonitorUsuarios = () => {
         route: u.current_route,
         time: u.online_at,
         isOnline: true,
-        avatarUrl: avatarMap[u.user_id] ?? null,
+        avatarUrl: u.avatar_url || avatarMap[u.user_id] || null,
         totalMinutesDay: dayMinutesMap[u.user_id] ?? null,
       })),
     },
@@ -603,6 +643,8 @@ const AdminMonitorUsuarios = () => {
         route: u.current_route,
         time: u.last_seen_at,
         isOnline: realtimeUsers.some((r) => r.user_id === u.user_id),
+        avatarUrl: avatarMap[u.user_id] ?? null,
+        totalMinutesDay: dayMinutesMap[u.user_id] ?? null,
       })),
     },
     {
@@ -897,19 +939,18 @@ const AdminMonitorUsuarios = () => {
                       className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-secondary/70 transition-colors text-left"
                     >
                       <div className="relative shrink-0">
-                        {avatarMap[u.user_id] ? (
-                          <img loading="lazy" decoding="async"
-                            src={avatarMap[u.user_id]!}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="w-8 h-8 rounded-full object-cover bg-muted"
-                            onError={(e) => (e.currentTarget.style.display = 'none')}
-                          />
-                        ) : (
-                          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold text-foreground uppercase">
-                            {(u.email || u.display_name)?.[0] ?? '?'}
-                          </div>
-                        )}
+                        <div className="relative w-8 h-8 rounded-full bg-muted flex items-center justify-center overflow-hidden text-[11px] font-bold text-foreground uppercase">
+                          {(u.display_name || u.email)?.[0] ?? '?'}
+                          {(u.avatar_url || avatarMap[u.user_id]) && (
+                            <img loading="eager" decoding="async"
+                              src={(u.avatar_url || avatarMap[u.user_id])!}
+                              alt=""
+                              referrerPolicy="no-referrer"
+                              className="absolute inset-0 w-full h-full object-cover bg-muted"
+                              onError={(e) => (e.currentTarget.style.display = 'none')}
+                            />
+                          )}
+                        </div>
                         <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-background" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -981,19 +1022,18 @@ const AdminMonitorUsuarios = () => {
                       className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-secondary/70 transition-colors text-left"
                     >
                       <div className="relative shrink-0">
-                        {u.avatarUrl ? (
-                          <img loading="lazy" decoding="async"
-                            src={u.avatarUrl}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="w-8 h-8 rounded-full object-cover bg-muted"
-                            onError={(e) => (e.currentTarget.style.display = 'none')}
-                          />
-                        ) : (
-                          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold text-foreground uppercase">
-                            {(u.email || u.name)?.[0] ?? '?'}
-                          </div>
-                        )}
+                        <div className="relative w-8 h-8 rounded-full bg-muted flex items-center justify-center overflow-hidden text-[11px] font-bold text-foreground uppercase">
+                          {(u.name || u.email)?.[0] ?? '?'}
+                          {u.avatarUrl && (
+                            <img loading="eager" decoding="async"
+                              src={u.avatarUrl}
+                              alt=""
+                              referrerPolicy="no-referrer"
+                              className="absolute inset-0 w-full h-full object-cover bg-muted"
+                              onError={(e) => (e.currentTarget.style.display = 'none')}
+                            />
+                          )}
+                        </div>
                         {u.isOnline && (
                           <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-background animate-pulse" />
                         )}
@@ -1110,19 +1150,18 @@ function UserRow({
       className="w-full text-left rounded-xl bg-secondary/40 border border-border/30 p-3 flex items-center gap-3 hover:bg-secondary/60 transition-colors active:scale-[0.98]"
     >
       <div className="relative shrink-0">
-        {user.avatarUrl ? (
-          <img loading="lazy" decoding="async"
-            src={user.avatarUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="w-9 h-9 rounded-full object-cover bg-muted"
-            onError={(e) => (e.currentTarget.style.display = 'none')}
-          />
-        ) : (
-          <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-foreground uppercase">
-            {(user.email || user.name)?.[0] ?? '?'}
-          </div>
-        )}
+        <div className="relative w-9 h-9 rounded-full bg-muted flex items-center justify-center overflow-hidden text-xs font-bold text-foreground uppercase">
+          {(user.name || user.email)?.[0] ?? '?'}
+          {user.avatarUrl && (
+            <img loading="eager" decoding="async"
+              src={user.avatarUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover bg-muted"
+              onError={(e) => (e.currentTarget.style.display = 'none')}
+            />
+          )}
+        </div>
         {user.isOnline && (
           <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-background animate-pulse" />
         )}

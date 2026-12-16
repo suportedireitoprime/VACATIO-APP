@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Radio, UserPlus, Sparkles, Loader2, Mail, BarChart3, ChevronRight, RefreshCw } from 'lucide-react';
 import { SiGoogle, SiApple } from 'react-icons/si';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 import { UserDossieSheet } from './UserDossieSheet';
 import { rotaParaFuncao } from '@/lib/rotaFuncoes';
 import { ADMIN_EMAILS, isAdminEmail } from '@/lib/adminEmails';
+import { cachedAdminIdentity, fetchAdminUserIdentities } from '@/lib/adminUserIdentity';
+import { getPresenceState } from '@/hooks/usePresenceTracker';
 
 const ADMIN_EMAILS_FILTER = `(${ADMIN_EMAILS.map((e) => `"${e}"`).join(',')})`;
 
@@ -63,6 +65,31 @@ const ProviderTag = ({ provider }: { provider?: string | null }) => {
       {cfg.node}
       {cfg.label}
     </span>
+  );
+};
+
+/**
+ * Foto com inicial atrás: se a imagem falhar (link do Google expirado, rede),
+ * a inicial aparece no lugar em vez de ficar um buraco vazio na linha.
+ */
+const AvatarUsuario = ({ row }: { row: Row }) => {
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => setFalhou(false), [row.avatar_url]);
+  return (
+    <div className="relative w-10 h-10 shrink-0 rounded-full bg-secondary border border-border/60 flex items-center justify-center overflow-hidden font-display text-[15px] font-bold text-muted-foreground uppercase">
+      {row.title.charAt(0) || '?'}
+      {row.avatar_url && !falhou && (
+        <img
+          loading="eager"
+          decoding="async"
+          src={row.avatar_url}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover bg-muted"
+          onError={() => setFalhou(true)}
+        />
+      )}
+    </div>
   );
 };
 
@@ -133,6 +160,9 @@ export function AdminHojeCards() {
   const [open, setOpen] = useState<CardId | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [rowsError, setRowsError] = useState<string | null>(null);
+  const requestSeq = useRef(0);
   const [dossie, setDossie] = useState<Row | null>(null);
   const [dia, setDia] = useState<Date>(() => new Date());
   const [totaisOpen, setTotaisOpen] = useState(false);
@@ -142,46 +172,84 @@ export function AdminHojeCards() {
   const [provRows, setProvRows] = useState<Row[]>([]);
   const [provLoading, setProvLoading] = useState(false);
 
-  const fetchRows = useCallback(async (id: CardId, date: Date) => {
-    setLoading(true);
-    setRows([]);
+  const fetchRows = useCallback(async (id: CardId, date: Date, opts?: { silent?: boolean }) => {
+    const seq = ++requestSeq.current;
+    const silent = !!opts?.silent;
+    // Atualização silenciosa nunca limpa a lista: era isso que fazia foto e
+    // linhas sumirem a cada evento em tempo real. Só a primeira abertura
+    // mostra o carregando.
+    if (silent) setRefreshing(true);
+    else {
+      setLoading(true);
+      setRowsError(null);
+    }
     try {
-      let rawList: any[] = [];
+      let rawList: Row[] = [];
       if (id === 'online5m') {
         const now = new Date();
         const limitDate = new Date(now.getTime() - 5 * 60 * 1000).toISOString();
         const futureLimit = new Date(now.getTime() + 60 * 1000).toISOString();
-        const { data } = await supabase.from('user_activity_log')
+        const { data, error } = await supabase.from('user_activity_log')
           .select('*')
           .gte('last_seen_at', limitDate)
           .lte('last_seen_at', futureLimit)
-          .order('last_seen_at', { ascending: false });
+          .order('last_seen_at', { ascending: false })
+          .limit(500);
+        if (error) throw error;
 
         const nowMs = now.getTime();
         const fiveMinMs = 5 * 60 * 1000;
-        const seenDedup = new Set<string>();
-        const validRows = ((data as any[]) || []).filter((r) => {
-          if (!r.last_seen_at) return false;
-          const t = new Date(r.last_seen_at).getTime();
-          if (t < (nowMs - fiveMinMs) || t > (nowMs + 60 * 1000)) return false;
-          const dedupKey = (r.email || r.user_id || '').toLowerCase();
-          if (dedupKey && seenDedup.has(dedupKey)) return false;
-          if (dedupKey) seenDedup.add(dedupKey);
-          return true;
-        });
+        const byPerson = new Map<string, Row & { atMs: number }>();
+        const consider = (row: Row, atIso?: string | null) => {
+          if (!atIso) return;
+          const atMs = new Date(atIso).getTime();
+          if (Number.isNaN(atMs) || atMs < nowMs - fiveMinMs || atMs > nowMs + 60 * 1000) return;
+          const personKey = (row.email || row.userId || row.key || '').toLowerCase();
+          if (!personKey) return;
+          const existing = byPerson.get(personKey);
+          if (!existing || atMs > existing.atMs) byPerson.set(personKey, { ...row, atMs });
+        };
 
-        rawList = validRows.map((r: any) => ({
-          key: r.user_id,
-          userId: r.user_id,
-          title: r.display_name || 'Usuário',
-          email: r.email || null,
-          subtitle: rotaParaFuncao(r.current_route).label,
-          meta: tempoAtras(r.last_seen_at),
-          acessos: typeof r.acessos_hoje === 'number' ? r.acessos_hoje : 1,
-          minutos_dia: r.segundos_hoje ? Math.max(1, Math.round(r.segundos_hoje / 60)) : 1,
-        }));
+        for (const r of ((data as any[]) || [])) {
+          consider({
+            key: r.user_id,
+            userId: r.user_id,
+            title: r.display_name || 'Usuário',
+            email: r.email || null,
+            subtitle: rotaParaFuncao(r.current_route).label,
+            meta: tempoAtras(r.last_seen_at),
+            acessos: typeof r.acessos_hoje === 'number' ? r.acessos_hoje : 1,
+            minutos_dia: r.segundos_hoje ? Math.max(1, Math.round(r.segundos_hoje / 60)) : 1,
+            avatar_url: r.avatar_url || null,
+          }, r.last_seen_at);
+        }
+
+        // Presença em tempo real entra junto: quem está com o aplicativo
+        // aberto mas com a aba oculta pausa o heartbeat de 60s e sumia da
+        // lista mesmo estando online.
+        for (const presences of Object.values(getPresenceState() || {})) {
+          for (const p of (presences as any[]) || []) {
+            if (!p?.user_id) continue;
+            consider({
+              key: p.user_id,
+              userId: p.user_id,
+              title: p.display_name || 'Usuário',
+              email: p.email || null,
+              subtitle: rotaParaFuncao(p.current_route).label,
+              meta: tempoAtras(p.online_at),
+              acessos: null,
+              minutos_dia: null,
+              avatar_url: p.avatar_url || null,
+            }, p.online_at);
+          }
+        }
+
+        rawList = Array.from(byPerson.values())
+          .sort((a, b) => b.atMs - a.atMs)
+          .map(({ atMs: _atMs, ...row }) => row);
       } else {
-        const { data } = await supabase.rpc('admin_lista_dia' as any, { _tipo: id, _dia: isoDate(date) });
+        const { data, error } = await supabase.rpc('admin_lista_dia' as any, { _tipo: id, _dia: isoDate(date) });
+        if (error) throw error;
         rawList = ((data as any[]) || []).map((r) => ({
           key: r.key,
           userId: r.user_id,
@@ -194,9 +262,32 @@ export function AdminHojeCards() {
           minutos_dia: typeof r.minutos_dia === 'number' ? r.minutos_dia : null,
         }));
       }
-      
-      const list = rawList;
+
+      // Foto, nome e provedor resolvidos ANTES de pintar a lista, da mesma
+      // fonte do "Online hoje". Antes a foto chegava numa segunda consulta e
+      // qualquer atualização no meio apagava o que já tinha aparecido.
+      const identities = await fetchAdminUserIdentities(
+        rawList.map((r) => ({ userId: r.userId, email: r.email })),
+      );
+      if (seq !== requestSeq.current) return; // resposta velha não sobrescreve a nova
+
+      const list = rawList.map((r) => {
+        const identity =
+          (r.userId ? identities.get(r.userId) : undefined) ||
+          (r.email ? identities.get(r.email.toLowerCase()) : undefined) ||
+          cachedAdminIdentity(r.userId, r.email);
+        return {
+          ...r,
+          title: identity?.title || r.title,
+          email: r.email || identity?.email || null,
+          provider: identity?.provider || r.provider || null,
+          avatar_url: r.avatar_url || identity?.avatarUrl || null,
+        };
+      });
+
       setRows(list);
+      setRowsError(null);
+      if (id === 'online5m') setCounts((c) => ({ ...c, online5m: list.length }));
       if (sameDay(date, new Date())) {
         const seen = readSeen(id, date);
         const anteriores = new Set(seen.keys);
@@ -207,22 +298,15 @@ export function AdminHojeCards() {
       } else {
         setNovosKeys(new Set());
       }
-      const ids = Array.from(new Set(list.map((r) => r.userId).filter(Boolean))) as string[];
-      if (ids.length) {
-        const [{ data: provs }, { data: profiles }] = await Promise.all([
-          supabase.rpc('admin_user_auth_providers' as any, { _ids: ids }),
-          supabase.from('profiles' as any).select('id, avatar_url').in('id', ids)
-        ]);
-        const map = new Map<string, string>(((provs as any[]) || []).map((p) => [p.user_id, p.provider]));
-        const avatarMap = new Map<string, string>(((profiles as any[]) || []).map((p) => [p.id, p.avatar_url]));
-        setRows((current) => current.map((r) => ({ 
-          ...r, 
-          provider: map.get(r.userId || r.key) || r.provider,
-          avatar_url: r.avatar_url || avatarMap.get(r.userId || r.key) || null
-        })));
-      }
+    } catch (e: any) {
+      if (seq !== requestSeq.current) return;
+      // Erro não vira lista vazia nem zero: mantém o que estava na tela e avisa.
+      setRowsError(e?.message || 'Não foi possível atualizar agora.');
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
@@ -286,15 +370,25 @@ export function AdminHojeCards() {
     const nowMs = now.getTime();
     const fiveMinMs = 5 * 60 * 1000;
     const seen5m = new Set<string>();
-    const c5m = ((actRows as any[]) || []).filter((r) => {
-      if (!r.last_seen_at) return false;
+    ((actRows as any[]) || []).forEach((r) => {
+      if (!r.last_seen_at) return;
       const t = new Date(r.last_seen_at).getTime();
-      if (t < (nowMs - fiveMinMs) || t > (nowMs + 60 * 1000)) return false;
+      if (t < (nowMs - fiveMinMs) || t > (nowMs + 60 * 1000)) return;
       const dedupKey = (r.email || r.user_id || '').toLowerCase();
-      if (dedupKey && seen5m.has(dedupKey)) return false;
       if (dedupKey) seen5m.add(dedupKey);
-      return true;
-    }).length;
+    });
+    // Mesmo critério da lista aberta: presença em tempo real também conta,
+    // para o número do card bater com as linhas da folha.
+    for (const presences of Object.values(getPresenceState() || {})) {
+      for (const p of (presences as any[]) || []) {
+        if (!p?.user_id || !p.online_at) continue;
+        const t = new Date(p.online_at).getTime();
+        if (t < nowMs - fiveMinMs || t > nowMs + 60 * 1000) continue;
+        const dedupKey = (p.email || p.user_id || '').toLowerCase();
+        if (dedupKey) seen5m.add(dedupKey);
+      }
+    }
+    const c5m = seen5m.size;
 
     const m = (data as any) || {};
     const novos: Record<CardId, number> = { 
@@ -319,22 +413,36 @@ export function AdminHojeCards() {
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 20_000);
+    const t = setInterval(() => {
+      load();
+      // Folha aberta também se atualiza sozinha, sem depender só do realtime
+      // da tabela (que pode não estar na publicação) e sem limpar a lista.
+      if (open === 'online5m') fetchRows('online5m', new Date(), { silent: true });
+    }, 20_000);
+
+    // Heartbeat de presença chega a cada minuto por pessoa: agrupar os
+    // eventos numa atualização só, silenciosa, em vez de recarregar a folha
+    // inteira a cada ping (era a foto piscando e sumindo).
+    let debounce: ReturnType<typeof setTimeout> | null = null;
+    const scheduleRefresh = () => {
+      if (debounce) return;
+      debounce = setTimeout(() => {
+        debounce = null;
+        load();
+        if (open === 'online5m' || open === 'online') fetchRows(open, dia, { silent: true });
+        if (open === 'trial') fetchRows('trial', dia, { silent: true });
+      }, 2_000);
+    };
 
     const channel = supabase
       .channel('admin-hoje-cards-realtime')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'trial_reminders' }, () => {
-        load();
-        if (open === 'trial') fetchRows('trial', dia);
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_activity_log' }, () => {
-        load();
-        if (open === 'online5m' || open === 'online') fetchRows(open, dia);
-      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'trial_reminders' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_activity_log' }, scheduleRefresh)
       .subscribe();
 
     return () => {
       clearInterval(t);
+      if (debounce) clearTimeout(debounce);
       supabase.removeChannel(channel);
     };
   }, [load, open, dia, fetchRows]);
@@ -343,6 +451,8 @@ export function AdminHojeCards() {
     const hoje = new Date();
     setOpen(id);
     setDia(hoje);
+    setRows([]);
+    setRowsError(null);
     fetchRows(id, hoje);
   }, [fetchRows]);
 
@@ -360,6 +470,7 @@ export function AdminHojeCards() {
 
   const selecionarDia = (d: Date) => {
     setDia(d);
+    setRows([]);
     if (open) fetchRows(open, d);
   };
 
@@ -454,10 +565,10 @@ export function AdminHojeCards() {
               </div>
               <button
                 type="button"
-                onClick={() => fetchRows('online5m', new Date())}
+                onClick={() => fetchRows('online5m', new Date(), { silent: true })}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary hover:bg-secondary/80 text-foreground border border-border/60 transition-[transform,opacity] active:scale-95 cursor-pointer"
               >
-                <RefreshCw className={cn('w-3 h-3', loading && 'animate-spin')} />
+                <RefreshCw className={cn('w-3 h-3', (loading || refreshing) && 'animate-spin')} />
                 Atualizar
               </button>
             </div>
@@ -497,13 +608,18 @@ export function AdminHojeCards() {
           )}
 
           <div className="p-3">
-            {loading ? (
+            {rowsError && rows.length > 0 && (
+              <div className="mb-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 font-body text-[12px] text-amber-300">
+                Não deu para atualizar agora ({rowsError}). Mostrando a última lista conferida.
+              </div>
+            )}
+            {loading && rows.length === 0 ? (
               <div className="flex justify-center py-10 text-muted-foreground">
                 <Loader2 className="w-5 h-5 animate-spin" />
               </div>
             ) : rows.length === 0 ? (
               <p className="font-body text-sm text-muted-foreground text-center py-10">
-                {open === 'online5m' ? 'Nenhum usuário ativo nos últimos 5 minutos.' : `Nenhum registro em ${rotuloDia.toLowerCase()}.`}
+                {rowsError ? `Não foi possível carregar (${rowsError}). Toque em Atualizar para tentar de novo.` : open === 'online5m' ? 'Nenhum usuário ativo nos últimos 5 minutos.' : `Nenhum registro em ${rotuloDia.toLowerCase()}.`}
               </p>
             ) : (
               <div className="rounded-2xl border border-border/60 bg-secondary/30 divide-y divide-border/50 overflow-hidden">
@@ -517,13 +633,7 @@ export function AdminHojeCards() {
                       novosKeys.has(r.key) && 'bg-emerald-500/10',
                     )}
                   >
-                    {r.avatar_url ? (
-                      <img loading="lazy" decoding="async" src={r.avatar_url} alt="" referrerPolicy="no-referrer" className="w-10 h-10 shrink-0 rounded-full object-cover bg-muted" onError={(e) => (e.currentTarget.style.display = 'none')} />
-                    ) : (
-                      <div className="w-10 h-10 shrink-0 rounded-full bg-secondary border border-border/60 flex items-center justify-center font-display text-[15px] font-bold text-muted-foreground uppercase">
-                        {r.title.charAt(0)}
-                      </div>
-                    )}
+                    <AvatarUsuario row={r} />
                     <div className="flex-1 min-w-0 py-0.5">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="font-body text-sm font-semibold text-foreground truncate">{r.title}</div>
