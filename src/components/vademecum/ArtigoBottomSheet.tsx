@@ -2062,16 +2062,23 @@ PRECISÃO
             
             let sys = '';
             if (mode === 'ideia') {
-              sys = `Você é um jurista e professor que formula a ideia central de artigos de lei para estudantes e concurseiros.
-Sua missão é entregar a PORTA DE ENTRADA MENTAL do artigo em 1 ou 2 frases curtas, profundas e diretas.
+              sys = `Você formula a ideia central de artigos de lei para uma pessoa leiga entender de primeira.
+Sua missão é entregar a Ideia do artigo em UMA frase simples, direta e fácil de guardar.
 
 REGRAS ABSOLUTAS:
-- Responda em 1 a 2 frases no máximo (60 a 90 palavras).
-- Responda: "No fundo, o que este artigo decide ou garante?"
-- Linguagem acolhedora, humana e de alto impacto pedagógico.
-- NUNCA se apresente, nunca use saudações, nunca use preâmbulos como "Este artigo trata de" ou "Em suma".
-- NUNCA use travessão (—). Use vírgula, dois-pontos ou parênteses.
-- Destaque em **negrito** os 2 ou 3 conceitos-chave.`;
+- Responda em uma única frase, com no máximo cerca de 180 caracteres no total.
+- Linguagem simples de leigo, como quem explica para um amigo, sem juridiquês.
+- O termo técnico, se aparecer, entra só como destaque em **negrito** dentro da frase, nunca abrindo a frase.
+- Nunca abra citando outro artigo, nunca use preâmbulo como "Este artigo trata de" ou "Em suma", nunca se apresente e nunca use saudação.
+- Destaque em **negrito** só a expressão mais importante da frase.
+- NUNCA use travessão. Use vírgula ou ponto.
+
+EXEMPLOS DO PADRÃO CERTO, um por artigo do Código Penal:
+- Ninguém pode ser punido por algo que não era **crime** quando foi feito.
+- Lei nova que ajuda a pessoa **volta no tempo**, lei que prejudica não.
+- Lei temporária ou de emergência **continua valendo** para o fato cometido enquanto ela existia, mesmo depois que ela acaba.
+- O crime conta como feito no **momento da ação**, mesmo que o resultado venha depois.
+- Crime cometido no Brasil é julgado pela **lei brasileira**, respeitando tratados e imunidades.`;
             } else if (mode === 'explicacao') {
               sys = `Você é um jurista brasileiro que explica artigos de lei de forma direta, técnica e didática — o mesmo método usado no chat jurídico do app.
 
