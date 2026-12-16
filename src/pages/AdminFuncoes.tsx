@@ -17,6 +17,7 @@ import { AdminHojeCards } from '@/components/admin/AdminHojeCards';
 // Prefetch map
 const PREFETCH: Record<string, () => Promise<unknown>> = {
   '/admin-rotas': () => import('./AdminRotas'),
+  '/admin-tutorial': () => import('./AdminTutorial'),
   '/aulas': () => import('./Aulas'),
   '/admin-audio-aulas': () => import('./AdminAudioAulas'),
   '/audio-aulas': () => import('./AudioAulas'),
@@ -127,6 +128,16 @@ const CATEGORIES: Category[] = [
     color: '#E61942',
     items: [
       { id: 'aulas', label: 'Aulas', icon: GraduationCap, desc: 'Um exemplo prático e o artigo destrinchado, em ajuste', route: '/aulas' },
+    ],
+  },
+  {
+    id: 'tutorial-admin',
+    title: 'Tutorial',
+    desc: 'Prévias dos tutoriais do aplicativo, só admin vê',
+    icon: PlayCircle,
+    color: '#E61942',
+    items: [
+      { id: 'admin-tutorial', label: 'Tutorial', icon: PlayCircle, desc: 'Playlist dos 33 tutoriais e prévia jogável em código', route: '/admin-tutorial' },
     ],
   },
   {
