@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { isAdminEmail } from '@/lib/adminEmails';
+import FunilAssinatura from '@/components/admin/FunilAssinatura';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -214,7 +215,7 @@ const AdminAssinantes = () => {
         }
       />
 
-      <div className="max-w-4xl mx-auto px-4 py-4 space-y-6">
+      <div className="max-w-4xl mx-auto px-4 py-4 space-y-6"><FunilAssinatura />
         {error && (
           <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             {error}

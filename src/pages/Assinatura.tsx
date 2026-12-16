@@ -22,6 +22,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "
 import { isAdminEmail } from "@/lib/adminEmails";
 import { maybeRequestAfterPurchase } from "@/lib/inAppReview";
 import { track } from "@/lib/analyticsEvents";
+import { registrarFunil } from "@/lib/funilAssinatura";
 
 const benefits = [
   { icon: BookOpen, text: "Acesso a todas as legislações" },
@@ -89,6 +90,11 @@ export default function Assinatura() {
   // Funil de receita: visualização da lista de planos.
   useEffect(() => {
     import('@/lib/appEvents').then(({ appEvents }) => appEvents.verPlanos()).catch(() => {});
+    registrarFunil('assinatura_tela');
+    registrarFunil('assinatura_plano_visto',{plano:'mensal'});
+    registrarFunil('assinatura_plano_visto',{plano:'anual'});
+    let concluiu=false; const marcar=()=>{concluiu=true}; window.addEventListener('vacatio:assinatura-concluiu',marcar);
+    return()=>{window.removeEventListener('vacatio:assinatura-concluiu',marcar); if(!concluiu) registrarFunil('assinatura_abandonou',{etapa:'tela_planos'})};
   }, []);
 
   // ── Google Play native billing ──
@@ -184,7 +190,7 @@ export default function Assinatura() {
           body: { action: "check-pix-status", paymentId: pixPaymentId },
         });
         if (!error && (data?.status === 'RECEIVED' || data?.status === 'CONFIRMED')) {
-          setPixConfirmed(true);
+          setPixConfirmed(true); registrarFunil('assinatura_concluiu',{plano:selectedPlano,metodo:'pix'}); window.dispatchEvent(new Event('vacatio:assinatura-concluiu'));
           toast.success("Pagamento PIX confirmado! 🎉");
           clearInterval(interval);
           refreshSubscription();
@@ -205,7 +211,7 @@ export default function Assinatura() {
   // ── Handle select plan ──
   const handleSelectPlan = (plano: Plano) => {
     if (!session) { toast.error("Faça login para assinar"); return; }
-    setSelectedPlano(plano);
+    setSelectedPlano(plano); registrarFunil('assinatura_checkout',{plano});
     setView("checkout");
   };
 
@@ -215,7 +221,7 @@ export default function Assinatura() {
       toast.error("Preencha todos os campos");
       return;
     }
-    track('subscription_payment_started', { plano: selectedPlano, metodo: 'cartao', parcelas: selectedPlano === 'anual' ? parseInt(installments) : 1 });
+    registrarFunil('assinatura_pagamento_iniciado',{plano:selectedPlano,metodo:'cartao'}); track('subscription_payment_started', { plano: selectedPlano, metodo: 'cartao', parcelas: selectedPlano === 'anual' ? parseInt(installments) : 1 });
     setProcessing(true);
     try {
       const [month, year] = cardExpiry.split('/');
@@ -248,14 +254,14 @@ export default function Assinatura() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      track('subscription_completed', { plano: selectedPlano, metodo: 'cartao', valor: selectedPlano === 'mensal' ? 22.90 : 89.90 });
+      registrarFunil('assinatura_concluiu',{plano:selectedPlano,metodo:'cartao'}); window.dispatchEvent(new Event('vacatio:assinatura-concluiu')); track('subscription_completed', { plano: selectedPlano, metodo: 'cartao', valor: selectedPlano === 'mensal' ? 22.90 : 89.90 });
       toast.success("Pagamento processado com sucesso! 🎉");
       refreshSubscription();
       navigate("/assinatura?welcome=1", { replace: true });
       
     } catch (err: any) {
       console.error(err);
-      track('subscription_payment_failed', { plano: selectedPlano, metodo: 'cartao', erro: err?.message ?? 'exception' });
+      registrarFunil('assinatura_falhou',{plano:selectedPlano,metodo:'cartao'}); track('subscription_payment_failed', { plano: selectedPlano, metodo: 'cartao', erro: err?.message ?? 'exception' });
       const details = err?.message || '';
       toast.error(`Erro ao processar pagamento. ${details}`);
     } finally {
@@ -271,7 +277,7 @@ export default function Assinatura() {
     const isAnualPixPromo = isPromo && selectedPlano === 'anual';
     const planId = isAnualPixPromo ? 'anual_pix' : selectedPlano;
     
-    track('subscription_payment_started', { plano: planId, metodo: 'pix' });
+    registrarFunil('assinatura_pagamento_iniciado',{plano:planId,metodo:'pix'}); track('subscription_payment_started', { plano: planId, metodo: 'pix' });
     setProcessing(true);
     try {
       const { data, error } = await supabase.functions.invoke("asaas-checkout", {
@@ -301,7 +307,7 @@ export default function Assinatura() {
       }
     } catch (err: any) {
       console.error(err);
-      track('subscription_payment_failed', { plano: selectedPlano, metodo: 'pix', erro: err?.message ?? 'exception' });
+      registrarFunil('assinatura_falhou',{plano:selectedPlano,metodo:'pix'}); track('subscription_payment_failed', { plano: selectedPlano, metodo: 'pix', erro: err?.message ?? 'exception' });
       toast.error(err?.message || "Erro ao gerar PIX");
     } finally {
       setProcessing(false);
@@ -355,7 +361,7 @@ export default function Assinatura() {
   ];
 
 
-  const startPurchase = (plano: PlanoTab) => {
+  const startPurchase = (plano: PlanoTab) => { registrarFunil('assinatura_plano_clicado',{plano});
     track('subscription_started', { plano, metodo: nativeBilling ? 'play' : 'web', source: 'planos_page' });
     import('@/lib/appEvents')
       .then(({ appEvents }) => {
