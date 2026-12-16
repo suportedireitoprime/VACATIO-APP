@@ -23,7 +23,7 @@ export interface RotaMenuDesktop {
 }
 
 export const ROTAS_MENU_DESKTOP: RotaMenuDesktop[] = [
-  { id: "leis", label: "Leis", path: "/", matchPrefixes: ["/legislacao"], grupo: "navegacao" },
+  { id: "leis", label: "Início", path: "/", matchPrefixes: ["/legislacao"], grupo: "navegacao" },
   { id: "biblioteca", label: "Biblioteca", path: "/biblioteca", matchPrefixes: ["/biblioteca", "/bibliotecas"], grupo: "navegacao" },
   { id: "pilulas", label: "Pílulas", path: "/pilulas", matchPrefixes: ["/pilulas"], grupo: "navegacao" },
   { id: "chat", label: "Chat Jurídico", path: "/chat-juridico", matchPrefixes: ["/chat-juridico"], grupo: "navegacao" },

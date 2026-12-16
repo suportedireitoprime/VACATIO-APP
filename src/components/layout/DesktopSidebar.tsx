@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useIsDesktop } from "@/hooks/use-desktop";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
-  Scale,
+  Home,
   Newspaper,
   BookOpen,
   MessageCircle,
@@ -72,7 +72,7 @@ interface NavItem {
 }
 
 const ICONES_MENU: Record<string, LucideIcon> = {
-  leis: Scale,
+  leis: Home,
   biblioteca: BookOpen,
   pilulas: Pill,
   chat: MessageCircle,
@@ -213,32 +213,38 @@ export const DesktopSidebar = () => {
         }}
         className={`relative w-full flex items-center ${
           collapsed ? "justify-center px-2 py-2.5" : "justify-between px-3 py-2.5"
-        } rounded-xl cursor-pointer group ${
-          isLeis
-            ? "bg-[#FF2E55]/15 text-white"
-            : active
-              ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200"
-              : "text-white/65 hover:text-white hover:bg-white/[0.04] transition-colors duration-200"
+        } rounded-xl cursor-pointer group transition-colors duration-200 ${
+          active
+            ? isLeis
+              ? "text-white"
+              : "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+            : "text-white/65 hover:text-white hover:bg-white/[0.04]"
         }`}
       >
-        {(active || isLeis) && (
+        {active && (
           <span
-            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full"
-            style={{ backgroundColor: item.color }}
+            aria-hidden="true"
+            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full bg-gradient-to-b from-[#FF5C7A] to-[#FF2E55] shadow-[0_0_10px_rgba(255,46,85,0.55)]"
           />
         )}
         <div className="flex items-center gap-3 min-w-0">
-          <span className={`w-8 h-8 flex items-center justify-center shrink-0 ${isLeis ? "" : "transition-transform duration-200 group-hover:scale-110"}`}>
+          <span
+            className={`w-8 h-8 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+              isLeis
+                ? "rounded-[10px] bg-[#FF2E55] shadow-[0_6px_16px_rgba(255,46,85,0.35)]"
+                : ""
+            }`}
+          >
             <Icon
-              className="w-[21px] h-[21px] shrink-0"
-              strokeWidth={active || isLeis ? 1.7 : 1.5}
-style={{ color: item.color }}
+              className={`${isLeis ? "w-[18px] h-[18px]" : "w-[21px] h-[21px]"} shrink-0`}
+              strokeWidth={active || isLeis ? 1.9 : 1.5}
+              style={{ color: isLeis ? "#FFFFFF" : item.color }}
             />
           </span>
           {!collapsed && (
             <span
               className={`font-card text-[13.5px] truncate ${
-                active || isLeis ? "font-semibold text-white" : "font-medium"
+                active ? "font-semibold text-white" : "font-medium"
               }`}
             >
               {item.label}
