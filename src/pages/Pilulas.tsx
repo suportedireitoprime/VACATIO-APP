@@ -25,6 +25,38 @@ const rotuloArtigo = (numero: number) => (numero <= 9 ? `Art. ${numero}º` : `Ar
 const normalizarBusca = (texto: string) =>
   texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+// Degrade só dentro da mesma cor, sem cair no preto: pedido de Mason em
+// 2026-12-16 ao ver o card verde degradando para preto nos Códigos.
+const shade = (hex: string, amt: number) => {
+  const n = hex.replace('#', '');
+  if (n.length !== 6) return hex;
+  const canal = (i: number) => {
+    const v = parseInt(n.slice(i, i + 2), 16);
+    const alvo = amt >= 0 ? 255 : 0;
+    return Math.round(v + (alvo - v) * Math.abs(amt)).toString(16).padStart(2, '0');
+  };
+  return `#${canal(0)}${canal(2)}${canal(4)}`;
+};
+const fundoCor = (cor: string) =>
+  `linear-gradient(155deg, ${shade(cor, 0.14)} 0%, ${cor} 52%, ${shade(cor, -0.24)} 100%)`;
+
+// Rótulo curto embaixo do bloco de sigla, igual ao Dia a Dia do início.
+const ROTULO_CODIGO: Record<string, string> = {
+  cp: 'Penal', cc: 'Civil', cpc: 'Proc. Civil', cpp: 'Proc. Penal',
+  ctn: 'Tributário', cdc: 'Consumidor', clt: 'Trabalho', ctb: 'Trânsito',
+  ce: 'Eleitoral', cpm: 'Penal Militar', cppm: 'Proc. Penal Militar',
+  cflor: 'Florestal', ccom: 'Comercial', cba: 'Aeronáutica',
+  cagua: 'Águas', cmin: 'Minas', ctel: 'Telecom',
+};
+
+// Cor de cada categoria no Explorar Catálogo, mesma paleta do início.
+const COR_CATEGORIA: Record<string, string> = {
+  codigos: '#2563EB', estatutos: '#D97706', constituicoes: '#059669',
+  'leis-penais': '#DC2626', 'leis-especiais': '#E11D48', ordinarias: '#0891B2',
+  complementares: '#4F46E5', 'decretos-leis': '#EA580C', decretos: '#0D9488',
+  'medidas-provisorias': '#7C3AED', oab: '#DB2777',
+};
+
 const leiCasaBusca = (lei: LeiCatalogItem, busca: string) => {
   const termos = normalizarBusca(busca).split(' ').filter(Boolean);
   if (termos.length === 0) return true;
@@ -269,11 +301,11 @@ const Pilulas = () => {
       <style>{`@keyframes pilulas-icone-subindo { 0% { transform: translateY(16px); opacity: 0; } 18% { opacity: .8; } 78% { opacity: .35; } 100% { transform: translateY(-62px); opacity: 0; } } .pilulas-icone-subindo { animation: pilulas-icone-subindo 7s ease-in-out infinite; } @keyframes pilulas-brilho-icone { 0%, 100% { opacity: .82; } 50% { opacity: 1; } } .pilulas-brilho-icone { filter: drop-shadow(0 0 7px rgba(251,191,36,.65)); animation: pilulas-brilho-icone 3.2s ease-in-out infinite; } .pilulas-fora-da-tela .pilulas-icone-subindo, .pilulas-fora-da-tela .pilulas-brilho-icone { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { .pilulas-icone-subindo, .pilulas-brilho-icone { animation: none; opacity: .25; } }`}</style>
 
       {/* Fluidez mobile: brilho e icones subindo animam so transform e opacity, compostos na GPU. Animar filter drop-shadow em cada card repintava a tela a cada quadro e travava a rolagem no Galaxy. O brilho fica estatico, pintado uma vez. */}
-      {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel. */}
+      {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel só no mobile, no desktop o menu lateral já navega. Dentro de uma lei o botão fica, para voltar a todas as leis. */}
       <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#17102f] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
         <div
           className="absolute inset-0"
-          style={{ background: lei ? `linear-gradient(120deg, ${corPainel} 0%, #17142A 84%)` : 'linear-gradient(135deg, #241a5e, #3d24b8 55%, #17102f)' }}
+          style={{ background: lei ? fundoCor(corPainel) : 'linear-gradient(135deg, #241a5e, #3d24b8 55%, #2a1a6e)' }}
         />
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border-[34px] border-white/10" aria-hidden="true" />
         <HeroAnimatedWave themeColor={lei ? corPainel : '#8B74FF'} />
@@ -284,7 +316,7 @@ const Pilulas = () => {
             type="button"
             onClick={voltar}
             aria-label={lei ? 'Voltar para todas as leis' : 'Voltar'}
-            className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 text-[13px] font-bold text-white transition-transform active:scale-95"
+            className={`min-h-[44px] w-fit items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 text-[13px] font-bold text-white transition-transform active:scale-95 ${lei ? 'inline-flex' : 'inline-flex lg:hidden'}`}
           >
             <ArrowLeft className="h-4 w-4" /> {lei ? 'Todas as leis' : 'Voltar'}
           </button>
@@ -340,8 +372,9 @@ const Pilulas = () => {
             {!busca.trim() && (
               <section aria-labelledby="pilulas-em-alta">
                 <div className="flex items-center gap-2 px-1">
-                  <Flame className="h-5 w-5 text-amber-400" />
-                  <h2 id="pilulas-em-alta" className="font-display text-xl font-bold text-white">Em alta</h2>
+                  <span className="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                  <h2 id="pilulas-em-alta" className="font-home-title text-[22px] uppercase text-white">Em alta</h2>
+                  <Flame className="h-4 w-4 text-amber-400" aria-hidden="true" />
                 </div>
                 {/* Carrossel compacto sangrando até a borda direita, sem margem no fim. */}
                 <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-2 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
@@ -353,7 +386,7 @@ const Pilulas = () => {
                         type="button"
                         onClick={() => (item.disponivel ? abrirPlayer() : leiDoItem && abrirLei(leiDoItem))}
                         className="group relative h-[104px] w-[232px] shrink-0 snap-start overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98] sm:w-[252px]"
-                        style={{ background: `linear-gradient(135deg, ${item.cor} 0%, #17142A 88%)` }}
+                        style={{ background: fundoCor(item.cor) }}
                       >
                         <item.Icone className="pilulas-brilho-icone h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
                         <span className="mt-2 block truncate font-display text-[16px] font-black leading-tight text-white">{item.artigo}</span>
@@ -379,38 +412,85 @@ const Pilulas = () => {
               </section>
             ) : (
               categoriasVisiveis.map((categoria) => (
-                <section key={categoria.id} data-pilulas-secao className="mt-8" aria-labelledby={`pilulas-cat-${categoria.id}`}>
+                <section key={categoria.id} id={`pilulas-secao-${categoria.id}`} data-pilulas-secao className="mt-8 scroll-mt-6" aria-labelledby={`pilulas-cat-${categoria.id}`}>
                   <div className="flex items-center gap-2 px-1">
-                    <categoria.Icone className="h-5 w-5 text-violet-300" />
-                    <h2 id={`pilulas-cat-${categoria.id}`} className="font-display text-xl font-bold text-white">{categoria.rotulo}</h2>
+                    <span className="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                    <h2 id={`pilulas-cat-${categoria.id}`} className="font-home-title text-[22px] uppercase text-white">{categoria.rotulo}</h2>
                   </div>
 
                   {categoria.formato === 'quadrado' && (
-                    <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                    // Igual ao Dia a Dia do início: bloco colorido com a sigla
+                    // e o nome curto embaixo, organizado em grade.
+                    <div className="mt-4 grid grid-cols-4 gap-3 md:grid-cols-8">
                       {categoria.leis.map((item) => {
-                        const Icone = ICONES_LEI[item.id] ?? BookOpen;
+                        const cor = item.iconColor ?? '#5B3DF0';
                         return (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => abrirLei(item)}
-                            className="group relative flex aspect-square flex-col overflow-hidden rounded-[24px] border border-white/10 p-4 text-left transition-transform hover:border-white/30 active:scale-[0.98]"
-                            style={{ background: `linear-gradient(145deg, ${item.iconColor ?? '#5B3DF0'} 0%, #17142A 80%)` }}
+                            aria-label={`Pílulas de ${item.nome}`}
+                            className="group flex flex-col items-center gap-1.5 transition-transform active:scale-95"
                           >
-                            <BrilhoJuridico compacto />
-                            <Icone className="pilulas-brilho-icone relative z-10 h-9 w-9 text-amber-200" strokeWidth={1.3} aria-hidden="true" />
-                            <span className="relative z-10 mt-auto block pt-3">
-                              <span className="block font-display text-[15px] font-black leading-tight text-white">{item.nome}</span>
-                              <span className="mt-1 block text-[12px] font-semibold leading-snug text-white/70">{item.descricao}</span>
-                            </span>
-                            {item.id === 'cp' && (
-                              <span className="absolute right-3.5 top-3.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-white text-neutral-900">
-                                <Play className="ml-0.5 h-4 w-4 fill-current" />
+                            <span
+                              className="relative flex aspect-[1/1.04] min-h-[60px] w-full max-w-[74px] items-center justify-center overflow-hidden rounded-2xl border border-white/20 text-[15px] font-black text-white shadow-[0_8px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] sm:text-base"
+                              style={{ background: fundoCor(cor) }}
+                            >
+                              <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent" aria-hidden="true" />
+                              <span className="relative z-10 tracking-tight" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.45)' }}>
+                                {item.sigla}
                               </span>
-                            )}
+                              {item.id === 'cp' && (
+                                <span className="absolute bottom-1.5 right-1.5 z-10 grid h-5 w-5 place-items-center rounded-full bg-white text-neutral-900">
+                                  <Play className="ml-px h-3 w-3 fill-current" />
+                                </span>
+                              )}
+                            </span>
+                            <span className="w-full truncate text-center text-[11.5px] font-medium text-white/80 sm:text-xs">
+                              {ROTULO_CODIGO[item.id] ?? item.nome}
+                            </span>
                           </button>
                         );
                       })}
+                    </div>
+                  )}
+
+                  {categoria.id === 'codigos' && !busca.trim() && (
+                    // Explorar Catálogo igual ao do início, mas colorido:
+                    // cada categoria na sua cor, toque desce até a seção.
+                    <div className="mt-9">
+                      <div className="flex items-center gap-2 px-1">
+                        <span className="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                        <h2 className="font-home-title text-[22px] uppercase text-white">Explorar Catálogo</h2>
+                      </div>
+                      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
+                        {categoriasVisiveis.map((cat) => {
+                          const cor = COR_CATEGORIA[cat.id] ?? '#5B3DF0';
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => {
+                                haptic.light();
+                                document.getElementById(`pilulas-secao-${cat.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }}
+                              className="group flex min-h-[64px] items-center justify-between gap-2.5 rounded-2xl border border-white/15 px-4 py-3.5 text-left text-[13.5px] font-semibold text-white shadow-lg shadow-black/30 transition-transform hover:border-white/35 active:scale-[0.98]"
+                              style={{ background: fundoCor(cor) }}
+                            >
+                              <span className="flex min-w-0 items-center gap-2.5">
+                                <cat.Icone className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110" strokeWidth={1.7} aria-hidden="true" />
+                                <span className="min-w-0">
+                                  <span className="block truncate">{cat.rotulo}</span>
+                                  <span className="block text-[11px] font-medium text-white/75">
+                                    {cat.leis.length} {cat.leis.length === 1 ? 'lei' : 'leis'}
+                                  </span>
+                                </span>
+                              </span>
+                              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/70" aria-hidden="true" />
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
 
@@ -424,7 +504,7 @@ const Pilulas = () => {
                             type="button"
                             onClick={() => abrirLei(item)}
                             className="relative flex h-[104px] flex-col overflow-hidden rounded-[20px] border border-white/10 p-3.5 text-left transition-transform hover:border-white/30 active:scale-[0.98] sm:h-[112px]"
-                            style={{ background: `linear-gradient(145deg, ${item.iconColor ?? '#5B3DF0'} 0%, #17142A 82%)` }}
+                            style={{ background: fundoCor(item.iconColor ?? '#5B3DF0') }}
                           >
                             <BrilhoJuridico compacto />
                             <Icone className="pilulas-brilho-icone relative z-10 h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
@@ -493,7 +573,7 @@ const Pilulas = () => {
                           ? 'border-white/10 bg-white/[0.055] text-white/80 hover:border-white/30'
                           : 'border-white/[0.06] bg-white/[0.02] text-white/65 hover:border-white/30'
                     }`}
-                    style={ativo ? { background: `linear-gradient(145deg, ${area.cor} 0%, #17142A 84%)` } : undefined}
+                    style={ativo ? { background: fundoCor(area.cor) } : undefined}
                   >
                     <span className="block text-[10.5px] font-bold uppercase tracking-[0.12em] opacity-75">{titulo.rotulo}</span>
                     <span className="mt-0.5 line-clamp-2 block font-display text-[13px] font-black leading-tight">{titulo.nome}</span>
