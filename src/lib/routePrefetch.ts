@@ -73,6 +73,12 @@ const intentMap: Array<[RegExp, PrefetchKey]> = [
   [/chat|horus/, 'assistenteHorus'], [/perfil|pessoal/, 'perfil'],
   [/praticar|questo/, 'praticar'], [/aprender|estudar/, 'aprender'],
   [/ferramenta/, 'ferramentas'], [/lei|categoria|legislacao/, 'categoriaLegislacao'],
+  [/aula/, 'aprenderAula'], [/resumo/, 'resumosJuridicos'], [/tematica/, 'tematica'],
+  [/dicionario/, 'dicionario'], [/jurisprudencia/, 'jurisprudencia'],
+  [/sumula/, 'sumulasTribunal'], [/pesquisa/, 'pesquisasProntasLista'],
+  [/informativo/, 'informativosTribunal'], [/tese/, 'tesesTribunal'],
+  [/offline/, 'modoOffline'], [/newsletter/, 'newsletter'],
+  [/novidade/, 'novidades'], [/audio-lei|audiolei/, 'audioLeis'],
 ];
 let intentInstalled = false;
 export function installRoutePrefetchOnIntent(): void {
