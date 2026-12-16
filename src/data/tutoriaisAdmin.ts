@@ -35,7 +35,7 @@ const comoBuscarUmaLei: TutorialAdmin = {
   titulo: 'Como buscar uma lei',
   status: 'pronto',
   duracao: 79.4,
-  narracao: 'como-buscar-uma-lei/narracao.mp3',
+  narracao: 'como-buscar-uma-lei/narracao-v2.mp3',
   musica: 'fundo.mp3',
   cenas: [
     { inicio: 0, fim: 12.6, imagem: 'como-buscar-uma-lei/01-inicio.webp', dedo: { x: 125 / 390, y: 640 / 693, apontar: true } },
