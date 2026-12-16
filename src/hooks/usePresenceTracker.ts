@@ -10,6 +10,28 @@ export function getPresenceState() {
   return presenceState;
 }
 
+const nomePresenca = (user: any) =>
+  user?.user_metadata?.display_name ??
+  user?.user_metadata?.full_name ??
+  user?.user_metadata?.name ??
+  user?.email?.split('@')[0] ??
+  '';
+
+// Foto do login (Google/Apple) viaja na presença: o Admin mostra a mesma foto
+// do "Online hoje" sem depender de profiles.avatar_url, que fica vazio em
+// muita conta Google.
+const fotoPresenca = (user: any) =>
+  user?.user_metadata?.avatar_url ?? user?.user_metadata?.picture ?? null;
+
+const payloadPresenca = (user: any, route: string) => ({
+  user_id: user.id,
+  email: user.email ?? '',
+  display_name: nomePresenca(user),
+  avatar_url: fotoPresenca(user),
+  current_route: route,
+  online_at: new Date().toISOString(),
+});
+
 export function usePresenceTracker() {
   const { user } = useAuth();
   const location = useLocation();
@@ -25,26 +47,14 @@ export function usePresenceTracker() {
   // Update presence track when route changes (without recreating channel)
   useEffect(() => {
     if (!user || !channelRef.current) return;
-    channelRef.current.track({
-      user_id: user.id,
-      email: user.email ?? '',
-      display_name: user.user_metadata?.display_name ?? user.email?.split('@')[0] ?? '',
-      current_route: location.pathname,
-      online_at: new Date().toISOString(),
-    });
+    channelRef.current.track(payloadPresenca(user, location.pathname));
   }, [location.pathname, user]);
 
   // Connect channel once per user session
   useEffect(() => {
     if (!user) return;
 
-    const payload = {
-      user_id: user.id,
-      email: user.email ?? '',
-      display_name: user.user_metadata?.display_name ?? user.email?.split('@')[0] ?? '',
-      current_route: routeRef.current,
-      online_at: new Date().toISOString(),
-    };
+    const payload = payloadPresenca(user, routeRef.current);
 
     const channel = supabase.channel('online-users', {
       config: { presence: { key: user.id } },
@@ -72,7 +82,7 @@ export function usePresenceTracker() {
           {
             user_id: user.id,
             email: user.email ?? '',
-            display_name: user.user_metadata?.display_name ?? user.email?.split('@')[0] ?? '',
+            display_name: nomePresenca(user),
             current_route: routeRef.current,
             last_seen_at: new Date().toISOString(),
           },
@@ -88,7 +98,28 @@ export function usePresenceTracker() {
     upsert();
     intervalRef.current = setInterval(upsert, 60_000);
 
+    // Voltar para a aba, focar a janela ou recuperar a rede renova a presença
+    // na hora. Antes, aba oculta pausava o heartbeat e a pessoa sumia do
+    // "online últimos 5m" mesmo com o aplicativo aberto, e ao voltar levava
+    // até um minuto para reaparecer. Trava de 15s evita rajada de gravações.
+    let lastUpsert = Date.now();
+    const upsertThrottled = () => {
+      if (Date.now() - lastUpsert < 15_000) return;
+      lastUpsert = Date.now();
+      upsert();
+      channelRef.current?.track(payloadPresenca(user, routeRef.current));
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') upsertThrottled();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', upsertThrottled);
+    window.addEventListener('online', upsertThrottled);
+
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', upsertThrottled);
+      window.removeEventListener('online', upsertThrottled);
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (channelRef.current) {
         channelRef.current.untrack();
