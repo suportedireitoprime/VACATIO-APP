@@ -400,7 +400,7 @@ const IndexDesktop = () => {
 
         <hr className="border-white/[0.06]" />
 
-        {/* Ferramentas, mesmo carrossel do antigo Em Alta, funcoes com personagem 2D */}
+        {/* Ferramentas, mesmo carrossel do antigo Em Alta, funcoes com elemento animado */}
         <FerramentasHomeCarousel />
 
         <hr className="border-white/[0.06]" />

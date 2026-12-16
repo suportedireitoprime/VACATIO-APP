@@ -9,16 +9,9 @@ import { shade } from '@/lib/leiTheme';
 
 // Ferramentas no lugar do antigo Em Alta do inicio: mesmo esquema de
 // carrossel, mesmos quadrados, cores e animacao de centro, so muda o
-// conteudo, funcoes no lugar das leis. Personagem 2D vazado por
+// conteudo, funcoes no lugar das leis. Elemento da funcao vazado por
 // ferramenta, desenhado em SVG e animado so com transform e opacity,
 // elegante e leve na rolagem do Galaxy.
-
-type Personagem = {
-  pele: string;
-  cabelo: string;
-  estilo: 'curto' | 'longo' | 'coque' | 'cacheado' | 'careca';
-  roupa: string;
-};
 
 type Ferramenta = {
   id: string;
@@ -27,32 +20,20 @@ type Ferramenta = {
   route: string;
   color: string;
   icon: LucideIcon;
-  personagem: Personagem;
 };
 
 const FERRAMENTAS: Ferramenta[] = [
-  { id: 'pilulas', label: 'Pílulas', sub: 'Áudio curto', route: '/pilulas', color: '#8B5CF6', icon: Pill,
-    personagem: { pele: '#8D5524', cabelo: '#1F2937', estilo: 'cacheado', roupa: '#6D28D9' } },
-  { id: 'audio-leis', label: 'Áudio Leis', sub: 'Narração', route: '/audio-leis', color: '#10B981', icon: Mic,
-    personagem: { pele: '#F1C27D', cabelo: '#78350F', estilo: 'longo', roupa: '#047857' } },
-  { id: 'audioaulas', label: 'Audioaulas', sub: 'Aulas em áudio', route: '/audioaulas', color: '#EC4899', icon: Headphones,
-    personagem: { pele: '#FFDBAC', cabelo: '#111827', estilo: 'curto', roupa: '#BE185D' } },
-  { id: 'biblioteca', label: 'Biblioteca', sub: 'Livros', route: '/biblioteca', color: '#F59E0B', icon: Library,
-    personagem: { pele: '#C68642', cabelo: '#292524', estilo: 'coque', roupa: '#B45309' } },
-  { id: 'dicionario', label: 'Dicionário', sub: 'Termos', route: '/ferramentas/dicionario', color: '#3B82F6', icon: BookOpenText,
-    personagem: { pele: '#F1C27D', cabelo: '#44403C', estilo: 'careca', roupa: '#1D4ED8' } },
-  { id: 'resumos', label: 'Resumos', sub: 'Por tema', route: '/resumos-juridicos', color: '#A855F7', icon: NotebookText,
-    personagem: { pele: '#8D5524', cabelo: '#000000', estilo: 'longo', roupa: '#7E22CE' } },
-  { id: 'noticias', label: 'Notícias', sub: 'Do dia', route: '/noticias', color: '#E11D48', icon: Newspaper,
-    personagem: { pele: '#FFDBAC', cabelo: '#B45309', estilo: 'curto', roupa: '#9F1239' } },
-  { id: 'boletins', label: 'Boletins', sub: 'Normas novas', route: '/boletins', color: '#EF4444', icon: Clapperboard,
-    personagem: { pele: '#C68642', cabelo: '#111827', estilo: 'cacheado', roupa: '#B91C1C' } },
-  { id: 'tematica', label: 'Temática', sub: 'Filmes e séries', route: '/tematica-juridica', color: '#0891B2', icon: Film,
-    personagem: { pele: '#F1C27D', cabelo: '#7C2D12', estilo: 'coque', roupa: '#155E75' } },
-  { id: 'offline', label: 'Offline', sub: 'Sem internet', route: '/modo-offline', color: '#64748B', icon: CloudDownload,
-    personagem: { pele: '#8D5524', cabelo: '#1F2937', estilo: 'curto', roupa: '#334155' } },
-  { id: 'blog', label: 'Blog', sub: 'Artigos', route: '/blog', color: '#DB2777', icon: ScrollText,
-    personagem: { pele: '#FFDBAC', cabelo: '#581C87', estilo: 'longo', roupa: '#9D174D' } },
+  { id: 'pilulas', label: 'Pílulas', sub: 'Áudio curto', route: '/pilulas', color: '#8B5CF6', icon: Pill },
+  { id: 'audio-leis', label: 'Áudio Leis', sub: 'Narração', route: '/audio-leis', color: '#10B981', icon: Mic },
+  { id: 'audioaulas', label: 'Audioaulas', sub: 'Aulas em áudio', route: '/audioaulas', color: '#EC4899', icon: Headphones },
+  { id: 'biblioteca', label: 'Biblioteca', sub: 'Livros', route: '/biblioteca', color: '#F59E0B', icon: Library },
+  { id: 'dicionario', label: 'Dicionário', sub: 'Termos', route: '/ferramentas/dicionario', color: '#3B82F6', icon: BookOpenText },
+  { id: 'resumos', label: 'Resumos', sub: 'Por tema', route: '/resumos-juridicos', color: '#A855F7', icon: NotebookText },
+  { id: 'noticias', label: 'Notícias', sub: 'Do dia', route: '/noticias', color: '#E11D48', icon: Newspaper },
+  { id: 'boletins', label: 'Boletins', sub: 'Normas novas', route: '/boletins', color: '#EF4444', icon: Clapperboard },
+  { id: 'tematica', label: 'Temática', sub: 'Filmes e séries', route: '/tematica-juridica', color: '#0891B2', icon: Film },
+  { id: 'offline', label: 'Offline', sub: 'Sem internet', route: '/modo-offline', color: '#64748B', icon: CloudDownload },
+  { id: 'blog', label: 'Blog', sub: 'Artigos', route: '/blog', color: '#DB2777', icon: ScrollText },
 ];
 
 const GAP = 14;
@@ -64,53 +45,77 @@ function carouselMetrics(el: HTMLElement) {
   return { step: (w >= 640 ? 136 : 124) + GAP, offset: 0 };
 }
 
-/** Personagem 2D vazado, animacao elegante de flutuar e acenar. */
-function Personagem2D({ ferramenta, centro }: { ferramenta: Ferramenta; centro: boolean }) {
-  const p = ferramenta.personagem;
-  const Icon = ferramenta.icon;
+/** Elemento da funcao vazado, sem pessoas, animacao elegante. */
+function ElementoFuncao({ ferramenta, centro }: { ferramenta: Ferramenta; centro: boolean }) {
+  const c = ferramenta.color;
+  const escuro = shade(c, -0.35);
+  const claro = '#FFFFFF';
+  const cena = () => {
+    switch (ferramenta.id) {
+      case 'pilulas': return (<>
+        <g transform="rotate(-32 38 46)"><rect x="14" y="34" width="48" height="24" rx="12" fill={claro}/><path d="M38 34 h12 a12 12 0 0 1 0 24 h-12 Z" fill={escuro}/></g>
+        <circle cx="58" cy="24" r="7" fill={claro} opacity="0.9"/><circle cx="18" cy="70" r="5" fill={claro} opacity="0.7"/>
+      </>);
+      case 'audio-leis': return (<>
+        <rect x="30" y="12" width="16" height="34" rx="8" fill={claro}/><rect x="30" y="12" width="16" height="14" rx="7" fill={escuro}/>
+        <path d="M22 38 a16 16 0 0 0 32 0" stroke={claro} strokeWidth="5" fill="none" strokeLinecap="round"/>
+        <path d="M38 56 v14 M26 78 h24" stroke={claro} strokeWidth="5" strokeLinecap="round"/>
+        <path d="M58 24 q6 8 0 16 M64 18 q10 14 0 28" stroke={claro} strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.85"/>
+      </>);
+      case 'audioaulas': return (<>
+        <path d="M16 58 v-8 a22 22 0 0 1 44 0 v8" stroke={claro} strokeWidth="7" fill="none" strokeLinecap="round"/>
+        <rect x="10" y="52" width="14" height="26" rx="7" fill={escuro}/><rect x="52" y="52" width="14" height="26" rx="7" fill={escuro}/>
+        <path d="M59 78 q0 8 -12 8" stroke={claro} strokeWidth="4" fill="none" strokeLinecap="round"/><circle cx="44" cy="86" r="4" fill={claro}/>
+      </>);
+      case 'biblioteca': return (<>
+        <rect x="14" y="66" width="48" height="12" rx="3" fill={escuro}/><rect x="18" y="52" width="42" height="12" rx="3" fill={claro}/>
+        <rect x="22" y="38" width="36" height="12" rx="3" fill={escuro} opacity="0.85"/><rect x="28" y="20" width="10" height="18" rx="2" fill={claro} transform="rotate(14 33 29)"/>
+      </>);
+      case 'dicionario': return (<>
+        <path d="M16 22 q11 -6 22 0 v52 q-11 -6 -22 0 Z" fill={claro}/><path d="M60 22 q-11 -6 -22 0 v52 q11 -6 22 0 Z" fill={claro} opacity="0.82"/>
+        <path d="M38 22 v52" stroke={escuro} strokeWidth="3"/>
+        <circle cx="52" cy="58" r="11" fill="none" stroke={escuro} strokeWidth="5"/><path d="M60 66 l9 9" stroke={escuro} strokeWidth="6" strokeLinecap="round"/>
+      </>);
+      case 'resumos': return (<>
+        <rect x="18" y="14" width="36" height="64" rx="5" fill={claro}/>
+        <path d="M26 28 h20 M26 38 h20 M26 48 h14" stroke={escuro} strokeWidth="4" strokeLinecap="round"/>
+        <g transform="rotate(24 58 62)"><rect x="53" y="38" width="9" height="34" rx="3" fill={escuro}/><path d="M53 72 h9 l-4.5 9 Z" fill={claro}/></g>
+      </>);
+      case 'noticias': return (<>
+        <rect x="12" y="18" width="46" height="60" rx="4" fill={claro}/>
+        <rect x="18" y="25" width="34" height="9" rx="2" fill={escuro}/>
+        <rect x="18" y="39" width="16" height="16" rx="2" fill={c}/>
+        <path d="M39 42 h13 M39 49 h13 M18 62 h34 M18 69 h26" stroke={escuro} strokeWidth="3.5" strokeLinecap="round" opacity="0.75"/>
+        <path d="M58 24 q8 4 6 14 v34 q-1 6 -6 6" fill={claro} opacity="0.65"/>
+      </>);
+      case 'boletins': return (<>
+        <rect x="12" y="34" width="52" height="42" rx="5" fill={claro}/>
+        <g transform="rotate(-12 14 34)"><rect x="12" y="20" width="52" height="13" rx="4" fill={escuro}/>
+        <path d="M20 20 l7 13 M34 20 l7 13 M48 20 l7 13" stroke={claro} strokeWidth="4"/></g>
+        <path d="M33 46 l18 9 l-18 9 Z" fill={c}/>
+      </>);
+      case 'tematica': return (<>
+        <rect x="14" y="14" width="48" height="64" rx="6" fill={escuro}/>
+        <path d="M24 14 v64 M52 14 v64" stroke={claro} strokeWidth="3" opacity="0.7"/>
+        <path d="M20 24 h0 M20 38 h0 M20 52 h0 M20 66 h0 M56 24 h0 M56 38 h0 M56 52 h0 M56 66 h0" stroke={claro} strokeWidth="5" strokeLinecap="round"/>
+        <path d="M32 36 l16 10 l-16 10 Z" fill={claro}/>
+      </>);
+      case 'offline': return (<>
+        <path d="M24 62 a14 14 0 1 1 4 -27 a18 18 0 0 1 34 6 a12 12 0 1 1 -4 21 Z" fill={claro}/>
+        <path d="M38 44 v22 M28 56 l10 10 l10 -10" stroke={c} strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+      </>);
+      default: return (<>
+        <path d="M22 16 h30 a6 6 0 0 1 6 6 v46 q0 8 -8 8 h-28 Z" fill={claro}/>
+        <path d="M22 16 q-8 0 -8 8 v44 q0 8 8 8" fill={claro} opacity="0.75"/>
+        <path d="M30 32 h20 M30 43 h20 M30 54 h13" stroke={escuro} strokeWidth="4" strokeLinecap="round" opacity="0.8"/>
+        <circle cx="58" cy="70" r="9" fill={escuro}/><path d="M54 70 l3 3 l6 -6" stroke={claro} strokeWidth="3" fill="none" strokeLinecap="round"/>
+      </>);
+    }
+  };
   return (
-    <div
-      aria-hidden="true"
-      className="absolute -top-4 right-0 z-10 h-[92px] w-[76px] pointer-events-none"
-      style={{
-        animation: centro ? 'ferramenta-flutua 2.6s ease-in-out infinite' : undefined,
-        transformOrigin: '50% 100%',
-      }}
-    >
-      <svg viewBox="0 0 76 92" className="h-full w-full drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">
-        {/* tronco */}
-        <path d="M22 92 C22 70 28 60 38 60 C48 60 54 70 54 92 Z" fill={p.roupa} />
-        <path d="M34 60 L38 68 L42 60 L38 57 Z" fill="#FFFFFF" opacity="0.9" />
-        {/* braco esquerdo segurando a ferramenta */}
-        <path d="M25 68 C16 66 11 60 10 52" stroke={p.pele} strokeWidth="7" strokeLinecap="round" fill="none" />
-        {/* braco direito acenando */}
-        <g style={{ animation: centro ? 'ferramenta-acena 1.8s ease-in-out infinite' : undefined, transformOrigin: '52px 66px' }}>
-          <path d="M51 68 C60 64 65 56 66 46" stroke={p.pele} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="66" cy="44" r="4.5" fill={p.pele} />
-        </g>
-        {/* pescoco e cabeca */}
-        <rect x="34" y="48" width="8" height="10" rx="3" fill={p.pele} />
-        <circle cx="38" cy="36" r="15" fill={p.pele} />
-        {/* cabelo */}
-        {p.estilo === 'curto' && <path d="M23 36 C23 24 30 20 38 20 C46 20 53 24 53 36 C53 30 47 27 38 27 C29 27 23 30 23 36 Z" fill={p.cabelo} />}
-        {p.estilo === 'longo' && <path d="M22 58 C19 34 25 19 38 19 C51 19 57 34 54 58 L47 58 C49 40 47 28 38 28 C29 28 27 40 29 58 Z" fill={p.cabelo} />}
-        {p.estilo === 'coque' && (<><circle cx="38" cy="18" r="6" fill={p.cabelo} /><path d="M23 36 C23 24 30 20 38 20 C46 20 53 24 53 36 C53 29 47 26 38 26 C29 26 23 29 23 36 Z" fill={p.cabelo} /></>)}
-        {p.estilo === 'cacheado' && (<><circle cx="27" cy="26" r="7" fill={p.cabelo} /><circle cx="38" cy="21" r="8" fill={p.cabelo} /><circle cx="49" cy="26" r="7" fill={p.cabelo} /></>)}
-        {p.estilo === 'careca' && <path d="M26 30 C30 23 46 23 50 30 C44 26 32 26 26 30 Z" fill={p.cabelo} opacity="0.55" />}
-        {/* rosto */}
-        <circle cx="32.5" cy="37" r="1.7" fill="#1F2937" />
-        <circle cx="43.5" cy="37" r="1.7" fill="#1F2937" />
-        <path d="M33 44 C35.5 46.5 40.5 46.5 43 44" stroke="#1F2937" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-        <circle cx="28" cy="42" r="2.6" fill="#F9A8D4" opacity="0.55" />
-        <circle cx="48" cy="42" r="2.6" fill="#F9A8D4" opacity="0.55" />
-      </svg>
-      {/* ferramenta na mao, pulsando de leve */}
-      <div
-        className="absolute left-0 top-[38px] flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-md"
-        style={{ animation: centro ? 'ferramenta-pulso 2.2s ease-in-out infinite' : undefined }}
-      >
-        <Icon className="h-4 w-4" style={{ color: ferramenta.color }} strokeWidth={2.2} />
-      </div>
+    <div aria-hidden="true" className="absolute -top-4 right-0 z-10 h-[92px] w-[76px] pointer-events-none"
+      style={{ animation: centro ? 'ferramenta-flutua 2.6s ease-in-out infinite' : undefined, transformOrigin: '50% 100%' }}>
+      <svg viewBox="0 0 76 92" className="h-full w-full drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">{cena()}</svg>
     </div>
   );
 }
@@ -212,7 +217,7 @@ export default function FerramentasHomeCarousel() {
 
       <div className="px-1 min-h-[50px] flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-foreground text-[18px] font-bold uppercase flex items-center gap-2">
+          <h3 className="font-home-title text-foreground text-[22px] uppercase flex items-center gap-2">
             <span className="w-1 h-5 rounded-full bg-primary shrink-0" />
             <span className="truncate">Ferramentas</span>
           </h3>
@@ -276,7 +281,7 @@ export default function FerramentasHomeCarousel() {
                     />
                   </div>
 
-                  <Personagem2D ferramenta={ferramenta} centro={isCenter} />
+                  <ElementoFuncao ferramenta={ferramenta} centro={isCenter} />
 
                   <div className="relative z-20 flex flex-col justify-between w-full h-full p-2.5 pointer-events-none">
                     <Icon
