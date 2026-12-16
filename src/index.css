@@ -1865,6 +1865,22 @@ a,
     --tw-backdrop-blur: blur(6px);
   }
 }
+/* Toque: desfoque só onde ele não rola junto com a lista.
+   Card e chip dentro da rolagem repintam o fundo a cada quadro.
+   Cabeçalho fixo, barra fixa e janela mantêm o vidro. */
+@media (pointer: coarse) {
+  .backdrop-blur:not(.fixed):not(.sticky),
+  .backdrop-blur-sm:not(.fixed):not(.sticky),
+  .backdrop-blur-md:not(.fixed):not(.sticky),
+  .backdrop-blur-lg:not(.fixed):not(.sticky),
+  .backdrop-blur-xl:not(.fixed):not(.sticky),
+  .backdrop-blur-2xl:not(.fixed):not(.sticky),
+  .backdrop-blur-3xl:not(.fixed):not(.sticky) {
+    --tw-backdrop-blur: blur(0px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 
 /* Leitor de livro, modo paginação: céu espacial atrás da página,
    preenchendo o vão acima e abaixo sem distrair a leitura. */
