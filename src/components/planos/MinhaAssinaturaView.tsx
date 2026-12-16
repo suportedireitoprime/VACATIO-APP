@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { format, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import CancelarAssinaturaSheet from './CancelarAssinaturaSheet';
+import { isBillingAvailable, openManageSubscriptions } from '@/lib/billing';
 
 interface Props {
   plano: string | null;
@@ -108,7 +109,9 @@ export default function MinhaAssinaturaView({ plano, expiresAt, startedAt, sourc
   }, [tab, user]);
 
   const openStore = () => {
-    if (source === 'apple') {
+    if (source === 'play' && isBillingAvailable()) {
+      void openManageSubscriptions();
+    } else if (source === 'apple') {
       window.open('https://apps.apple.com/account/subscriptions', '_blank');
     } else {
       window.open('https://play.google.com/store/account/subscriptions', '_blank');
@@ -126,8 +129,8 @@ export default function MinhaAssinaturaView({ plano, expiresAt, startedAt, sourc
   const isApple = source === 'apple';
   const preco = isApple
     ? (isAnual ? 'R$ 249,90/ano ou 12x R$ 24,90/mês' : 'R$ 29,90/mês')
-    : (isAnual ? 'R$ 189,90/ano' : 'R$ 25,99/mês');
-  const equivalente = isAnual && !isApple ? 'Equivalente a R$ 15,83/mês' : null;
+    : (isAnual ? 'R$ 89,90/ano' : 'R$ 19,90/mês');
+  const equivalente = isAnual && !isApple ? 'Equivalente a R$ 7,49/mês' : null;
 
   const diasRestantes = useMemo(() => {
     if (!expiresAt) return null;

@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { getTrialState, activateTrial3Days, subscribeTrialChanges, type TrialState } from '@/lib/trialService';
 
 export interface SubscriptionState {
   isPremium: boolean;
@@ -255,30 +254,6 @@ export function useSubscription(options: Options = {}): SubscriptionState {
     };
   }, [user, nonce, pollOnMount]);
 
-  const [trial, setTrial] = useState<TrialState>(() => getTrialState(user?.id));
-
-  // Sincroniza o estado do trial com mudanças em tempo real e expiração
-  useEffect(() => {
-    setTrial(getTrialState(user?.id));
-    const unsubscribe = subscribeTrialChanges(() => {
-      setTrial(getTrialState(user?.id));
-    });
-    // Verifica a cada minuto se o trial expirou
-    const interval = setInterval(() => {
-      setTrial(getTrialState(user?.id));
-    }, 60000);
-
-    return () => {
-      unsubscribe();
-      clearInterval(interval);
-    };
-  }, [user?.id]);
-
-  const activateTrial = useCallback(async () => {
-    const res = await activateTrial3Days(user?.id);
-    setTrial(res);
-  }, [user?.id]);
-
   // GA4: dispara `assinatura_ativada` na primeira vez que o Premium fica ativo
   // (ignora admin override para evitar ruído em contas internas).
   useEffect(() => {
@@ -290,26 +265,16 @@ export function useSubscription(options: Options = {}): SubscriptionState {
     ).catch(() => {});
   }, [state.isPremium, state.loading, state.isAdminOverride, state.plano, state.source]);
 
-  // Se a assinatura de loja/admin não estiver ativa mas o trial de 3 dias estiver ativo,
-  // concede acesso Premium total imediatamente
-  const isEffectivePremium = state.isPremium || trial.isTrialActive;
-  const effectivePlano = state.plano || (trial.isTrialActive ? 'trial_3_dias' : null);
-  const effectiveSource = state.source || (trial.isTrialActive ? 'trial' : null);
-  const effectiveExpiresAt = state.expiresAt || (trial.isTrialActive ? trial.expiresAt : null);
-  const effectiveStartedAt = state.startedAt || (trial.isTrialActive ? trial.startedAt : null);
-
+  // O teste de 3 dias agora é a oferta da Google Play no anual. Ele entra
+  // como assinatura ativa em play_subscriptions, sem trial local no aparelho.
+  // Os campos abaixo ficam só por compatibilidade com telas antigas.
   return {
     ...state,
-    isPremium: isEffectivePremium,
-    plano: effectivePlano,
-    source: effectiveSource,
-    expiresAt: effectiveExpiresAt,
-    startedAt: effectiveStartedAt,
-    isTrialActive: trial.isTrialActive,
-    trialUsed: trial.trialUsed,
-    trialHoursRemaining: trial.hoursRemaining,
-    trialExpiresAt: trial.expiresAt,
-    activateTrial,
+    isTrialActive: false,
+    trialUsed: false,
+    trialHoursRemaining: 0,
+    trialExpiresAt: null,
+    activateTrial: async () => {},
     refresh,
   };
 }

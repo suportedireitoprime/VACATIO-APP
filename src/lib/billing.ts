@@ -1,41 +1,140 @@
 import { Capacitor } from '@capacitor/core';
-import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
+import { NativePurchases, PURCHASE_TYPE, type Product } from '@capgo/native-purchases';
 import { supabase } from '@/integrations/supabase/client';
 
-// ── IDs configurados no Google Play Console → Monetizar → Assinaturas ──
+// IDs configurados no Google Play Console, em Monetizar, Assinaturas.
 export const PRODUCT_IDS = {
   mensal: 'vade_mecum_mensal',
   anual: 'vade_mecum_anual',
   anual_parcelado: 'vade_mecum_anual',
 } as const;
 
-// Base Plan IDs configurados dentro de cada assinatura no Play Console
+// Base plans configurados dentro de cada assinatura no Play Console.
 export const PLAN_IDS = {
   mensal: 'mensal',
   anual: 'anual',
   anual_parcelado: 'anual-parcelado',
 } as const;
 
+// Oferta de teste gratuito do anual à vista. Mensal e parcelado não têm teste.
+export const ANNUAL_TRIAL_OFFER_ID = 'trial-3-dias';
+
 export type PlanId = keyof typeof PRODUCT_IDS;
+export type PaywallPlanId = 'mensal' | 'anual';
 
 export interface PlayProduct {
+  /** ID do produto na Google Play, por exemplo vade_mecum_anual. */
   productId: string;
+  /** Base plan desta linha, por exemplo anual. */
+  basePlanId: string;
+  /** Oferta promocional desta linha. Null na linha do base plan sem oferta. */
+  offerId: string | null;
+  /** Token da oferta exata devolvida nesta consulta. Não guardar entre consultas. */
+  offerToken?: string;
   title: string;
   description: string;
-  price: string;
+  /** Preço recorrente numérico devolvido pela loja. */
+  price: number;
+  /** Preço recorrente formatado pela loja, por exemplo R$ 89,90. */
+  priceString: string;
+  currencyCode: string;
+  /** True somente quando esta linha é a oferta de 3 dias grátis do anual. */
+  hasFreeTrial: boolean;
+  trialDays: number | null;
 }
 
+export const FALLBACK_PRICES: Record<PaywallPlanId, { value: number; label: string }> = {
+  mensal: { value: 19.9, label: 'R$ 19,90' },
+  anual: { value: 89.9, label: 'R$ 89,90' },
+};
+
+/**
+ * Billing nativo ligado somente no Android instalado.
+ * Web e desktop continuam no checkout Asaas. iOS mantém o comportamento
+ * anterior desta frente, sem compra nativa nova.
+ */
 export function isBillingAvailable() {
-  return false; // CONGELADO - Usando Asaas
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+}
+
+function trialDaysFromProduct(product: Product): number | null {
+  const intro = product.introductoryPrice;
+  if (!intro || intro.price !== 0) return null;
+  const period = intro.subscriptionPeriod;
+  if (!period) return null;
+  if (period.unitString === 'day') return period.numberOfUnits;
+  // Unidade 0 é dia nas definições atuais do plugin. O unitString acima é a
+  // fonte preferida, este retorno cobre respostas antigas sem unitString.
+  if (!period.unitString && period.unit === 0) return period.numberOfUnits;
+  return null;
+}
+
+export function mapPlayProduct(product: Product): PlayProduct {
+  const productId = product.planIdentifier ?? product.identifier;
+  const basePlanId = product.identifier;
+  const offerId = product.offerId ?? null;
+  const trialDays = trialDaysFromProduct(product);
+  return {
+    productId,
+    basePlanId,
+    offerId,
+    offerToken: product.offerToken,
+    title: product.title,
+    description: product.description,
+    price: product.price,
+    priceString: product.priceString,
+    currencyCode: product.currencyCode,
+    hasFreeTrial:
+      productId === PRODUCT_IDS.anual &&
+      basePlanId === PLAN_IDS.anual &&
+      offerId === ANNUAL_TRIAL_OFFER_ID &&
+      trialDays === 3,
+    trialDays,
+  };
+}
+
+export function selectBasePlanOffer(
+  products: PlayProduct[],
+  plan: PlanId,
+): PlayProduct | undefined {
+  return products.find(
+    (product) =>
+      product.productId === PRODUCT_IDS[plan] &&
+      product.basePlanId === PLAN_IDS[plan] &&
+      !product.offerId,
+  );
+}
+
+export function selectAnnualTrialOffer(products: PlayProduct[]): PlayProduct | undefined {
+  return products.find((product) => product.hasFreeTrial && !!product.offerToken);
+}
+
+/**
+ * Linha que deve ser exibida e comprada para cada plano da tela.
+ * No anual, a oferta de teste só entra se a Google a devolveu para esta
+ * conta. Sem oferta devolvida, usa a linha do base plan e a tela não
+ * promete teste.
+ */
+export function selectPaywallOffer(
+  products: PlayProduct[],
+  plan: PaywallPlanId,
+): PlayProduct | undefined {
+  if (plan === 'anual') {
+    return selectAnnualTrialOffer(products) ?? selectBasePlanOffer(products, 'anual');
+  }
+  return selectBasePlanOffer(products, 'mensal');
 }
 
 let listenerRegistered = false;
+let purchasedCallback: (() => void) | undefined;
 
-/** Inicializa o listener de transações e retorna as entitulas atuais. */
+/** Inicializa o listener de transações da Google Play. */
 export async function initBilling(onPurchased?: () => void): Promise<void> {
-  if (!isBillingAvailable() || listenerRegistered) return;
+  if (!isBillingAvailable()) return;
+  if (onPurchased) purchasedCallback = onPurchased;
+  if (listenerRegistered) return;
 
-  NativePurchases.addListener('transactionUpdated', async (transaction) => {
+  await NativePurchases.addListener('transactionUpdated', async (transaction) => {
     const token =
       transaction?.purchaseToken ??
       (transaction as any)?.transactionId ??
@@ -43,8 +142,8 @@ export async function initBilling(onPurchased?: () => void): Promise<void> {
       transaction?.receipt;
     const productId = transaction?.productIdentifier;
     if (token && productId) {
-      const r = await validateWithServer(productId, token, currentPlatform());
-      if (r.ok) onPurchased?.();
+      const result = await validateWithServer(productId, token, 'android');
+      if (result.ok) purchasedCallback?.();
     }
   });
 
@@ -53,79 +152,102 @@ export async function initBilling(onPurchased?: () => void): Promise<void> {
 
 export async function getProducts(): Promise<PlayProduct[]> {
   if (!isBillingAvailable()) return [];
+  const { products } = await NativePurchases.getProducts({
+    productIdentifiers: [PRODUCT_IDS.mensal, PRODUCT_IDS.anual],
+    productType: PURCHASE_TYPE.SUBS,
+  });
+  return (products ?? []).map(mapPlayProduct);
+}
+
+export interface PurchaseResult {
+  ok: boolean;
+  error?: string;
+  /** True quando a pessoa fechou a folha da Google sem concluir. */
+  cancelled?: boolean;
+  product?: PlayProduct;
+}
+
+function isUserCancellation(error: any): boolean {
+  const text = `${error?.code ?? ''} ${error?.message ?? error ?? ''}`.toLowerCase();
+  return text.includes('cancel') || text.includes('user_canceled') || text.includes('user cancelled');
+}
+
+/**
+ * Compra usando a linha exata exibida na tela.
+ * A documentação atual do plugin manda passar o offerToken da mesma
+ * consulta de getProducts para cobrar a oferta exibida. planIdentifier
+ * sozinho escolheria a primeira oferta que a Play devolvesse para o plano.
+ */
+export async function purchaseOffer(offer: PlayProduct): Promise<PurchaseResult> {
+  if (!isBillingAvailable()) {
+    return { ok: false, error: 'Compras pela Google só funcionam no aplicativo Android instalado.' };
+  }
   try {
-    const { products } = await NativePurchases.getProducts({
-      productIdentifiers: Object.values(PRODUCT_IDS),
+    const transaction = await NativePurchases.purchaseProduct({
+      productIdentifier: offer.productId,
+      planIdentifier: offer.basePlanId,
+      offerToken: offer.offerToken,
       productType: PURCHASE_TYPE.SUBS,
     });
-    return (products ?? []).map((p) => ({
-      productId: p.identifier,
-      title: p.title,
-      description: p.description,
-      price: p.priceString,
-    }));
-  } catch (e) {
-    console.warn('getProducts falhou', e);
-    return [];
-  }
-}
-
-function currentPlatform(): 'ios' | 'android' {
-  return Capacitor.getPlatform() === 'ios' ? 'ios' : 'android';
-}
-
-export async function purchase(plan: PlanId): Promise<{ ok: boolean; error?: string }> {
-  if (!isBillingAvailable()) {
-    return { ok: false, error: 'Compras nativas só funcionam no app instalado pela loja.' };
-  }
-  try {
-    const productId = PRODUCT_IDS[plan];
-    const planId = PLAN_IDS[plan];
-    const platform = currentPlatform();
-    // Na App Store da Apple não existe o conceito de "base plan"; enviar somente productIdentifier.
-    const args: any = {
-      productIdentifier: productId,
-      productType: PURCHASE_TYPE.SUBS,
-    };
-    if (platform === 'android') args.planIdentifier = planId;
-    const transaction = await NativePurchases.purchaseProduct(args);
-    // Android → purchaseToken; iOS (StoreKit 2) → transactionId; fallback → receipt
     const token =
       transaction?.purchaseToken ??
       (transaction as any)?.transactionId ??
       (transaction as any)?.transactionIdentifier ??
-      (transaction as any)?.receipt;
-    if (token) {
-      const r = await validateWithServer(productId, token, platform);
-      if (!r.ok) return { ok: false, error: r.error ?? 'Falha ao validar compra.' };
+      transaction?.receipt;
+    if (!token) {
+      return { ok: false, error: 'A Google não devolveu o comprovante da compra.', product: offer };
     }
-    return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message ?? 'Falha na compra.' };
+    const validation = await validateWithServer(offer.productId, token, 'android');
+    if (!validation.ok) {
+      return { ok: false, error: validation.error ?? 'Falha ao validar a compra.', product: offer };
+    }
+    return { ok: true, product: offer };
+  } catch (error: any) {
+    if (isUserCancellation(error)) return { ok: false, cancelled: true, product: offer };
+    return { ok: false, error: error?.message ?? 'Falha na compra.', product: offer };
+  }
+}
+
+/** Compatibilidade com chamadas antigas por plano. Consulta ofertas novas. */
+export async function purchase(plan: PlanId): Promise<PurchaseResult> {
+  if (!isBillingAvailable()) {
+    return { ok: false, error: 'Compras pela Google só funcionam no aplicativo Android instalado.' };
+  }
+  try {
+    const products = await getProducts();
+    const offer =
+      plan === 'anual_parcelado'
+        ? selectBasePlanOffer(products, 'anual_parcelado')
+        : selectPaywallOffer(products, plan);
+    if (!offer) return { ok: false, error: 'Plano não encontrado na Google Play.' };
+    return purchaseOffer(offer);
+  } catch (error: any) {
+    return { ok: false, error: error?.message ?? 'Falha na compra.' };
   }
 }
 
 export async function restorePurchases(): Promise<{ ok: boolean; restored: number; error?: string }> {
-  if (!isBillingAvailable()) return { ok: false, restored: 0, error: 'Só disponível no app nativo.' };
+  if (!isBillingAvailable()) {
+    return { ok: false, restored: 0, error: 'Só disponível no aplicativo Android instalado.' };
+  }
   try {
-    const platform = currentPlatform();
     await NativePurchases.restorePurchases();
     const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.SUBS });
     let restored = 0;
-    for (const p of purchases ?? []) {
+    for (const purchaseItem of purchases ?? []) {
       const token =
-        p.purchaseToken ??
-        (p as any).transactionId ??
-        (p as any).transactionIdentifier ??
-        (p as any).receipt;
-      if (token && p.productIdentifier) {
-        const r = await validateWithServer(p.productIdentifier, token, platform);
-        if (r.ok) restored++;
+        purchaseItem.purchaseToken ??
+        (purchaseItem as any).transactionId ??
+        (purchaseItem as any).transactionIdentifier ??
+        purchaseItem.receipt;
+      if (token && purchaseItem.productIdentifier) {
+        const result = await validateWithServer(purchaseItem.productIdentifier, token, 'android');
+        if (result.ok) restored += 1;
       }
     }
     return { ok: true, restored };
-  } catch (err: any) {
-    return { ok: false, restored: 0, error: err?.message ?? 'Falha ao restaurar.' };
+  } catch (error: any) {
+    return { ok: false, restored: 0, error: error?.message ?? 'Falha ao restaurar.' };
   }
 }
 
@@ -134,15 +256,19 @@ export async function openManageSubscriptions(): Promise<void> {
   await NativePurchases.manageSubscriptions();
 }
 
-// Deduplica validate-purchase quando listener `transactionUpdated` e o handler
-// direto disparam para o mesmo purchaseToken quase ao mesmo tempo.
+// Deduplica validate-purchase quando o listener e o retorno direto da
+// compra disparam para o mesmo token quase ao mesmo tempo.
 const inflightValidations = new Map<string, Promise<{ ok: boolean; error?: string }>>();
 
-async function validateWithServer(productId: string, purchaseToken: string, platform: 'ios' | 'android' = 'android') {
+async function validateWithServer(
+  productId: string,
+  purchaseToken: string,
+  platform: 'ios' | 'android' = 'android',
+) {
   const key = `${platform}:${purchaseToken}`;
   const existing = inflightValidations.get(key);
   if (existing) return existing;
-  const p = (async () => {
+  const promise = (async () => {
     const { data, error } = await supabase.functions.invoke('validate-purchase', {
       body: { productId, purchaseToken, platform },
     });
@@ -150,10 +276,7 @@ async function validateWithServer(productId: string, purchaseToken: string, plat
     if (!data?.success) return { ok: false, error: data?.error ?? 'Validação falhou.' };
     return { ok: true };
   })();
-  inflightValidations.set(key, p);
-  // Mantém no cache por 30s para absorver o listener que chega segundos depois
+  inflightValidations.set(key, promise);
   setTimeout(() => inflightValidations.delete(key), 30_000);
-  return p;
+  return promise;
 }
-
-

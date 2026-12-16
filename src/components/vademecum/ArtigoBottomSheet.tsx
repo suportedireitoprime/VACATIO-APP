@@ -1129,7 +1129,7 @@ const ArtigoBottomSheet = ({
       if (res.status === 402 || errorBody.includes('daily_narration_limit_reached')) {
         setNarracaoLoading(false);
         setNarracaoStepIdx(0);
-        openPremiumGate('narracao', 'Você usou suas 3 narrações gratuitas deste mês. Comece 7 dias grátis para ouvir sem limite.');
+        openPremiumGate('narracao', 'Você usou suas 3 narrações gratuitas deste mês. Conheça o plano completo para ouvir sem limite.');
         return;
       }
       if (res.status === 401 || errorBody.includes('authentication_required')) {

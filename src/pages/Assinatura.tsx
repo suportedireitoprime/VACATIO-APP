@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { isBillingAvailable, initBilling, getProducts, purchase as playPurchase, restorePurchases, PRODUCT_IDS, PlayProduct } from "@/lib/billing";
 import { useSubscription } from "@/hooks/useSubscription";
 import WelcomePremiumOverlay from "@/components/planos/WelcomePremiumOverlay";
+import PlanoCompletoPaywall, { type PremiumFeatureKey } from "@/components/planos/PlanoCompletoPaywall";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { isAdminEmail } from "@/lib/adminEmails";
 import { maybeRequestAfterPurchase } from "@/lib/inAppReview";
@@ -84,8 +85,12 @@ export default function Assinatura() {
   };
 
   // ── View state ──
-  const [view, setView] = useState<"plans" | "checkout">("plans");
-  const [selectedPlano, setSelectedPlano] = useState<Plano>("anual");
+  const featureParam = searchParams.get('feature') as PremiumFeatureKey | null;
+  const planoParam = searchParams.get('plano');
+  const [view, setView] = useState<"plans" | "checkout">(
+    searchParams.get('checkout') === '1' && !isBillingAvailable() ? "checkout" : "plans",
+  );
+  const [selectedPlano, setSelectedPlano] = useState<Plano>(planoParam === 'mensal' ? "mensal" : "anual");
 
   // Funil de receita: visualização da lista de planos.
   useEffect(() => {
@@ -126,7 +131,7 @@ export default function Assinatura() {
         toast.error(r.error ?? 'Falha na compra');
         return;
       }
-      track('subscription_completed', { plano: planKey, metodo: 'play', valor: playProducts.find(p => p.productId === PRODUCT_IDS[planKey])?.price ?? '' });
+      track('subscription_completed', { plano: planKey, metodo: 'play', valor: playProducts.find(p => p.productId === PRODUCT_IDS[planKey])?.priceString ?? '' });
       // Handshake pós-compra: força refresh + navega para overlay de boas-vindas
       // (não dependemos só do listener transactionUpdated).
       refreshSubscription();
@@ -254,7 +259,7 @@ export default function Assinatura() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      registrarFunil('assinatura_concluiu',{plano:selectedPlano,metodo:'cartao'}); window.dispatchEvent(new Event('vacatio:assinatura-concluiu')); track('subscription_completed', { plano: selectedPlano, metodo: 'cartao', valor: selectedPlano === 'mensal' ? 22.90 : 89.90 });
+      registrarFunil('assinatura_concluiu',{plano:selectedPlano,metodo:'cartao'}); window.dispatchEvent(new Event('vacatio:assinatura-concluiu')); track('subscription_completed', { plano: selectedPlano, metodo: 'cartao', valor: selectedPlano === 'mensal' ? 19.90 : 89.90 });
       toast.success("Pagamento processado com sucesso! 🎉");
       refreshSubscription();
       navigate("/assinatura?welcome=1", { replace: true });
@@ -323,7 +328,7 @@ export default function Assinatura() {
     }
   };
 
-  const valor = selectedPlano === 'mensal' ? 22.90 : 89.90;
+  const valor = selectedPlano === 'mensal' ? 19.90 : 89.90;
   const valorParcela = selectedPlano === 'anual' ? (89.90 / parseInt(installments)).toFixed(2) : null;
 
   // ── PLANS VIEW (tabbed: Mensal / Anual) ──
@@ -343,8 +348,7 @@ export default function Assinatura() {
     else window.localStorage.removeItem('assinatura_platform_override');
     setDevSheetOpen(false);
   };
-  const [tab, setTab] = useState<PlanoTab>(isIOS ? 'anual' : 'anual_parcelado');
-  useEffect(() => { setTab(isIOS ? 'anual' : 'anual_parcelado'); }, [isIOS]);
+  const [tab, setTab] = useState<PlanoTab>('anual');
 
   const PRO_FEATURES = [
     { icon: Scale, text: 'Vade Mecum completo — todas as leis em vigor, sempre atualizadas' },
@@ -380,6 +384,25 @@ export default function Assinatura() {
   // Já assinante? Redireciona pro painel de plano ativo (mantém welcome overlay quando volta do checkout).
   if (view === "plans" && !subLoading && isPremium && !showWelcome) {
     return <Navigate to="/planos/ativos" replace />;
+  }
+
+  if (view === "plans" && nativeBilling) {
+    return (
+      <div className="h-dvh bg-[#0b0709]">
+        <WelcomePremiumOverlay
+          open={showWelcome}
+          planoLabel={planoAtual ?? 'Premium'}
+          syncing={welcomeFlag && !isPremium}
+          onClose={closeWelcome}
+        />
+        <PlanoCompletoPaywall
+          feature={featureParam ?? 'default'}
+          onClose={() => navigate(-1)}
+          onPurchaseSuccess={() => navigate('/assinatura?welcome=1', { replace: true })}
+          trackFunnel={false}
+        />
+      </div>
+    );
   }
 
   if (view === "plans") {
@@ -446,7 +469,7 @@ export default function Assinatura() {
               {
                 id: 'mensal' as const,
                 label: 'Mensal',
-                price: 'R$ 22,90',
+                price: 'R$ 19,90',
                 priceSuffix: '/mês',
                 subtitle: 'Cobrado mensalmente',
                 trial: 'Cancele quando quiser',
@@ -458,10 +481,10 @@ export default function Assinatura() {
                 label: isPromo ? 'Anual Promo 24h' : 'Anual',
                 price: 'R$ 89,90',
                 priceSuffix: '/ano',
-                subtitle: isPromo ? 'PIX promocional p/ novos usuários' : '12x de R$ 12,49 ou à vista',
+                subtitle: isPromo ? 'PIX promocional p/ novos usuários' : 'À vista no PIX ou no cartão',
                 trial: 'Cancele quando quiser',
                 highlights: ['Acesso total ao Vade Mecum', 'Acesso ao desktop', 'Uso offline', 'Horus 24h no WhatsApp'],
-                badge: isPromo ? 'SÓ HOJE' : '-37%',
+                badge: isPromo ? 'SÓ HOJE' : '-62%',
               }
             ].map((plan) => {
               const isActive = tab === plan.id;
@@ -580,7 +603,7 @@ export default function Assinatura() {
                   Posso cancelar quando quiser?
                 </AccordionTrigger>
                 <AccordionContent className="font-body text-sm text-muted-foreground leading-relaxed">
-                  Sim. O cancelamento é feito direto pela sua conta da Google Play, com um toque, sem burocracia. Você mantém o acesso Premium até o fim do período pago.
+                  Sim. Você pode cancelar quando quiser e mantém o acesso Premium até o fim do período já pago.
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="pagamento" className="border-border">
@@ -588,7 +611,7 @@ export default function Assinatura() {
                   O pagamento é seguro?
                 </AccordionTrigger>
                 <AccordionContent className="font-body text-sm text-muted-foreground leading-relaxed">
-                  O pagamento é processado pela Google Play, com a mesma segurança usada em milhões de aplicativos. O Vacatio nunca tem acesso aos dados do seu cartão.
+                  Na web, o pagamento é processado pelo Asaas, por PIX ou cartão. No aplicativo Android, a assinatura é processada pela Google Play.
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="dispositivos" className="border-border-0 border-b-0">

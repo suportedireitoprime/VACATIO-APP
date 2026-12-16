@@ -83,7 +83,7 @@ export default function HorusPremiumFeatureSheet({ open, onClose, capability }: 
               </SheetTitle>
             </SheetHeader>
             <p className="font-body text-sm text-muted-foreground mt-2 max-w-[300px] mx-auto">
-              Pra {info.verb} pro Horus, você precisa ser assinante. Bora começar com <span className="font-semibold text-foreground">7 dias grátis</span>?
+              Pra {info.verb} pro Horus, você precisa ser assinante. Bora conhecer o <span className="font-semibold text-foreground">plano completo</span>?
             </p>
           </div>
 
