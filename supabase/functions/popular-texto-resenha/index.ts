@@ -36,7 +36,10 @@ function decodePlanalto(buf: ArrayBuffer, contentType: string | null): string {
   const declared = /charset=([\w-]+)/i.exec(contentType ?? "")?.[1]?.toLowerCase()
     ?? /<meta[^>]+charset=["']?([\w-]+)/i.exec(asLatin1.slice(0, 4096))?.[1]?.toLowerCase();
   if (declared && /utf-?8/.test(declared)) {
-    try { return new TextDecoder("utf-8", { fatal: false }).decode(bytes); } catch { /* fall through */ }
+    // Página que declara UTF-8 mas vem em iso-8859-1 gera "n�" e acento
+    // quebrado. Se sobrar caractere de substituição, vale o latin1.
+    const asUtf8 = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    if (!asUtf8.includes("\uFFFD")) return asUtf8;
   }
   return asLatin1;
 }
@@ -92,7 +95,7 @@ async function fetchPlanaltoText(rawUrl: string): Promise<{ text: string; finalU
     const buf = await res.arrayBuffer();
     const html = decodePlanalto(buf, res.headers.get("content-type"));
     const text = htmlToText(html);
-    if (res.status < 400 && text.length >= 200) {
+    if (res.status < 400 && text.length >= 200 && !text.includes("\uFFFD")) {
       return { text, finalUrl: res.url, status: res.status };
     }
   } catch (e) {
@@ -107,7 +110,7 @@ async function fetchPlanaltoText(rawUrl: string): Promise<{ text: string; finalU
     if (jinaRes.ok) {
       const jinaHtml = await jinaRes.text();
       const jinaText = htmlToText(jinaHtml);
-      if (jinaText.length >= 200) {
+      if (jinaText.length >= 200 && !jinaText.includes("\uFFFD")) {
         return { text: jinaText, finalUrl: url, status: 200 };
       }
     }

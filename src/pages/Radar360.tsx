@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { Calendar, ChevronRight, Loader2, RefreshCw, Info, ExternalLink, FileDown } from 'lucide-react';
+import { Calendar, ChevronRight, Loader2, RefreshCw, Info, ExternalLink, FileDown, Search, X } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
@@ -48,7 +48,31 @@ function formatFullDate(date: Date): string {
 }
 function cleanText(t: string | null): string | null {
   if (!t) return null;
-  return t.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\u00A0/g, ' ').replace(/\r/g, '').trim();
+  return corrigirCaracteres(t.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\u00A0/g, ' ').replace(/\r/g, '')).trim();
+}
+
+// Registros antigos da resenha foram gravados com a página do Planalto
+// decodificada errada e o "º" virou caractere de substituição. A origem foi
+// corrigida na raspagem, aqui é só a defesa para o que ainda estiver no banco.
+function corrigirCaracteres(t: string): string {
+  return t
+    .replace(/\bn\uFFFD(?=\s*\d)/gi, 'nº')
+    .replace(/(\d)\uFFFD(?=\s|$|[.,;:)\]])/g, '$1º')
+    .replace(/\uFFFD/g, '')
+    .replace(/[ \t]+/g, ' ');
+}
+
+// Título e ementa vêm com quebras e tabulações do HTML do Planalto
+function textoDoCard(t: string | null): string {
+  if (!t) return '';
+  return corrigirCaracteres(t).replace(/\s+/g, ' ').trim();
+}
+
+function normalizarBusca(t: string): string {
+  return corrigirCaracteres(t)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 export default function Radar360() {
@@ -61,6 +85,7 @@ export default function Radar360() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const initialTipo = searchParams.get('tipo');
   const [tipoFiltro, setTipoFiltro] = useState(initialTipo && TIPO_FILTERS.includes(initialTipo) ? initialTipo : 'Todos');
+  const [busca, setBusca] = useState('');
   const [detailItem, setDetailItem] = useState<LeiOrdinaria | null>(null);
   const autoReextractedRef = useRef(false);
 
@@ -117,20 +142,34 @@ export default function Radar360() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [availableDates]);
 
+  const buscando = busca.trim().length > 0;
   const filtered = useMemo(() => {
-    const dk = toDateKey(selectedDate);
-    let r = items.filter(i => (i.data_dou || i.data_publicacao || '').slice(0, 10) === dk);
+    // Com busca ativa, procura em todos os atos carregados, sem prender ao
+    // dia selecionado, para achar por número mesmo fora da data aberta.
+    let r = buscando
+      ? items
+      : items.filter(i => (i.data_dou || i.data_publicacao || '').slice(0, 10) === toDateKey(selectedDate));
     if (tipoFiltro !== 'Todos') r = r.filter(i => i.tipo_ato === tipoFiltro);
+    if (buscando) {
+      const termo = normalizarBusca(busca.trim());
+      const termoDigitos = termo.replace(/\D/g, '');
+      r = r.filter(i => {
+        const alvo = normalizarBusca(`${i.tipo_ato} ${i.numero_ato} ${i.ementa || ''}`);
+        if (alvo.includes(termo)) return true;
+        // 15588 acha 15.588 e 15.588 acha 15588
+        return termoDigitos.length >= 3 && alvo.replace(/\D/g, '').includes(termoDigitos);
+      });
+    }
     return r;
-  }, [items, selectedDate, tipoFiltro]);
+  }, [items, selectedDate, tipoFiltro, busca, buscando]);
 
   const openDetail = async (item: ResenhaItem) => {
     const texto = cleanText(item.texto_completo);
     const explicacao = item.explicacao;
     const lei: LeiOrdinaria = {
       id: item.id,
-      numero_lei: item.numero_ato,
-      ementa: item.ementa,
+      numero_lei: textoDoCard(item.numero_ato),
+      ementa: textoDoCard(item.ementa),
       ano: parseInt(item.data_publicacao?.slice(0, 4) || '2026'),
       data_publicacao: item.data_publicacao,
       texto_completo: texto,
@@ -280,7 +319,37 @@ export default function Radar360() {
           }
         />
 
-        <div className="flex justify-between gap-1.5 px-3 py-3">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-1 sm:px-6">
+          <label className="flex h-12 items-center gap-3 rounded-2xl border border-white/10 bg-[#161618] px-4 transition-colors focus-within:border-primary/60">
+            <Search className="h-5 w-5 shrink-0 text-primary" />
+            <input
+              value={busca}
+              onChange={e => setBusca(e.target.value)}
+              type="search"
+              inputMode="search"
+              placeholder="Buscar nos atos por número, tipo ou texto..."
+              aria-label="Buscar nos atos do Radar"
+              className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            />
+            {buscando && (
+              <button
+                type="button"
+                onClick={() => setBusca('')}
+                aria-label="Limpar busca"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </label>
+          {buscando && (
+            <p className="px-1 pt-2 text-xs font-body text-muted-foreground">
+              {filtered.length} {filtered.length === 1 ? 'ato encontrado' : 'atos encontrados'} para “{busca.trim()}”, em todas as datas.
+            </p>
+          )}
+        </div>
+
+        <div className="mx-auto flex w-full max-w-5xl justify-between gap-1.5 px-4 py-3 sm:px-6">
           {dayList.map((day, idx) => {
             const key = toDateKey(day);
             const isSelected = key === selectedDateKey;
@@ -316,11 +385,11 @@ export default function Radar360() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 px-5 pb-1">
+        <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 pb-1 sm:px-6">
           <Calendar className="w-4 h-4 text-primary" />
           <span className="text-sm font-display text-primary">{formatFullDate(selectedDate)}</span>
         </div>
-        <div className="px-5 pb-2">
+        <div className="mx-auto w-full max-w-5xl px-4 pb-2 sm:px-6">
           <Badge className="bg-primary/15 text-primary border-primary/20 text-xs">
             {filtered.length} {filtered.length === 1 ? 'ato' : 'atos'}
           </Badge>
@@ -329,7 +398,7 @@ export default function Radar360() {
 
       <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border">
         <ScrollArea className="w-full">
-          <div className="flex gap-2 px-4 py-3">
+          <div className="mx-auto flex w-full max-w-5xl gap-2 px-4 py-3 sm:px-6">
             {TIPO_FILTERS.map(t => (
               <button
                 key={t}
@@ -343,7 +412,7 @@ export default function Radar360() {
         </ScrollArea>
       </div>
 
-      <main className="max-w-5xl mx-auto px-4 py-3 space-y-2.5">
+      <main className="max-w-5xl mx-auto px-4 py-3 space-y-2.5 sm:px-6">
         {loading && (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -352,7 +421,9 @@ export default function Radar360() {
         {!loading && filtered.length === 0 && (
           <div className="text-center py-12 space-y-3">
             <Info className="w-8 h-8 mx-auto text-muted-foreground" />
-            <p className="text-muted-foreground text-sm font-body">Nenhuma publicação nesta data.</p>
+            <p className="text-muted-foreground text-sm font-body">
+              {buscando ? `Nenhum ato encontrado para “${busca.trim()}”.` : 'Nenhuma publicação nesta data.'}
+            </p>
           </div>
         )}
         {!loading && filtered.map((item, i) => {
@@ -374,11 +445,11 @@ export default function Radar360() {
                   </Badge>
                 </div>
                 <h3 className="font-display text-[15px] leading-snug text-foreground font-semibold break-words">
-                  {item.numero_ato}
+                  {textoDoCard(item.numero_ato)}
                 </h3>
-                {item.ementa && (
+                {textoDoCard(item.ementa) && textoDoCard(item.ementa) !== textoDoCard(item.numero_ato) && (
                   <p className="text-muted-foreground text-[13px] font-body leading-relaxed line-clamp-3 break-words">
-                    {item.ementa}
+                    {textoDoCard(item.ementa)}
                   </p>
                 )}
               </div>

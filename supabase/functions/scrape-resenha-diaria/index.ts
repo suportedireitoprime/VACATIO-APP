@@ -57,19 +57,26 @@ async function decodeResponseText(resp: Response): Promise<string> {
   return text;
 }
 
-// Última linha de defesa: nunca gravar "n�" no banco.
+// Última linha de defesa: nunca gravar "n�" no banco, nem as quebras e
+// tabulações que o HTML do Planalto traz dentro do título do ato.
 function limparEncoding(t: string): string {
   return t
     .replace(/\bn\uFFFD(?=\s*\d)/gi, "nº")
     .replace(/(\d)\uFFFD(?=\s|$|[.,;:)\]])/g, "$1º")
-    .replace(/\uFFFD/g, "");
+    .replace(/\uFFFD/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 async function fetchPage(url: string): Promise<string | null> {
   // Considera conteúdo válido quando temos ao menos 1 link para ccivil_03
   // (as tabelas da resenha listam os atos apontando pra ccivil_03/_Ato...).
+  // Conteúdo com caractere de substituição já perdeu os acentos na origem,
+  // por exemplo "Lei n� 15.588" e "Constitui��o". Rejeitar e tentar a
+  // próxima estratégia, que decodifica os bytes do jeito certo.
   const hasContent = (html: string) =>
-    /ccivil_03\//i.test(html) || /Atos Publicados/i.test(html);
+    !html.includes("\uFFFD") &&
+    (/ccivil_03\//i.test(html) || /Atos Publicados/i.test(html));
 
   // Strategy 1 (PRIORITÁRIA): Browserless /content — renderiza JS e resolve
   // Strategy 1 (PRIORITÁRIA): Browserless /unblock — resolve o desafio F5
@@ -338,9 +345,12 @@ Deno.serve(async (req: Request) => {
       const existSet = new Set(((existentes as Array<{ url: string }>) ?? []).map((r) => r.url));
       novosAtos = unique.filter(a => !existSet.has(a.url));
 
+      // Sem ignoreDuplicates: ato já gravado com caractere quebrado precisa
+      // ser corrigido na nova raspagem. Só os campos da resenha são
+      // atualizados, texto_completo e explicacao ficam intactos.
       const { data: inserted, error } = await supabase.from("resenha_diaria").upsert(
         unique.map(a => ({ tipo_ato: a.tipo_ato, numero_ato: a.numero_ato, ementa: a.ementa, url: a.url, data_publicacao: a.data_publicacao, data_dou: a.data_dou })),
-        { onConflict: "url", ignoreDuplicates: true }
+        { onConflict: "url", ignoreDuplicates: false }
       ).select("id,url");
       if (error) throw error;
       const urlToId = new Map(((inserted as Array<{ id: string; url: string }>) ?? []).map((r) => [r.url, r.id]));

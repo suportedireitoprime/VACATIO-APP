@@ -22,6 +22,8 @@ const EXCLUDED_EXACT = new Set<string>([
   '/reset-password',
   '/onboarding',
   '/chat-juridico',
+  // Radar tem busca própria dentro da página, sem barra global nem rota no topo
+  '/radar-360',
 ]);
 
 const EXCLUDED_PREFIXES = ['/desktop-link/', '/legislacao'];
