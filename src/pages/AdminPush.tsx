@@ -5,7 +5,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { Send, CalendarClock, BarChart3, Stethoscope, History, BellRing, Smartphone, MousePointerClick, TriangleAlert, RefreshCw } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CheckCircle2, Clock3, Send, CalendarClock, BarChart3, Stethoscope, History, BellRing, Smartphone, MousePointerClick, TriangleAlert, RefreshCw } from "lucide-react";
 
 const GRADE = [
   { hora: 7, tipo: "Leis novas do DOU", canal: "Push" },
@@ -32,6 +33,7 @@ export default function AdminPush() {
   const [met, setMet] = useState<any>(null);
   const [erro, setErro] = useState("");
   const [loading, setLoading] = useState(true);
+  const [detalhe, setDetalhe] = useState<string | null>(null);
   const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
   const horaAtual = agora.getHours();
 
@@ -74,11 +76,11 @@ export default function AdminPush() {
 
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {kpis.map((k) => { const Icon = k.icon; return (
-            <Card key={k.label} className="p-4">
+            <button key={k.label} onClick={() => setDetalhe(k.label)} className="text-left"><Card className="p-4 h-full hover:border-primary transition-colors">
               <Icon className="w-5 h-5 text-primary mb-2" />
               <div className="text-2xl font-bold leading-none">{k.value}</div>
               <div className="text-[11px] uppercase tracking-wide text-muted-foreground mt-1">{k.label}</div>
-            </Card>); })}
+            </Card></button>); })}
         </section>
         <p className="text-xs text-muted-foreground">Android {tokens.android} · iOS {tokens.ios} · Web {tokens.web}{erro ? ` · Métricas aguardando: ${erro}` : ""}</p>
 
@@ -88,14 +90,28 @@ export default function AdminPush() {
             {GRADE.map((g) => {
               const passou = horaAtual > g.hora;
               const agoraSlot = horaAtual === g.hora;
+              const slotStats = (met?.por_horario ?? []).find((x: any) => String(x.slot).includes(`${g.hora}h`));
+              const enviadosSlot = slotStats?.enviados ?? 0;
+              const abertosSlot = slotStats?.abertos ?? 0;
+              const enviado = enviadosSlot > 0;
               return (
                 <Card key={g.hora} className={`p-4 ${agoraSlot ? "border-primary" : ""}`}>
                   <div className="flex items-center justify-between">
                     <span className="text-xl font-bold">{g.hora}h</span>
-                    <Badge variant={agoraSlot ? "default" : "secondary"}>{agoraSlot ? "agora" : passou ? "passou" : "hoje"}</Badge>
+                    <Badge variant={enviado ? "default" : "secondary"} className={enviado ? "bg-emerald-600" : ""}>{enviado ? "enviado" : agoraSlot ? "agora" : passou ? "pendente" : "hoje"}</Badge>
                   </div>
                   <div className="text-sm font-medium mt-2">{g.tipo}</div>
                   <div className="text-xs text-muted-foreground">{g.canal}</div>
+                  <div className="flex items-center gap-2 mt-3 text-xs">
+                    {enviado ? <CheckCircle2 className="w-5 h-5 text-emerald-500" /> : <Clock3 className="w-5 h-5 text-muted-foreground" />}
+                    <span>{enviadosSlot} enviadas · {abertosSlot} abriram</span>
+                  </div>
+                  <div className="mt-3 rounded-xl bg-zinc-900 text-white p-3">
+                    <div className="text-[10px] uppercase text-zinc-400">Vacatio · {g.hora}h</div>
+                    <div className="text-sm font-semibold mt-1">{g.tipo}</div>
+                    <div className="text-xs text-zinc-300 mt-1">Toque para abrir direto no conteúdo.</div>
+                    <div className="flex gap-2 mt-2 text-[11px]"><span className="rounded-full bg-white/10 px-2 py-1">Abrir</span><span className="rounded-full bg-white/10 px-2 py-1">Mais tarde</span></div>
+                  </div>
                 </Card>
               );
             })}
@@ -113,6 +129,15 @@ export default function AdminPush() {
               </span>
             </button>); })}
         </section>
+      <Dialog open={!!detalhe} onOpenChange={(o) => !o && setDetalhe(null)}>
+          <DialogContent className="max-h-[85dvh] overflow-y-auto">
+            <DialogHeader><DialogTitle>{detalhe}</DialogTitle></DialogHeader>
+            {detalhe === "Aparelhos válidos" && <div className="text-sm space-y-2"><p>Android {tokens.android}</p><p>iOS {tokens.ios}</p><p>Web {tokens.web}</p><p className="text-muted-foreground">Só tokens sem invalidação entram na grade.</p></div>}
+            {detalhe === "Clicaram" && <div className="space-y-2">{(met?.quem_clicou ?? []).map((x: any, i: number) => <div key={i} className="text-sm border-b border-border/40 pb-2">{x.nome || x.user_id} · {x.tipo} · {x.titulo || ""} · {x.tempo_seg || 0}s{x.completed_at ? " · concluiu" : ""}{x.returned_at ? " · voltou" : ""}</div>)}{!(met?.quem_clicou ?? []).length && <p className="text-sm text-muted-foreground">Ninguém clicou ainda.</p>}</div>}
+            {detalhe === "Erros" && <div className="space-y-2">{(met?.erros_por_codigo ?? []).map((x: any, i: number) => <div key={i} className="text-sm border-b border-border/40 pb-2">{x.codigo}: {x.total}</div>)}{(met?.logs ?? []).filter((x: any) => x.error_code || x.error_message).slice(0, 30).map((x: any, i: number) => <div key={`l${i}`} className="text-xs text-muted-foreground">{new Date(x.created_at).toLocaleString("pt-BR")} · {x.slot || ""} · {x.error_code || ""} {x.error_message || ""}</div>)}{!(met?.erros_por_codigo ?? []).length && <p className="text-sm text-muted-foreground">Sem erros registrados.</p>}</div>}
+            {detalhe === "Enviados 14 dias" && <div className="space-y-2">{(met?.por_dia ?? []).map((x: any, i: number) => <div key={i} className="text-sm border-b border-border/40 pb-2">{x.dia}: {x.enviados} enviados · {x.abertos} abertos · {x.erros} erros</div>)}{!(met?.por_dia ?? []).length && <p className="text-sm text-muted-foreground">Sem envios ainda.</p>}</div>}
+          </DialogContent>
+        </Dialog>
       </main>
     </div>
   );

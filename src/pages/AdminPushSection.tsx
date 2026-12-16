@@ -627,6 +627,7 @@ export default function AdminPushSection() {
                   <div className="font-semibold mt-1 break-words">{emoji ? `${emoji} ` : ""}{title || "Título da notificação"}</div>
                   <div className="text-sm text-zinc-300 mt-1 break-words">{body || "Mensagem que a pessoa vai ler."}</div>
                   {imageUrl && <img src={imageUrl} alt="" className="mt-2 w-full h-28 object-cover rounded-xl" loading="lazy" decoding="async" />}
+                  <div className="flex gap-2 mt-3 text-[11px]"><span className="rounded-full bg-white/10 px-2 py-1">Abrir</span><span className="rounded-full bg-white/10 px-2 py-1">Mais tarde</span></div>
                   <div className="text-xs text-zinc-500 mt-2">{url ? `Abre em ${url}` : "Sem destino ao tocar"}</div>
                 </div>
               </div>
