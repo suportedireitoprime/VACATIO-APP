@@ -35,8 +35,8 @@ export async function scheduleExactAlarm(a: ExactAlarm): Promise<boolean> {
         body: a.body,
         schedule: { at: a.at, allowWhileIdle: true },
         sound: a.sound,
-        smallIcon: 'ic_stat_icon_config_sample',
-        iconColor: '#c9a84c',
+        smallIcon: 'ic_stat_vacatio',
+        iconColor: '#E61942',
         channelId: 'alarme-prova',
       }],
     });

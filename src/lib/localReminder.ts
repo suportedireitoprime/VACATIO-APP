@@ -41,8 +41,8 @@ export async function scheduleLocalReminder(input: LocalScheduleInput): Promise<
           title: input.title,
           body: input.body,
           schedule: { on: { weekday, hour: hh, minute: mm }, allowWhileIdle: true, repeats: true },
-          smallIcon: 'ic_stat_icon_config_sample',
-          iconColor: '#c9a84c',
+          smallIcon: 'ic_stat_vacatio',
+          iconColor: '#E61942',
         }],
       });
       ids.push(nid);

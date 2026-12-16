@@ -55,7 +55,7 @@ const config: CapacitorConfig = {
       presentationOptions: ['badge', 'sound', 'alert'],
     },
     LocalNotifications: {
-      iconColor: '#c9a84c',
+      iconColor: '#E61942',
     },
     Keyboard: {
       // NÃO usar resizeOnFullScreen — o @capacitor-community/safe-area já cuida

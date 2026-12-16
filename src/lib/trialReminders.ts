@@ -54,8 +54,8 @@ export async function scheduleTrialReminder(plan: TrialPlan): Promise<void> {
             title: '⏰ Seu acesso completo está acabando',
             body: `Seu teste do plano ${planoLabel} termina em breve. Toque para continuar com leis, pílulas e biblioteca sem interrupção.`,
             schedule: { at: reminderAt, allowWhileIdle: true },
-            smallIcon: 'ic_stat_icon_config_sample',
-            iconColor: '#c9a84c',
+            smallIcon: 'ic_stat_vacatio',
+            iconColor: '#E61942',
           }],
         });
       } catch (e) {

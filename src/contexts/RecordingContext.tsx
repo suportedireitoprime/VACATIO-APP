@@ -31,7 +31,8 @@ async function scheduleOngoingNotification(title: string) {
         body: title,
         ongoing: true,
         autoCancel: false,
-        smallIcon: 'ic_stat_icon_config_sample',
+        smallIcon: 'ic_stat_vacatio',
+        iconColor: '#E61942',
       }],
     });
   } catch { /* ignora se o plugin não estiver configurado */ }

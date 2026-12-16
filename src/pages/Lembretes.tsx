@@ -110,7 +110,8 @@ const Lembretes = () => {
                 allowWhileIdle: true,
                 repeats: true,
               },
-              iconColor: '#c9a84c',
+              smallIcon: 'ic_stat_vacatio',
+              iconColor: '#E61942',
             },
           ],
         });
