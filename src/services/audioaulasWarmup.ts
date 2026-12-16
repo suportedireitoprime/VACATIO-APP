@@ -3,7 +3,6 @@
  * Permite renderização imediata do acervo (Frame 0 - 0ms)
  * e revalidação suave em background.
  */
-import { supabase } from '@/integrations/supabase/client';
 import type { AulaAudio } from '@/data/audioaulasAcervo';
 
 const ACERVO_CACHE_KEY = 'vacatio:audioaulas_acervo_v2';
@@ -48,31 +47,24 @@ export async function warmAudioaulasCache(): Promise<AulaAudio[]> {
   if (revalidatePromise) return revalidatePromise;
 
   revalidatePromise = (async () => {
-    try {
-      const { data, error } = await supabase
-        .from('audioaulas_acervo' as any)
-        .select('id, area, tema, sequencia, titulo, descricao, url_audio')
-        .order('area', { ascending: true })
-        .order('sequencia', { ascending: true });
-
-      if (error) throw error;
-      if (data && data.length > 0) {
-        saveCachedAudioaulas(data as unknown as AulaAudio[]);
-        return data as unknown as AulaAudio[];
-      }
-    } catch (err) {
-      console.warn('[audioaulasWarmup] Falha ao revalidar acervo remoto, mantendo cache:', err);
-    } finally {
-      revalidatePromise = null;
-    }
+    // A tabela audioaulas_acervo nao existe na base atual e a consulta
+    // gerava 404 em toda abertura. Fonte do acervo e o pacote embutido,
+    // com cache local por cima. Se um dia a tabela for criada na VPS,
+    // reativar a revalidacao remota aqui.
     const cached = getCachedAudioaulas();
-    if (cached.length > 0) return cached;
+    if (cached.length > 0) {
+      revalidatePromise = null;
+      return cached;
+    }
     try {
       const mod = await import('@/data/audioaulasAcervo');
       memoryAcervo = (mod.AUDIOAULAS_ACERVO_INICIAL as AulaAudio[]) || [];
+      if (memoryAcervo.length > 0) saveCachedAudioaulas(memoryAcervo);
       return memoryAcervo;
     } catch {
       return [];
+    } finally {
+      revalidatePromise = null;
     }
   })();
 

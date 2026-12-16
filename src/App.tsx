@@ -5,7 +5,7 @@ import { CustomSplashScreen } from "@/components/CustomSplashScreen";
 import { initAnalytics, trackPageview, setAnalyticsUserWithProfile } from "@/lib/analytics";
 import { useScreenTracking } from "@/lib/screenTracking";
 import { initNavTelemetry, markRouteChange } from "@/lib/navTelemetry";
-import { prefetchNearby } from "@/lib/nearbyPrefetch";
+import { prefetchNearby, conexaoEconomica } from "@/lib/nearbyPrefetch";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
 
 
@@ -500,11 +500,23 @@ function PresenceWrapper() {
 
 function NativeBootstrap() {
   useNativePermissions();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
   useEffect(() => {
     import('@/lib/userPreferencesSync').then(({ initUserPreferencesSync }) => {
       initUserPreferencesSync();
     }).catch(() => {});
-    // Adia tudo para após o primeiro paint — não compete pela primeira renderização.
+    // Visitante deslogado nao aquece dados nem baixa telas internas.
+    // Aquecimento e para quem ja entrou, e mesmo assim respeita
+    // economia de dados e conexao lenta do aparelho.
+    if (!userId) {
+      if (typeof window !== 'undefined' && window.location.search.includes('_pc=')) {
+        import("@/lib/webPush").then((m) => m.trackPushLandingIfAny()).catch(() => {});
+      }
+      return;
+    }
+    if (conexaoEconomica()) return;
+    // Adia tudo para após o primeiro paint, não compete pela primeira renderização.
     const run = () => {
       import("@/lib/webPush").then((m) => m.trackPushLandingIfAny()).catch(() => {});
       import("@/services/noticiasService").then((m) => m.prefetchNoticias()).catch(() => {});
@@ -527,7 +539,7 @@ function NativeBootstrap() {
     }
     const t = setTimeout(run, 1500);
     return () => clearTimeout(t);
-  }, []);
+  }, [userId]);
 
   return null;
 }
@@ -619,8 +631,8 @@ function AnimatedRoutes() {
     }).catch(() => {});
     trackPageview(location.pathname + location.search);
     markRouteChange(location.pathname + location.search);
-    prefetchNearby(location.pathname);
-  }, [location.pathname, location.search]);
+    prefetchNearby(location.pathname, !!user);
+  }, [location.pathname, location.search, user]);
 
   // Sempre voltar ao topo ao navegar (voltar, avançar, clique).
   useEffect(() => {

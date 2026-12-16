@@ -12,6 +12,7 @@ import { setPersistedArtigosCache, getPersistedArtigosCache } from '@/services/o
 
 import { LEIS_SUPABASE_URL, LEIS_SUPABASE_ANON_KEY } from "@/lib/legislacaoBackend";
 import { splitArtigosEmbutidos } from '@/lib/artigosEmbutidos';
+import { Capacitor } from '@capacitor/core';
 const SUPABASE_URL = LEIS_SUPABASE_URL;
 const SUPABASE_KEY = LEIS_SUPABASE_ANON_KEY;
 const LAST_SYNC_KEY = 'laws_bundle:last_sync';
@@ -31,11 +32,24 @@ export interface Manifest {
   leis: ManifestLei[];
 }
 
+/**
+ * Bundle de leis so existe dentro do APK e do aplicativo desktop.
+ * Na web o arquivo nao existe e pedir gerava 404 na abertura.
+ */
+export function temBundleNativo(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (Capacitor.isNativePlatform()) return true;
+  } catch {}
+  return (window as any).desktopApp?.isElectron === true;
+}
+
 let _manifestPromise: Promise<Manifest | null> | null = null;
 let _slugToId: Map<string, string> | null = null;
 let _idToSlug: Map<string, string> | null = null;
 
 export function loadManifest(): Promise<Manifest | null> {
+  if (!temBundleNativo()) return Promise.resolve(null);
   if (_manifestPromise) return _manifestPromise;
   _manifestPromise = (async () => {
     try {
@@ -70,6 +84,7 @@ const _bundledLeiPromises = new Map<string, Promise<ArtigoLei[] | null>>();
  * Memorizado por slug: reabrir a mesma lei não relê nem reprocessa o JSON
  * inteiro, que em lei grande passa de mil artigos. */
 export function loadBundledLei(slug: string): Promise<ArtigoLei[] | null> {
+  if (!temBundleNativo()) return Promise.resolve(null);
   const hit = _bundledLeiPromises.get(slug);
   if (hit) return hit;
   const promise = (async () => {
@@ -132,6 +147,7 @@ export function primeMemoryCacheFromBundle(concurrency = 6): Promise<void> {
 
 /** Sincroniza deltas de artigos alterados desde a última sync (ou desde o bundle). */
 export async function syncLawsDelta(): Promise<{ applied: number; server_time: string } | null> {
+  if (!temBundleNativo()) return null;
   const manifest = await loadManifest();
   const bundleTs = manifest?.bundle_updated_at || null;
   const last = localStorage.getItem(LAST_SYNC_KEY) || bundleTs || '2000-01-01T00:00:00Z';

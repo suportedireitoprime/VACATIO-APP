@@ -35,6 +35,7 @@ export async function hydrateFromIDB<T = unknown>(key: string): Promise<T[] | nu
 }
 
 export async function persist<T = unknown>(key: string, rows: T[]): Promise<void> {
+  if (rows.length > 0) limparFalha(key);
   mem.set(key, rows as Rows);
   lastRevalidate.set(key, Date.now());
   try { await idbSet(idbKey(key), rows); } catch {}
@@ -49,6 +50,27 @@ export function shouldRevalidate(key: string, minAgeMs = 60_000): boolean {
 
 export function markRevalidated(key: string): void {
   lastRevalidate.set(key, Date.now());
+}
+
+/**
+ * Cache negativo: tabelas de jurisprudencia que ainda nao foram migradas
+ * para a VPS respondem 404. Sem isto, toda abertura e toda tela repetia
+ * as mesmas consultas condenadas. Com isto, uma falha segura as proximas
+ * tentativas por 6 horas, e a tela usa cache local ou estado vazio limpo.
+ * Quando a migracao da base acontecer, a proxima janela volta a buscar.
+ */
+const FALHA_TTL_MS = 6 * 60 * 60 * 1000;
+function falhaRecente(key: string): boolean {
+  try {
+    const ts = Number(localStorage.getItem(PREFIX + 'falha:' + key) || 0);
+    return ts > 0 && Date.now() - ts < FALHA_TTL_MS;
+  } catch { return false; }
+}
+function marcarFalha(key: string): void {
+  try { localStorage.setItem(PREFIX + 'falha:' + key, String(Date.now())); } catch {}
+}
+function limparFalha(key: string): void {
+  try { localStorage.removeItem(PREFIX + 'falha:' + key); } catch {}
 }
 
 export function onChange<T = unknown>(key: string, cb: (rows: T[]) => void): () => void {
@@ -74,7 +96,7 @@ export async function swr<T>(
           const fresh = await fetcher();
           if (fresh && fresh.length > 0) await persist(key, fresh);
           else markRevalidated(key);
-        } catch { /* offline / erro — mantém cache */ }
+        } catch { marcarFalha(key); /* offline / erro, mantém cache */ }
       })();
     }
     return memHit;
@@ -87,18 +109,21 @@ export async function swr<T>(
         const fresh = await fetcher();
         if (fresh && fresh.length > 0) await persist(key, fresh);
         else markRevalidated(key);
-      } catch {}
+      } catch { marcarFalha(key); }
     })();
     return idbHit;
   }
-  // 3) rede
-  try {
-    const fresh = await fetcher();
-    if (fresh && fresh.length > 0) {
-      await persist(key, fresh);
-      return fresh;
-    }
-  } catch { /* cai no bundle */ }
+  // 3) rede, pulando se a mesma busca falhou ha pouco
+  if (!falhaRecente(key)) {
+    try {
+      const fresh = await fetcher();
+      if (fresh && fresh.length > 0) {
+        await persist(key, fresh);
+        return fresh;
+      }
+      marcarFalha(key);
+    } catch { marcarFalha(key); /* cai no bundle */ }
+  }
   // 4) bundle offline embutido
   if (opts?.fallback) {
     try {

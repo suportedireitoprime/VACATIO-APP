@@ -10,15 +10,13 @@ import {
   Play,
   Pause,
   Gauge,
-  Music,
   Feather,
   Settings,
 } from 'lucide-react';
-import { type AulaAudio, audioIdOf, useAudioaulasPlayer } from '@/contexts/AudioaulasPlayerContext';
+import { type AulaAudio, audioIdOf } from '@/contexts/AudioaulasPlayerContext';
 import { BotaoDownloadAudio } from './BotaoDownloadAudio';
 import { capaDaArea, fmt, VELOCIDADES } from '@/lib/audioaulasHelper';
 import { CapaOtimizada } from './CapaOtimizada';
-import { AudioaulasBgmModal } from '@/components/audioaulas/AudioaulasBgmModal';
 import { temLousaMagica } from '@/data/lousas/lousaRegistry';
 
 const LousaMagicaModal = React.lazy(() => import('@/components/audioaulas/lousa/LousaMagicaModal'));
@@ -58,9 +56,7 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
   pular,
   setVelocidade,
 }: AudioaulasPlayerModalProps) {
-  const [bgmModalAberto, setBgmModalAberto] = useState(false);
   const [lousaAberta, setLousaAberta] = useState(false);
-  const { bgmAtivo, bgmVolume } = useAudioaulasPlayer();
 
   // Trava scroll da página de fundo quando o player expandido estiver aberto
   useEffect(() => {
@@ -152,21 +148,7 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
             <p className="text-sm font-bold text-white truncate max-w-[70vw] sm:max-w-md mx-auto">{atual.area}</p>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setBgmModalAberto(true)}
-              aria-label="Configurar música de fundo"
-              title="Música de Fundo (Lo-Fi)"
-              className={`h-11 w-11 grid place-items-center rounded-full transition active:scale-95 cursor-pointer ${
-                bgmAtivo
-                  ? 'bg-blue-600/30 text-blue-400 border border-blue-500/40 shadow-lg shadow-blue-900/30'
-                  : 'hover:bg-white/10 text-zinc-400 hover:text-white'
-              }`}
-            >
-              <Music className="h-5 w-5" />
-            </button>
-          </div>
+          <div className="h-11 w-11 shrink-0" aria-hidden />
         </div>
 
         {/* Conteúdo Principal do Player: flexível, responsivo e adaptado para qualquer altura de tela */}
@@ -337,19 +319,6 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
             <div className="flex items-center gap-2">
 
 
-              <button
-                type="button"
-                onClick={() => setBgmModalAberto(true)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition active:scale-95 cursor-pointer ${
-                  bgmAtivo
-                    ? 'bg-blue-600/20 border-blue-500/40 text-blue-300 shadow-md shadow-blue-900/30'
-                    : 'bg-white/5 border-white/10 text-zinc-400 hover:text-white'
-                }`}
-                title="Configurar música de fundo"
-              >
-                <Music className="w-3.5 h-3.5" />
-                <span>{bgmAtivo ? `Lo-Fi ${Math.round(bgmVolume * 100)}%` : 'Lo-Fi Off'}</span>
-              </button>
 
               <BotaoDownloadAudio aula={atual} grande />
             </div>
@@ -357,14 +326,6 @@ export const AudioaulasPlayerModal = React.memo(function AudioaulasPlayerModal({
         </div>
 
 
-
-        {/* Modal de Configurações de Música de Fundo (Lo-Fi) */}
-        {bgmModalAberto && (
-          <AudioaulasBgmModal
-            isOpen={bgmModalAberto}
-            onClose={() => setBgmModalAberto(false)}
-          />
-        )}
 
         {/* Modal Interativo da Lousa Mágica (Carregado dinamicamente sob demanda) */}
         {lousaAberta && (

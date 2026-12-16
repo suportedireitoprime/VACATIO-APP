@@ -1,28 +1,25 @@
-# Long-term caching for hashed build assets (Vite emits content-hashed
-# filenames under /assets/), plus static media. HTML stays no-cache so a
-# new deploy is picked up immediately.
+/*
+  X-Content-Type-Options: nosniff
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
-
-*.js
+/*.js
   Cache-Control: public, max-age=31536000, immutable
-*.css
+/*.css
   Cache-Control: public, max-age=31536000, immutable
-*.woff2
+/*.woff2
   Cache-Control: public, max-age=31536000, immutable
-*.webp
+/*.webp
   Cache-Control: public, max-age=2592000
-*.png
+/*.png
   Cache-Control: public, max-age=2592000
-*.jpg
+/*.jpg
   Cache-Control: public, max-age=2592000
-*.svg
+/*.svg
   Cache-Control: public, max-age=2592000
-*.mp3
+/*.mp3
   Cache-Control: public, max-age=2592000
-*.mp4
+/*.mp4
   Cache-Control: public, max-age=2592000
-
 /*.html
   Cache-Control: no-cache
 /

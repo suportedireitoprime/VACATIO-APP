@@ -7,6 +7,8 @@
  * se der erro OU vier vazio, usa o bundle. Nunca sobrescreve dados online.
  */
 
+import { Capacitor } from '@capacitor/core';
+
 const cache = new Map<string, unknown[]>();
 const inflight = new Map<string, Promise<unknown[]>>();
 
@@ -15,6 +17,12 @@ export function isDesktopApp(): boolean {
 }
 
 async function fetchBundle<T>(name: string): Promise<T[]> {
+  // Bundle offline so e gerado nas builds Android e desktop. Na web de
+  // producao os arquivos nao existem e pedir gerava cinco 404 na abertura.
+  // Na web a fonte e a API, com cache local por cima.
+  let nativo = false;
+  try { nativo = Capacitor.isNativePlatform(); } catch {}
+  if (!nativo && !isDesktopApp()) return [];
   if (cache.has(name)) return cache.get(name) as T[];
   if (inflight.has(name)) return (await inflight.get(name)!) as T[];
   const p = (async () => {

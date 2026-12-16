@@ -510,6 +510,8 @@ export function isPartialArtigos(artigos: ArtigoLei[]): boolean {
 
 async function fetchBundledLeiFallback(slug: string): Promise<ArtigoLei[]> {
   try {
+    const { temBundleNativo } = await import('@/services/lawsBundle');
+    if (!temBundleNativo()) return [];
     const res = await fetch(`/laws-bundle/${encodeURIComponent(slug)}.json`, { cache: 'force-cache' });
     if (!res.ok) return [];
     const raw = await res.json();

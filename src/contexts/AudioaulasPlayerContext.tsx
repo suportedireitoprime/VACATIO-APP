@@ -5,14 +5,9 @@ import { telaAcesa } from '@/lib/nativo/telaAcordada';
 import { fonteDeAudio, estaBaixado } from '@/lib/nativo/audioOffline';
 import { notifyMediaPlay, subscribeMediaPlay } from '@/lib/mediaCoordinator';
 import { toast } from 'sonner';
+import { useLocation } from 'react-router-dom';
 import { getCachedAudioaulas, warmAudioaulasCache } from '@/services/audioaulasWarmup';
 import { capaDaArea } from '@/lib/audioaulasHelper';
-import {
-  BGM_TRACKS,
-  lerBgmConfig,
-  salvarBgmConfig,
-  BGM_VOLUME_PADRAO,
-} from '@/lib/audioaulasBgm';
 import { salvarProgressoAula, marcarAulaConcluida } from '@/lib/audioaulasProgresso';
 import { atualizarNotificacaoPlayback, limparNotificacaoPlayback, registrarCallbacksMediaNotification } from '@/lib/nativo/audioNotification';
 
@@ -51,14 +46,6 @@ interface AudioaulasPlayerContextType {
   setVelocidade: (rate: number) => void;
   fechar: () => void;
   audioRef: React.RefObject<HTMLAudioElement>;
-  // Música de Fundo (Lo-Fi)
-  bgmAtivo: boolean;
-  bgmTrackId: string;
-  bgmVolume: number;
-  setBgmAtivo: (ativo: boolean) => void;
-  setBgmTrackId: (id: string) => void;
-  setBgmVolume: (vol: number) => void;
-  salvarBgmComoPadrao: () => void;
 }
 
 const FAV_KEY = 'aa_favoritos';
@@ -118,14 +105,6 @@ const fallbackAudioaulasContext: AudioaulasPlayerContextType = {
   setVelocidade: () => {},
   fechar: () => {},
   audioRef: fallbackAudioRef,
-  // Música de Fundo (Lo-Fi)
-  bgmAtivo: true,
-  bgmTrackId: 'noturno-chuva',
-  bgmVolume: BGM_VOLUME_PADRAO,
-  setBgmAtivo: () => {},
-  setBgmTrackId: () => {},
-  setBgmVolume: () => {},
-  salvarBgmComoPadrao: () => {},
 };
 
 const Ctx = createContext<AudioaulasPlayerContextType | undefined>(undefined);
@@ -147,48 +126,26 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
   const [favoritos, setFavoritos] = useState<Set<string>>(() => lerFavoritos());
   const [historicoRecentes, setHistoricoRecentes] = useState<AulaAudio[]>(() => lerRecentes());
   const [filaCustom, setFilaCustom] = useState<AulaAudio[] | null>(null);
+  const location = useLocation();
+  const acervoCarregadoRef = useRef(false);
 
-  // Música de Fundo (Lo-Fi)
-  const [bgmConfig] = useState(() => lerBgmConfig());
-  const [bgmAtivo, setBgmAtivoState] = useState(bgmConfig.ativo);
-  const [bgmTrackId, setBgmTrackIdState] = useState(bgmConfig.trackId);
-  const [bgmVolume, setBgmVolumeState] = useState(bgmConfig.volume);
+  // Musica de fundo lo-fi aposentada por ordem de Mason em 2026-12-16.
+  // Limpa preferencias antigas para nao sobrar valor orfao no aparelho.
+  useEffect(() => {
+    try {
+      localStorage.removeItem('aa_bgm_ativo_v1');
+      localStorage.removeItem('aa_bgm_track_id_v1');
+      localStorage.removeItem('aa_bgm_volume_v1');
+    } catch {}
+  }, []);
+
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const introAudioRef = useRef<HTMLAudioElement>(null);
-  const bgmAudioRef = useRef<HTMLAudioElement>(null);
   const introTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isIntroPlayingRef = useRef<boolean>(false);
   const pularRef = useRef<(dir: 1 | -1) => void>(() => {});
   const lastProgressSaveRef = useRef<number>(0);
-
-  const setBgmAtivo = useCallback((ativo: boolean) => {
-    setBgmAtivoState(ativo);
-    salvarBgmConfig(ativo, bgmTrackId, bgmVolume);
-  }, [bgmTrackId, bgmVolume]);
-
-  const setBgmTrackId = useCallback((id: string) => {
-    setBgmTrackIdState(id);
-    salvarBgmConfig(bgmAtivo, id, bgmVolume);
-  }, [bgmAtivo, bgmVolume]);
-
-  const setBgmVolume = useCallback((vol: number) => {
-    const clamped = Math.max(0, Math.min(1, vol));
-    setBgmVolumeState(clamped);
-    if (bgmAudioRef.current) {
-      bgmAudioRef.current.volume = clamped;
-    }
-    salvarBgmConfig(bgmAtivo, bgmTrackId, clamped);
-  }, [bgmAtivo, bgmTrackId]);
-
-  const salvarBgmComoPadrao = useCallback(() => {
-    salvarBgmConfig(bgmAtivo, bgmTrackId, bgmVolume);
-    toast.success('Música de fundo salva como padrão!');
-  }, [bgmAtivo, bgmTrackId, bgmVolume]);
-
-  const currentBgmTrack = useMemo(() => {
-    return BGM_TRACKS.find((t) => t.id === bgmTrackId) || BGM_TRACKS[0];
-  }, [bgmTrackId]);
 
   const limparRecentes = useCallback(() => {
     setHistoricoRecentes([]);
@@ -200,8 +157,13 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
   }, []);
 
 
-  // Carregamento e cache aquecido das aulas
+  // Carregamento e cache aquecido das aulas, so quando a pessoa entra
+  // nas audioaulas ou usa o player. Na pagina inicial de visitante o
+  // acervo nao baixa, nem a consulta remota nem o pacote embutido.
+  const precisaAcervo = location.pathname.startsWith('/audioaulas') || aberto || atualId !== null;
   useEffect(() => {
+    if (!precisaAcervo || acervoCarregadoRef.current) return;
+    acervoCarregadoRef.current = true;
     let cancelado = false;
     const carregar = async () => {
       try {
@@ -227,7 +189,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
     return () => {
       cancelado = true;
     };
-  }, []);
+  }, [precisaAcervo]);
 
   const alternarFavorito = useCallback((a: AulaAudio) => {
     setFavoritos((prev) => {
@@ -411,32 +373,10 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
 
         const el = audioRef.current;
         if (el && !el.paused) el.pause();
-        if (bgmAudioRef.current) bgmAudioRef.current.pause();
         setTocando(false);
       }
     });
   }, []);
-
-  // Sincronização da Música de Fundo (Lo-Fi) com a reprodução da aula
-  useEffect(() => {
-    const bgm = bgmAudioRef.current;
-    if (!bgm) return;
-
-    bgm.volume = bgmVolume;
-
-    if (currentBgmTrack && (!bgm.src || !bgm.src.endsWith(currentBgmTrack.src))) {
-      bgm.src = currentBgmTrack.src;
-      bgm.load();
-    }
-
-    if (tocando && bgmAtivo && atualId !== null) {
-      bgm.play().catch((err) => {
-        console.warn('[AudioaulasPlayer] Autoplay de BGM:', err);
-      });
-    } else {
-      bgm.pause();
-    }
-  }, [tocando, bgmAtivo, bgmTrackId, bgmVolume, currentBgmTrack, atualId]);
 
   const tocar = useCallback(
     async (a: AulaAudio, customFila?: AulaAudio[]) => {
@@ -491,7 +431,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
       }
       if (intro) {
         intro.pause();
-        intro.currentTime = 0;
+        if (intro.src) intro.currentTime = 0;
         intro.volume = 1;
       }
       isIntroPlayingRef.current = false;
@@ -519,6 +459,8 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
         // Toca a vinheta de introdução exclusiva para Audioaulas
         if (intro) {
           isIntroPlayingRef.current = true;
+          // Vinheta so baixa no play, nunca na abertura da pagina.
+          if (!intro.src) intro.src = '/audio/intro-audioaulas.mp3';
           intro.currentTime = 0;
           intro.volume = 1;
           notifyMediaPlay('audioaula');
@@ -655,7 +597,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
     }
     if (introAudioRef.current) {
       introAudioRef.current.pause();
-      introAudioRef.current.currentTime = 0;
+      if (introAudioRef.current.src) introAudioRef.current.currentTime = 0;
     }
     isIntroPlayingRef.current = false;
 
@@ -665,10 +607,6 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
       el.removeAttribute('src');
       el.load();
       clearMediaSession();
-    }
-    if (bgmAudioRef.current) {
-      bgmAudioRef.current.pause();
-      bgmAudioRef.current.currentTime = 0;
     }
     setTocando(false);
     setAtualId(null);
@@ -702,14 +640,6 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
     setVelocidade,
     fechar,
     audioRef,
-    // Música de Fundo (Lo-Fi)
-    bgmAtivo,
-    bgmTrackId,
-    bgmVolume,
-    setBgmAtivo,
-    setBgmTrackId,
-    setBgmVolume,
-    salvarBgmComoPadrao,
   };
 
   return (
@@ -718,12 +648,11 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
       {/* Elemento de áudio da Vinheta de Introdução (Exclusivo Áudio Aulas) */}
       <audio
         ref={introAudioRef}
-        src="/audio/intro-audioaulas.mp3"
-        preload="auto"
+        preload="none"
         playsInline
         onError={(e) => {
           const target = e.currentTarget;
-          if (!target.src.includes('pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev')) {
+          if (target.src && !target.src.includes('pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev')) {
             target.src = 'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/narracoes/intros/intro-audioaulas.mp3';
             target.load();
           }
@@ -735,7 +664,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
       {/* Elemento de áudio Principal da Aula */}
       <audio
         ref={audioRef}
-        preload="auto"
+        preload="none"
         playsInline
         onTimeUpdate={(e) => {
           const t = e.currentTarget.currentTime;
@@ -773,13 +702,6 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
             clearMediaSession(audioRef.current);
           }
         }}
-      />
-      {/* Elemento de áudio da Música de Fundo (Lo-Fi) */}
-      <audio
-        ref={bgmAudioRef}
-        loop
-        preload="auto"
-        playsInline
       />
     </Ctx.Provider>
   );
