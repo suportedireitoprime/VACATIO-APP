@@ -192,7 +192,7 @@ const SideMenu = ({ open, onClose, onNavigate }: SideMenuProps) => {
                         src={avatarUrl}
                         alt={String(displayName)}
                         referrerPolicy="no-referrer"
-                        onError={() = loading="lazy" decoding="async"> setAvatarBroken(true)}
+                        onError={() => setAvatarBroken(true)}
                         className="w-14 h-14 rounded-full object-cover border-2 border-primary/50"
                       />
                     ) : (

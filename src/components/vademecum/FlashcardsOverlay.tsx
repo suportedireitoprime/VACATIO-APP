@@ -118,7 +118,7 @@ export function FlashcardsOverlay({ capituloGroups, leiNome, onClose, onArtigoSe
               alt=""
               className="absolute inset-y-0 right-0 h-full w-auto object-contain object-right transition-opacity duration-1400 ease-in-out"
               style={{ opacity: i === heroIdx ? 1 : 0 }}
-              onError={(e) = loading="lazy" decoding="async"> { e.currentTarget.style.display = 'none'; }}
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
             />
           ))}
           <div className="absolute inset-0 opacity-25" style={{ background: 'linear-gradient(135deg, hsl(150 75% 30%) 0%, #34D399 100%)', mixBlendMode: 'multiply' }} />

@@ -434,7 +434,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
                 alt=""
                 className="absolute inset-y-0 right-0 h-full w-auto object-contain object-right transition-opacity duration-1400 ease-in-out"
                 style={{ opacity: i === heroIdx ? 1 : 0 }}
-                onError={(e) = loading="lazy" decoding="async"> { e.currentTarget.style.display = 'none'; }}
+                onError={(e) => { e.currentTarget.style.display = 'none'; }}
               />
             ))}
           </div>

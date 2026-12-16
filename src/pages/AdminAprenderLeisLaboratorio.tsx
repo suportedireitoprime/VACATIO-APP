@@ -277,7 +277,7 @@ const SlideImagemVisualizadorEControle: React.FC<SlideImagemControleProps> = ({
             src={imageUrl} 
             alt="Ilustração de Legal Design" 
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            onError={(e) = loading="lazy" decoding="async"> {
+            onError={(e) => {
               (e.target as HTMLElement).style.display = 'none';
             }}
           />

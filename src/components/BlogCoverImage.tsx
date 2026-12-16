@@ -32,7 +32,7 @@ export default function BlogCoverImage({ postId, remoteUrl, ...rest }: Props) {
     <img
       src={src}
       {...rest}
-      onError={(e) = loading="lazy" decoding="async"> {
+      onError={(e) => {
         if (erroredRef.current) return;
         erroredRef.current = true;
         (e.currentTarget as HTMLImageElement).src = fallbackCover;
