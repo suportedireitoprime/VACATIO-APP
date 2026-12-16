@@ -31,8 +31,8 @@ async function gerarHeadlines(atos: Ato[]): Promise<{ push_titulo: string; push_
     const grupos: Record<string, number> = {};
     for (const a of atos) grupos[a.tipo_ato] = (grupos[a.tipo_ato] ?? 0) + 1;
     const partes = Object.entries(grupos).map(([t, n]) => `${n} ${t}${n > 1 ? "s" : ""}`);
-    const titulo = atos.length === 1 ? "Nova lei publicada hoje" : "Novidades no Diário Oficial";
-    const sub = partes.slice(0, 3).join(" · ").slice(0, 85);
+    const titulo = atos.length === 1 ? "⚖️ Saiu lei nova hoje" : "⚖️ Leis novas de hoje";
+    const sub = `${partes.slice(0, 3).join(" · ")}. Toque para entender o que muda para você.`.slice(0, 110);
     const preview = (atos[0]?.ementa || sub).slice(0, 60);
     return { push_titulo: titulo.slice(0, 38), push_subtitulo: sub, preview_headline: preview, emoji: emojiBase };
   };
@@ -43,7 +43,7 @@ async function gerarHeadlines(atos: Ato[]): Promise<{ push_titulo: string; push_
 
 REGRAS RÍGIDAS (não pode passar dos limites):
 - "push_titulo": até 38 caracteres, punchy, SEM emoji, SEM reticências, SEM aspas.
-- "push_subtitulo": até 85 caracteres, persuasivo, SEM emoji, SEM reticências.
+- "push_subtitulo": até 110 caracteres, persuasivo e claro para leigo, diga o benefício concreto e termine chamando para abrir, SEM emoji, SEM reticências, sem clickbait enganoso.
 - "preview_headline": até 60 caracteres, chamada para o card no app.
 - "emoji": UM ÚNICO emoji jurídico apropriado (⚖️ 📜 🏛️ 📃 ⚡ 📋 📢 📝 💼 🇧🇷).
 
