@@ -97,6 +97,9 @@ const DESTINOS: { group: string; items: { label: string; path: string }[] }[] = 
       { label: "Estudar", path: "/estudos" },
       { label: "Ferramentas", path: "/ferramentas" },
       { label: "Biblioteca", path: "/biblioteca" },
+      { label: "Pílulas", path: "/pilulas" },
+      { label: "Leis", path: "/leis" },
+      { label: "Boletins", path: "/boletins-noticias" },
       
       { label: "Resumos", path: "/resumos" },
       { label: "Narração", path: "/narracao" },
@@ -169,9 +172,10 @@ export default function AdminPushSection() {
   const [mensagemTemplate, setMensagemTemplate] = useState<string>("__custom");
 
   async function loadStats() {
-    const { data } = await supabase.from("device_tokens").select("platform");
+    const { data } = await supabase.from("device_tokens").select("platform,invalidated_at");
     const s: TokenStats = { total: 0, android: 0, ios: 0, web: 0 };
     (data ?? []).forEach((r: any) => {
+      if (r.invalidated_at) return;
       s.total++;
       if (r.platform === "android") s.android++;
       else if (r.platform === "ios") s.ios++;
@@ -368,8 +372,14 @@ export default function AdminPushSection() {
   return (
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom))] lg:pb-0">
       <PageHeader title={meta.title} subtitle={meta.subtitle} onBack={() => navigate('/admin-push')} />
-      <div className="max-w-3xl mx-auto p-4 space-y-4">
-        <div className="grid grid-cols-2 gap-2">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+        <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Seções do Admin Push">
+          {([["programadas","Programação"],["enviar","Manual"],["dashboard","Dashboard"],["historico","Histórico"],["diagnostico","Diagnóstico"]] as const).map(([id,label])=>(
+            <button key={id} onPointerDown={()=>navigate(`/admin-push/${id}`)} onClick={()=>navigate(`/admin-push/${id}`)}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium ${section===id?"border-primary bg-primary text-primary-foreground":"border-border text-muted-foreground"}`}>{label}</button>
+          ))}
+        </nav>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
           <StatCard icon={<Smartphone className="w-3 h-3" />} label="Android" value={`${stats.android} (${stats.total > 0 ? Math.round((stats.android / stats.total) * 100) : 0}%)`} />
           <StatCard icon={<Smartphone className="w-3 h-3" />} label="iOS" value={`${stats.ios} (${stats.total > 0 ? Math.round((stats.ios / stats.total) * 100) : 0}%)`} />
         </div>
@@ -609,6 +619,19 @@ export default function AdminPushSection() {
               )}
             </Card>
 
+            <Card className="p-4">
+              <div className="text-sm font-semibold mb-3">Prévia no celular</div>
+              <div className="mx-auto max-w-[360px] rounded-[28px] border border-border bg-black p-3">
+                <div className="rounded-2xl bg-zinc-900 p-3 text-white">
+                  <div className="text-[10px] uppercase tracking-wide text-zinc-400">Vacatio · agora</div>
+                  <div className="font-semibold mt-1 break-words">{emoji ? `${emoji} ` : ""}{title || "Título da notificação"}</div>
+                  <div className="text-sm text-zinc-300 mt-1 break-words">{body || "Mensagem que a pessoa vai ler."}</div>
+                  {imageUrl && <img src={imageUrl} alt="" className="mt-2 w-full h-28 object-cover rounded-xl" loading="lazy" decoding="async" />}
+                  <div className="text-xs text-zinc-500 mt-2">{url ? `Abre em ${url}` : "Sem destino ao tocar"}</div>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground mt-3 text-center">Alcance estimado: {stats.total} aparelhos válidos{emails.trim() ? " · filtrado pelos e-mails informados" : ""}</p>
+            </Card>
             <Button onClick={handleSubmit} disabled={sending} className="w-full" size="lg">
               {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
               {sendMode === "now" ? "Enviar agora" : "Agendar campanha"}
