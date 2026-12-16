@@ -1,5 +1,5 @@
 name: Diagnostico Android em emulador
-run-name: "Diagnostico correcao crash build 367 Android 13"
+run-name: "Diagnostico correcao crash build 368 Android 13"
 
 on:
   workflow_dispatch:
@@ -17,11 +17,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: build-367-limpa
-            run_id: 49676994348
+          - label: build-368-limpa
+            run_id: 49680340459
             previous_run_id: ""
-          - label: build-364-para-367
-            run_id: 49676994348
+          - label: build-364-para-368
+            run_id: 49680340459
             previous_run_id: 49671121791
     steps:
       - name: Checkout
