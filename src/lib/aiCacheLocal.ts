@@ -2,12 +2,14 @@
 // Faz o conteúdo IA já gerado (explicação, exemplo, termos, grifo mágico)
 // ficar disponível offline sem depender de rede.
 
+import { chaveArtigoCanonica, variantesChaveArtigo } from './chaveArtigo';
+
 type Tipo = 'explicacao' | 'exemplo' | 'termos' | 'grifo_magico' | 'sugerir_perguntas' | string;
 
 const PREFIX = 'ai_cache:v1:';
 
 function keyOf(tabela: string, numero: string | number, tipo: Tipo): string {
-  return `${PREFIX}${tabela}|${numero}|${tipo}`;
+  return `${PREFIX}${tabela}|${chaveArtigoCanonica(numero)}|${tipo}`;
 }
 
 export function getLocalAiCache(
@@ -17,7 +19,13 @@ export function getLocalAiCache(
 ): string | null {
   if (!tabela || numero === null || numero === undefined) return null;
   try {
-    return localStorage.getItem(keyOf(tabela, numero, tipo));
+    const canonico = localStorage.getItem(keyOf(tabela, numero, tipo));
+    if (canonico) return canonico;
+    for (const variante of variantesChaveArtigo(numero)) {
+      const antigo = localStorage.getItem(`${PREFIX}${tabela}|${variante}|${tipo}`);
+      if (antigo) return antigo;
+    }
+    return null;
   } catch {
     return null;
   }
@@ -44,7 +52,9 @@ export function deleteLocalAiCache(
 ): void {
   if (!tabela || numero === null || numero === undefined) return;
   try {
-    localStorage.removeItem(keyOf(tabela, numero, tipo));
+    for (const variante of variantesChaveArtigo(numero)) {
+      localStorage.removeItem(`${PREFIX}${tabela}|${variante}|${tipo}`);
+    }
   } catch {
     /* ignore */
   }

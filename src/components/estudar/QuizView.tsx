@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import GeracaoAnimacaoOverlay from '@/components/vademecum/GeracaoAnimacaoOverlay';
+import { chaveArtigoCanonica, variantesChaveArtigo, variantesTabelaLei, tabelaQuestoesCanonica, preferirLinhaCanonica } from '@/lib/chaveArtigo';
 
 interface QuestionMC {
   tipo: string;
@@ -82,9 +83,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [showHistory, setShowHistory] = useState(false);
 
-  const numLimpo = useMemo(() => {
-    return String(artigoNumero || '').replace(/^[^\d]*/, '').replace(/\D.*$/, '').trim() || String(artigoNumero || '').trim();
-  }, [artigoNumero]);
+  const numLimpo = useMemo(() => chaveArtigoCanonica(artigoNumero), [artigoNumero]);
 
   const loadHistory = async () => {
     if (!user) return;
@@ -93,7 +92,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
       .select('total, correct, created_at')
       .eq('user_id', user.id)
       .eq('tabela_nome', tabelaNome)
-      .eq('artigo_numero', numLimpo)
+      .in('artigo_numero', variantesChaveArtigo(numLimpo))
       .eq('mode', 'questoes')
       .order('created_at', { ascending: false })
       .limit(20);
@@ -114,12 +113,12 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
     try {
       if (!forceRegen) {
         // 1. Tenta carregar do Supabase (compartilhado entre todas as telas do app)
-        const { data: cached } = await supabase
+        const { data: cachedRows } = await supabase
           .from('study_questions' as any)
-          .select('questions')
-          .or(`tabela_nome.eq.${tabelaNome},tabela_nome.eq.${leiNome}`)
-          .eq('artigo_numero', numLimpo)
-          .maybeSingle();
+          .select('tabela_nome, artigo_numero, questions')
+          .in('tabela_nome', variantesTabelaLei(tabelaNome, leiNome))
+          .in('artigo_numero', variantesChaveArtigo(numLimpo));
+        const cached = preferirLinhaCanonica(cachedRows as any[], numLimpo);
 
         if (cached && (cached as any).questions?.length) {
           const norm = normalizarQuestoes((cached as any).questions);
@@ -132,7 +131,10 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
 
         // 2. Tenta carregar do cache local (compatibilidade bidirecional com QuestoesOverlay)
         try {
-          const localData = localStorage.getItem(cacheKey1) || localStorage.getItem(cacheKey2);
+          const localData = [cacheKey1, cacheKey2, ...variantesChaveArtigo(numLimpo).flatMap((v) => [
+            `vacatio_questoes_v2_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
+            `vacatio_questoes_v2_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
+          ])].map((k) => localStorage.getItem(k)).find(Boolean);
           if (localData) {
             const parsed = JSON.parse(localData);
             const lista = parsed?.questoes || parsed;
@@ -153,7 +155,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
       // 3. Invoca a Edge Function gerar-estudo compartilhada
       const { data, error: fnErr } = await supabase.functions.invoke('gerar-estudo', {
         body: {
-          tabela_nome: tabelaNome,
+          tabela_nome: tabelaQuestoesCanonica(tabelaNome, leiNome),
           lei_nome: leiNome,
           artigo_numero: numLimpo,
           artigo_texto: artigoTexto,
