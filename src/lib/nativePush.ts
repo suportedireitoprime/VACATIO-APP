@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { supabase } from '@/integrations/supabase/client';
-import { DEFAULT_PUSH_CHANNEL_ID, configurarCanaisDeNotificacao } from '@/lib/nativeNotificationChannels';
+import { configurarCanaisDeNotificacao } from '@/lib/nativeNotificationChannels';
 
 const PENDING_TOKEN_KEY = 'oab_na_risca_pending_push_token';
 const INSTALL_ID_KEY = 'oab_na_risca_install_id';
@@ -214,57 +214,23 @@ export async function ensureNativePushListeners() {
       }
     });
 
-    // Notificação chegou com app aberto — Android/iOS não exibem banner nativo
-    // automaticamente no foreground, então mostramos uma notificação local.
+    // Push com app aberto: presentationOptions inclui alert, entao o sistema
+    // ja exibe a notificacao. Nao espelhar com notificacao local, era a
+    // duplicidade local mais push relatada por Mason em 2026-12-16.
     await PushNotifications.addListener('pushNotificationReceived', async (notif) => {
       const data = (notif.data ?? {}) as Record<string, string>;
       const campaignId = data.campaign_id;
-
       if (campaignId) {
         trackPush(campaignId, 'delivered', { foreground: true });
       }
-
-      try {
-        const { LocalNotifications } = await import('@capacitor/local-notifications');
-        // Garante permissão (Android 13+ exige runtime permission separada)
-        const perm = await LocalNotifications.checkPermissions();
-        if (perm.display !== 'granted') {
-          const req = await LocalNotifications.requestPermissions();
-          if (req.display !== 'granted') {
-            console.warn('LocalNotifications permission not granted, skipping foreground display');
-            return;
-          }
-        }
-        // Cria canal (idempotente) para evitar falha silenciosa
+      const progressoPush = Number(data.progress_percent ?? data.progresso ?? data.percentual);
+      if (Number.isFinite(progressoPush)) {
         try {
-          await LocalNotifications.createChannel?.({
-            id: DEFAULT_PUSH_CHANNEL_ID,
-            name: 'Vacatio · Alertas',
-            description: 'Alertas principais do app',
-            importance: 5,
-            visibility: 1,
-            vibration: true,
-            lights: true,
-          } as any);
-        } catch {}
-        const progressoPush = Number(data.progress_percent ?? data.progresso ?? data.percentual);
-        if (Number.isFinite(progressoPush)) {
           const { atualizarNotificacaoProgresso } = await import('./nativo/progressoNotificacao');
           await atualizarNotificacaoProgresso({ titulo: notif.title ?? data.title ?? 'Vacatio', subtitulo: notif.body ?? data.body ?? 'Continuar', album: data.category ?? 'Vacatio', tocando: false, percentual: progressoPush, rota: data.url ?? data.route ?? '/', categoria: 'push', forcar: true });
-          return;
+        } catch (e) {
+          console.warn('Foreground progress notification failed', e);
         }
-        await LocalNotifications.schedule({
-          notifications: [{
-            id: Date.now() % 2147483647,
-            title: notif.title ?? data.title ?? 'OAB na Risca',
-            body: notif.body ?? data.body ?? '',
-            schedule: { at: new Date(Date.now() + 250) },
-            channelId: DEFAULT_PUSH_CHANNEL_ID,
-            extra: data,
-          }],
-        });
-      } catch (e) {
-        console.warn('Foreground push display failed', e);
       }
     });
 
