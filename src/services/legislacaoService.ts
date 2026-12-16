@@ -37,6 +37,10 @@ const LEI_ALIASES: Record<string, string> = {
   'lei-juizados-especiais': 'lje',
   'lei-eleicoes': 'lele',
   'lei-partidos': 'lpp',
+  // Catalogo chama Lei de Inelegibilidades, base guarda lc-inelegibilidades.
+  LINE_INELEGIBILIDADES: 'lc-inelegibilidades',
+  line: 'lc-inelegibilidades',
+  'lei-de-inelegibilidades': 'lc-inelegibilidades',
   // Pregao revogado: link antigo cai na Nova Lei de Licitacoes.
   'lei-pregao': LEI_REMOVIDA_EQUIVALENTE['lei-pregao'],
 };
@@ -126,28 +130,37 @@ function refreshLeiIndexInBackground() {
 
 async function fetchLeiIndex(): Promise<Map<string, LeiRef>> {
     const res = await fetch(
-      `${supabaseUrl}/rest/v1/vade_mecum_leis?select=id,slug,nome,nome_curto&limit=1000`,
+      `${supabaseUrl}/rest/v1/vade_mecum_leis?select=id,slug,nome,nome_curto,planalto_url&limit=1000`,
       { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } }
     );
-    const rows: Array<{ id: string; slug: string; nome: string; nome_curto: string | null }> =
+    const rows: Array<{ id: string; slug: string; nome: string; nome_curto: string | null; planalto_url: string | null }> =
       res.ok ? await res.json() : [];
     const byKey = new Map<string, LeiRef>();
+    const byPlanalto = new Map<string, LeiRef>();
     for (const r of rows) {
       if (isLeiRemovida(r.slug)) continue;
       const ref = { id: r.id, slug: r.slug };
       byKey.set(normName(r.nome), ref);
       if (r.nome_curto) byKey.set(normName(r.nome_curto), ref);
       byKey.set(normName(r.slug), ref);
+      if (r.planalto_url) byPlanalto.set(normName(r.planalto_url), ref);
     }
     const map = new Map<string, LeiRef>();
     for (const lei of LEIS_CATALOG) {
       const cand = [lei.nome, (lei as any).sigla, lei.id]
         .map((x) => normName(String(x || '')))
         .filter(Boolean);
+      let hit: LeiRef | undefined;
       for (const key of cand) {
-        const hit = byKey.get(key);
-        if (hit) { map.set(lei.tabela_nome, hit); break; }
+        hit = byKey.get(key);
+        if (hit) break;
       }
+      // Nome do catalogo pode divergir do nome da base, a URL oficial
+      // do Planalto amarra os dois registros da mesma lei.
+      if (!hit && (lei as any).url_planalto) {
+        hit = byPlanalto.get(normName(String((lei as any).url_planalto)));
+      }
+      if (hit) map.set(lei.tabela_nome, hit);
     }
     try {
       if (map.size > 0) localStorage.setItem(LEI_INDEX_CACHE_KEY, JSON.stringify(Array.from(map.entries())));
