@@ -51,8 +51,8 @@ Deno.serve(async (req) => {
     let enviados = 0;
     const errosMsg: string[] = [];
     for (const [user_id, info] of escolhas) {
-      const title = `Volte para ${info.area_nome}`;
-      const body = `${Math.round(info.score)}% de domínio — 5 minutos hoje já sobem a barra.`;
+      const title = `🎯 ${info.area_nome} é seu ponto fraco. Vamos virar isso?`;
+      const body = `Você está em ${Math.round(info.score)}% nessa área. Toque e faça 5 minutos de questões para subir esse número hoje.`;
       const resp = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${SERVICE}` },
