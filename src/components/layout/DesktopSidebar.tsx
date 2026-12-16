@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useIsDesktop } from "@/hooks/use-desktop";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -25,6 +25,8 @@ import {
   Headphones,
   NotebookText,
   Pill,
+  Scale,
+  Feather,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -100,6 +102,141 @@ const itemDaRota = (rota: RotaMenuDesktop): NavItem => ({
   path: rota.path,
   matchPrefixes: rota.matchPrefixes,
 });
+
+/**
+ * Brilho do item selecionado do menu lateral, versao leve do sistema dos
+ * paineis (HomeAmbientGlow): brilho de horizonte na base, linha luminosa,
+ * icones juridicos de traco fino subindo e brasas, concentrados no lado
+ * direito da linha para nao competir com icone e texto. So transform e
+ * opacity, sem clique (pointer-events-none), atras do conteudo, pausa
+ * fora da tela e com a aba oculta, e some com reducao de movimento,
+ * restando o brilho estatico. O item Inicio nao recebe esta camada, a
+ * excecao dele e a placa vermelha permanente no icone.
+ */
+const ICONES_BRILHO_MENU: readonly {
+  Icon: LucideIcon;
+  right: string;
+  drift: string;
+  delay: string;
+  dur: string;
+  size: number;
+  color: string;
+}[] = [
+  { Icon: Scale, right: "16px", drift: "-4px", delay: "0s", dur: "5.6s", size: 13, color: "#ff5c7a" },
+  { Icon: Gavel, right: "40px", drift: "5px", delay: "1.9s", dur: "6.4s", size: 12, color: "#fbbf24" },
+  { Icon: Feather, right: "64px", drift: "-3px", delay: "3.5s", dur: "6s", size: 11, color: "#fda4af" },
+];
+
+const BRASAS_BRILHO_MENU: readonly {
+  right: string;
+  size: number;
+  delay: string;
+  dur: string;
+  color: string;
+}[] = [
+  { right: "26px", size: 2.5, delay: "0.4s", dur: "3.9s", color: "#fda4af" },
+  { right: "52px", size: 2, delay: "1.6s", dur: "4.4s", color: "#fbbf24" },
+  { right: "76px", size: 2.5, delay: "2.7s", dur: "4.1s", color: "#fb7185" },
+];
+
+const BrilhoItemAtivoMenu = ({ collapsed }: { collapsed: boolean }) => {
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const [animating, setAnimating] = useState(() => {
+    if (typeof window === "undefined") return true;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    return !reduced && !document.hidden;
+  });
+
+  useEffect(() => {
+    const el = rootRef.current;
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let inView = true;
+    const sync = () => setAnimating(inView && !document.hidden && !mq?.matches);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    mq?.addEventListener?.("change", sync);
+    let io: IntersectionObserver | undefined;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = entries.some((entry) => entry.isIntersecting);
+          sync();
+        },
+        { rootMargin: "40px" },
+      );
+      io.observe(el);
+    }
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      mq?.removeEventListener?.("change", sync);
+      io?.disconnect();
+    };
+  }, []);
+
+  const icones = collapsed ? ICONES_BRILHO_MENU.slice(0, 2) : ICONES_BRILHO_MENU;
+  const brasas = collapsed ? BRASAS_BRILHO_MENU.slice(0, 2) : BRASAS_BRILHO_MENU;
+
+  return (
+    <span
+      ref={rootRef}
+      aria-hidden="true"
+      data-menu-brilho="ativo"
+      className="menu-item-brilho pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
+    >
+      {/* Brilho de horizonte na base, mais forte no lado direito */}
+      <span className="absolute bottom-0 right-0 h-11 w-3/5 bg-gradient-to-t from-[#e61942]/30 via-[#870a20]/12 to-transparent" />
+      <span className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-[#ff2e55]/10 to-transparent" />
+      {/* Linha luminosa na base, igual a dos paineis em escala de linha */}
+      <span
+        style={
+          animating
+            ? { animation: "vacatio-horizon-pulse 3.8s ease-in-out infinite" }
+            : undefined
+        }
+        className="absolute bottom-0 left-1/3 right-3 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#ff4d6d] to-transparent shadow-[0_0_10px_2px_rgba(230,25,66,0.55)]"
+      />
+      {animating &&
+        icones.map(({ Icon, right, drift, delay, dur, size, color }, idx) => (
+          <span
+            key={`menu-brilho-icone-${idx}`}
+            style={
+              {
+                right: collapsed ? `${6 + idx * 2}px` : right,
+                bottom: "4px",
+                color,
+                "--drift-x": drift,
+                animation: `vacatio-menu-rise-icon ${dur} ease-out ${delay} infinite`,
+              } as CSSProperties
+            }
+            className="absolute opacity-0"
+          >
+            <Icon
+              style={{ width: collapsed ? 10 : size, height: collapsed ? 10 : size }}
+              strokeWidth={1.2}
+            />
+          </span>
+        ))}
+      {animating &&
+        brasas.map((brasa, idx) => (
+          <span
+            key={`menu-brilho-brasa-${idx}`}
+            style={
+              {
+                right: collapsed ? `${10 + idx * 8}px` : brasa.right,
+                bottom: "4px",
+                width: brasa.size,
+                height: brasa.size,
+                backgroundColor: brasa.color,
+                "--rise-y": "-34px",
+                animation: `vacatio-rise-ember ${brasa.dur} ease-out ${brasa.delay} infinite`,
+              } as CSSProperties
+            }
+            className="absolute rounded-full opacity-0"
+          />
+        ))}
+    </span>
+  );
+};
 
 export const DesktopSidebar = () => {
   const isDesktop = useIsDesktop();
@@ -206,6 +343,7 @@ export const DesktopSidebar = () => {
       <button
         key={item.id}
         type="button"
+        aria-current={active ? "page" : undefined}
         data-route={item.path || undefined}
         onClick={() => {
           if (item.onClick) item.onClick();
@@ -221,13 +359,14 @@ export const DesktopSidebar = () => {
             : "text-white/65 hover:text-white hover:bg-white/[0.04]"
         }`}
       >
+        {active && !isLeis && <BrilhoItemAtivoMenu collapsed={collapsed} />}
         {active && (
           <span
             aria-hidden="true"
-            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full bg-gradient-to-b from-[#FF5C7A] to-[#FF2E55] shadow-[0_0_10px_rgba(255,46,85,0.55)]"
+            className="absolute left-0 top-1/2 z-10 -translate-y-1/2 w-[3px] h-6 rounded-r-full bg-gradient-to-b from-[#FF5C7A] to-[#FF2E55] shadow-[0_0_10px_rgba(255,46,85,0.55)]"
           />
         )}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
           <span
             className={`w-8 h-8 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 ${
               isLeis
@@ -252,7 +391,7 @@ export const DesktopSidebar = () => {
           )}
         </div>
         {!collapsed && item.shortcut && (
-          <span className="text-[10px] font-mono text-white/40 bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded-md shrink-0">
+          <span className="relative z-10 text-[10px] font-mono text-white/40 bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded-md shrink-0">
             {item.shortcut}
           </span>
         )}
