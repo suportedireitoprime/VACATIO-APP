@@ -295,7 +295,7 @@ export default function ResumosOverlay({ capituloGroups, leiNome, onClose }: Res
           <div className="pointer-events-none absolute inset-y-0 right-0 w-[42%] sm:w-[34%] overflow-hidden">
             <AnimatePresence mode="popLayout">
               {HERO_ILLUSTRATIONS.map((url, i) => (
-                <img
+                <img loading="lazy" decoding="async"
                   key={i}
                   src={url}
                   alt=""

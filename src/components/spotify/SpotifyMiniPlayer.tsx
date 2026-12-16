@@ -53,7 +53,7 @@ export const SpotifyMiniPlayer: React.FC = () => {
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 bg-zinc-800 border border-white/10 shadow-md">
             {currentTrack.coverUrl ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={currentTrack.coverUrl}
                 alt={currentTrack.leiNome}
                 className="w-full h-full object-cover"

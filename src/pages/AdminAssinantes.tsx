@@ -451,7 +451,7 @@ const AdminAssinantes = () => {
               return (
                 <div key={`${r.user_id}-${r.purchase_token}`} className="flex items-center gap-3 p-3 border-b border-border last:border-0">
                   {r.avatar_url ? (
-                    <img src={r.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover bg-muted" onError={(e) => (e.currentTarget.style.display = 'none')} />
+                    <img loading="lazy" decoding="async" src={r.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover bg-muted" onError={(e) => (e.currentTarget.style.display = 'none')} />
                   ) : (
                     <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
                       {(r.display_name ?? r.email ?? '?').slice(0, 1).toUpperCase()}

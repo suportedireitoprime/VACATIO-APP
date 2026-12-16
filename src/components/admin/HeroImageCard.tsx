@@ -49,7 +49,7 @@ export default function HeroImageCard({ image, onPresetChange, onActiveChange, o
             className="w-20 h-24 rounded-lg overflow-hidden shrink-0 relative"
             style={{ background: 'linear-gradient(135deg, hsl(340 55% 12%), hsl(45 95% 55%))' }}
           >
-            <img
+            <img loading="lazy" decoding="async"
               src={image.imagem_url}
               alt={image.tag}
               className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[95%] w-auto object-contain object-bottom"

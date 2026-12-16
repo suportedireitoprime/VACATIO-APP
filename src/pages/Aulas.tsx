@@ -469,7 +469,7 @@ const Aulas = () => {
           </button>
           <TransformWrapper minScale={1} maxScale={4} doubleClick={{ mode: 'toggle' }} wheel={{ step: 0.12 }}>
             <TransformComponent wrapperClass="!max-h-[86dvh] !w-full" contentClass="!w-full">
-              <img src={capaR2(capaAmpliada)} onError={capaReserva(capaAmpliada)} alt={capaAmpliada.capaAlt} className="mx-auto max-h-[86dvh] w-full max-w-5xl rounded-3xl object-contain" />
+              <img loading="lazy" decoding="async" src={capaR2(capaAmpliada)} onError={capaReserva(capaAmpliada)} alt={capaAmpliada.capaAlt} className="mx-auto max-h-[86dvh] w-full max-w-5xl rounded-3xl object-contain" />
             </TransformComponent>
           </TransformWrapper>
           <p className="absolute bottom-5 left-0 right-0 text-center text-sm font-bold text-white/80">{capaAmpliada.codigo} · {capaAmpliada.nome} · pinçe ou role para ampliar</p>
@@ -494,7 +494,7 @@ const Aulas = () => {
               className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#101013]/95 shadow-2xl shadow-black backdrop-blur-xl sm:bottom-[3dvh] sm:w-[min(680px,94vw)] sm:rounded-[28px]"
             >
               <div className="relative h-[30dvh] min-h-[180px] w-full shrink-0 overflow-hidden sm:h-[34dvh]">
-                <img src={capaR2(aulaAberta)} onError={capaReserva(aulaAberta)} alt={aulaAberta.capaAlt} className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={capaR2(aulaAberta)} onError={capaReserva(aulaAberta)} alt={aulaAberta.capaAlt} className="h-full w-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#101013] via-transparent to-black/25" aria-hidden="true" />
                 <button type="button" onClick={fecharAula} aria-label="Fechar aula" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-black/65 text-white transition-colors hover:bg-black/80">
                   <X className="h-5 w-5" />

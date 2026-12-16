@@ -29,7 +29,7 @@ export default function BlogCoverImage({ postId, remoteUrl, ...rest }: Props) {
   }, [postId, remoteUrl]);
 
   return (
-    <img
+    <img loading="lazy" decoding="async"
       src={src}
       {...rest}
       onError={(e) => {

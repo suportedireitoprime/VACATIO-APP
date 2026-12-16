@@ -273,7 +273,7 @@ const SlideImagemVisualizadorEControle: React.FC<SlideImagemControleProps> = ({
     <div className="w-full my-3">
       <div className="relative group overflow-hidden rounded-2xl border border-border/60 bg-neutral-950 shadow-md">
         <div className="aspect-video w-full overflow-hidden flex items-center justify-center">
-          <img 
+          <img loading="lazy" decoding="async" 
             src={imageUrl} 
             alt="Ilustração de Legal Design" 
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -297,7 +297,7 @@ const SlideImagemVisualizadorEControle: React.FC<SlideImagemControleProps> = ({
           className="fixed inset-0 z-[100000] bg-black/90  flex items-center justify-center p-4 cursor-zoom-out"
         >
           <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl border border-white/20 shadow-2xl">
-            <img src={imageUrl} alt="Zoom" className="w-full h-full object-contain" />
+            <img loading="lazy" decoding="async" src={imageUrl} alt="Zoom" className="w-full h-full object-contain" />
             <button
               onClick={() => setModalZoom(false)}
               className="absolute top-3 right-3 p-2 rounded-xl bg-black/70 text-white hover:bg-black"

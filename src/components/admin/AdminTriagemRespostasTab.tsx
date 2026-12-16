@@ -143,7 +143,7 @@ export function AdminTriagemRespostasTab() {
             >
               {/* Foto de Avatar Real ou Fallback */}
               {r.avatar_url ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={r.avatar_url}
                   alt=""
                   referrerPolicy="no-referrer"
