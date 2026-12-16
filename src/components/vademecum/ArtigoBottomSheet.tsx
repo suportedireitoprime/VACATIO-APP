@@ -1,7 +1,7 @@
 import { cloneElement, isValidElement, useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, Eye, EyeOff, Star, Heart, Highlighter, Copy, Plus, Minus, Type, MessageSquare, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Volume2, VolumeX, Pause, Target, StickyNote, MessageCircle, Loader2, Share2, Network, BookOpen, Sparkles, GraduationCap, Play, Camera, Feather, History, LayoutGrid, Mic, Square, Bell, Scale, Download, Trash2, Lock, Pencil, Layers } from 'lucide-react';
+import { Search, X, Eye, EyeOff, Star, Heart, Highlighter, Copy, Plus, Minus, Type, MessageSquare, ChevronUp, ChevronDown, ArrowUp, ChevronLeft, ChevronRight, ExternalLink, Volume2, VolumeX, Pause, Target, StickyNote, MessageCircle, Loader2, Share2, Network, BookOpen, Sparkles, GraduationCap, Play, Camera, Feather, LayoutGrid, Mic, Square, Bell, Scale, Download, Trash2, Lock, Pencil, Layers } from 'lucide-react';
 import { getNarracaoArtigo, getCachedNarracaoUrl, isAudioUrlValida } from '@/services/narracaoArtigosSyncService';
 const LembretesArtigoSheet = lazy(() => import('./LembretesArtigoSheet'));
 const BaixarArtigoSheet = lazy(() => import('./BaixarArtigoSheet'));
@@ -470,6 +470,9 @@ const ArtigoBottomSheet = ({
   }, [artigo?.id, artigo?.numero, tabelaNome]);
   const [fontSize, setFontSize] = useState(18);
   const [showFontControls, setShowFontControls] = useState(false);
+  // Voltar ao topo pedido por Mason em 2026-12-16: aparece ao rolar o
+  // painel para baixo, acima do botão de aumentar a fonte, sem sobrepor.
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [showCommentPanel, setShowCommentPanel] = useState(false);
   const [showPraticarSheet, setShowPraticarSheet] = useState(!!initialPraticarMode);
   const [activePraticarMode, setActivePraticarMode] = useState<ModoPraticarId | null>(initialPraticarMode || null);
@@ -488,7 +491,7 @@ const ArtigoBottomSheet = ({
   
   const [showAnotacoesSheet, setShowAnotacoesSheet] = useState(false);
   const [showPerguntarSheet, setShowPerguntarSheet] = useState(false);
-  const [activeTab, setActiveTab] = useState(initialTab || 'artigo');
+  const [activeTab, setActiveTab] = useState(initialTab && initialTab !== 'historico' ? initialTab : 'artigo');
   const [aiContent, setAiContent] = useState<Record<string, string>>({});
   const [aiLoading, setAiLoading] = useState<Record<string, boolean>>({});
   const [aiGeneratingMode, setAiGeneratingMode] = useState<null | 'ideia' | 'explicacao' | 'desdobramento' | 'exemplo' | 'termos' | 'jurisprudencia'>(null);
@@ -512,7 +515,6 @@ const ArtigoBottomSheet = ({
   const [showPremiumGate, setShowPremiumGate] = useState(false);
   const [premiumGateDesc, setPremiumGateDesc] = useState<string | undefined>(undefined);
   const [premiumGateFeature, setPremiumGateFeature] = useState<PremiumFeatureKey>('default');
-  const [showHistoricoSheet, setShowHistoricoSheet] = useState(false);
   const [showLembretes, setShowLembretes] = useState(false);
   const [showBaixarSheet, setShowBaixarSheet] = useState(false);
   
@@ -1942,7 +1944,7 @@ PRECISÃO
   useEffect(() => {
     setAiContent({});
     setAiLoading({});
-    setActiveTab(initialTab || 'artigo');
+    setActiveTab(initialTab && initialTab !== 'historico' ? initialTab : 'artigo');
 
     if (!artigo || !tabelaNome) return;
 
@@ -2761,8 +2763,9 @@ Separe cada julgado com:
                 )}
 
         {/* Scrollable content area: header, tabs and article content scroll up; bottom nav stays fixed */}
-        <div 
-          ref={scrollContainerRef as any} 
+        <div
+          ref={scrollContainerRef as any}
+          onScroll={(e) => setShowBackToTop(e.currentTarget.scrollTop > 480)}
           className="flex-1 overflow-y-auto min-h-0 relative overscroll-contain"
         >
 
@@ -2937,7 +2940,6 @@ Separe cada julgado com:
               exemplo: 'exemplo',
               termos: 'termos',
               jurisprudencia: 'jurisprudencia',
-              historico: 'historico',
             };
             const gateKey = keyMap[v] || 'default';
             strictGateFeature(gateKey, () => setActiveTab(v));
@@ -2946,9 +2948,6 @@ Separe cada julgado com:
           setActiveTab(v);
         }} className="flex flex-col">
           {(() => {
-            const articleFullText = [artigo?.caput, ...(artigo?.incisos || []), ...(artigo?.paragrafos || [])].join('\n');
-            const hasHistorico = /\((?:Reda[çc][ãa]o|Inclu[íi]d[oa]|Revogad[oa]|Acrescid[oa]|Alterad[oa])/i.test(articleFullText);
-            
             return (
               <TabsList className="ml-5 mr-0 bg-secondary/60 rounded-l-2xl rounded-r-none h-11 flex overflow-x-auto p-1 pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden justify-start snap-x snap-mandatory">
                 <TabsTrigger value="artigo" className="rounded-xl flex-shrink-0 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 snap-start">
@@ -2975,11 +2974,6 @@ Separe cada julgado com:
                       Jurisprudência
                     </TabsTrigger>
                   </>
-                )}
-                {hasHistorico && (
-                  <TabsTrigger value="historico" className="rounded-xl flex-shrink-0 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 snap-start">
-                    Histórico
-                  </TabsTrigger>
                 )}
               </TabsList>
             );
@@ -3030,10 +3024,7 @@ Separe cada julgado com:
               <img src={brasaoImg} alt="" className="w-48 h-48 opacity-[0.06] object-contain"  loading="lazy" decoding="async" />
             </div>
 
-            <div
-              ref={scrollContainerRef as any}
-              className=""
-            >
+            <div>
               {nomenJuris && (
                 <div className="mb-5 pt-1">
                   <h3 className="font-heading font-black text-xl sm:text-2xl text-primary tracking-wide uppercase leading-snug">
@@ -3506,106 +3497,6 @@ Separe cada julgado com:
             )}
           </TabsContent>
 
-          <TabsContent value="historico" className="px-5 pb-[calc(8rem+var(--sai-bottom,var(--sai-bottom)))] pt-4">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="font-bold text-foreground text-lg font-display">Histórico de Alterações</h3>
-              <button 
-                onClick={() => {
-                  if (!isPremium) {
-                    strictGateFeature('explicacao', () => setActiveTab('explicacao'));
-                  } else {
-                    setActiveTab('explicacao');
-                  }
-                }}
-                className="bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-full flex items-center gap-1.5 transition-colors hover:bg-primary/90 shadow-sm shadow-primary/20"
-              >
-                {!isPremium && <Lock className="w-3 h-3 opacity-70" />}
-                Explicar
-              </button>
-            </div>
-            
-            <div className="flex flex-col gap-5 pl-1 mt-2">
-              {(() => {
-                const articleFullText = [artigo?.caput, ...(artigo?.incisos || []), ...(artigo?.paragrafos || [])].join('\n');
-                const linhas = articleFullText.split('\n');
-                let mapAnos: Record<string, { contexto: string, nota: string }[]> = {};
-                
-                let contextQueue: string[] = [];
-                
-                for (let j = 0; j < linhas.length; j++) {
-                  const linha = linhas[j].trim();
-                  if (!linha) continue;
-                  
-                  const isModificada = /\((?:Reda[çc][ãa]o|Inclu[íi]d[oa]|Revogad[oa]|Acrescid[oa]|Alterad[oa])/i.test(linha);
-                  
-                  if (isModificada) {
-                    const m = /(?:de\s+(?:\d{1,2}\.\d{1,2}\.(\d{4})|(\d{4})))/i.exec(linha);
-                    const year = m ? (m[1] || m[2]) : "Outros";
-                    
-                    if (!mapAnos[year]) mapAnos[year] = [];
-                    
-                    let ctx = contextQueue.length > 0 ? contextQueue[contextQueue.length - 1] : "Caput";
-                    
-                    if (ctx.length < 3 && contextQueue.length > 1) {
-                      ctx = contextQueue[contextQueue.length - 2] + ' ' + ctx;
-                    }
-                    
-                    mapAnos[year].push({ contexto: ctx, nota: linha });
-                    contextQueue = []; 
-                  } else {
-                    contextQueue.push(linha);
-                  }
-                }
-                
-                const anosOrd = Object.keys(mapAnos).sort((a,b) => b.localeCompare(a));
-                
-                if (anosOrd.length === 0) {
-                  return (
-                    <div className="text-sm text-foreground leading-relaxed border-l-2 border-primary/40 pl-3">
-                      {linhas.map((linha: string, idx: number) => {
-                        const isMod = /\((?:Reda[çc][ãa]o|Inclu[íi]d[oa]|Revogad[oa]|Acrescid[oa]|Alterad[oa])/i.test(linha);
-                        return (
-                          <div key={idx} className={isMod ? 'bg-primary/10 text-primary font-semibold px-2 py-1 rounded-md my-1' : 'py-1'}>
-                            {linha}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                }
-
-                return anosOrd.map(ano => (
-                  <div key={ano} className="relative border-l-2 border-border pl-4 pb-2">
-                    <div className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-background" />
-                    <p className="text-sm font-extrabold text-primary mb-3 leading-none font-display">{ano}</p>
-                    <div className="flex flex-col gap-3">
-                      {mapAnos[ano].map((item, idx) => {
-                        let blockId = "";
-                        let blockText = item.contexto;
-                        const matchId = /^(Art\.\s*\d+[a-zº°]*|[IVXLCDM]+\s*-|§\s*\d+[º°]*|Parágrafo único)\s*(.*)/i.exec(item.contexto);
-                        if (matchId) {
-                          blockId = matchId[1];
-                          blockText = matchId[2] || "";
-                        }
-
-                        return (
-                          <div key={idx} className="bg-secondary/40 rounded-xl border border-border/60 p-3.5 shadow-sm">
-                            <p className="text-[13px] text-foreground leading-relaxed mb-2.5 font-body">
-                              {blockId && <span className="font-bold mr-1.5 text-primary/90">{blockId}</span>}
-                              <span className="opacity-95">{blockText}</span>
-                            </p>
-                            <p className="text-[11px] text-muted-foreground font-medium italic border-l-[3px] border-primary/30 pl-2.5 py-0.5 font-body">
-                              {item.nota}
-                            </p>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ));
-              })()}
-            </div>
-          </TabsContent>
         </Tabs>
 
 
@@ -3677,10 +3568,6 @@ Separe cada julgado com:
                     { icon: Copy, label: 'Copiar artigo', desc: 'Texto para a área de transferência', color: '#8B5CF6', onClick: () => {
                       setActiveActionMenu(null);
                       handleCopy();
-                    } },
-                    { icon: History, label: 'Histórico', desc: 'Histórico de alterações', color: '#F97316', onClick: () => {
-                      setActiveActionMenu(null);
-                      setShowHistoricoSheet(true);
                     } },
                     { icon: Bell, label: 'Lembretes', desc: 'Avisar ao chegar em um local', color: '#F59E0B', onClick: () => {
                       setActiveActionMenu(null);
@@ -3814,9 +3701,29 @@ Separe cada julgado com:
                 })()}
               </AnimatePresence>
           )}
+          <AnimatePresence>
+            {showBackToTop && (
+              <motion.button
+                key="voltar-ao-topo"
+                type="button"
+                initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="w-11 h-11 rounded-full bg-card border border-amber-400/50 text-amber-300 shadow-lg flex items-center justify-center hover:bg-secondary active:bg-secondary transition-colors"
+                aria-label="Voltar ao topo"
+                title="Voltar ao topo"
+              >
+                <ArrowUp className="w-5 h-5" />
+              </motion.button>
+            )}
+          </AnimatePresence>
           <button
             onClick={() => { setShowFontControls(!showFontControls); setShowCommentPanel(false); }}
             className="w-11 h-11 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors"
+            aria-label="Aumentar a fonte do texto"
+            title="Aumentar a fonte do texto"
           >
             <Type className="w-5 h-5" />
           </button>
@@ -4466,62 +4373,6 @@ Separe cada julgado com:
             />
           )}
         </Suspense>
-
-        {/* Histórico Sheet (aberto pelo menu Funções) */}
-        <Sheet open={showHistoricoSheet} onOpenChange={(open) => setShowHistoricoSheet(open)}>
-          <SheetContent side="bottom" className="h-[90vh] max-w-lg mx-auto rounded-t-3xl p-0 flex flex-col">
-            <div className="flex items-center gap-2 px-5 py-4 border-b border-border">
-              <History className="w-5 h-5 text-orange-400" />
-              <h3 className="font-heading text-base font-semibold text-foreground flex-1">Histórico</h3>
-              <button onClick={() => setShowHistoricoSheet(false)} className="w-8 h-8 rounded-full hover:bg-secondary flex items-center justify-center text-foreground/70" aria-label="Fechar">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-4">
-            {(() => {
-              const modRegex = /\(((?:Redação\s+dada|Incluíd[oa]|Acrescid[oa]|Revogad[oa]|Alterad[oa]|Vetad[oa]|Regulamento|Renumerado|Transformado|Suprimido|Restabelecido|Produção de efeito)[^)]*)\)/gi;
-              const found: { texto: string; ano: number }[] = [];
-              const seen = new Set<string>();
-              let m: RegExpExecArray | null;
-              const src = artigo?.caput || '';
-              while ((m = modRegex.exec(src)) !== null) {
-                const t = m[1].trim();
-                if (seen.has(t)) continue;
-                seen.add(t);
-                const y = t.match(/\b(1\d{3}|20\d{2})\b/);
-                found.push({ texto: t, ano: y ? Number(y[1]) : 0 });
-              }
-              found.sort((a, b) => b.ano - a.ano);
-
-              return (
-                <div className="space-y-3">
-                  {found.length === 0 ? (
-                    <p className="text-muted-foreground text-sm py-8 text-center">
-                      Este artigo não possui alterações registradas em seu texto oficial.
-                    </p>
-                  ) : (
-                    <ul className="space-y-2">
-                      {found.map((item, i) => (
-                        <li key={i} className="rounded-xl bg-secondary/40 border border-border/60 border-l-4 border-l-primary/70 px-4 py-3">
-                          {item.ano > 0 && (
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-primary mb-1">
-                              {item.ano}
-                            </p>
-                          )}
-                          <p className="text-[14px] text-foreground/90 leading-relaxed">{item.texto}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <p className="text-[11px] text-muted-foreground/70 text-center pt-2">
-                    Fonte: metadados oficiais do dispositivo.
-                  </p>
-                </div>
-              );
-            })()}
-            </div>
-          </SheetContent>
-        </Sheet>
 
           {crossRefArtigo && (
             <ArtigoBottomSheet

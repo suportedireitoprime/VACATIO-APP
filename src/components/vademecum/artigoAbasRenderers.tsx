@@ -14,6 +14,15 @@ import { haptic } from '@/lib/nativeHaptics';
 // Ideia, sem arco-íris e sem caixa dentro de caixa pesada. Conteúdo e
 // marcadores não mudam, os elementos nascem da estrutura real do texto.
 
+
+// Grifo dos termos-chave: amarelo de marca-texto, vivo sobre o fundo
+// escuro e sobre o claro, com texto escuro por cima para contraste bom.
+// A versão anterior, âmbar translúcido na metade de baixo, ficava marrom
+// apagado e destoava do vermelho e do âmbar da hierarquia, correção de
+// Mason em 2026-12-16.
+const GRIFO =
+  'bg-yellow-300 text-neutral-900 rounded-[4px] px-1 py-[1px] shadow-[inset_0_-2px_0_rgba(245,158,11,0.95)] [box-decoration-break:clone]';
+
 const MARKER_LINE = /^\s*-{2,4}\s*[A-ZÁÉÍÓÚÇ_]+\s*-{2,4}\s*$/gim;
 
 function cleanMarkers(text: string): string {
@@ -202,7 +211,7 @@ const MarkdownText: React.FC<{ children: string; fontSize?: number; className?: 
           </blockquote>
         ),
         strong: ({ children: sChildren }) => (
-          <strong className="font-semibold text-amber-100 bg-[linear-gradient(transparent_58%,rgba(245,158,11,0.38)_58%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+          <strong className={`font-semibold ${GRIFO}`}>
             {sChildren}
           </strong>
         ),
@@ -372,7 +381,7 @@ export const IdeiaTabContent: React.FC<IdeiaTabContentProps> = ({
         <ReactMarkdown
           components={{
             strong: ({ children: sChildren }) => (
-              <strong className="font-bold text-amber-100 bg-[linear-gradient(transparent_58%,rgba(245,158,11,0.42)_58%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+              <strong className={`font-bold ${GRIFO}`}>
                 {sChildren}
               </strong>
             ),
@@ -833,7 +842,7 @@ export const DesdobramentoTabContent: React.FC<DesdobramentoTabContentProps> = (
                       <span className="w-7 h-7 rounded-lg border border-rose-500/35 bg-rose-500/10 flex items-center justify-center shrink-0" aria-hidden>
                         <AbaIcon kind="palavra" className="w-4 h-4" />
                       </span>
-                      <span className="bg-[linear-gradient(transparent_62%,rgba(245,158,11,0.30)_62%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                      <span className={GRIFO}>
                         {p.termo}
                       </span>
                     </dt>
@@ -984,7 +993,7 @@ export const JurisprudenciaTabContent: React.FC<JurisprudenciaTabContentProps> =
                 {j.ano ? <span className="text-amber-300"> · {j.ano}</span> : null}
               </p>
               <h3 className="mt-1.5 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
-                <span className="bg-[linear-gradient(transparent_64%,rgba(245,158,11,0.26)_64%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                <span className={GRIFO}>
                   {j.titulo}
                 </span>
               </h3>
@@ -1172,7 +1181,7 @@ export const ExemploTabContent: React.FC<ExemploTabContentProps> = ({
                   Caso {idx + 1} de {exemplos.length}
                 </p>
                 <h3 className="mt-1 font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug">
-                  <span className="bg-[linear-gradient(transparent_64%,rgba(245,158,11,0.26)_64%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                  <span className={GRIFO}>
                     {ex.titulo}
                   </span>
                 </h3>
@@ -1263,7 +1272,7 @@ export const TermosTabContent: React.FC<{ content: string; fontSize?: number }> 
             <div className="flex items-start justify-between gap-3">
               <dt className="font-card font-bold text-foreground text-[17px] sm:text-lg leading-snug flex items-center gap-3.5 min-w-0">
                 <IconBadge kind="termo" />
-                <span className="bg-[linear-gradient(transparent_62%,rgba(245,158,11,0.28)_62%)] rounded-[3px] px-[1px] [box-decoration-break:clone]">
+                <span className={GRIFO}>
                   {t.termo}
                 </span>
               </dt>
