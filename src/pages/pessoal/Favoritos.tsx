@@ -79,12 +79,9 @@ const FavoritosPage = ({ onClose }: { onClose?: () => void }) => {
     <div className={onClose ? "pb-[calc(2.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))]" : "min-h-dvh bg-background text-foreground pb-[calc(7.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px))+var(--active-mini-player-offset,0px))]"}>
       <PageHeader
         title="Meus Favoritos"
+        subtitle="Tudo que você guardou, num lugar só."
         onBack={onClose || (() => navigate(-1))}
-        leading={
-          <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center">
-            <Bookmark className="w-5 h-5 text-primary" />
-          </div>
-        }
+        painel={{ cor: '#DB2777', Icone: Bookmark, compacto: !!onClose }}
       />
 
       <div className="max-w-2xl mx-auto px-4 py-4 pb-12 lg:max-w-5xl lg:px-6">

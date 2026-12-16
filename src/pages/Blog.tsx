@@ -319,8 +319,8 @@ const Blog = () => {
       <section className="bg-hero-panel relative overflow-hidden rounded-b-[2rem] shadow-2xl shadow-black/60 pt-[var(--sai-top,0px)] flex flex-col z-20 min-h-[calc(250px+var(--sai-top,0px))] sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]" style={{ transform: 'translateZ(0)', backgroundColor: '#050505' }}>
         <div className="pointer-events-none absolute -top-[1200px] left-0 right-0 h-[1200px] z-0" style={{ backgroundColor: '#050505' }} aria-hidden="true" />
         <img src={blogFilosofoRoxo} alt="Filósofo em biblioteca em tonalidade roxa" className="absolute inset-0 w-full h-full object-cover object-[72%_center] z-0 pointer-events-none select-none" loading="eager" />
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#2e1065]/85 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 z-[1]" style={{ background: 'linear-gradient(135deg, rgba(36,26,94,0.88) 0%, rgba(61,36,184,0.55) 55%, rgba(23,16,47,0.88) 100%)' }} />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/70 via-transparent to-transparent" />
         <HeroAnimatedWave themeColor="#7C3AED" />
         <header className="absolute top-0 right-0 left-0 z-30 pt-[calc(0.75rem+var(--sai-top,env(safe-area-inset-top,0px)))] pointer-events-none">
           <div className="pointer-events-auto px-4 lg:px-8 pb-2 pt-2 flex items-center justify-between">
@@ -334,7 +334,8 @@ const Blog = () => {
           </div>
         </header>
         <div className="relative z-10 mt-auto px-5 sm:px-6 lg:px-10 pb-9 lg:pb-8 pt-24">
-          <h1 className="font-serif italic text-white text-[26px] sm:text-[30px] lg:text-[34px] leading-[1.05] font-bold tracking-tight drop-shadow-md">Blog Jurídico</h1>
+          <BookOpen className="h-9 w-9 text-amber-200 [filter:drop-shadow(0_0_7px_rgba(251,191,36,0.65))]" strokeWidth={1.4} aria-hidden="true" />
+          <h1 className="mt-2.5 font-serif italic text-white text-[32px] sm:text-[36px] lg:text-[40px] leading-[1.05] font-bold tracking-tight drop-shadow-md">Blog Jurídico</h1>
           <div className="mt-2.5 flex items-stretch gap-2.5 max-w-md">
             <div className="w-[2px] bg-white/40 rounded-full shrink-0" />
             <p className="font-serif italic text-white/90 text-[12px] sm:text-[13px] leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">

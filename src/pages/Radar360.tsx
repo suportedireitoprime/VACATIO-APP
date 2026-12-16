@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { Calendar, ChevronRight, Loader2, RefreshCw, Info, ExternalLink, FileDown, Search, X } from 'lucide-react';
+import { Calendar, ChevronRight, Loader2, RefreshCw, Info, ExternalLink, FileDown, Search, X, Radar } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
@@ -290,17 +290,18 @@ export default function Radar360() {
 
   return (
     <div className="min-h-dvh bg-background pb-[calc(5.5rem+var(--sai-bottom,0px)+var(--active-mini-player-offset,0px))] lg:pb-8">
-      <div className="bg-gradient-to-b from-primary/30 via-primary/15 to-background pb-4">
+      <div className="pb-4">
         <PageHeader
           title="Novidades"
-          subtitle="Resenha diária do Planalto"
+          subtitle="Resenha diária do Planalto, as leis novas do dia para você saber primeiro."
           onBack={() => navigate(-1)}
+          painel={{ cor: '#E11D48', Icone: Radar }}
           rightAction={
             <div className="flex items-center gap-2">
               <button
                 onClick={doRefresh}
                 disabled={refreshing || loading}
-                className="min-w-[44px] min-h-[44px] rounded-full bg-muted flex items-center justify-center text-muted-foreground disabled:opacity-50"
+                className="min-w-[44px] min-h-[44px] rounded-full border border-white/30 bg-black/35 flex items-center justify-center text-white disabled:opacity-50"
                 aria-label="Buscar novas leis"
                 title="Buscar novas leis"
               >
@@ -309,7 +310,7 @@ export default function Radar360() {
               <button
                 onClick={() => reextrairFaltantes(false)}
                 disabled={reextracting || loading}
-                className="min-w-[44px] min-h-[44px] rounded-full bg-muted flex items-center justify-center text-muted-foreground disabled:opacity-50"
+                className="min-w-[44px] min-h-[44px] rounded-full border border-white/30 bg-black/35 flex items-center justify-center text-white disabled:opacity-50"
                 aria-label="Reextrair textos faltantes"
                 title="Reextrair textos faltantes"
               >
@@ -319,7 +320,7 @@ export default function Radar360() {
           }
         />
 
-        <div className="mx-auto w-full max-w-5xl px-4 pt-1 sm:px-6">
+        <div className="mx-auto w-full max-w-5xl px-6 pt-5 sm:px-8 lg:px-14">
           <label className="flex h-12 items-center gap-3 rounded-2xl border border-white/10 bg-[#161618] px-4 transition-colors focus-within:border-primary/60">
             <Search className="h-5 w-5 shrink-0 text-primary" />
             <input
@@ -349,7 +350,7 @@ export default function Radar360() {
           )}
         </div>
 
-        <div className="mx-auto flex w-full max-w-5xl justify-between gap-1.5 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-5xl justify-between gap-1.5 px-6 py-3 sm:px-8 lg:px-14">
           {dayList.map((day, idx) => {
             const key = toDateKey(day);
             const isSelected = key === selectedDateKey;

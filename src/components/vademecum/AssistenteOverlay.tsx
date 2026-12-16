@@ -871,15 +871,13 @@ REGRAS DE ESTILO E FORMATO:
                 </div>
               ) : (
                 <>
-                  <div className="px-4 py-4 flex items-center gap-2.5 border-b border-border/70">
-                    <div className="w-9 h-9 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center shrink-0">
-                      <Scale className="w-4.5 h-4.5 text-accent" />
-                    </div>
+                  <div className="px-4 py-4 flex items-center gap-2.5" style={{ background: 'linear-gradient(135deg, #4c0519 0%, #be123c 55%, #2a0a12 100%)' }}>
+                    <Scale className="w-8 h-8 text-amber-200 shrink-0 [filter:drop-shadow(0_0_7px_rgba(251,191,36,0.65))]" strokeWidth={1.4} aria-hidden="true" />
                     <div className="flex-1 min-w-0">
-                      <p className="font-display text-sm font-bold text-foreground leading-tight truncate">Chat Jurídico</p>
-                      <p className="text-[10px] text-muted-foreground truncate">Assistente Jurídico • IA</p>
+                      <p className="font-serif italic text-lg font-bold text-white leading-tight truncate">Chat Jurídico</p>
+                      <p className="text-[10px] text-white/75 truncate">Assistente Jurídico • IA</p>
                     </div>
-                    <button type="button" onClick={toggleSidebar} title="Recolher menu do chat" aria-label="Recolher menu do chat" className="w-8 h-8 rounded-full hover:bg-accent/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0">
+                    <button type="button" onClick={toggleSidebar} title="Recolher menu do chat" aria-label="Recolher menu do chat" className="w-8 h-8 rounded-full border border-white/30 bg-black/35 flex items-center justify-center text-white hover:bg-black/55 transition-colors shrink-0">
                       <PanelLeftClose className="w-4 h-4" />
                     </button>
                   </div>
@@ -936,8 +934,9 @@ REGRAS DE ESTILO E FORMATO:
           {/* Header Mobile: Botão Voltar + Pesquisar na Internet centralizado + Histórico (sem títulos) */}
           {!isDesktop && (
             <header
-              className="flex items-center justify-between gap-2 px-3 py-2 shrink-0 bg-background/95 border-b border-border/70 z-10"
+              className="relative flex items-center justify-between gap-2 px-3 py-2 shrink-0 z-10 overflow-hidden"
               style={{
+                background: 'linear-gradient(135deg, #4c0519 0%, #be123c 55%, #2a0a12 100%)',
                 paddingTop: 'calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 0.6rem)',
                 paddingLeft: 'calc(1rem + var(--sai-left, env(safe-area-inset-left, 0px)))',
                 paddingRight: 'calc(1rem + var(--sai-right, env(safe-area-inset-right, 0px)))',
@@ -949,7 +948,7 @@ REGRAS DE ESTILO E FORMATO:
                 type="button"
                 onClick={onClose}
                 aria-label="Voltar"
-                className="w-11 h-11 rounded-full bg-muted/80 hover:bg-muted flex items-center justify-center shrink-0 active:scale-95 transition-[transform,opacity] text-foreground select-none"
+                className="relative z-10 w-11 h-11 rounded-full border border-white/30 bg-black/35 hover:bg-black/55 flex items-center justify-center shrink-0 active:scale-95 transition-[transform,opacity] text-white select-none"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
@@ -961,11 +960,11 @@ REGRAS DE ESTILO E FORMATO:
                 aria-pressed={webSearch}
                 className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium transition-[transform,opacity] active:scale-95 shadow-xs select-none ${
                   webSearch
-                    ? 'bg-accent/15 border-accent text-accent shadow-accent/10 ring-1 ring-accent/30'
-                    : 'bg-muted/70 border-border/80 text-muted-foreground hover:text-foreground hover:bg-muted'
+                    ? 'bg-white text-rose-700 border-white shadow-black/20 ring-1 ring-white/40'
+                    : 'bg-black/35 border-white/30 text-white hover:bg-black/55'
                 }`}
               >
-                <Globe className={`w-3.5 h-3.5 transition-colors ${webSearch ? 'text-accent' : 'text-muted-foreground'}`} />
+                <Globe className={`w-3.5 h-3.5 transition-colors ${webSearch ? 'text-rose-700' : 'text-amber-200'}`} />
                 <span className="text-[12px] font-sans font-medium">Análise em tempo real</span>
                 <span
                   className={`w-7 h-4 rounded-full flex items-center px-0.5 transition-colors ${
@@ -981,7 +980,7 @@ REGRAS DE ESTILO E FORMATO:
                 type="button"
                 onClick={() => setHistoryOpen(true)}
                 aria-label="Histórico de conversas"
-                className="w-11 h-11 rounded-full bg-muted/80 hover:bg-muted flex items-center justify-center shrink-0 active:scale-95 transition-[transform,opacity] text-foreground select-none"
+                className="relative z-10 w-11 h-11 rounded-full border border-white/30 bg-black/35 hover:bg-black/55 flex items-center justify-center shrink-0 active:scale-95 transition-[transform,opacity] text-white select-none"
               >
                 <HistoryIcon className="w-5 h-5" />
               </button>

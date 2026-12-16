@@ -91,6 +91,7 @@ export default function AnotacoesPage({ onClose }: { onClose?: () => void }) {
 
   return (
     <PessoalListLayout
+      corPainel="#B45309"
       title="Minhas anotações"
       count={items.length}
       icon={StickyNote}

@@ -128,19 +128,14 @@ export default function ResumosJuridicosAreas() {
 
   return (
     <div className="min-h-dvh bg-background pb-[calc(6.5rem+var(--sai-bottom,env(safe-area-inset-bottom,0px)))] lg:pb-0">
+      <PageHeader
+        title="Resumos Jurídicos"
+        subtitle="Selecione uma área e revise o essencial."
+        onBack={() => navigate("/")}
+        painel={{ cor: '#4F46E5', Icone: NotebookText }}
+      />
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b border-border">
-        <PageHeader
-          title="Resumos Jurídicos"
-          subtitle="Selecione uma área"
-          onBack={() => navigate("/")}
-          leading={
-            <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center">
-              <NotebookText className="w-5 h-5 text-primary" />
-            </div>
-          }
-          className="border-b-0"
-        />
-        <div className="max-w-5xl mx-auto px-4 pb-3">
+        <div className="max-w-5xl mx-auto px-6 py-3 sm:px-8 lg:px-14">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input

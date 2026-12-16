@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import { Target, Flame, Award } from 'lucide-react';
 import miraArma from '@/assets/praticar/mira-arma.webp';
 
@@ -25,6 +26,7 @@ export default function PraticarHeroPanel({
       aria-label="Painel Praticar"
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.28),transparent_60%)]" />
+      <HeroAnimatedWave themeColor="#F87171" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.28),transparent_65%)]" />
 
       {/* Mascote arma — direita inferior */}

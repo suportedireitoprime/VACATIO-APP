@@ -9,6 +9,7 @@ import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import { PILULAS_AREAS } from '@/data/pilulas';
 import { AULAS_EM_ALTA, AULAS_RECENTES, aulaEhNova, aulasDaArea, type AulaArtigo } from '@/data/aulas';
 import { haptic } from '@/lib/nativeHaptics';
+import { shade } from '@/lib/leiTheme';
 import { motion } from 'motion/react';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 
@@ -234,10 +235,10 @@ const Aulas = () => {
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0B0B0D] pb-nav-safe text-foreground">
       {/* Painel grudado no topo, sem cabeçalho nem busca antes dele. Voltar dentro do painel. */}
-      <section className="relative z-20 flex min-h-[calc(188px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#2b0a12] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(202px+var(--sai-top,0px))] lg:min-h-[158px] lg:max-h-[176px]">
+      <section className="relative z-20 flex min-h-[calc(250px+var(--sai-top,0px))] flex-col overflow-hidden rounded-b-[2rem] bg-[#2b0a12] pt-[var(--sai-top,0px)] shadow-2xl shadow-black/60 sm:min-h-[calc(265px+var(--sai-top,0px))] lg:min-h-[215px] lg:max-h-[235px]">
         <div
           className="absolute inset-0"
-          style={{ background: `linear-gradient(120deg, ${corPainel} 0%, #17142A 86%)` }}
+          style={{ background: `linear-gradient(135deg, ${shade(corPainel, -0.62)} 0%, ${corPainel} 55%, ${shade(corPainel, -0.78)} 100%)` }}
         />
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border-[34px] border-white/10" aria-hidden="true" />
         <HeroAnimatedWave themeColor={corPainel} />
@@ -252,10 +253,16 @@ const Aulas = () => {
             <ArrowLeft className="h-4 w-4" /> {area ? 'Todas as áreas' : 'Voltar'}
           </button>
           <div className="mt-auto pt-3">
-            <GraduationCap className="h-7 w-7 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
-            <h1 className="mt-1.5 font-serif text-[28px] font-bold italic leading-[1.05] text-white sm:text-[36px]">
+            <GraduationCap className="h-9 w-9 text-amber-200 [filter:drop-shadow(0_0_7px_rgba(251,191,36,0.65))]" strokeWidth={1.4} aria-hidden="true" />
+            <h1 className="mt-2.5 font-serif text-[32px] font-bold italic leading-[1.05] text-white sm:text-[40px]">
               {area ? area.nome : 'Aulas'}
             </h1>
+            <div className="mt-3 flex max-w-xl items-stretch gap-2.5">
+              <span className="w-[2px] shrink-0 rounded-full bg-white/70" aria-hidden="true" />
+              <p className="font-serif text-[14px] italic leading-relaxed text-white/85 sm:text-[15px]">
+                {area ? `Aulas de ${area.lei}, artigo por artigo, para entender de verdade.` : 'Um artigo por vez, explicado até fazer sentido.'}
+              </p>
+            </div>
           </div>
         </div>
       </section>

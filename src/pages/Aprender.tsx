@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { ArrowRight, Play, Home, Bell, BookOpen, Landmark, Building2, Gavel, ShieldCheck, Briefcase, DollarSign, Scale, FileText, HeartPulse, Users, Globe, Leaf, Trophy, Hammer, Coins, Swords, Building, Globe2, AlertTriangle, GraduationCap, Microscope, BookText, ClipboardList, Award, Lightbulb } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import HeroAnimatedWave from '@/components/vademecum/HeroAnimatedWave';
 import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import AprenderBottomNav from '@/components/aprender/AprenderBottomNav';
@@ -339,6 +340,7 @@ const Aprender = () => {
         >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.25),transparent_60%)]" />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(0,0,0,0.18),transparent_65%)]" />
+          <HeroAnimatedWave themeColor="#FB7185" />
 
           {/* Ilustração real (não transparente) no canto direito */}
           <div

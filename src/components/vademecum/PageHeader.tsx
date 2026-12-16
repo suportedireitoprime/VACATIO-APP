@@ -1,6 +1,7 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, type LucideIcon } from 'lucide-react';
 import { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import PainelFuncao from '@/components/vademecum/PainelFuncao';
 
 interface PageHeaderProps {
   title: string;
@@ -11,6 +12,12 @@ interface PageHeaderProps {
   leading?: ReactNode;
   className?: string;
   variant?: 'default' | 'dark';
+  /**
+   * Painel padrão das funções, modelo de Pílulas: degradê rico na cor da
+   * função, título serifado itálico e animação de brilho. Sem isto, segue
+   * o cabeçalho fino de sempre, para telas internas e admin.
+   */
+  painel?: { cor: string; Icone: LucideIcon; compacto?: boolean };
 }
 
 export function PageHeader({
@@ -22,9 +29,25 @@ export function PageHeader({
   leading,
   className = '',
   variant = 'default',
+  painel,
 }: PageHeaderProps) {
   const navigate = useNavigate();
   const handleBack = onBack || (backTo ? () => (backTo === '-1' ? navigate(-1) : navigate(backTo)) : undefined);
+
+  if (painel) {
+    return (
+      <PainelFuncao
+        titulo={title}
+        subtitulo={subtitle}
+        cor={painel.cor}
+        Icone={painel.Icone}
+        compacto={painel.compacto}
+        onBack={handleBack}
+        rightAction={rightAction}
+        className={className}
+      />
+    );
+  }
   const isDark = variant === 'dark';
   const baseBg = isDark ? 'bg-[#1c1c1c]' : 'bg-background';
   const borderColor = isDark ? 'border-white/5' : 'border-border';

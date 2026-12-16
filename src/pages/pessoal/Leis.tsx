@@ -73,6 +73,7 @@ export default function MinhasLeisPage() {
 
   return (
     <PessoalListLayout
+      corPainel="#DC2626"
       title="Minhas leis"
       count={leis.length}
       rightAction={

@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Scale, BookOpen, Gavel } from 'lucide-react';
+import { Scale, BookOpen, Gavel, type LucideIcon } from 'lucide-react';
 import DesktopHeroBanner from '@/components/vademecum/DesktopHeroBanner';
+import PainelFuncao from '@/components/vademecum/PainelFuncao';
 import DesktopTopHeader from '@/components/vademecum/DesktopTopHeader';
 import DesktopBreadcrumb from '@/components/vademecum/DesktopBreadcrumb';
 import { useIsDesktop } from '@/hooks/use-desktop';
@@ -19,9 +20,15 @@ interface DesktopPageLayoutProps {
   subtitle?: string;
   mobileHeader?: React.ReactNode;
   hideHero?: boolean;
+  /**
+   * Painel padrão das funções, modelo de Pílulas, na cor própria da função.
+   * Com isto, o desktop troca o banner genérico e o título simples pelo
+   * painel em degradê animado. Sem isto, comportamento de sempre.
+   */
+  painel?: { cor: string; Icone: LucideIcon; compacto?: boolean };
 }
 
-const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, hideHero = false }: DesktopPageLayoutProps) => {
+const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, hideHero = false, painel }: DesktopPageLayoutProps) => {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const location = useLocation();
@@ -40,8 +47,19 @@ const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, 
 
   return (
     <div className="min-h-dvh bg-background flex flex-col">
-      {/* Cabeçalho amarelo e breadcrumb agora vêm do GlobalDesktopHeader */}
-      {!hideHero && <DesktopHeroBanner />}
+      {/* Painel da função no padrão de Pílulas, grudado no topo.
+          Sem painel, o banner genérico de sempre. */}
+      {painel ? (
+        <PainelFuncao
+          titulo={title}
+          subtitulo={subtitle}
+          cor={painel.cor}
+          Icone={painel.Icone}
+          compacto={painel.compacto}
+        />
+      ) : (
+        !hideHero && <DesktopHeroBanner />
+      )}
 
 
 
@@ -79,10 +97,12 @@ const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-5xl mx-auto px-8 py-8">
-          <div className="mb-6">
-            <h1 className="font-display text-2xl text-foreground font-bold">{title}</h1>
-            {subtitle && <p className="text-muted-foreground text-sm mt-1">{subtitle}</p>}
-          </div>
+          {!painel && (
+            <div className="mb-6">
+              <h1 className="font-display text-2xl text-foreground font-bold">{title}</h1>
+              {subtitle && <p className="text-muted-foreground text-sm mt-1">{subtitle}</p>}
+            </div>
+          )}
           {children}
         </div>
       </div>

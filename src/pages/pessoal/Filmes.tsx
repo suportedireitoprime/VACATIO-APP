@@ -73,6 +73,7 @@ export default function MeusFilmesPage() {
 
   return (
     <PessoalListLayout
+      corPainel="#E11D48"
       title="Meus filmes"
       count={total}
       icon={Film}

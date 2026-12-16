@@ -132,8 +132,9 @@ const Estudar = () => {
   const mobileHeader = (
     <PageHeader
       title="Estudar"
-      subtitle="Questões e flashcards por artigo"
+      subtitle="Questões e flashcards por artigo, para fixar de verdade."
       onBack={() => navigate(-1)}
+      painel={{ cor: '#BE123C', Icone: GraduationCap }}
       leading={
         <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center">
           <GraduationCap className="w-5 h-5 text-primary" />
@@ -145,8 +146,9 @@ const Estudar = () => {
   const questoesMobileHeader = (
     <PageHeader
       title="Questões"
-      subtitle="6 tipos de questão por artigo"
+      subtitle="6 tipos de questão por artigo, no seu ritmo."
       onBack={handleBack}
+      painel={{ cor: '#BE123C', Icone: Target }}
       leading={
         <div className="w-10 h-10 rounded-full bg-rose-500/15 flex items-center justify-center">
           <Target className="w-5 h-5 text-rose-500" />
@@ -158,7 +160,7 @@ const Estudar = () => {
 
   if (view === 'questoes-dashboard') {
     return (
-      <DesktopPageLayout activeId="estudar" title="Questões" subtitle="Pratique por disciplina" mobileHeader={questoesMobileHeader}>
+      <DesktopPageLayout activeId="estudar" title="Questões" subtitle="Pratique por disciplina" mobileHeader={questoesMobileHeader} painel={{ cor: '#BE123C', Icone: Target }}>
         <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 lg:max-w-none lg:px-0 lg:py-0">
           <QuestoesDashboard
             onSelectLei={(lei) => {
@@ -184,6 +186,7 @@ const Estudar = () => {
       title="Estudar"
       subtitle="Questões e flashcards por artigo"
       mobileHeader={mobileHeader}
+      painel={{ cor: '#BE123C', Icone: GraduationCap }}
     >
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 space-y-5 lg:max-w-none lg:px-0 lg:py-0">
         {/* Menu principal */}

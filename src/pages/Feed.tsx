@@ -196,7 +196,7 @@ const Feed = () => {
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(90deg, rgba(11,25,44,0.96) 0%, rgba(18,41,77,0.88) 40%, rgba(29,78,216,0.35) 75%, rgba(11,25,44,0.65) 100%)',
+                'linear-gradient(135deg, rgba(11,25,44,0.94) 0%, rgba(29,78,216,0.55) 55%, rgba(8,18,36,0.88) 100%)',
             }}
           />
         </div>
@@ -221,8 +221,8 @@ const Feed = () => {
 
         <div className="relative z-10 w-full max-w-[1360px] mx-auto px-6 lg:px-8 py-5 flex-1 flex items-center justify-between gap-6">
           <div className="max-w-xl">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/35 text-[10px] font-bold tracking-[0.22em] uppercase text-blue-300 mb-2">
-              <Newspaper className="w-3 h-3" />
+            <Newspaper className="h-9 w-9 text-amber-200 [filter:drop-shadow(0_0_7px_rgba(251,191,36,0.65))]" strokeWidth={1.4} aria-hidden="true" />
+            <span className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/35 text-[10px] font-bold tracking-[0.22em] uppercase text-blue-300 mb-2">
               Em Tempo Real
             </span>
             <h1 className="font-serif italic text-white text-[26px] sm:text-[28px] lg:text-[32px] leading-none font-semibold tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
