@@ -1765,6 +1765,32 @@ a,
   }
 }
 
+/* Versao de linha do vacatio-rise-icon dos paineis: sobe so a altura da
+   linha do menu lateral, com opacidade discreta para nao competir com o
+   texto do item selecionado. So transform e opacity. */
+@keyframes vacatio-menu-rise-icon {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) rotate(-6deg) scale(0.86);
+  }
+  22% {
+    opacity: 0.62;
+  }
+  72% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 4px), -36px, 0) rotate(6deg) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-item-brilho * {
+    animation: none !important;
+  }
+}
+
 @keyframes vacatio-rise-ember {
   0% {
     opacity: 0;

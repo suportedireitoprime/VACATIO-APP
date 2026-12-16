@@ -4,6 +4,10 @@ buildscript {
     
     repositories {
         google()
+        // Espelho oficial do Maven Central no Google, entra antes para
+        // nao cair no limite de pedidos do repo.maven.apache.org, o 429
+        // que derrubou a Build #414. O mavenCentral fica como reserva.
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
         mavenCentral()
     }
     dependencies {
@@ -21,6 +25,10 @@ apply from: "variables.gradle"
 allprojects {
     repositories {
         google()
+        // Espelho oficial do Maven Central no Google, entra antes para
+        // nao cair no limite de pedidos do repo.maven.apache.org, o 429
+        // que derrubou a Build #414. O mavenCentral fica como reserva.
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
         mavenCentral()
     }
 }

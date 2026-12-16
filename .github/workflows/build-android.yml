@@ -20,6 +20,13 @@ on:
 env:
   NODE_OPTIONS: --max-old-space-size=6144
 
+# Uma build Android por vez, as seguintes esperam na fila. Builds juntas
+# disputam o Maven Central e o bump de versao, e foi nesse cenario que
+# a Build #414 caiu no 429.
+concurrency:
+  group: build-android
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build Android release
@@ -49,6 +56,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      # Cache das dependencias do Gradle entre builds. Sem ele, toda build
+      # baixa tudo de novo do Maven Central e cai no limite de pedidos,
+      # o 429 que derrubou a Build #414 mesmo com repeticao.
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3

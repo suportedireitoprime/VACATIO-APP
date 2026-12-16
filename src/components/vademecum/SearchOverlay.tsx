@@ -25,6 +25,7 @@ import { LEIS_CATALOG } from '@/data/leisCatalog';
 import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTES_EVENT, type LeiRecente } from '@/lib/leisRecentes';
 import { getFavoritos, isFavorito, toggleFavorito, LEIS_FAVORITOS_EVENT, type LeiFavorita } from '@/lib/leisFavoritos';
 import ConteudoBusca from './ConteudoBusca';
+import { useBuscaArtigosTermo, type ArtigoTermoResultado } from '@/hooks/useBuscaArtigosTermo';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
 import { useOverlayRegistration } from '@/lib/overlayStack';
 
@@ -295,6 +296,13 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
   const hasQuery = query.trim().length > 0;
 
+  // Busca por termo nos artigos, slugs e pesos por artigo. Digitar furto
+  // traz os artigos que tratam de furto ordenados por peso, nao so a lei.
+  const buscaTermo = useBuscaArtigosTermo(
+    deferredQuery,
+    inputMode === 'palavra' && isLeisMode && !/^\d+$/.test(deferredQuery.trim()),
+  );
+
   useEffect(() => {
     if (!query.trim() && mode !== 'todos') setMode('todos');
   }, [query, mode]);
@@ -310,7 +318,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     : inputMode === 'lei'
       ? 'Digite o nome, a sigla ou o número da lei…'
       : isLeisMode
-        ? 'Digite o nome, tema ou palavra-chave…'
+        ? 'Digite um termo, por exemplo furto ou briga…'
       : mode === 'conteudo'
         ? 'Pesquise qualquer termo (ex.: princípios, dolo, boa-fé)…'
         : mode === 'jurisprudencia'
@@ -351,6 +359,26 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
   const openArtigoInLei = useCallback(
     (lei: typeof LEIS_CATALOG[number]) => emitSelect(lei, artigoQueryDigits || query.trim()),
     [emitSelect, artigoQueryDigits, query],
+  );
+
+  const abrirArtigoTermo = useCallback(
+    (r: ArtigoTermoResultado) => {
+      const cat = LEIS_CATALOG.find((l) => l.id === r.catalogoId);
+      if (cat) {
+        emitSelect(cat, r.numero);
+        return;
+      }
+      onSelectLei({
+        tipo: r.tipo,
+        leiId: r.leiSlug,
+        nome: r.leiNome,
+        descricao: r.descricao,
+        tabela_nome: r.tabelaNome,
+        artigoNumero: r.numero,
+      });
+      onClose();
+    },
+    [emitSelect, onSelectLei, onClose],
   );
 
   const handleNumericSubmit = useCallback(() => {
@@ -422,7 +450,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                       {inputMode === 'numero' ? 'Digite um número' : inputMode === 'lei' ? 'Pesquisar lei' : 'Palavra-chave'}
                     </p>
                     <p className="font-body text-[11px] text-white/65 truncate">
-                      {inputMode === 'numero' ? 'Artigo em qualquer lei' : inputMode === 'lei' ? 'A lei em si, por nome, sigla ou número' : 'Leis, temas e conteúdo'}
+                      {inputMode === 'numero' ? 'Artigo em qualquer lei' : inputMode === 'lei' ? 'A lei em si, por nome, sigla ou número' : 'Artigos sobre o termo, por peso'}
                     </p>
                   </div>
                 </div>
@@ -625,6 +653,40 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
                         <div className="space-y-2 max-w-xl mx-auto w-full">
                           {(temTextoSemNumero || (deferredQuery.trim() === '' && mode !== 'todos')) && (
                             <>
+                              {inputMode === 'palavra' && temTextoSemNumero && (
+                                <>
+                                  <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-2 font-semibold mt-1">
+                                    Artigos sobre o termo
+                                  </p>
+                                  {buscaTermo.loading && buscaTermo.resultados.length === 0 && (
+                                    <p className="text-center text-muted-foreground text-sm py-6">Procurando artigos…</p>
+                                  )}
+                                  {!buscaTermo.loading && buscaTermo.resultados.length === 0 && (
+                                    <p className="text-center text-muted-foreground text-sm py-6">
+                                      Nenhum artigo sobre esse termo
+                                    </p>
+                                  )}
+                                  {buscaTermo.resultados.map((r) => (
+                                    <button
+                                      key={r.leiSlug + ':' + r.numero}
+                                      type="button"
+                                      onClick={() => abrirArtigoTermo(r)}
+                                      className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#121215]/92 border border-white/10 hover:border-primary/40 text-left active:scale-[0.99] transition-transform cursor-pointer"
+                                    >
+                                      <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                          <span className="px-2 py-0.5 rounded-md bg-primary/15 border border-primary/30 font-display font-black text-[12px] text-primary shrink-0">
+                                            Art. {r.numero}
+                                          </span>
+                                          <span className="text-[15px] font-semibold text-foreground truncate">{r.tema}</span>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground truncate mt-1">{r.leiNome}</p>
+                                      </div>
+                                      <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />
+                                    </button>
+                                  ))}
+                                </>
+                              )}
                               <p className="text-xs uppercase tracking-wider text-muted-foreground py-2 px-2 font-semibold mt-1">
                                 {temTextoSemNumero ? 'Leis encontradas' : 'Leis da categoria'}
                               </p>
