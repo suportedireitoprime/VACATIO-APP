@@ -9,7 +9,7 @@
  *   usará Firebase Analytics nativo.
  */
 
-export const GA_MEASUREMENT_ID = "G-86C6ZMZLQM";
+export const GA_MEASUREMENT_ID = "G-D87WBLS90X";
 const CONSENT_KEY = "ga_consent";
 
 import { fbGrantConsent, fbDenyConsent, fbPageView } from "./fbPixel";

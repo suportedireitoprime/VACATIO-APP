@@ -9,7 +9,7 @@ export const firebaseWebConfig = {
   storageBucket: "vactio-vade-mecum.firebasestorage.app",
   messagingSenderId: "833040915353",
   appId: "1:833040915353:web:2b66d20dfd752da0099108",
-  measurementId: "G-86C6ZMZLQM",
+  measurementId: "G-D87WBLS90X",
 };
 
 export const firebaseVapidKey =
