@@ -38,6 +38,12 @@ import { isAdminEmail } from "@/lib/adminEmails";
 import { pickAsset } from "@/lib/assetUrl";
 import logoVacatioAsset from "@/assets/logo-vacatio-v2.png.asset.json";
 import logoVacatioBundled from "@/assets/bundled/logo-vacatio-v2.webp";
+import {
+  ROTAS_MENU_DESKTOP,
+  ROTA_PERFIL,
+  rotaMenuAtiva,
+  type RotaMenuDesktop,
+} from "@/lib/rotasMenuDesktop";
 
 const logoVacatio = pickAsset(logoVacatioBundled, logoVacatioAsset.url);
 
@@ -64,6 +70,36 @@ interface NavItem {
   onClick?: () => void;
   matchPrefixes?: string[];
 }
+
+const ICONES_MENU: Record<string, LucideIcon> = {
+  leis: Scale,
+  biblioteca: BookOpen,
+  pilulas: Pill,
+  chat: MessageCircle,
+  blog: ScrollText,
+  feed: Newspaper,
+  radar: Radar,
+  boletins: Clapperboard,
+  ferramentas: Wrench,
+  aprender: GraduationCap,
+  praticar: Target,
+  jurisprudencia: Gavel,
+  audioaulas: Headphones,
+  resumos: NotebookText,
+  favoritos: Heart,
+  anotacoes: FileEdit,
+  admin: ShieldCheck,
+  configuracoes: Settings,
+};
+
+const itemDaRota = (rota: RotaMenuDesktop): NavItem => ({
+  id: rota.id,
+  label: rota.label,
+  icon: ICONES_MENU[rota.id],
+  color: "#FF2E55",
+  path: rota.path,
+  matchPrefixes: rota.matchPrefixes,
+});
 
 export const DesktopSidebar = () => {
   const isDesktop = useIsDesktop();
@@ -128,124 +164,13 @@ export const DesktopSidebar = () => {
     (user?.user_metadata as { avatar_url?: string; picture?: string } | undefined)?.picture ||
     "";
 
-  const mainNav: NavItem[] = [
-    {
-      id: "leis",
-      label: "Leis",
-      icon: Scale,
-      color: "#FF2E55",
-      path: "/",
-      matchPrefixes: ["/legislacao"],
-    },
-    {
-      id: "biblioteca",
-      label: "Biblioteca",
-      icon: BookOpen,
-      color: "#FF2E55",
-      path: "/biblioteca",
-      matchPrefixes: ["/biblioteca", "/bibliotecas"],
-    },
-    {
-      id: "pilulas",
-      label: "Pílulas",
-      icon: Pill,
-      color: "#FF2E55",
-      path: "/pilulas",
-      matchPrefixes: ["/pilulas"],
-    },
-    {
-      id: "chat",
-      label: "Chat IA",
-      icon: MessageCircle,
-      color: "#FF2E55",
-      path: "/chat-juridico",
-      matchPrefixes: ["/chat-juridico"],
-    },
-    {
-      id: "blog",
-      label: "Blog Jurídico",
-      icon: ScrollText,
-      color: "#FF2E55",
-      path: "/blog",
-      matchPrefixes: ["/blog"],
-    },
-    {
-      id: "feed",
-      label: "Feed",
-      icon: Newspaper,
-      color: "#FF2E55",
-      path: "/feed",
-      matchPrefixes: ["/feed", "/noticias"],
-    },
-    {
-      id: "radar",
-      label: "Radar",
-      icon: Radar,
-      color: "#FF2E55",
-      path: "/radar-360",
-      matchPrefixes: ["/radar-360", "/radar", "/radares", "/novidades"],
-    },
-    {
-      id: "boletins",
-      label: "Boletins",
-      icon: Clapperboard,
-      color: "#FF2E55",
-      path: "/boletins",
-      matchPrefixes: ["/boletins", "/boletins-noticias"],
-    },
-    {
-      id: "ferramentas",
-      label: "Ferramentas",
-      icon: Wrench,
-      color: "#FF2E55",
-      path: "/ferramentas",
-      matchPrefixes: ["/ferramentas", "/tematica-juridica", "/modo-offline"],
-    },
-  ];
+  const rotasDoGrupo = (grupo: RotaMenuDesktop["grupo"]) =>
+    ROTAS_MENU_DESKTOP.filter(
+      (rota) => rota.grupo === grupo && (!rota.somenteAdmin || isAdmin),
+    ).map(itemDaRota);
 
-  const studyNav: NavItem[] = [
-    {
-      id: "aprender",
-      label: "Aprender",
-      icon: GraduationCap,
-      color: "#FF2E55",
-      path: "/aprender",
-      matchPrefixes: ["/aprender", "/estudos"],
-    },
-    {
-      id: "praticar",
-      label: "Praticar",
-      icon: Target,
-      color: "#FF2E55",
-      path: "/praticar",
-      matchPrefixes: ["/praticar"],
-    },
-    {
-      id: "jurisprudencia",
-      label: "Jurisprudência",
-      icon: Gavel,
-      color: "#FF2E55",
-      path: "/jurisprudencia",
-      matchPrefixes: ["/jurisprudencia"],
-    },
-    {
-      id: "audioaulas",
-      label: "Audioaulas",
-      icon: Headphones,
-      color: "#FF2E55",
-      path: "/audioaulas",
-      matchPrefixes: ["/audioaulas", "/audio-aulas", "/audio-leis", "/audioleis"],
-    },
-    {
-      id: "resumos",
-      label: "Resumos Jurídicos",
-      icon: NotebookText,
-      color: "#FF2E55",
-      path: "/resumos-juridicos",
-      matchPrefixes: ["/resumos-juridicos", "/resumos"],
-    },
-  ];
-
+  const mainNav = rotasDoGrupo("navegacao");
+  const studyNav = rotasDoGrupo("estudar");
   const workspaceNav: NavItem[] = [
     {
       id: "busca",
@@ -264,56 +189,13 @@ export const DesktopSidebar = () => {
         }
       },
     },
-    {
-      id: "favoritos",
-      label: "Favoritos",
-      icon: Heart,
-      color: "#FF2E55",
-      path: "/pessoal/favoritos",
-      matchPrefixes: ["/pessoal/favoritos", "/favoritos"],
-    },
-    {
-      id: "anotacoes",
-      label: "Anotações",
-      icon: FileEdit,
-      color: "#FF2E55",
-      path: "/pessoal/anotacoes",
-      matchPrefixes: ["/pessoal/anotacoes", "/anotacoes"],
-    },
+    ...rotasDoGrupo("meu-espaco"),
   ];
-
-  const accountNav: NavItem[] = [
-    ...(isAdmin
-      ? [
-          {
-            id: "admin",
-            label: "Funções Admin",
-            icon: ShieldCheck,
-            color: "#FF2E55",
-            path: "/admin-funcoes",
-            matchPrefixes: ["/admin"],
-          },
-        ]
-      : []),
-    {
-      id: "configuracoes",
-      label: "Configurações",
-      icon: Settings,
-      color: "#FF2E55",
-      path: "/configuracoes",
-      matchPrefixes: ["/configuracoes", "/ajustes"],
-    },
-  ];
+  const accountNav = rotasDoGrupo("sistema");
 
   const isItemActive = (item: NavItem) => {
-    if (item.path === "/") {
-      return (
-        location.pathname === "/" ||
-        (item.matchPrefixes?.some((p) => location.pathname.startsWith(p)) ?? false)
-      );
-    }
-    if (item.path && location.pathname.startsWith(item.path)) return true;
-    return item.matchPrefixes?.some((p) => location.pathname.startsWith(p)) ?? false;
+    const rota = ROTAS_MENU_DESKTOP.find((r) => r.id === item.id);
+    return rota ? rotaMenuAtiva(rota, location.pathname) : false;
   };
 
   const renderItem = (item: NavItem) => {
@@ -496,7 +378,7 @@ style={{ color: item.color }}
       <div className="p-3 border-t border-white/[0.07] bg-[#0A0A0D] shrink-0">
         <button
           type="button"
-          onClick={() => navigate("/perfil")}
+          onClick={() => navigate(ROTA_PERFIL)}
           title="Meu Perfil"
           className={`w-full flex items-center ${
             collapsed ? "justify-center p-1.5" : "gap-3 px-2.5 py-2"
