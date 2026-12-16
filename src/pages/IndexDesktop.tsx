@@ -14,7 +14,7 @@ import HomeAmbientGlow from '@/components/vademecum/home/HomeAmbientGlow';
 import HomeMaisAcessadosGrid from '@/components/vademecum/home/HomeMaisAcessadosGrid';
 import HomeExplorarCatalogo from '@/components/vademecum/home/HomeExplorarCatalogo';
 import HomeAreasDireitoSection from '@/components/vademecum/home/HomeAreasDireitoSection';
-import HomeAtalhosLeisCarousel from '@/components/vademecum/HomeAtalhosLeisCarousel';
+import FerramentasHomeCarousel from '@/components/vademecum/FerramentasHomeCarousel';
 import NotificationsSheet, { useUnreadNotifCount } from '@/components/vademecum/NotificationsSheet';
 import { HOME_SEARCH_TITLES } from '@/components/vademecum/home/homeConstants';
 import { getLeiColor } from '@/lib/leiTheme';
@@ -400,8 +400,8 @@ const IndexDesktop = () => {
 
         <hr className="border-white/[0.06]" />
 
-        {/* Em Alta, Carrossel oficial com capas reais e setas de navegação desktop */}
-        <HomeAtalhosLeisCarousel onOpenLei={handleOpenLei} />
+        {/* Ferramentas, mesmo carrossel do antigo Em Alta, funcoes com personagem 2D */}
+        <FerramentasHomeCarousel />
 
         <hr className="border-white/[0.06]" />
 
