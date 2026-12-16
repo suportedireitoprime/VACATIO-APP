@@ -29,6 +29,7 @@ const PREFETCH: Record<string, () => Promise<unknown>> = {
   '/admin-horus': () => import('./AdminHorus'),
   '/admin-triagem': () => import('./AdminTriagem'),
   '/admin-triagem-entrada': () => import('./AdminTriagemEntrada'),
+  '/admin-laboratorio/triagem-cadastro': () => import('./AdminLaboratorioTriagem'),
   '/teste-push': () => import('./TestePush'),
   '/admin-secrets': () => import('./AdminSecretsDownload'),
   '/admin-blog-edicao': () => import('./AdminBlogEdicao'),
@@ -108,6 +109,16 @@ type Category = {
 };
 
 const CATEGORIES: Category[] = [
+  {
+    id: 'laboratorio',
+    title: 'Laboratório',
+    desc: 'Prévias em teste, só admin vê',
+    icon: Sparkles,
+    color: '#E61942',
+    items: [
+      { id: 'laboratorio-triagem-cadastro', label: 'Triagem de cadastro', icon: UserPlus, desc: 'Professor e Luna, perguntas e planos, sem cadastrar nada', route: '/admin-laboratorio/triagem-cadastro' },
+    ],
+  },
   {
     id: 'aulas-admin',
     title: 'Aulas',

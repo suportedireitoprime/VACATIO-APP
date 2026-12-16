@@ -208,6 +208,7 @@ const AdminHorus = lazy(() => import("./pages/AdminHorus.tsx"));
 const AdminTriagem = lazy(() => import("./pages/AdminTriagem.tsx"));
 const AdminTriagemEntrada = lazy(() => import("./pages/AdminTriagemEntrada.tsx"));
 const AdminTriagemHub = lazy(() => import("./pages/AdminTriagemHub.tsx"));
+const AdminLaboratorioTriagem = lazy(() => import("./pages/AdminLaboratorioTriagem.tsx"));
 const HorusWhatsApp = lazy(() => import("./pages/HorusWhatsApp.tsx"));
 const AdminBlogEdicao = lazy(() => import("./pages/AdminBlogEdicao.tsx"));
 const AdminDesignImagens = lazy(() => import("./pages/AdminDesignImagens.tsx"));
@@ -862,6 +863,8 @@ function AnimatedRoutes() {
           <Route path="/admin-triagem" element={<ProtectedRoute><PageTransition><AdminTriagem /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-triagem-entrada" element={<ProtectedRoute><PageTransition><AdminTriagemEntrada /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-triagem-hub" element={<ProtectedRoute><PageTransition><AdminTriagemHub /></PageTransition></ProtectedRoute>} />
+          <Route path="/admin-laboratorio" element={<ProtectedRoute><PageTransition><AdminLaboratorioTriagem /></PageTransition></ProtectedRoute>} />
+          <Route path="/admin-laboratorio/triagem-cadastro" element={<ProtectedRoute><PageTransition><AdminLaboratorioTriagem /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-boletins" element={<ProtectedRoute><PageTransition><AdminBoletins /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-audio-aulas" element={<ProtectedRoute><PageTransition><AdminAudioAulas /></PageTransition></ProtectedRoute>} />
           <Route path="/audio-aulas" element={<ProtectedRoute><PageTransition><AudioAulas /></PageTransition></ProtectedRoute>} />
