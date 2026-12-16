@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Accessibility, ArrowLeft, Baby, BookOpen, Briefcase, Building2, Car, ChevronRight, Clock3,
-  Coins, FileText, Flame, Gavel, GraduationCap, Headphones, HeartPulse, Landmark, Leaf,
+  Coins, FileText, Flame, Gavel, GraduationCap, Headphones, Heart, HeartPulse, History, Landmark, Leaf,
   Pause, Play, Radio, RotateCcw, RotateCw, Scale, ScrollText, Search, Shield, ShoppingBag,
   Siren, Sparkles, TreePine, Users, Vote, Wallet, X, type LucideIcon,
 } from 'lucide-react';
@@ -13,6 +13,11 @@ import { PILULAS_AREAS, PILULAS_LEI_AREA, PILULA_CP5_CORNELL, type PilulaArtigo 
 import { LEIS_CATALOG, leisDaCategoriaCatalogo, type CategoriaCatalogo, type LeiCatalogItem } from '@/data/leisCatalog';
 import { haptic } from '@/lib/nativeHaptics';
 import { registrarMidia, clearMediaSession } from '@/lib/mediaSession';
+import { useAuth } from '@/hooks/useAuth';
+import {
+  alternarPilulaFavorita, carregarPilulasPessoais, lerFavoritosLocais, lerRecentesLocais,
+  registrarPilulaRecente, type PilulaFavorita, type PilulaRecente, type PilulaSnapshot,
+} from '@/lib/pilulasPessoais';
 
 const fmt = (s: number) => {
   if (!Number.isFinite(s) || s < 0) s = 0;
@@ -117,6 +122,43 @@ const BrilhoJuridico = ({ compacto = false }: { compacto?: boolean }) => (
   </>
 );
 
+/** Card de Favoritos e Recentes, mesmo tamanho e cor dos cards de Em alta. */
+const CardPessoal = ({ item, favoritada, aoAbrir, aoFavoritar }: {
+  item: PilulaSnapshot;
+  favoritada: boolean;
+  aoAbrir: () => void;
+  aoFavoritar: () => void;
+}) => (
+  <div className="relative h-[104px] w-[232px] shrink-0 snap-start sm:w-[252px]">
+    <button
+      type="button"
+      onClick={aoAbrir}
+      className="group relative h-full w-full overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98]"
+      style={{ background: fundoCor(item.cor) }}
+    >
+      <Headphones className="pilulas-brilho-icone h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
+      <span className="mt-2 block truncate pr-9 font-display text-[16px] font-black leading-tight text-white">
+        {item.artigo_rotulo} · {item.titulo}
+      </span>
+      <span className="mt-1 block truncate pr-11 text-[12.5px] font-semibold text-white/75">
+        {item.lei_nome}{item.duracao ? ` · ${item.duracao}` : ''}
+      </span>
+      <span className="absolute bottom-3.5 right-3.5 grid h-9 w-9 place-items-center rounded-full bg-white text-neutral-900 transition-transform group-hover:scale-105">
+        <Play className="ml-0.5 h-5 w-5 fill-current" />
+      </span>
+    </button>
+    <button
+      type="button"
+      onClick={aoFavoritar}
+      aria-pressed={favoritada}
+      aria-label={favoritada ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+      className="absolute right-2.5 top-2.5 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/35 text-white transition-transform active:scale-90"
+    >
+      <Heart className={`h-5 w-5 ${favoritada ? 'fill-rose-500 text-rose-500' : ''}`} />
+    </button>
+  </div>
+);
+
 const CATALOGO_R2: Record<string,string> = {cp:'codigo-penal',cc:'codigo-civil',cf88:'constituicao-federal',l8112:'lei-8112',cpc:'codigo-processo-civil',cpp:'codigo-processo-penal',clt:'clt',ctn:'codigo-tributario-nacional',cdc:'codigo-defesa-consumidor',eca:'eca'};
 type CatalogoItem={artigo:string;titulo:string;cornell:{pergunta:string;resposta:string}[];resumo:string;duracaoSegundos?:number;audio:string};
 const Pilulas = () => {
@@ -134,6 +176,41 @@ const Pilulas = () => {
   const [duracao, setDuracao] = useState(135.821);
   const [velocidade, setVelocidade] = useState(1);
   const [catalogo, setCatalogo] = useState<PilulaArtigo[]>([]);
+  const { user } = useAuth();
+  const [favoritos, setFavoritos] = useState<PilulaFavorita[]>(() => lerFavoritosLocais());
+  const [recentes, setRecentes] = useState<PilulaRecente[]>(() => lerRecentesLocais());
+
+  useEffect(() => {
+    let vivo = true;
+    carregarPilulasPessoais().then(({ favoritos: fav, recentes: rec }) => {
+      if (!vivo) return;
+      setFavoritos(fav);
+      setRecentes(rec);
+    });
+    return () => { vivo = false; };
+  }, [user?.id]);
+
+  const numeroDoArtigo = (rotulo: string) => rotulo.match(/([0-9]+(?:-[A-Za-z])?)/)?.[1] ?? rotulo;
+  const snapshotDe = (leiItem: LeiCatalogItem, artigo: PilulaArtigo, cor: string): PilulaSnapshot => ({
+    pilula_id: `${leiItem.id}:${numeroDoArtigo(artigo.artigo)}`,
+    lei_id: leiItem.id,
+    lei_nome: leiItem.nome,
+    artigo_numero: numeroDoArtigo(artigo.artigo),
+    artigo_rotulo: artigo.artigo,
+    titulo: artigo.titulo,
+    cor,
+    duracao: artigo.duracao ?? null,
+    audio_url: artigo.audioUrl ?? null,
+  });
+  const ehFavorita = (pilulaId: string) => favoritos.some((f) => f.pilula_id === pilulaId);
+  const aoFavoritar = async (snapshot: PilulaSnapshot) => {
+    haptic.light();
+    await alternarPilulaFavorita(snapshot);
+    setFavoritos(lerFavoritosLocais());
+  };
+  const aoRegistrarRecente = async (snapshot: PilulaSnapshot) => {
+    setRecentes(await registrarPilulaRecente(snapshot));
+  };
 
   const lei = useMemo(() => LEIS_CATALOG.find((l) => l.id === leiId) ?? null, [leiId]);
   const area = useMemo(
@@ -259,12 +336,46 @@ const Pilulas = () => {
   };
 
   const abrirPlayer = (artigo?: PilulaArtigo) => {
-    const codigoPenal = LEIS_CATALOG.find((l) => l.id === 'cp');
-    if (codigoPenal && leiId !== 'cp') {
-      setLeiId('cp');
-      setTituloId('pg-i');
+    if (artigo?.disponivel && lei) {
+      setArtigoAberto(artigo);
+      void aoRegistrarRecente(snapshotDe(lei, artigo, area?.cor ?? lei.iconColor ?? '#5B3DF0'));
+    } else {
+      const codigoPenal = LEIS_CATALOG.find((l) => l.id === 'cp');
+      if (codigoPenal && leiId !== 'cp') {
+        setLeiId('cp');
+        setTituloId('pg-i');
+      }
+      setArtigoAberto(null);
+      if (codigoPenal) {
+        void aoRegistrarRecente({
+          pilula_id: 'cp:5', lei_id: 'cp', lei_nome: codigoPenal.nome, artigo_numero: '5',
+          artigo_rotulo: 'Art. 5º', titulo: 'Territorialidade', cor: '#FF2E55',
+          duracao: '2 min 16 s', audio_url: null,
+        });
+      }
     }
-    setArtigoAberto(artigo?.disponivel ? artigo : null);
+    setTempo(0); setTocando(false);
+    setAberta(true);
+  };
+
+  const abrirPessoal = (item: PilulaSnapshot) => {
+    const leiItem = LEIS_CATALOG.find((l) => l.id === item.lei_id);
+    if (!leiItem) return;
+    haptic.light();
+    setLeiId(item.lei_id);
+    const areaItem = PILULAS_AREAS.find((a) => a.id === PILULAS_LEI_AREA[item.lei_id]);
+    setTituloId(areaItem?.titulos[0]?.id ?? '');
+    setArtigoAberto({
+      id: item.pilula_id,
+      artigo: item.artigo_rotulo,
+      titulo: item.titulo,
+      disponivel: true,
+      duracao: item.duracao ?? undefined,
+      audioUrl: item.audio_url ?? areaItem?.artigos.find(
+        (a) => numeroDoArtigo(a.artigo) === item.artigo_numero,
+      )?.audioUrl,
+    });
+    void aoRegistrarRecente(item);
     setTempo(0); setTocando(false);
     setAberta(true);
   };
@@ -370,6 +481,35 @@ const Pilulas = () => {
         {!lei ? (
           <>
             {!busca.trim() && (
+              <>
+                {([
+                  { id: 'favoritos', titulo: 'Favoritos', Icone: Heart, corIcone: 'text-rose-500', itens: favoritos as PilulaSnapshot[], vazio: 'Toque no coração de uma pílula para guardar aqui.' },
+                  { id: 'recentes', titulo: 'Recentes', Icone: History, corIcone: 'text-violet-300', itens: recentes as PilulaSnapshot[], vazio: 'O que você ouvir aparece aqui, para continuar depois.' },
+                ]).map((secao) => (
+                  <section key={secao.id} aria-labelledby={`pilulas-${secao.id}`} className="mb-7">
+                    <div className="flex items-center gap-2 px-1">
+                      <secao.Icone className={`h-5 w-5 ${secao.corIcone}`} />
+                      <h2 id={`pilulas-${secao.id}`} className="font-display text-xl font-bold text-white">{secao.titulo}</h2>
+                    </div>
+                    {secao.itens.length === 0 ? (
+                      <p className="mt-3 flex min-h-[52px] items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.025] px-4 text-[13px] font-medium text-white/55">
+                        {secao.vazio}
+                      </p>
+                    ) : (
+                      <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-2 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
+                        {secao.itens.slice(0, 20).map((item) => (
+                          <CardPessoal
+                            key={`${secao.id}-${item.pilula_id}`}
+                            item={item}
+                            favoritada={ehFavorita(item.pilula_id)}
+                            aoAbrir={() => abrirPessoal(item)}
+                            aoFavoritar={() => void aoFavoritar(item)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                ))}
               <section aria-labelledby="pilulas-em-alta">
                 <div className="flex items-center gap-2 px-1">
                   <span className="h-5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
@@ -380,12 +520,23 @@ const Pilulas = () => {
                 <div className="-mr-6 mt-3 flex snap-x gap-3 overflow-x-auto pb-2 pr-6 scrollbar-none sm:-mr-8 sm:pr-8 lg:-mr-14 lg:pr-14">
                   {EM_ALTA.map((item) => {
                     const leiDoItem = LEIS_CATALOG.find((l) => l.id === item.leiId);
+                    const snapshotEmAlta: PilulaSnapshot | null = leiDoItem ? {
+                      pilula_id: `${item.leiId}:${numeroDoArtigo(item.artigo)}`,
+                      lei_id: item.leiId,
+                      lei_nome: leiDoItem.nome,
+                      artigo_numero: numeroDoArtigo(item.artigo),
+                      artigo_rotulo: item.artigo.split(' · ')[0],
+                      titulo: item.artigo.split(' · ')[1] ?? item.artigo,
+                      cor: item.cor,
+                      duracao: item.disponivel ? '2 min 16 s' : null,
+                      audio_url: null,
+                    } : null;
                     return (
+                      <div key={`${item.leiId}-${item.artigo}`} className="relative h-[104px] w-[232px] shrink-0 snap-start sm:w-[252px]">
                       <button
-                        key={`${item.leiId}-${item.artigo}`}
                         type="button"
                         onClick={() => (item.disponivel ? abrirPlayer() : leiDoItem && abrirLei(leiDoItem))}
-                        className="group relative h-[104px] w-[232px] shrink-0 snap-start overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98] sm:w-[252px]"
+                        className="group relative h-full w-full overflow-hidden rounded-[20px] p-4 text-left shadow-lg shadow-black/40 transition-transform active:scale-[0.98]"
                         style={{ background: fundoCor(item.cor) }}
                       >
                         <item.Icone className="pilulas-brilho-icone h-6 w-6 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
@@ -395,10 +546,23 @@ const Pilulas = () => {
                           {item.disponivel ? <Play className="ml-0.5 h-5 w-5 fill-current" /> : <Clock3 className="h-5 w-5" />}
                         </span>
                       </button>
+                      {item.disponivel && snapshotEmAlta && (
+                        <button
+                          type="button"
+                          onClick={() => void aoFavoritar(snapshotEmAlta)}
+                          aria-pressed={ehFavorita(snapshotEmAlta.pilula_id)}
+                          aria-label={ehFavorita(snapshotEmAlta.pilula_id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                          className="absolute right-2.5 top-2.5 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/35 text-white transition-transform active:scale-90"
+                        >
+                          <Heart className={`h-5 w-5 ${ehFavorita(snapshotEmAlta.pilula_id) ? 'fill-rose-500 text-rose-500' : ''}`} />
+                        </button>
+                      )}
+                      </div>
                     );
                   })}
                 </div>
               </section>
+              </>
             )}
 
             {categoriasVisiveis.length === 0 ? (
@@ -593,18 +757,21 @@ const Pilulas = () => {
             ) : (
               <div className="mt-3 grid gap-2">
                 {artigosVisiveis.map((artigo, indice) => (
-                  <button
+                  <div
                     key={artigo.id}
-                    type="button"
-                    disabled={!artigo.disponivel}
-                    onClick={() => abrirPlayer(artigo)}
-                    className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left [content-visibility:auto] [contain-intrinsic-size:auto_56px] ${
+                    className={`flex min-h-[56px] items-center gap-2 rounded-xl border px-3.5 py-2.5 [content-visibility:auto] [contain-intrinsic-size:auto_56px] ${
                       artigo.disponivel
                         ? 'border-white/25 bg-white/[0.07] hover:border-white/45'
                         : indice % 2 === 0
                           ? 'cursor-default border-white/[0.07] bg-white/[0.04]'
                           : 'cursor-default border-white/[0.05] bg-white/[0.015]'
                     }`}
+                  >
+                  <button
+                    type="button"
+                    disabled={!artigo.disponivel}
+                    onClick={() => abrirPlayer(artigo)}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
                     <span
                       className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white"
@@ -626,6 +793,22 @@ const Pilulas = () => {
                       <span className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-white/45">Em breve</span>
                     )}
                   </button>
+                  {artigo.disponivel && (() => {
+                    const snapshot = snapshotDe(lei, artigo, area.cor);
+                    const fav = ehFavorita(snapshot.pilula_id);
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => void aoFavoritar(snapshot)}
+                        aria-pressed={fav}
+                        aria-label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white/80 transition-transform hover:bg-white/10 active:scale-90"
+                      >
+                        <Heart className={`h-5 w-5 ${fav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      </button>
+                    );
+                  })()}
+                  </div>
                 ))}
               </div>
             )}
@@ -682,6 +865,7 @@ const Pilulas = () => {
                 <HeroAnimatedWave themeColor={area?.cor ?? '#FF2E55'} />
                 <BrilhoJuridico />
                 <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={fechar}
@@ -690,6 +874,22 @@ const Pilulas = () => {
                   >
                     <ArrowLeft className="h-4 w-4" /> Voltar
                   </button>
+                  {lei && (() => {
+                    const snapshot = snapshotDe(lei, disponivel, area?.cor ?? lei.iconColor ?? '#FF2E55');
+                    const fav = ehFavorita(snapshot.pilula_id);
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => void aoFavoritar(snapshot)}
+                        aria-pressed={fav}
+                        aria-label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/30 bg-black/35 text-white transition-transform active:scale-90"
+                      >
+                        <Heart className={`h-5 w-5 ${fav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                      </button>
+                    );
+                  })()}
+                  </div>
                   <div className="mx-auto mt-2 max-w-[860px]">
                     <Gavel className="pilulas-brilho-icone h-7 w-7 text-amber-200" strokeWidth={1.4} aria-hidden="true" />
                     <h2 className="mt-1.5 font-display text-[24px] font-black leading-[1.05] sm:text-[28px]">{disponivel.artigo.replace('Art.', 'Artigo')} · {area?.lei}</h2>
