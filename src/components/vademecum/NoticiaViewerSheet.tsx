@@ -187,7 +187,7 @@ export default function NoticiaViewerSheet({ noticia, onClose }: Props) {
             <div ref={scrollRef} className="flex-1 overflow-y-auto pb-8 relative">
               <div className="relative w-full h-[32vh] md:h-[38vh]">
                 {noticia.imagem_url ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={newsImg(noticia.imagem_url!, 1200)}
                     alt={noticia.titulo}
                     className="w-full h-full object-cover"

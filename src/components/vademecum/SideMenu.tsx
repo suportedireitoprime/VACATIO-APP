@@ -188,7 +188,7 @@ const SideMenu = ({ open, onClose, onNavigate }: SideMenuProps) => {
                     aria-label="Editar perfil"
                   >
                     {avatarUrl ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={avatarUrl}
                         alt={String(displayName)}
                         referrerPolicy="no-referrer"

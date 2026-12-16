@@ -129,7 +129,7 @@ const IntroLivro = ({
                 }}
               >
                 {capaUrl && !capaErro ? (
-                  <img src={capaUrl} alt="" aria-label={`Capa do livro: ${titulo}`} onError={() => setCapaErro(true)} className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={capaUrl} alt="" aria-label={`Capa do livro: ${titulo}`} onError={() => setCapaErro(true)} className="w-full h-full object-cover" />
                 ) : (
                   <div
                     className="w-full h-full flex items-center justify-center"

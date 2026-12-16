@@ -898,7 +898,7 @@ const AdminMonitorUsuarios = () => {
                     >
                       <div className="relative shrink-0">
                         {avatarMap[u.user_id] ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={avatarMap[u.user_id]!}
                             alt=""
                             referrerPolicy="no-referrer"
@@ -982,7 +982,7 @@ const AdminMonitorUsuarios = () => {
                     >
                       <div className="relative shrink-0">
                         {u.avatarUrl ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={u.avatarUrl}
                             alt=""
                             referrerPolicy="no-referrer"
@@ -1111,7 +1111,7 @@ function UserRow({
     >
       <div className="relative shrink-0">
         {user.avatarUrl ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={user.avatarUrl}
             alt=""
             referrerPolicy="no-referrer"

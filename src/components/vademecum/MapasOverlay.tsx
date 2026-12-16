@@ -428,7 +428,7 @@ export function MapasOverlay({ capituloGroups, leiNome, onClose }: MapasOverlayP
         <section className="relative isolate shrink-0 pb-4 overflow-hidden -mx-px rounded-t-[30px]">
           <div className="pointer-events-none absolute inset-y-0 right-0 w-[42%] sm:w-[34%] overflow-hidden">
             {HERO_ILLUSTRATIONS.map((url, i) => (
-              <img
+              <img loading="lazy" decoding="async"
                 key={i}
                 src={url}
                 alt=""

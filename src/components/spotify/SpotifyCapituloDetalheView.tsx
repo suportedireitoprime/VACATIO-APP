@@ -180,7 +180,7 @@ export const SpotifyCapituloDetalheView: React.FC<SpotifyCapituloDetalheViewProp
                   className="flex items-center gap-3 min-w-0 flex-1 text-left disabled:opacity-50 group focus-visible:outline-none cursor-pointer"
                 >
                   <span className="relative h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-zinc-900 shadow-md border border-white/15">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={coverUrl}
                       alt=""
                       className="w-full h-full object-cover transition-transform group-hover:scale-105"
