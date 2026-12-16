@@ -397,7 +397,7 @@ function Hero() {
                 className="w-11 h-11 rounded-lg object-cover border-2 border-primary/50 shadow-2xl"
                loading="lazy" decoding="async" />
               <div className="h-px w-20 bg-gradient-to-r from-primary/60 to-transparent" />
-              <span className="font-body text-[10px] uppercase tracking-[0.3em] text-primary/80">
+              <span className="font-body text-[10px] uppercase tracking-[0.3em] text-[hsl(348,90%,66%)]">
                 Est. 2026
               </span>
             </div>
@@ -517,7 +517,7 @@ function Hero() {
               width={96} height={97}
               className="w-24 h-auto mx-auto mb-3 opacity-40 drop-shadow-[0_4px_18px_hsl(var(--primary)/0.45)]"
             />
-            <span className="inline-block mb-2 font-body text-[10px] uppercase tracking-[0.4em] text-primary/90">
+            <span className="inline-block mb-2 font-body text-[10px] uppercase tracking-[0.4em] text-[hsl(348,90%,66%)]">
               A Bíblia Jurídica Digital
             </span>
             <h1 className="font-display uppercase text-white leading-[0.9] text-[clamp(34px,10vw,44px)]">
@@ -627,7 +627,7 @@ function StatsTicker() {
         {items.map((s, i) => (
           <div key={i} className="flex items-center gap-3 font-display text-2xl tracking-wide">
             <span className="text-3xl">{s.n}</span>
-            <span className="opacity-70 text-lg">— {s.l}</span>
+            <span className="text-lg">— {s.l}</span>
             <span className="opacity-40 ml-6">/</span>
           </div>
         ))}
@@ -642,7 +642,7 @@ function SectionTag({ n, label }: { n: string; label: string }) {
     <div className="flex items-center gap-3 mb-6">
       <span className="font-display text-3xl text-primary tracking-wider">{n}</span>
       <span className="h-px flex-1 max-w-[80px] bg-primary/60" />
-      <span className="font-body text-xs uppercase tracking-[0.3em] text-primary/80">{label}</span>
+      <span className="font-body text-xs uppercase tracking-[0.3em] text-[hsl(348,90%,66%)]">{label}</span>
     </div>
   );
 }
@@ -740,7 +740,7 @@ function FeatureVadeMecum() {
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                   CF/88 · Art. 5º
                 </span>
-                <span className="text-xs text-white/50 font-body">Comentado por IA</span>
+                <span className="text-xs text-white/70 font-body">Comentado por IA</span>
               </div>
               <div className="flex items-center gap-1">
                 {[0, 1, 2, 3].map((bar) => (
@@ -1011,7 +1011,7 @@ function FeatureRadar() {
                   <div className="font-display text-lg leading-none text-primary">{p.pl}</div>
                   <div className="font-body text-xs text-muted-foreground mt-0.5">{p.tema}</div>
                 </div>
-                <span className="font-body text-[10px] uppercase tracking-widest text-foreground/70 whitespace-nowrap">{p.status}</span>
+                <span className="font-body text-[10px] uppercase tracking-widest text-foreground/80 whitespace-nowrap">{p.status}</span>
               </motion.li>
             ))}
           </ul>
@@ -1042,9 +1042,9 @@ function FeatureNarracao() {
           className="relative bg-card border-2 border-primary/30 rounded-xl p-6 shadow-hazard"
         >
           <div className="flex items-center gap-3 mb-4">
-            <button className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center animate-pulse-hazard">
+            <div aria-hidden="true" className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center animate-pulse-hazard">
               <PlayCircle className="w-6 h-6" />
-            </button>
+            </div>
             <div>
               <div className="font-display text-xl leading-none">Art. 5º · CF/88</div>
               <div className="font-body text-xs text-muted-foreground">Narrado por IA · 2:14</div>
@@ -1087,7 +1087,7 @@ function HowItWorks() {
     <section id="como-funciona" className="py-24 lg:py-32 px-5 lg:px-8 bg-primary text-primary-foreground">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
-          <div className="font-body text-xs uppercase tracking-[0.3em] mb-3 opacity-70">Como funciona</div>
+          <div className="font-body text-xs uppercase tracking-[0.3em] mb-3">Como funciona</div>
           <h2 className="font-display text-5xl lg:text-8xl uppercase leading-[0.9]">
             Consulte a lei.<br />Domine o Direito.
           </h2>

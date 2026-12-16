@@ -695,6 +695,7 @@ function AnimatedRoutes() {
       {!hideAppChrome && <GlobalDesktopHeader />}
       <DesktopFileDropOverlay />
       {!isChatJuridico && !isLeiDetalhe && !isBibliotecaArea && <DesktopSupportingPane />}
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col outline-none">
       <PersistentHome />
       <Suspense fallback={<LazyFallback />}>
         <Routes location={backgroundLocation}>
@@ -915,6 +916,7 @@ function AnimatedRoutes() {
           <ProtectedRoute><Perfil /></ProtectedRoute>
         </Suspense>
       )}
+      </main>
       <GlobalDesktopFooter />
     </div>
   );
