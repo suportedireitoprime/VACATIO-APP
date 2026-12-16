@@ -424,12 +424,14 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
 
     bgm.volume = bgmVolume;
 
-    if (currentBgmTrack && (!bgm.src || !bgm.src.endsWith(currentBgmTrack.src))) {
-      bgm.src = currentBgmTrack.src;
-      bgm.load();
-    }
-
+    // So baixa a faixa quando uma aula esta tocando. Antes o src era
+    // atribuido na montagem e o navegador baixava o lo-fi inteiro
+    // na pagina inicial, sem ninguem apertar play.
     if (tocando && bgmAtivo && atualId !== null) {
+      if (currentBgmTrack && (!bgm.src || !bgm.src.endsWith(currentBgmTrack.src))) {
+        bgm.src = currentBgmTrack.src;
+        bgm.load();
+      }
       bgm.play().catch((err) => {
         console.warn('[AudioaulasPlayer] Autoplay de BGM:', err);
       });
@@ -491,7 +493,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
       }
       if (intro) {
         intro.pause();
-        intro.currentTime = 0;
+        if (intro.src) intro.currentTime = 0;
         intro.volume = 1;
       }
       isIntroPlayingRef.current = false;
@@ -519,6 +521,8 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
         // Toca a vinheta de introdução exclusiva para Audioaulas
         if (intro) {
           isIntroPlayingRef.current = true;
+          // Vinheta so baixa no play, nunca na abertura da pagina.
+          if (!intro.src) intro.src = '/audio/intro-audioaulas.mp3';
           intro.currentTime = 0;
           intro.volume = 1;
           notifyMediaPlay('audioaula');
@@ -655,7 +659,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
     }
     if (introAudioRef.current) {
       introAudioRef.current.pause();
-      introAudioRef.current.currentTime = 0;
+      if (introAudioRef.current.src) introAudioRef.current.currentTime = 0;
     }
     isIntroPlayingRef.current = false;
 
@@ -668,7 +672,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
     }
     if (bgmAudioRef.current) {
       bgmAudioRef.current.pause();
-      bgmAudioRef.current.currentTime = 0;
+      if (bgmAudioRef.current.src) bgmAudioRef.current.currentTime = 0;
     }
     setTocando(false);
     setAtualId(null);
@@ -718,12 +722,11 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
       {/* Elemento de áudio da Vinheta de Introdução (Exclusivo Áudio Aulas) */}
       <audio
         ref={introAudioRef}
-        src="/audio/intro-audioaulas.mp3"
-        preload="auto"
+        preload="none"
         playsInline
         onError={(e) => {
           const target = e.currentTarget;
-          if (!target.src.includes('pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev')) {
+          if (target.src && !target.src.includes('pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev')) {
             target.src = 'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/narracoes/intros/intro-audioaulas.mp3';
             target.load();
           }
@@ -735,7 +738,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
       {/* Elemento de áudio Principal da Aula */}
       <audio
         ref={audioRef}
-        preload="auto"
+        preload="none"
         playsInline
         onTimeUpdate={(e) => {
           const t = e.currentTarget.currentTime;
@@ -778,7 +781,7 @@ export const AudioaulasPlayerProvider: React.FC<{ children: React.ReactNode }> =
       <audio
         ref={bgmAudioRef}
         loop
-        preload="auto"
+        preload="none"
         playsInline
       />
     </Ctx.Provider>
