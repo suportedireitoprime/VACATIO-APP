@@ -362,7 +362,7 @@ function Hero() {
             width={1024} height={1536}
             className="absolute inset-0 w-full h-full object-cover"
             loading="eager"
-            {...({ fetchpriority: 'high' } as Record<string, string>)}
+            {...({ fetchpriority: 'auto' } as Record<string, string>)}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-black/60" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/70 to-black" />
@@ -376,6 +376,7 @@ function Hero() {
             width={1024} height={1024}
             className="absolute inset-0 w-full h-full object-cover"
             loading="eager"
+            {...({ fetchpriority: 'high' } as Record<string, string>)}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-black/60" />
           <div className="absolute inset-0 bg-gradient-to-l from-black/50 via-black/70 to-black" />

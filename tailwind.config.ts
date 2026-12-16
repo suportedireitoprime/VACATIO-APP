@@ -257,8 +257,8 @@ export default {
           "100%": { transform: "scaleX(1)" },
         },
         "pulse-hazard": {
-          "0%, 100%": { boxShadow: "0 0 0 0 hsl(51 100% 50% / 0.6)" },
-          "50%":      { boxShadow: "0 0 0 12px hsl(51 100% 50% / 0)" },
+          "0%":       { transform: "scale(1)", opacity: "0.6" },
+          "50%, 100%": { transform: "scale(1.5)", opacity: "0" },
         },
         waveform: {
           "0%, 100%": { transform: "scaleY(0.35)" },

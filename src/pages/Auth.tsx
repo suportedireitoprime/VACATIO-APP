@@ -150,15 +150,8 @@ if (typeof document !== 'undefined' && !document.getElementById(shineStyleId)) {
       50% { box-shadow: 0 0 0 8px hsl(var(--primary) / 0), 0 0 32px 4px hsl(var(--primary) / 0.35); }
     }
     .ring-pulse { animation: ringPulse 2.6s ease-in-out infinite; }
-    @keyframes badgeShine {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
-    .badge-shine {
-      background: linear-gradient(100deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 40%, #fff8b8 50%, hsl(var(--primary)) 60%, hsl(var(--primary)) 100%);
-      background-size: 200% 100%;
-      animation: badgeShine 3.2s linear infinite;
-    }
+    /* badge-shine mora no index.css com transform. Estilo global daqui
+       sobrescrevia o brilho da landing com background-position. */
     @keyframes tagsMarquee {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
