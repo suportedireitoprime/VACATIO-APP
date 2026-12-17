@@ -3,15 +3,19 @@ import { useNavigate } from 'react-router-dom';
 import {
   Bell,
   BookOpen,
+  CalendarDays,
+  CheckCircle2,
   Bot,
   Crown,
   Download,
   FileText,
+  Gavel,
   Gift,
   GraduationCap,
   Heart,
   HelpCircle,
   Highlighter,
+  Landmark,
   Layers,
   Library,
   Loader2,
@@ -21,10 +25,12 @@ import {
   Network,
   Newspaper,
   Pause,
+  Play,
   PlayCircle,
   Radar,
   RotateCw,
   Scale,
+  ShieldCheck,
   Sparkles,
   StickyNote,
   Volume2,
@@ -354,6 +360,9 @@ function formatMoney(value: number, currencyCode = 'BRL') {
   }
 }
 
+const PREMIUM_AUDIO_URL =
+  'https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/premium/premium-beneficios.mp3';
+
 const WAVE_BARS = [10, 18, 12, 22, 14, 26, 16, 11, 20, 13, 24, 15, 10, 19, 12, 23, 14, 17, 11, 21, 13, 18, 10, 16, 12, 20, 14, 11];
 
 export default function PlanoCompletoPaywall({
@@ -371,7 +380,8 @@ export default function PlanoCompletoPaywall({
 }: PlanoCompletoPaywallProps) {
   const navigate = useNavigate();
   const { session } = useAuth();
-  const { refresh: refreshSubscription } = useSubscription();
+  const subscription = useSubscription();
+  const { refresh: refreshSubscription } = subscription;
   const nativeBilling = isBillingAvailable() || !!previewProducts;
   const context = FEATURE_CONTEXTS[feature] ?? FEATURE_CONTEXTS.default;
   const PreviewIcon = context.icon;
@@ -382,7 +392,35 @@ export default function PlanoCompletoPaywall({
   const [productsError, setProductsError] = useState<string | null>(null);
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
+  const [success, setSuccess] = useState<{ plan: PaywallPlanId; trial: boolean } | null>(null);
   const completedRef = useRef(false);
+
+  // Áudio real dos benefícios, mulher narrando, tocando do R2.
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [audioProgress, setAudioProgress] = useState(0);
+
+  const toggleAudio = useCallback(async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    haptic.selection();
+    try {
+      if (audio.paused) {
+        await audio.play();
+        setAudioPlaying(true);
+      } else {
+        audio.pause();
+        setAudioPlaying(false);
+      }
+    } catch {
+      setAudioPlaying(false);
+      toast.error('O áudio não carregou agora. Confira a conexão e tente de novo.');
+    }
+  }, []);
+
+  useEffect(() => () => {
+    audioRef.current?.pause();
+  }, []);
 
   const loadProducts = useCallback(async () => {
     if (!isBillingAvailable()) return [] as PlayProduct[];
@@ -400,7 +438,7 @@ export default function PlanoCompletoPaywall({
       }
       return list;
     } catch (error: any) {
-      setProductsError(error?.message ?? 'Não foi possível confirmar os planos na Google Play agora.');
+      setProductsError('Não foi possível confirmar os planos na Google Play agora.');
       return [] as PlayProduct[];
     } finally {
       setLoadingProducts(false);
@@ -451,10 +489,8 @@ export default function PlanoCompletoPaywall({
     window.dispatchEvent(new Event('vacatio:assinatura-concluiu'));
     track('subscription_completed', { plano: plan, metodo: 'play' });
     refreshSubscription();
-    toast.success(plan === 'anual' && trialAvailable ? 'Teste de 3 dias ativado!' : 'Assinatura ativada!');
-    if (onPurchaseSuccess) onPurchaseSuccess(plan);
-    else onClose();
-  }, [feature, onClose, onPurchaseSuccess, refreshSubscription, trialAvailable]);
+    setSuccess({ plan, trial: plan === 'anual' && trialAvailable });
+  }, [feature, refreshSubscription, trialAvailable]);
 
   const handlePurchase = async () => {
     if (purchasing) return;
@@ -526,9 +562,7 @@ export default function PlanoCompletoPaywall({
       if (result.ok && result.restored > 0) {
         completedRef.current = true;
         refreshSubscription();
-        toast.success('Compra restaurada!');
-        if (onPurchaseSuccess) onPurchaseSuccess(selectedPlan);
-        else onClose();
+        setSuccess({ plan: selectedPlan, trial: false });
       } else if (result.ok) {
         toast.info('Nenhuma compra anterior encontrada nesta conta da Google Play.');
       } else {
@@ -545,7 +579,7 @@ export default function PlanoCompletoPaywall({
     : loadingProducts
       ? 'Confirmando planos...'
       : annualSelected && trialAvailable
-        ? 'Começar 3 dias grátis'
+        ? 'Iniciar 3 dias gratuitos'
         : annualSelected
           ? `Assinar anual por ${annualLabel}`
           : `Assinar mensal por ${monthlyLabel}`;
@@ -556,13 +590,168 @@ export default function PlanoCompletoPaywall({
       ? `${annualLabel} por ano, com renovação automática. Cancele na loja quando quiser e mantenha o acesso até o fim do período pago.`
       : `${monthlyLabel} por mês, com renovação automática. Cancele na loja quando quiser e mantenha o acesso até o fim do período pago.`;
 
+
+  // Assinante ativo e compra recém aprovada veem a tela de assinante,
+  // nunca a oferta de novo.
+  const showSubscriber = !!success || subscription.isPremium;
+  if (showSubscriber) {
+    const planId: PaywallPlanId =
+      success?.plan ??
+      (/mensal|month/i.test(subscription.plano ?? '') ? 'mensal' : 'anual');
+    const planLabel = planId === 'anual' ? 'Premium Anual' : 'Premium Mensal';
+    const inTrial = subscription.isInTrial || !!success?.trial;
+    const trialEnd = subscription.trialEndsAt
+      ? new Date(subscription.trialEndsAt)
+      : success?.trial
+        ? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)
+        : null;
+    const validity = subscription.expiresAt
+      ? new Date(subscription.expiresAt)
+      : trialEnd ??
+        new Date(Date.now() + (planId === 'anual' ? 365 : 30) * 24 * 60 * 60 * 1000);
+    const fmtDate = (date: Date) =>
+      date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+    const remainingMs = trialEnd ? trialEnd.getTime() - Date.now() : 0;
+    const remainingDays = Math.floor(remainingMs / (24 * 60 * 60 * 1000));
+    const remainingHours = Math.floor((remainingMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+    const remainingLabel =
+      remainingDays > 0
+        ? `${remainingDays} ${remainingDays === 1 ? 'dia' : 'dias'}${remainingHours > 0 ? ` e ${remainingHours} ${remainingHours === 1 ? 'hora' : 'horas'}` : ''}`
+        : `${Math.max(1, remainingHours)} ${remainingHours === 1 ? 'hora' : 'horas'}`;
+    const chargeLabel = planId === 'anual' ? annualLabel : monthlyLabel;
+    const finish = () => {
+      if (success && onPurchaseSuccess) onPurchaseSuccess(success.plan);
+      else onClose();
+    };
+    const manageInStore = () => {
+      if (isBillingAvailable()) void openManageSubscriptions();
+      else window.open('https://play.google.com/store/account/subscriptions', '_blank');
+    };
+
+    return (
+      <div className="h-full min-h-0 overflow-y-auto overscroll-contain bg-[#0d0505] text-white font-body">
+        <div className="relative mx-auto flex min-h-full w-full max-w-[460px] flex-col overflow-hidden bg-[#0d0505] shadow-[0_0_60px_rgba(0,0,0,0.55)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[54%] overflow-hidden bg-[radial-gradient(120%_90%_at_85%_0%,rgba(224,35,31,0.38),transparent_55%),linear-gradient(180deg,#991b1b_0%,#7f1d1d_48%,#2a0605_88%,rgba(13,5,5,0)_100%)]"
+          >
+            <div className="hero-sheen absolute inset-0" />
+            <Scale className="hero-legal-icon float-a absolute right-6 top-16 h-14 w-14 text-white/15" />
+            <Landmark className="hero-legal-icon float-b absolute right-24 top-40 h-10 w-10 text-white/10" />
+            <Gavel className="hero-legal-icon float-c absolute left-5 top-44 h-9 w-9 text-white/10" />
+          </div>
+
+          <div className="relative z-10 flex flex-1 flex-col px-[18px] pb-[max(1rem,var(--sai-bottom,0px))] pt-[max(0.75rem,var(--sai-top,0px))] sm:px-6">
+            <header className="flex items-center justify-between gap-4 pt-1">
+              <p className="text-[19px] font-semibold tracking-tight">Plano completo</p>
+              <button
+                type="button"
+                onClick={finish}
+                aria-label="Fechar"
+                className="-mr-1 flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/10 active:scale-95"
+              >
+                <X className="h-6 w-6" strokeWidth={2.2} />
+              </button>
+            </header>
+
+            <div className="mt-10 flex flex-col items-center text-center">
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#e0231f] shadow-[0_18px_45px_rgba(224,35,31,0.4)]">
+                <Crown className="h-10 w-10 text-white" />
+              </span>
+              <h1 className="mt-5 font-display text-[28px] font-extrabold leading-tight tracking-tight">
+                {success ? 'Agora você é Premium' : 'Você já é Premium'}
+              </h1>
+              <p className="mt-2 max-w-[340px] text-[15px] leading-relaxed text-white/85">
+                {inTrial
+                  ? 'Seu teste gratuito está ativo e tudo já está liberado.'
+                  : 'Sua assinatura está ativa e tudo já está liberado.'}
+              </p>
+            </div>
+
+            <section aria-label="Dados da assinatura" className="mt-8 space-y-3 rounded-[22px] bg-[#1a0d0d]/95 p-4 shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] font-semibold uppercase tracking-wide text-white/60">Plano</span>
+                <span className="font-display text-[16px] font-extrabold">{planLabel}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] font-semibold uppercase tracking-wide text-white/60">Estado</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e0231f]/15 px-3 py-1 text-[13px] font-bold text-[#fca5a5]">
+                  <CheckCircle2 className="h-4 w-4" />
+                  {inTrial ? 'Teste gratuito ativo' : 'Assinatura ativa'}
+                </span>
+              </div>
+              {inTrial && trialEnd ? (
+                <>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-white/60">
+                      <CalendarDays className="h-4 w-4" /> Tempo de teste restante
+                    </span>
+                    <span className="font-display text-[16px] font-extrabold">{remainingLabel}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[13px] font-semibold uppercase tracking-wide text-white/60">Primeira cobrança</span>
+                    <span className="text-right font-display text-[16px] font-extrabold">
+                      {chargeLabel}
+                      <span className="block text-[12px] font-semibold text-white/65">em {fmtDate(trialEnd)}</span>
+                    </span>
+                  </div>
+                  <p className="flex items-start gap-2 rounded-2xl bg-white/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-white/80">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#fca5a5]" />
+                    Cancele na Google Play antes do fim do teste e nada é cobrado. Se não cancelar, a cobrança de {chargeLabel} entra sozinha e o plano segue por um ano.
+                  </p>
+                </>
+              ) : (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-white/60">
+                    <CalendarDays className="h-4 w-4" /> Válido até
+                  </span>
+                  <span className="font-display text-[16px] font-extrabold">{fmtDate(validity)}</span>
+                </div>
+              )}
+              {subscription.isAdminOverride && (
+                <p className="text-center text-[13px] font-semibold text-white/70">
+                  Premium liberado pela equipe Vacatio.
+                </p>
+              )}
+            </section>
+
+            <div className="mt-auto pt-6">
+              <button
+                type="button"
+                onClick={finish}
+                className="flex h-[54px] w-full items-center justify-center rounded-[18px] bg-[#e0231f] px-4 font-display text-[17px] font-extrabold text-white shadow-[0_14px_34px_rgba(224,35,31,0.32)] transition hover:brightness-105 active:scale-[0.99]"
+              >
+                Começar a usar o Premium
+              </button>
+              {!subscription.isAdminOverride && (
+                <button
+                  type="button"
+                  onClick={manageInStore}
+                  className="mt-2 w-full py-2 text-center text-[13.5px] font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline"
+                >
+                  {inTrial ? 'Cancelar ou gerenciar na Google Play' : 'Gerenciar ou cancelar na Google Play'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="h-full min-h-0 overflow-y-auto overscroll-contain bg-[#0b0709] text-white font-body">
-      <div className="relative mx-auto flex min-h-full w-full max-w-[460px] flex-col overflow-hidden bg-[#0b0709] shadow-[0_0_60px_rgba(0,0,0,0.55)]">
+    <div className="h-full min-h-0 overflow-y-auto overscroll-contain bg-[#0d0505] text-white font-body">
+      <div className="relative mx-auto flex min-h-full w-full max-w-[460px] flex-col overflow-hidden bg-[#0d0505] shadow-[0_0_60px_rgba(0,0,0,0.55)]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[54%] bg-[radial-gradient(120%_90%_at_85%_0%,rgba(244,95,135,0.34),transparent_55%),linear-gradient(180deg,#8f1230_0%,#650d24_48%,#1a0710_88%,rgba(11,7,9,0)_100%)]"
-        />
+          className="pointer-events-none absolute inset-x-0 top-0 h-[54%] overflow-hidden bg-[radial-gradient(120%_90%_at_85%_0%,rgba(224,35,31,0.38),transparent_55%),linear-gradient(180deg,#991b1b_0%,#7f1d1d_48%,#2a0605_88%,rgba(13,5,5,0)_100%)]"
+        >
+          <div className="hero-sheen absolute inset-0" />
+          <Scale className="hero-legal-icon float-a absolute right-6 top-16 h-14 w-14 text-white/15" />
+          <Landmark className="hero-legal-icon float-b absolute right-24 top-36 h-10 w-10 text-white/10" />
+          <Gavel className="hero-legal-icon float-c absolute left-5 top-40 h-9 w-9 text-white/10" />
+          <BookOpen className="hero-legal-icon float-a absolute right-10 top-56 h-8 w-8 text-white/10" />
+        </div>
 
         <div className="relative z-10 flex flex-1 flex-col px-[18px] pb-[max(1rem,var(--sai-bottom,0px))] pt-[max(0.75rem,var(--sai-top,0px))] sm:px-6 [@media(max-height:780px)]:pb-3">
           <header className="flex items-center justify-between gap-4 pt-1">
@@ -598,15 +787,15 @@ export default function PlanoCompletoPaywall({
 
           {usageLabel && (
             <p className="mt-3 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-xs font-semibold text-white/90">
-              <span className="h-2 w-2 rounded-full bg-[#f45f87]" />
+              <span className="h-2 w-2 rounded-full bg-[#e0231f]" />
               {usageLabel}
             </p>
           )}
 
-          <section aria-label="Prévia do recurso" className="mt-4 rounded-[22px] bg-[#171114]/95 p-4 shadow-[0_18px_45px_rgba(0,0,0,0.35)] [@media(max-height:780px)]:mt-3 [@media(max-height:780px)]:p-3">
+          <section aria-label="Prévia do recurso" className="mt-4 rounded-[22px] bg-[#1a0d0d]/95 p-4 shadow-[0_18px_45px_rgba(0,0,0,0.35)] [@media(max-height:780px)]:mt-3 [@media(max-height:780px)]:p-3">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#f45f87]/15 text-[#ff7d9d]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#e0231f]/15 text-[#f87171]">
                   <PreviewIcon className="h-4.5 w-4.5" />
                 </span>
                 <h2 className="font-display text-[18px] font-extrabold leading-tight">{context.previewTitle}</h2>
@@ -617,22 +806,47 @@ export default function PlanoCompletoPaywall({
             </div>
 
             <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/[0.07] px-3 py-2.5 [@media(max-height:780px)]:mt-2 [@media(max-height:780px)]:py-2">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f45f87] text-[#260711]">
-                <Pause className="h-5 w-5 fill-current" />
-              </span>
+              <audio
+                ref={audioRef}
+                src={PREMIUM_AUDIO_URL}
+                preload="none"
+                onTimeUpdate={(event) => {
+                  const el = event.currentTarget;
+                  if (el.duration > 0) setAudioProgress(el.currentTime / el.duration);
+                }}
+                onEnded={() => { setAudioPlaying(false); setAudioProgress(0); }}
+                onPause={() => setAudioPlaying(false)}
+                onPlay={() => setAudioPlaying(true)}
+              />
+              <button
+                type="button"
+                onClick={() => void toggleAudio()}
+                aria-label={audioPlaying ? 'Pausar áudio dos benefícios' : 'Ouvir os benefícios do Premium'}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e0231f] text-white transition active:scale-95"
+              >
+                {audioPlaying
+                  ? <Pause className="h-5 w-5 fill-current" />
+                  : <Play className="ml-0.5 h-5 w-5 fill-current" />}
+              </button>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12px] font-semibold tracking-tight text-white/92">{context.previewFooter}</p>
+                <p className="truncate text-[12px] font-semibold tracking-tight text-white/92">
+                  {audioPlaying ? 'Ouvindo os benefícios do Premium' : 'Ouça os benefícios do Premium'}
+                </p>
                 <div aria-hidden="true" className="mt-1.5 flex h-6 items-center gap-[3px] overflow-hidden">
                   {WAVE_BARS.map((height, index) => (
                     <span
                       key={index}
-                      className="w-[3px] shrink-0 rounded-full bg-[#f45f87]"
-                      style={{ height, opacity: index > 20 ? 0.45 : 1 }}
+                      className={`w-[3px] shrink-0 rounded-full transition-colors ${
+                        audioProgress > 0 && index / WAVE_BARS.length <= audioProgress
+                          ? 'bg-[#e0231f]'
+                          : 'bg-white/35'
+                      }`}
+                      style={{ height }}
                     />
                   ))}
                 </div>
               </div>
-              <Lock className="h-5 w-5 shrink-0 text-white/75" />
+              <Volume2 className="h-5 w-5 shrink-0 text-white/75" />
             </div>
           </section>
 
@@ -643,12 +857,12 @@ export default function PlanoCompletoPaywall({
               aria-pressed={annualSelected}
               className={`relative w-full rounded-[20px] border-2 py-3.5 pl-[52px] pr-4 text-left transition active:scale-[0.995] ${
                 annualSelected
-                  ? 'border-[#f45f87] bg-[linear-gradient(135deg,rgba(122,16,43,0.72),rgba(45,8,20,0.92))]'
+                  ? 'border-[#e0231f] bg-[linear-gradient(135deg,rgba(153,27,27,0.72),rgba(42,6,5,0.92))]'
                   : 'border-white/15 bg-white/[0.04]'
               }`}
             >
               {trialAvailable && (
-                <span className="absolute -top-3 left-9 inline-flex items-center gap-1.5 rounded-full border border-[#f45f87]/50 bg-[#390a19] px-3 py-1 text-[13px] font-bold text-white shadow-lg">
+                <span className="absolute -top-3 left-9 inline-flex items-center gap-1.5 rounded-full border border-[#e0231f]/50 bg-[#450a0a] px-3 py-1 text-[13px] font-bold text-white shadow-lg">
                   <Gift className="h-3.5 w-3.5" />
                   3 dias grátis
                 </span>
@@ -656,23 +870,23 @@ export default function PlanoCompletoPaywall({
               <span
                 aria-hidden="true"
                 className={`absolute left-4 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 ${
-                  annualSelected ? 'border-[#f45f87]' : 'border-white/45'
+                  annualSelected ? 'border-[#e0231f]' : 'border-white/45'
                 }`}
               >
-                {annualSelected && <span className="h-3 w-3 rounded-full bg-[#f45f87]" />}
+                {annualSelected && <span className="h-3 w-3 rounded-full bg-[#e0231f]" />}
               </span>
               <span className="flex items-center gap-3">
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-nowrap items-center gap-2">
                     <span className="font-display text-[19px] font-extrabold">Anual</span>
                     {discount > 0 && (
-                      <span className="whitespace-nowrap rounded-md bg-[#f45f87] px-1.5 py-0.5 text-[11px] font-extrabold text-[#260711]">
+                      <span className="whitespace-nowrap rounded-md bg-[#e0231f] px-1.5 py-0.5 text-[11px] font-extrabold text-[#ffffff]">
                         {discount}% de desconto
                       </span>
                     )}
                   </span>
                   {savings > 0 && (
-                    <span className="mt-1 block text-[14px] font-semibold leading-snug text-[#ff8fab]">
+                    <span className="mt-1 block text-[14px] font-semibold leading-snug text-[#fca5a5]">
                       Economize {formatMoney(savings, currencyCode)} por ano
                     </span>
                   )}
@@ -700,7 +914,7 @@ export default function PlanoCompletoPaywall({
               aria-pressed={!annualSelected}
               className={`w-full rounded-[20px] border-2 px-4 py-3 text-left transition active:scale-[0.995] ${
                 !annualSelected
-                  ? 'border-[#f45f87] bg-[linear-gradient(135deg,rgba(122,16,43,0.55),rgba(35,7,16,0.92))]'
+                  ? 'border-[#e0231f] bg-[linear-gradient(135deg,rgba(153,27,27,0.55),rgba(42,6,5,0.92))]'
                   : 'border-white/15 bg-white/[0.04]'
               }`}
             >
@@ -708,10 +922,10 @@ export default function PlanoCompletoPaywall({
                 <span
                   aria-hidden="true"
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                    !annualSelected ? 'border-[#f45f87]' : 'border-white/45'
+                    !annualSelected ? 'border-[#e0231f]' : 'border-white/45'
                   }`}
                 >
-                  {!annualSelected && <span className="h-3 w-3 rounded-full bg-[#f45f87]" />}
+                  {!annualSelected && <span className="h-3 w-3 rounded-full bg-[#e0231f]" />}
                 </span>
                 <span className="flex-1 font-display text-[18px] font-bold">Mensal</span>
                 <span className="shrink-0 text-right">
@@ -734,7 +948,7 @@ export default function PlanoCompletoPaywall({
             <button
               type="button"
               onClick={() => void loadProducts()}
-              className="mt-3 text-center text-xs font-semibold text-[#ff8fab] underline-offset-4 hover:underline"
+              className="mt-3 text-center text-xs font-semibold text-[#fca5a5] underline-offset-4 hover:underline"
             >
               {productsError} Toque para tentar de novo.
             </button>
@@ -755,7 +969,7 @@ export default function PlanoCompletoPaywall({
               type="button"
               onClick={() => void handlePurchase()}
               disabled={purchasing || loadingProducts}
-              className="flex h-[54px] w-full [@media(max-height:780px)]:h-[50px] items-center justify-center gap-2 rounded-[18px] bg-[#f45f87] px-4 font-display text-[17px] font-extrabold text-[#260711] shadow-[0_14px_34px_rgba(244,95,135,0.28)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+              className="flex h-[54px] w-full [@media(max-height:780px)]:h-[50px] items-center justify-center gap-2 rounded-[18px] bg-[#e0231f] px-4 font-display text-[17px] font-extrabold text-[#ffffff] shadow-[0_14px_34px_rgba(224,35,31,0.32)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
             >
               {purchasing || loadingProducts ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
               {ctaLabel}

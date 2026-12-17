@@ -167,6 +167,22 @@ export interface PurchaseResult {
   product?: PlayProduct;
 }
 
+/** Traduz erro técnico da loja para português claro, sem vazar mensagem crua. */
+export function friendlyBillingError(error: any): string {
+  const text = `${error?.code ?? ''} ${error?.message ?? error ?? ''}`.toLowerCase();
+  if (text.includes('not purchased') || text.includes('item_not_owned') || text.includes('not owned'))
+    return 'A compra não foi concluída na Google Play. Nenhum valor foi cobrado, tente de novo.';
+  if (text.includes('already owned') || text.includes('item_already_owned'))
+    return 'Você já tem esta assinatura ativa nesta conta da Google Play. Toque em Restaurar compras.';
+  if (text.includes('network') || text.includes('timeout') || text.includes('unavailable') || text.includes('service_disconnected'))
+    return 'A Google Play não respondeu agora. Confira a conexão e tente de novo.';
+  if (text.includes('payment') || text.includes('declined') || text.includes('billing_unavailable'))
+    return 'A forma de pagamento foi recusada pela Google Play. Confira o cartão na loja e tente de novo.';
+  if (text.includes('cancel'))
+    return 'Compra cancelada. Nenhum valor foi cobrado.';
+  return 'Não foi possível concluir a compra agora. Tente de novo em instantes.';
+}
+
 function isUserCancellation(error: any): boolean {
   const text = `${error?.code ?? ''} ${error?.message ?? error ?? ''}`.toLowerCase();
   return text.includes('cancel') || text.includes('user_canceled') || text.includes('user cancelled');
@@ -204,7 +220,7 @@ export async function purchaseOffer(offer: PlayProduct): Promise<PurchaseResult>
     return { ok: true, product: offer };
   } catch (error: any) {
     if (isUserCancellation(error)) return { ok: false, cancelled: true, product: offer };
-    return { ok: false, error: error?.message ?? 'Falha na compra.', product: offer };
+    return { ok: false, error: friendlyBillingError(error), product: offer };
   }
 }
 
@@ -222,7 +238,7 @@ export async function purchase(plan: PlanId): Promise<PurchaseResult> {
     if (!offer) return { ok: false, error: 'Plano não encontrado na Google Play.' };
     return purchaseOffer(offer);
   } catch (error: any) {
-    return { ok: false, error: error?.message ?? 'Falha na compra.' };
+    return { ok: false, error: friendlyBillingError(error) };
   }
 }
 
@@ -247,7 +263,7 @@ export async function restorePurchases(): Promise<{ ok: boolean; restored: numbe
     }
     return { ok: true, restored };
   } catch (error: any) {
-    return { ok: false, restored: 0, error: error?.message ?? 'Falha ao restaurar.' };
+    return { ok: false, restored: 0, error: friendlyBillingError(error) };
   }
 }
 
@@ -272,8 +288,8 @@ async function validateWithServer(
     const { data, error } = await supabase.functions.invoke('validate-purchase', {
       body: { productId, purchaseToken, platform },
     });
-    if (error) return { ok: false, error: error.message };
-    if (!data?.success) return { ok: false, error: data?.error ?? 'Validação falhou.' };
+    if (error) return { ok: false, error: 'A compra foi feita, mas a ativação demorou. Feche e abra o aplicativo, o Premium entra sozinho.' };
+    if (!data?.success) return { ok: false, error: 'A compra foi feita, mas a ativação demorou. Feche e abra o aplicativo, o Premium entra sozinho.' };
     return { ok: true };
   })();
   inflightValidations.set(key, promise);

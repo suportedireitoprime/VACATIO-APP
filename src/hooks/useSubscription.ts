@@ -11,6 +11,10 @@ export interface SubscriptionState {
   source: 'play' | 'apple' | 'asaas' | 'trial' | null;
   status: string | null;
   isAdminOverride: boolean;
+  autoRenewing: boolean | null;
+  /** Teste gratuito da loja em andamento, janela curta entre início e fim. */
+  isInTrial: boolean;
+  trialEndsAt: string | null;
   isTrialActive: boolean;
   trialUsed: boolean;
   trialHoursRemaining: number;
@@ -39,6 +43,30 @@ interface RawSubscriptionState {
   source: 'play' | 'apple' | 'asaas' | null;
   status: string | null;
   isAdminOverride: boolean;
+  autoRenewing: boolean | null;
+  isInTrial: boolean;
+  trialEndsAt: string | null;
+}
+
+const EMPTY_RAW: RawSubscriptionState = {
+  isPremium: false, loading: false, plano: null, expiresAt: null, startedAt: null,
+  source: null, status: null, isAdminOverride: false,
+  autoRenewing: null, isInTrial: false, trialEndsAt: null,
+};
+
+/**
+ * Teste gratuito da Google Play: assinatura anual ativa cuja janela entre
+ * início e fim é curta, até 4 dias. Anual pago tem janela de um ano e
+ * mensal de um mês, então não confundem com teste.
+ */
+function detectTrial(startedAt: string | null, expiresAt: string | null) {
+  if (!startedAt || !expiresAt) return { isInTrial: false, trialEndsAt: null };
+  const start = new Date(startedAt).getTime();
+  const end = new Date(expiresAt).getTime();
+  const now = Date.now();
+  const windowMs = end - start;
+  const isInTrial = windowMs > 0 && windowMs <= 4 * 24 * 60 * 60 * 1000 && end > now;
+  return { isInTrial, trialEndsAt: isInTrial ? expiresAt : null };
 }
 
 interface Options {
@@ -76,11 +104,11 @@ export function useSubscription(options: Options = {}): SubscriptionState {
         const raw = localStorage.getItem(cacheKey);
         if (raw) {
           const cached = JSON.parse(raw);
-          return { ...cached, loading: true };
+          return { ...EMPTY_RAW, ...cached, loading: true };
         }
       } catch { /* ignore */ }
     }
-    return { isPremium: false, loading: true, plano: null, expiresAt: null, startedAt: null, source: null, status: null, isAdminOverride: false };
+    return { ...EMPTY_RAW, loading: true };
   });
   const persist = useCallback((s: RawSubscriptionState) => {
     setState(s);
@@ -94,7 +122,7 @@ export function useSubscription(options: Options = {}): SubscriptionState {
 
   useEffect(() => {
     if (!user) {
-      setState({ isPremium: false, loading: false, plano: null, expiresAt: null, startedAt: null, source: null, status: null, isAdminOverride: false });
+      setState({ ...EMPTY_RAW });
       return;
     }
     // Offline: mantém o snapshot em cache (já hidratado no useState).
@@ -132,6 +160,7 @@ export function useSubscription(options: Options = {}): SubscriptionState {
           source: 'play',
           status: 'SUBSCRIPTION_STATE_ACTIVE',
           isAdminOverride: true,
+          autoRenewing: null, isInTrial: false, trialEndsAt: null,
         });
         return true;
       }
@@ -141,7 +170,7 @@ export function useSubscription(options: Options = {}): SubscriptionState {
       const nowIso = new Date().toISOString();
       const { data: play } = await supabase
         .from('play_subscriptions')
-        .select('product_id, status, expires_at')
+        .select('product_id, status, expires_at, start_time, auto_renewing')
         .eq('user_id', user.id)
         .in('status', ACTIVE_STATUSES)
         .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
@@ -153,9 +182,12 @@ export function useSubscription(options: Options = {}): SubscriptionState {
       if (play) {
         persist({
           isPremium: true, loading: false,
-          plano: play.product_id, expiresAt: play.expires_at, startedAt: null, source: 'play',
+          plano: play.product_id, expiresAt: play.expires_at,
+          startedAt: (play as any).start_time ?? null, source: 'play',
           status: play.status as string,
           isAdminOverride: false,
+          autoRenewing: (play as any).auto_renewing ?? null,
+          ...detectTrial((play as any).start_time ?? null, play.expires_at),
         });
         return true;
       }
@@ -178,6 +210,8 @@ export function useSubscription(options: Options = {}): SubscriptionState {
           plano: apple.product_id, expiresAt: apple.expires_at, startedAt: apple.start_time, source: 'apple',
           status: apple.status as string,
           isAdminOverride: false,
+          autoRenewing: null,
+          ...detectTrial(apple.start_time, apple.expires_at),
         });
         return true;
       }
@@ -204,14 +238,12 @@ export function useSubscription(options: Options = {}): SubscriptionState {
           source: 'asaas',
           status: (asaas as any).status,
           isAdminOverride: false,
+          autoRenewing: null, isInTrial: false, trialEndsAt: null,
         });
         return true;
       }
 
-      persist({
-        isPremium: false, loading: false, plano: null, expiresAt: null, startedAt: null,
-        source: null, status: null, isAdminOverride: false,
-      });
+      persist({ ...EMPTY_RAW });
       return false;
       } catch {
         // Rede caiu no meio do fetch: mantém o snapshot em cache visível.

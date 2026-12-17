@@ -3,6 +3,7 @@ import {
   mapPlayProduct,
   selectAnnualTrialOffer,
   selectPaywallOffer,
+  friendlyBillingError,
   type PlayProduct,
 } from './billing';
 
@@ -87,5 +88,21 @@ describe('seleção de ofertas da Google Play', () => {
     } as any);
     expect(mapped.hasFreeTrial).toBe(true);
     expect(mapped.trialDays).toBe(3);
+  });
+});
+
+describe('erro de compra em português', () => {
+  it('traduz o erro cru da loja', () => {
+    const msg = friendlyBillingError(new Error('Purchase is not purchased'));
+    expect(msg).toContain('não foi concluída');
+    expect(msg.toLowerCase()).not.toContain('purchase');
+  });
+
+  it('assinatura já ativa orienta restaurar', () => {
+    expect(friendlyBillingError({ code: 'ITEM_ALREADY_OWNED' })).toContain('Restaurar compras');
+  });
+
+  it('erro desconhecido vira mensagem genérica em português', () => {
+    expect(friendlyBillingError(new Error('boom xyz'))).toContain('Tente de novo');
   });
 });
