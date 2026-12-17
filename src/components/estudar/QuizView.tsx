@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import GeracaoAnimacaoOverlay from '@/components/vademecum/GeracaoAnimacaoOverlay';
+import { PainelPraticar } from '@/components/vademecum/praticar/PainelPraticar';
 import { chaveArtigoCanonica, variantesChaveArtigo, variantesTabelaLei, tabelaQuestoesCanonica, preferirLinhaCanonica } from '@/lib/chaveArtigo';
 
 interface QuestionMC {
@@ -361,6 +362,13 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
           </div>
         ) : current ? (
           <>
+            <PainelPraticar
+              titulo={`Questões · Art. ${numLimpo}`}
+              subtitulo="Selecione a alternativa, responda e veja o gabarito com o comentário."
+              Icone={Target}
+              progresso={((index + (answered ? 1 : 0)) / questions.length) * 100}
+              rotuloProgresso={`Questão ${index + 1} de ${questions.length}`}
+            />
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs text-muted-foreground font-medium">
                 Questão {index + 1} / {questions.length}
@@ -379,9 +387,9 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
               key={index}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-5 rounded-2xl bg-card border border-border mb-4"
+              className="relative overflow-hidden p-5 sm:p-6 rounded-[2rem] border border-amber-400/30 shadow-2xl mb-4" style={{ background: 'radial-gradient(120% 130% at 12% 0%, rgba(250,204,21,0.20), transparent 52%), linear-gradient(150deg, #450a0a 0%, #7f1d1d 55%, #171717 105%)' }}
             >
-              <p className="text-sm md:text-base text-foreground leading-relaxed font-medium">
+              <p className="text-sm md:text-base text-white leading-relaxed font-medium">
                 {current.enunciado}
               </p>
             </motion.div>

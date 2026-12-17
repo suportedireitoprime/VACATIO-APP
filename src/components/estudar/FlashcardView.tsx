@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, RotateCw, Sparkles, Lightbulb, Shuffle, Check, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, RotateCw, Sparkles, Lightbulb, Shuffle, Check, X, Layers } from 'lucide-react';
+import { PainelPraticar } from '@/components/vademecum/praticar/PainelPraticar';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -169,6 +170,13 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
           </div>
         ) : current ? (
           <>
+            <PainelPraticar
+              titulo={`Flashcards · Art. ${numLimpo}`}
+              subtitulo="Toque no cartão para virar e marque se já sabe a resposta."
+              Icone={Layers}
+              progresso={((index + 1) / cards.length) * 100}
+              rotuloProgresso={`Cartão ${index + 1} de ${cards.length}`}
+            />
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs text-muted-foreground font-medium">
                 {index + 1} / {cards.length}
