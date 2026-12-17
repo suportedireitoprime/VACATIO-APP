@@ -44,13 +44,22 @@ Deno.serve(async (req: Request) => {
   const user = await userRes.json().catch(() => null) as { id?: string } | null;
   if (!user?.id) return json({ error: "login_invalido" }, 401);
 
-  const chaves = (Deno.env.get("GEMINI_API_KEYS") ?? Deno.env.get("GEMINI_API_KEY") ?? "")
+  // Chave pelo ambiente certo, com reserva em arquivo só do servidor,
+  // gravado pelo script da VPS com permissão 600, nunca no cliente.
+  let chaveArquivo = "";
+  let modeloArquivo = "";
+  try {
+    const dir = new URL(".", import.meta.url).pathname;
+    chaveArquivo = (await Deno.readTextFile(`${dir}.gemini-key`)).trim();
+    modeloArquivo = (await Deno.readTextFile(`${dir}.gemini-model`)).trim();
+  } catch { /* sem arquivo, vale só o ambiente */ }
+  const chaves = (Deno.env.get("GEMINI_API_KEYS") ?? Deno.env.get("GEMINI_API_KEY") ?? chaveArquivo)
     .split(",")
     .map((c) => c.trim())
     .filter(Boolean);
   if (!chaves.length) return json({ error: "gemini_sem_chave_no_servidor" }, 503);
 
-  const model = Deno.env.get("PROFESSOR_LIVE_MODEL") ?? "gemini-live-1";
+  const model = Deno.env.get("PROFESSOR_LIVE_MODEL") ?? (modeloArquivo || "gemini-live-1");
   const agora = Date.now();
   const corpo = {
     uses: 1,
