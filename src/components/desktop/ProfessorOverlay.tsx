@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mic, PhoneOff, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
-type Estado = 'idle' | 'conectando' | 'ouvindo' | 'falando' | 'erro' | 'encerrado';
+type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'erro' | 'encerrado';
 type Fala = { quem: 'voce' | 'professor'; texto: string };
 
 function base64DePcm(pcm: Int16Array): string {
@@ -33,6 +33,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const [erro, setErro] = useState('');
   const [segundos, setSegundos] = useState(0);
   const [nivel, setNivel] = useState(0);
+  const [nivelSaida, setNivelSaida] = useState(0);
   const [falas, setFalas] = useState<Fala[]>([]);
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -82,6 +83,9 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     if (!ctx) return;
     const pcm = pcmDeBase64(b64);
     if (!pcm.length) return;
+    let soma = 0;
+    for (let i = 0; i < pcm.length; i++) soma += (pcm[i] / 32768) ** 2;
+    setNivelSaida(Math.min(1, Math.sqrt(soma / pcm.length) * 5));
     const buffer = ctx.createBuffer(1, pcm.length, 24000);
     const canal = buffer.getChannelData(0);
     for (let i = 0; i < pcm.length; i++) canal[i] = pcm[i] / 32768;
@@ -162,6 +166,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
         if (msg.setupComplete) {
           setEstado('ouvindo');
           timerRef.current = window.setInterval(() => setSegundos((s) => s + 1), 1000);
+          window.setInterval(() => setNivelSaida((n) => n * 0.55), 110);
           const fonte = ctx.createMediaStreamSource(stream);
           const proc = ctx.createScriptProcessor(4096, 1, 1);
           procRef.current = proc;
@@ -194,7 +199,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
         if (!conteudo) return;
         if (conteudo.interrupted) pararAudio();
         const entrada = conteudo.inputTranscription as { text?: string } | undefined;
-        if (entrada?.text) juntarFala('voce', entrada.text);
+        if (entrada?.text) { juntarFala('voce', entrada.text); setEstado((a) => (a === 'falando' ? a : 'pensando')); }
         const saida = conteudo.outputTranscription as { text?: string } | undefined;
         if (saida?.text) juntarFala('professor', saida.text);
         const turno = conteudo.modelTurn as { parts?: Array<{ inlineData?: { data?: string } }> } | undefined;
@@ -234,6 +239,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const rotuloEstado =
     estado === 'conectando' ? 'Conectando'
     : estado === 'ouvindo' ? 'Ouvindo, pode falar'
+    : estado === 'pensando' ? 'Professor pensando'
     : estado === 'falando' ? 'Professor falando'
     : estado === 'erro' ? 'Não deu para conversar'
     : estado === 'encerrado' ? 'Conversa encerrada'
@@ -265,7 +271,55 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
             <p className="font-mono text-[13px] text-white/60">{tempo}</p>
           </div>
 
-          <div className="mt-4 flex h-14 items-center justify-center gap-1.5" aria-hidden="true">
+
+          {/* Professor 2D: boca sincronizada pela amplitude da voz do Live */}
+          <div className="mt-2 flex justify-center" aria-hidden="true">
+            <svg width="190" height="190" viewBox="0 0 200 200" className={estado === 'ouvindo' ? 'animate-pulse' : ''}>
+              <circle cx="100" cy="100" r="96" fill="#2a0a12" />
+              <circle cx="100" cy="100" r="96" fill="none" stroke="#f59e0b" strokeOpacity="0.35" strokeWidth="2" />
+              {/* terno e gravata */}
+              <path d="M28 200 C34 158 62 142 100 142 C138 142 166 158 172 200 Z" fill="#1f2430" />
+              <path d="M84 144 L100 176 L116 144 L108 140 L92 140 Z" fill="#f8fafc" />
+              <path d="M96 148 L104 148 L102 186 L100 194 L98 186 Z" fill="#b91c1c" />
+              <path d="M84 144 L70 200 L92 200 L96 162 Z" fill="#161a24" />
+              <path d="M116 144 L130 200 L108 200 L104 162 Z" fill="#161a24" />
+              {/* pescoco e rosto */}
+              <rect x="90" y="122" width="20" height="24" rx="8" fill="#e8b08a" />
+              <ellipse cx="100" cy="88" rx="42" ry="48" fill="#f2c49b" />
+              <ellipse cx="58" cy="92" rx="7" ry="11" fill="#e8b08a" />
+              <ellipse cx="142" cy="92" rx="7" ry="11" fill="#e8b08a" />
+              {/* cabelo grisalho elegante */}
+              <path d="M58 84 C54 44 76 30 100 30 C124 30 146 44 142 84 C138 58 124 48 100 48 C76 48 62 58 58 84 Z" fill="#d6d3d1" />
+              {/* sobrancelhas e olhos */}
+              <path d="M70 80 Q82 75 94 80" stroke="#78716c" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <path d="M106 80 Q118 75 130 80" stroke="#78716c" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <circle cx="82" cy="90" r="4" fill="#1c1917" />
+              <circle cx="118" cy="90" r="4" fill="#1c1917" />
+              {/* oculos dourados */}
+              <circle cx="82" cy="90" r="15" fill="none" stroke="#d97706" strokeWidth="2.5" />
+              <circle cx="118" cy="90" r="15" fill="none" stroke="#d97706" strokeWidth="2.5" />
+              <path d="M97 90 L103 90" stroke="#d97706" strokeWidth="2.5" />
+              {/* nariz */}
+              <path d="M100 94 L96 108 Q100 111 104 108" stroke="#d99a68" strokeWidth="3" fill="none" strokeLinecap="round" />
+              {/* boca: altura pela amplitude da voz */}
+              <ellipse
+                cx="100"
+                cy="122"
+                rx={estado === 'falando' ? 11 : 9}
+                ry={estado === 'falando' ? 2.5 + nivelSaida * 9 : estado === 'pensando' ? 2 : 3.5}
+                fill="#7f1d1d"
+                style={{ transition: 'ry 90ms linear' }}
+              />
+              {estado === 'pensando' && (
+                <g fill="#fbbf24">
+                  <circle cx="152" cy="52" r="4" className="animate-pulse" />
+                  <circle cx="166" cy="42" r="5" className="animate-pulse" />
+                  <circle cx="182" cy="30" r="6" className="animate-pulse" />
+                </g>
+              )}
+            </svg>
+          </div>
+          <div className="mt-1 flex h-10 items-center justify-center gap-1.5" aria-hidden="true">
             {Array.from({ length: 28 }).map((_, i) => {
               const base = estado === 'falando' ? 0.55 : nivel;
               const altura = 6 + Math.abs(Math.sin(i * 1.7)) * 42 * Math.max(0.08, base);
@@ -310,7 +364,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           </div>
 
           <div className="mt-6 flex justify-center gap-3">
-            {estado === 'ouvindo' || estado === 'falando' || estado === 'conectando' ? (
+            {estado === 'ouvindo' || estado === 'pensando' || estado === 'falando' || estado === 'conectando' ? (
               <button
                 type="button"
                 onClick={() => encerrar('encerrado')}
