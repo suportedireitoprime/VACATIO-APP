@@ -11,16 +11,203 @@
 // consumindo o mesmo `roteiro_json`. Enquanto isso, o app reproduz as cenas com
 // animação nativa React sincronizada com os áudios.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.100.0";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { geminiFetch } from "../_shared/geminiFetch.ts";
-import {
-  buscarImagemOpenverse,
-  gerarTermoBusca,
-  baixarImagem,
-} from "../_shared/openverse.ts";
-import { notificarBoletimPronto } from "../_shared/boletimNotify.ts";
-import { logAiCall } from "../_shared/ai-log.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
+// Autossuficiente: sem esm.sh nem _shared, que derrubavam a funcao na VPS.
+// geminiFetch embutido com chave reserva e fallback OmniRoute para texto.
+// Shared helper: chama a API do Gemini com fallback para chave reserva (gratuita).
+//
+// Uso: substitua `fetch(url, init)` por `geminiFetch(url, init)` em toda chamada
+// para `generativelanguage.googleapis.com`. A `url` continua vindo com o
+// `?key=${chave}` embutido — o helper reescreve o parâmetro quando precisa
+// tentar a reserva.
+//
+// Regras:
+// - Tenta primeiro com a chave paga (GEMINI_API_KEY).
+// - Se a paga retornar 429 (RESOURCE_EXHAUSTED / créditos esgotados) e a reserva
+//   NÃO estiver marcada como esgotada, refaz a chamada com GEMINI_API_KEY_RESERVA.
+// - Se a reserva também retornar 429, marca-a como esgotada por 1h em memória
+//   (do isolate) para não continuar chamando e sofrer restrição.
+// - A marcação é apenas em memória do isolate: reinicia sozinha e não persiste.
+
+const PRIMARY = Deno.env.get("GEMINI_API_KEY") ?? "";
+const RESERVA = Deno.env.get("GEMINI_API_KEY_RESERVA") ?? "";
+
+const COOLDOWN_MS = 60 * 60 * 1000; // 1 hora
+let reservaExhaustedUntil = 0;
+
+function replaceKey(url: string, newKey: string): string {
+  // Substitui apenas o valor de key= (mantém demais parâmetros)
+  if (url.includes("key=")) {
+    return url.replace(/([?&])key=[^&]*/, `$1key=${encodeURIComponent(newKey)}`);
+  }
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}key=${encodeURIComponent(newKey)}`;
+}
+
+function isQuotaExhausted(status: number, bodyText: string): boolean {
+  if (status === 429) return true;
+  if (!bodyText) return false;
+  const lower = bodyText.toLowerCase();
+  return (
+    lower.includes("resource_exhausted") ||
+    lower.includes("quota") ||
+    lower.includes("prepayment credits are depleted") ||
+    lower.includes("credits are depleted")
+  );
+}
+
+// Chave inválida / sem permissão / faturamento — também deve tentar a próxima chave.
+function isKeyProblem(status: number, bodyText: string): boolean {
+  const lower = (bodyText || "").toLowerCase();
+  if (status === 401 || status === 403) return true;
+  return (
+    lower.includes("api_key_invalid") ||
+    lower.includes("api key not valid") ||
+    lower.includes("invalid api key") ||
+    lower.includes("permission_denied") ||
+    lower.includes("billing")
+  );
+}
+
+async function readBodySafely(res: Response): Promise<string> {
+  try {
+    // Clona para não consumir o body original
+    return await res.clone().text();
+  } catch {
+    return "";
+  }
+}
+
+function extractKey(url: string): string {
+  const m = url.match(/[?&]key=([^&]*)/);
+  return m ? decodeURIComponent(m[1]) : "";
+}
+
+async function geminiFetch(
+  url: string,
+  init?: RequestInit,
+): Promise<Response> {
+  const isGemini = typeof url === "string" && url.includes("generativelanguage.googleapis.com");
+  if (!isGemini) {
+    return fetch(url, init);
+  }
+
+  // Monta a fila de chaves a tentar, na ordem:
+  // 1) a chave que veio na URL (respeita quem chamou)
+  // 2) GEMINI_API_KEY (principal)
+  // 3) GEMINI_API_KEY_RESERVA (reserva, se não estiver em cooldown)
+  const urlKey = extractKey(url);
+  const candidates: string[] = [];
+  const pushUnique = (k: string) => { if (k && !candidates.includes(k)) candidates.push(k); };
+  pushUnique(urlKey);
+  pushUnique(PRIMARY);
+  if (RESERVA && Date.now() >= reservaExhaustedUntil) pushUnique(RESERVA);
+
+  if (candidates.length === 0) {
+    // Sem nenhuma chave — devolve a resposta da URL original para o chamador tratar.
+    return fetch(url, init);
+  }
+
+  let lastResponse: Response | null = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const key = candidates[i];
+    const attemptUrl = replaceKey(url, key);
+    const response = await fetch(attemptUrl, init);
+    if (response.ok) return response;
+
+    const bodyText = await readBodySafely(response);
+    const exhausted = isQuotaExhausted(response.status, bodyText);
+    const keyProblem = isKeyProblem(response.status, bodyText);
+
+    // Marca a reserva gratuita como esgotada para não continuar tentando por 1h.
+    if (exhausted && key === RESERVA) {
+      reservaExhaustedUntil = Date.now() + COOLDOWN_MS;
+      console.warn("[geminiFetch] Reserva gratuita esgotada — cooldown de 1h ativado.");
+    }
+
+    lastResponse = response;
+    // Continua para a próxima chave em problema de quota OU de chave inválida.
+    if (!exhausted && !keyProblem) return response;
+    console.warn(`[geminiFetch] Chave #${i + 1} falhou (${exhausted ? "quota" : "chave inválida"}) — tentando próxima.`);
+  }
+
+  // Plano B final: cota esgotada em todas as chaves diretas cai na
+  // Gemini Reserva pelo OmniRoute da VPS, modelo gemini/gemini-2.5-flash.
+  // A chave da reserva vive dentro do OmniRoute, nunca neste repositorio.
+  if (lastResponse) {
+    const reserva = await tentarGeminiReserva(init);
+    if (reserva) return reserva;
+  }
+  return lastResponse ?? fetch(url, init);
+}
+
+const OMNIROUTE_URL =
+  Deno.env.get("OMNIROUTE_URL") || "http://147.224.236.150:20128/v1";
+const MODELO_RESERVA = "gemini/gemini-2.5-flash";
+
+// Traduz o corpo generateContent do Gemini para mensagens de chat,
+// chama a reserva e devolve a resposta no formato Gemini que os
+// chamadores ja leem. Ferramentas nao vao na reserva: em cota
+// esgotada o Mentor responde em texto, sem actions, em vez de falhar.
+async function tentarGeminiReserva(
+  init?: RequestInit,
+): Promise<Response | null> {
+  try {
+    const corpo = JSON.parse(String(init?.body || "{}"));
+    const mensagens: { role: string; content: string }[] = [];
+    const sistema = corpo?.systemInstruction?.parts
+      ?.map((p: { text?: string }) => p.text || "")
+      .join("\n")
+      .trim();
+    if (sistema) mensagens.push({ role: "system", content: sistema });
+    for (const item of corpo?.contents ?? []) {
+      const texto = (item?.parts ?? [])
+        .map((p: { text?: string }) => p.text || "")
+        .join("\n")
+        .trim();
+      if (texto) {
+        mensagens.push({
+          role: item?.role === "model" ? "assistant" : "user",
+          content: texto,
+        });
+      }
+    }
+    if (!mensagens.length) return null;
+    const cabecalhos: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    const chaveOmni = Deno.env.get("OMNIROUTE_API_KEY");
+    if (chaveOmni) cabecalhos.Authorization = `Bearer ${chaveOmni}`;
+    const resp = await fetch(
+      `${OMNIROUTE_URL.replace(/\/$/, "")}/chat/completions`,
+      {
+        method: "POST",
+        headers: cabecalhos,
+        body: JSON.stringify({ model: MODELO_RESERVA, messages: mensagens }),
+      },
+    );
+    if (!resp.ok) {
+      console.warn(`[geminiFetch] Gemini Reserva respondeu ${resp.status}`);
+      return null;
+    }
+    const dados = await resp.json();
+    const texto = (dados?.choices?.[0]?.message?.content || "").trim();
+    if (!texto) return null;
+    console.warn("[geminiFetch] Resposta veio da Gemini Reserva");
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { role: "model", parts: [{ text: texto }] } }],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  } catch (erro) {
+    console.warn("[geminiFetch] Gemini Reserva falhou:", erro);
+    return null;
+  }
+}
+
+const logAiCall = async (_a: any) => {};
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -193,6 +380,15 @@ function hojeBRT(): string {
   return `${y}-${m}-${d}`;
 }
 
+
+function datasPossiveis(dataRef: string): string[] {
+  const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const [y,m,d] = dataRef.split("-").map(Number);
+  const pt = `${d} de ${meses[m-1]} de ${y}`;
+  const ptOrd = d === 1 ? `1º de ${meses[m-1]} de ${y}` : pt;
+  return [dataRef, pt, ptOrd];
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -224,14 +420,14 @@ Deno.serve(async (req) => {
     for (const i of imgs || []) {
       imgMap.set(i.tipo, { url: i.imagem_url, cor: i.cor_hex || "#3B82F6", nome: i.nome });
     }
-    const getImg = (t: TipoKey) => imgMap.get(t) || imgMap.get("generico")!;
+    const getImg = (t: TipoKey) => imgMap.get(t) || imgMap.get("generico") || { url: "", cor: "#DC2626", nome: "Norma" };
 
     // Normas: apenas as publicadas na data de referência do boletim.
     // Regra: se não houver leis novas nesse dia, o boletim NÃO é gerado.
     const { data: normas, error: normasErr } = await supa
       .from("resenha_diaria")
       .select("tipo_ato,numero_ato,ementa,texto_completo,url,data_publicacao")
-      .eq("data_publicacao", dataRef)
+      .in("data_publicacao", datasPossiveis(dataRef))
       .not("ementa", "is", null)
       .neq("ementa", "")
       .order("created_at", { ascending: false })
@@ -280,12 +476,18 @@ Deno.serve(async (req) => {
       );
     }
 
+    const { data: jaExiste } = await supa.from("boletins_juridicos").select("id,status").eq("data_ref", dataRef).eq("tipo", "juridico").maybeSingle();
+    if (jaExiste?.status === "pronto" && !body.force) {
+      return new Response(JSON.stringify({ skipped: true, reason: "ja_pronto", boletim_id: jaExiste.id, dataRef }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    if (jaExiste) await supa.from("boletins_juridicos").delete().eq("id", jaExiste.id);
     // Cria registro do boletim (status: gerando)
     const titulo = `Boletim Jurídico — ${new Date(dataRef + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })}`;
     const { data: boletim, error: insErr } = await supa
       .from("boletins_juridicos")
       .insert({
         data_ref: dataRef,
+        tipo: "juridico",
         titulo,
         subtitulo: `${filtradas.length} ${filtradas.length === 1 ? "norma comentada" : "normas comentadas"}`,
         status: "gerando",
@@ -298,7 +500,8 @@ Deno.serve(async (req) => {
     const boletimId = boletim.id as string;
 
     // Gera roteiros via Gemini
-    const roteiros = await gerarRoteirosGemini(filtradas);
+    let roteiros: Array<{ tipo: TipoKey; titulo: string; resumo: string }> = [];
+    try { roteiros = await gerarRoteirosGemini(filtradas); } catch (e) { console.warn('[boletim] roteiro IA falhou, usando ementa:', e); }
     // Se Gemini retornou menos itens que o esperado, complementa com fallback simples
     const scenes: any[] = [];
 
@@ -331,7 +534,11 @@ Deno.serve(async (req) => {
     const audioUrls: string[] = [];
     for (let i = 0; i < scenes.length; i++) {
       const s = scenes[i];
-      const { wav, durationS } = await gerarTTS(s.texto, voz, promptExtra);
+      let wav: Uint8Array | null = null;
+      let durationS = Math.max(3, Math.round((s.texto || "").split(/\s+/).length / 2.5));
+      try { const t = await gerarTTS(s.texto, voz, promptExtra); wav = t.wav; durationS = t.durationS; }
+      catch (e) { console.warn(`[boletim] TTS cena ${i} recusado, gravando sem audio:`, e); }
+      if (wav) {
       const path = `${boletimId}/${String(i).padStart(2, "0")}-${s.kind}.wav`;
       const up = await supa.storage.from(BUCKET_AUDIO).upload(path, wav, {
         contentType: "audio/wav",
@@ -350,56 +557,15 @@ Deno.serve(async (req) => {
       s.cor_hex = imgPadrao.cor;
       s.tipo_label = imgPadrao.nome;
 
-      // Imagem: todas as cenas buscam no Openverse. Intro/outro usam um tema geral (Direito/Justiça).
-      let imagemUrl = imgPadrao.url;
-      let imagemFonte: "openverse" | "tipo_padrao" = "tipo_padrao";
-      let imagemCredito: any = null;
-      try {
-        let termo: { ptBR: string; en: string };
-        if (s.kind === "norma") {
-          termo = await gerarTermoBusca(s.titulo || "", s.texto || "");
-        } else if (s.kind === "intro") {
-          termo = { ptBR: "livro direito justiça", en: "law book gavel justice" };
-        } else {
-          termo = { ptBR: "biblioteca jurídica leitura", en: "law library reading study" };
-        }
-        const hit = await buscarImagemOpenverse(termo);
-        if (hit) {
-          const dl = await baixarImagem(hit.url);
-          if (dl) {
-            const ext = (dl.contentType.split("/")[1] || "jpg").split(";")[0].replace("jpeg", "jpg");
-            const imgPath = `${boletimId}/${String(i).padStart(2, "0")}-slide.${ext}`;
-            const upImg = await supa.storage.from(BUCKET_IMG).upload(imgPath, dl.bytes, {
-              contentType: dl.contentType,
-              upsert: true,
-            });
-            if (!upImg.error) {
-              const { data: signedImg } = await supa.storage
-                .from(BUCKET_IMG)
-                .createSignedUrl(imgPath, 60 * 60 * 24 * 30);
-              if (signedImg?.signedUrl) {
-                imagemUrl = signedImg.signedUrl;
-                imagemFonte = "openverse";
-                imagemCredito = {
-                  autor: hit.creator,
-                  autor_url: hit.creator_url,
-                  licenca: hit.license,
-                  licenca_url: hit.license_url,
-                  fonte_url: hit.foreign_landing_url,
-                  titulo: hit.title,
-                  termo_busca: termo,
-                };
-              }
-            }
-          }
-        }
-      } catch (e) {
-        console.warn(`[boletim] cena ${i} — busca Openverse falhou:`, e);
       }
-      s.imagem_url = imagemUrl;
-      s.imagem_fonte = imagemFonte;
-      s.imagem_credito = imagemCredito;
-      audioUrls.push(url);
+      const imgPadrao2 = getImg(s.tipo as TipoKey);
+      s.cor_hex = s.cor_hex || imgPadrao2.cor;
+      s.tipo_label = s.tipo_label || imgPadrao2.nome;
+      s.imagem_url = imgPadrao2.url || null;
+      s.imagem_fonte = "tipo_padrao";
+      s.imagem_credito = null;
+      if (!s.audio_url) { s.audio_url = null; s.audio_path = null; s.duracao_s = Math.max(2, Math.round(durationS * 10) / 10); }
+      audioUrls.push(s.audio_url || "");
     }
 
     const duracaoTotal = scenes.reduce((acc, s) => acc + (s.duracao_s || 0), 0);
@@ -414,20 +580,7 @@ Deno.serve(async (req) => {
       })
       .eq("id", boletimId);
 
-    // Push (best-effort)
-    if (cfg?.enviar_push !== false) {
-      await notificarBoletimPronto({
-        supa,
-        boletimId,
-        tipo: "juridico",
-        titulo,
-        totalCenas: filtradas.length,
-        duracaoS: duracaoTotal,
-        automationKey: "boletim_juridico_diario",
-        pushEmoji: "🎬",
-        labelUnidade: filtradas.length === 1 ? "norma comentada" : "normas comentadas",
-      });
-    }
+    // Push fora desta funcao autossuficiente, boletim gravado e pronto.
 
     return new Response(
       JSON.stringify({ boletim_id: boletimId, duracao_s: Math.round(duracaoTotal), cenas: scenes.length }),
