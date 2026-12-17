@@ -5,6 +5,8 @@ import { supabase } from '@/integrations/supabase/client';
 type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'analisando' | 'pausado' | 'saindo' | 'erro' | 'encerrado';
 type Fala = { quem: 'voce' | 'professor'; texto: string; imagem?: string };
 
+const LIMITE_SEGUNDOS = 300;
+
 const SUGESTOES = [
   'Aprofunde esse tema',
   'Explique com um exemplo prático',
@@ -48,6 +50,9 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const [cameraLigada, setCameraLigada] = useState(false);
   const [pausado, setPausado] = useState(false);
   const [perguntasMaterial, setPerguntasMaterial] = useState<string[]>([]);
+  const sessaoIdRef = useRef<string | null>(null);
+  const segundosRef = useRef(0);
+  const avisoLimiteRef = useRef(false);
   const pausadoRef = useRef(false);
   const [piscando, setPiscando] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -99,6 +104,14 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     if (ctxRef.current && ctxRef.current.state !== 'closed') void ctxRef.current.close().catch(() => {});
     ctxRef.current = null;
     setNivel(0);
+    if (sessaoIdRef.current) {
+      const id = sessaoIdRef.current;
+      sessaoIdRef.current = null;
+      void supabase.from('professor_sessoes')
+        .update({ encerrado_em: new Date().toISOString(), segundos: Math.min(LIMITE_SEGUNDOS, segundosRef.current), motivo: novoEstado })
+        .eq('id', id)
+        .then(() => {}, () => {});
+    }
     pausadoRef.current = false;
     setPausado(false);
     setEstado((atual) => (atual === 'erro' && novoEstado === 'encerrado' ? atual : novoEstado));
@@ -158,6 +171,16 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     const t = window.setInterval(() => setEsperaSegundos((v) => v + 1), 1000);
     return () => window.clearInterval(t);
   }, [estado]);
+
+  useEffect(() => {
+    if (segundos >= LIMITE_SEGUNDOS - 30 && segundos < LIMITE_SEGUNDOS && !avisoLimiteRef.current && ativoRef.current) {
+      avisoLimiteRef.current = true;
+      setErro('Faltam 30 segundos dos 5 minutos do Professor. Encerre e abra de novo para continuar.');
+    }
+    if (segundos >= LIMITE_SEGUNDOS && ativoRef.current && estado !== 'saindo') {
+      encerrarComTchauRef.current();
+    }
+  }, [segundos, estado]);
 
   // Piscada natural, intervalo irregular.
   useEffect(() => {
@@ -231,6 +254,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     setErro('');
     setFalas([]);
     setSegundos(0);
+    segundosRef.current = 0;
     setEstado('conectando');
     try {
       const [stream, { data, error }] = await Promise.all([
@@ -295,8 +319,21 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
 
         if (msg.setupComplete) {
           tocarSom(true);
+          avisoLimiteRef.current = false;
+          void (async () => {
+            try {
+              const { data: auth } = await supabase.auth.getUser();
+              if (!auth.user) return;
+              const { data: sessao } = await supabase
+                .from('professor_sessoes')
+                .insert({ user_id: auth.user.id })
+                .select('id')
+                .single();
+              sessaoIdRef.current = (sessao as { id?: string } | null)?.id || null;
+            } catch { sessaoIdRef.current = null; }
+          })();
           setEstado('ouvindo');
-          timerRef.current = window.setInterval(() => { if (!pausadoRef.current) setSegundos((s) => s + 1); }, 1000);
+          timerRef.current = window.setInterval(() => { if (!pausadoRef.current) setSegundos((s) => { segundosRef.current = s + 1; return s + 1; }); }, 1000);
           window.setInterval(() => setNivelSaida((n) => n * 0.55), 110);
           const fonte = ctx.createMediaStreamSource(stream);
           const proc = ctx.createScriptProcessor(2048, 1, 1);
@@ -387,6 +424,8 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     }
   }, [encerrar, juntarFala, pararAudio, tocarPcm, tocarSom]);
 
+  const encerrarComTchauRef = useRef(encerrarComTchau);
+  encerrarComTchauRef.current = encerrarComTchau;
   const iniciarRef = useRef(iniciar);
   iniciarRef.current = iniciar;
 
@@ -556,7 +595,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           <div className="flex min-h-0 flex-col overflow-y-auto px-4 py-5 sm:px-6">
           <div className="flex items-center justify-between">
             <p className="text-[13px] font-semibold text-white">{rotuloEstado}</p>
-            <p className="font-mono text-[13px] text-white/60">{tempo}</p>
+            <p className="font-mono text-[13px] text-white/60">{tempo} / 05:00</p>
           </div>
           {estado === 'conectando' && (
             <div className="mt-2" role="status" aria-live="polite">
