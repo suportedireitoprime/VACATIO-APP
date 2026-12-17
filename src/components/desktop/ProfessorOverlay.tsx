@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, PhoneOff, X } from 'lucide-react';
+import { Camera, ImagePlus, Mic, PhoneOff, VideoOff, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'erro' | 'encerrado';
@@ -35,6 +35,12 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const [nivel, setNivel] = useState(0);
   const [nivelSaida, setNivelSaida] = useState(0);
   const [falas, setFalas] = useState<Fala[]>([]);
+  const [cameraLigada, setCameraLigada] = useState(false);
+  const [piscando, setPiscando] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
+  const cameraTimerRef = useRef<number | null>(null);
+  const arquivoRef = useRef<HTMLInputElement | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -59,6 +65,11 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     timerRef.current = null;
     try { procRef.current?.disconnect(); } catch { /* noop */ }
     procRef.current = null;
+    if (cameraTimerRef.current) window.clearInterval(cameraTimerRef.current);
+    cameraTimerRef.current = null;
+    cameraStreamRef.current?.getTracks().forEach((t) => t.stop());
+    cameraStreamRef.current = null;
+    setCameraLigada(false);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     pararAudio();
@@ -73,9 +84,25 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   }, [pararAudio]);
 
   useEffect(() => {
-    if (!open) encerrar('idle');
-    return () => encerrar('idle');
+    if (!open) { encerrar('idle'); return; }
+    // Ele comeca a falar ao abrir a tela, sem esperar toque.
+    const t = window.setTimeout(() => { void iniciarRef.current(); }, 350);
+    return () => { window.clearTimeout(t); encerrar('idle'); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Piscada natural, intervalo irregular.
+  useEffect(() => {
+    if (!open) return;
+    let vivo = true; let t1 = 0; let t2 = 0;
+    const piscar = () => {
+      if (!vivo) return;
+      setPiscando(true);
+      t1 = window.setTimeout(() => setPiscando(false), 140);
+      t2 = window.setTimeout(piscar, 1800 + Math.random() * 2800);
+    };
+    t2 = window.setTimeout(piscar, 900);
+    return () => { vivo = false; window.clearTimeout(t1); window.clearTimeout(t2); };
   }, [open]);
 
   const tocarPcm = useCallback((b64: string) => {
@@ -157,12 +184,12 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
         // na abertura, relógio em 00:00. Só token mínimo recebe setup cheio.
         const setup: Record<string, unknown> = {
           model: `models/${model}`,
-          generationConfig: { responseModalities: ['AUDIO'] },
+           generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Charon' } } } },
         };
         if (!formato.includes('restrito')) {
           setup.systemInstruction = {
             parts: [{
-              text: 'Você é o Professor do Vacatio, especialista em Direito brasileiro. Converse por voz em português do Brasil, direto e reto, frases curtas. Explique para leigo primeiro e cite o artigo quando ajudar. Não invente lei, artigo ou jurisprudência. Se não tiver certeza, diga. Faça uma pergunta por vez para guiar o estudo.',
+              text: 'Você é o Professor do Vacatio, voz masculina, especialista em Direito brasileiro. Converse por voz em português do Brasil, natural, direto e reto, frases curtas. Antes de responder dúvida de lei, use o contexto do Vacatio enviado nesta conversa, leis, notícias e sugestões. Explique para leigo primeiro e cite o artigo quando ajudar. Não invente lei, artigo ou jurisprudência. Se a pessoa mostrar imagem ou câmera, explique em tempo real o que ela aponta. Faça uma pergunta por vez.',
             }],
           };
           setup.inputAudioTranscription = {};
@@ -202,9 +229,21 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           };
           fonte.connect(proc);
           proc.connect(ctx.destination);
-          ws.send(JSON.stringify({
-            realtimeInput: { text: 'Cumprimente em uma frase curta e pergunte o que a pessoa quer estudar.' },
-          }));
+          void (async () => {
+            // Acesso ao Vacatio antes de falar: leis novas, noticias e catalogo.
+            let contexto = '';
+            try {
+              const [resenha, leis] = await Promise.all([
+                supabase.from('resenha_diaria').select('tipo_ato,numero_ato,ementa,data_dou').order('data_dou', { ascending: false }).limit(6),
+                supabase.from('vade_mecum_artigos').select('lei_nome').limit(1),
+              ]);
+              const atos = (resenha.data || []).map((r: Record<string, unknown>) => `- ${r.data_dou || ''} ${r.tipo_ato || ''} ${r.numero_ato || ''}: ${String(r.ementa || '').slice(0, 140)}`).join('\n');
+              contexto = `Contexto atual do Vacatio, consultado no Supabase antes desta conversa. Leis e atos recentes:\n${atos || 'sem atos recentes retornados'}\nCatalogo de leis disponivel no aplicativo Vacatio, com artigos, pilulas, biblioteca, boletins e radar. Use isso para tirar duvidas e sugerir estudo. Se pedirem artigo especifico fora deste contexto, responda pelo conhecimento com cautela e sugira abrir a lei no Vacatio, sem inventar texto.`;
+              void leis;
+            } catch { contexto = 'Contexto Vacatio indisponivel agora, responda com cautela sem inventar.'; }
+            if (ws.readyState !== WebSocket.OPEN) return;
+            ws.send(JSON.stringify({ realtimeInput: { text: `${contexto}\n\nAgora cumprimente em uma frase curta, sugira um tema das leis recentes ou pergunte a duvida da pessoa.` } }));
+          })();
           return;
         }
 
@@ -246,6 +285,53 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     }
   }, [encerrar, juntarFala, pararAudio, tocarPcm]);
 
+  const iniciarRef = useRef(iniciar);
+  iniciarRef.current = iniciar;
+
+  const enviarImagem = useCallback(async (arquivo: File) => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) { setErro('Comece a conversa primeiro, depois envie a imagem.'); return; }
+    const bitmap = await createImageBitmap(arquivo).catch(() => null);
+    const canvas = document.createElement('canvas');
+    const escala = bitmap ? Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height)) : 1;
+    canvas.width = bitmap ? Math.round(bitmap.width * escala) : 640;
+    canvas.height = bitmap ? Math.round(bitmap.height * escala) : 480;
+    const cx = canvas.getContext('2d');
+    if (bitmap && cx) cx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const data = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+    ws.send(JSON.stringify({ realtimeInput: { video: { data, mimeType: 'image/jpeg' }, text: 'Explique o que esta imagem mostra, leia o texto visivel e tire a duvida juridica dela em frases curtas.' } }));
+    juntarFala('voce', 'Imagem enviada para o Professor.');
+  }, [juntarFala]);
+
+  const alternarCamera = useCallback(async () => {
+    const ws = wsRef.current;
+    if (cameraLigada) {
+      if (cameraTimerRef.current) window.clearInterval(cameraTimerRef.current);
+      cameraTimerRef.current = null;
+      cameraStreamRef.current?.getTracks().forEach((t) => t.stop());
+      cameraStreamRef.current = null;
+      setCameraLigada(false);
+      return;
+    }
+    if (!ws || ws.readyState !== WebSocket.OPEN) { setErro('Comece a conversa primeiro, depois ligue a camera.'); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
+      cameraStreamRef.current = stream;
+      setCameraLigada(true);
+      window.setTimeout(() => { if (videoRef.current) { videoRef.current.srcObject = stream; void videoRef.current.play(); } }, 60);
+      ws.send(JSON.stringify({ realtimeInput: { text: 'A pessoa ligou a camera. Explique em tempo real o que ela apontar, leia textos e responda a duvida.' } }));
+      const canvas = document.createElement('canvas');
+      cameraTimerRef.current = window.setInterval(() => {
+        const video = videoRef.current;
+        if (!video || !video.videoWidth || ws.readyState !== WebSocket.OPEN) return;
+        canvas.width = 768; canvas.height = Math.round(768 * video.videoHeight / video.videoWidth);
+        canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const data = canvas.toDataURL('image/jpeg', 0.72).split(',')[1];
+        ws.send(JSON.stringify({ realtimeInput: { video: { data, mimeType: 'image/jpeg' } } }));
+      }, 2000);
+    } catch { setErro('Camera bloqueada. Libere a camera para este site e tente de novo.'); }
+  }, [cameraLigada]);
+
   if (!open) return null;
 
   const tempo = `${String(Math.floor(segundos / 60)).padStart(2, '0')}:${String(segundos % 60).padStart(2, '0')}`;
@@ -285,52 +371,55 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           </div>
 
 
-          {/* Professor 2D: boca sincronizada pela amplitude da voz do Live */}
-          <div className="mt-2 flex justify-center" aria-hidden="true">
-            <svg width="190" height="190" viewBox="0 0 200 200" className={estado === 'ouvindo' ? 'animate-pulse' : ''}>
-              <circle cx="100" cy="100" r="96" fill="#2a0a12" />
-              <circle cx="100" cy="100" r="96" fill="none" stroke="#f59e0b" strokeOpacity="0.35" strokeWidth="2" />
-              {/* terno e gravata */}
-              <path d="M28 200 C34 158 62 142 100 142 C138 142 166 158 172 200 Z" fill="#1f2430" />
-              <path d="M84 144 L100 176 L116 144 L108 140 L92 140 Z" fill="#f8fafc" />
-              <path d="M96 148 L104 148 L102 186 L100 194 L98 186 Z" fill="#b91c1c" />
-              <path d="M84 144 L70 200 L92 200 L96 162 Z" fill="#161a24" />
-              <path d="M116 144 L130 200 L108 200 L104 162 Z" fill="#161a24" />
-              {/* pescoco e rosto */}
-              <rect x="90" y="122" width="20" height="24" rx="8" fill="#e8b08a" />
-              <ellipse cx="100" cy="88" rx="42" ry="48" fill="#f2c49b" />
-              <ellipse cx="58" cy="92" rx="7" ry="11" fill="#e8b08a" />
-              <ellipse cx="142" cy="92" rx="7" ry="11" fill="#e8b08a" />
-              {/* cabelo grisalho elegante */}
-              <path d="M58 84 C54 44 76 30 100 30 C124 30 146 44 142 84 C138 58 124 48 100 48 C76 48 62 58 58 84 Z" fill="#d6d3d1" />
-              {/* sobrancelhas e olhos */}
-              <path d="M70 80 Q82 75 94 80" stroke="#78716c" strokeWidth="4" fill="none" strokeLinecap="round" />
-              <path d="M106 80 Q118 75 130 80" stroke="#78716c" strokeWidth="4" fill="none" strokeLinecap="round" />
-              <circle cx="82" cy="90" r="4" fill="#1c1917" />
-              <circle cx="118" cy="90" r="4" fill="#1c1917" />
-              {/* oculos dourados */}
-              <circle cx="82" cy="90" r="15" fill="none" stroke="#d97706" strokeWidth="2.5" />
-              <circle cx="118" cy="90" r="15" fill="none" stroke="#d97706" strokeWidth="2.5" />
-              <path d="M97 90 L103 90" stroke="#d97706" strokeWidth="2.5" />
-              {/* nariz */}
-              <path d="M100 94 L96 108 Q100 111 104 108" stroke="#d99a68" strokeWidth="3" fill="none" strokeLinecap="round" />
-              {/* boca: altura pela amplitude da voz */}
-              <ellipse
-                cx="100"
-                cy="122"
-                rx={estado === 'falando' ? 11 : 9}
-                ry={estado === 'falando' ? 2.5 + nivelSaida * 9 : estado === 'pensando' ? 2 : 3.5}
-                fill="#7f1d1d"
-                style={{ transition: 'ry 90ms linear' }}
-              />
-              {estado === 'pensando' && (
-                <g fill="#fbbf24">
-                  <circle cx="152" cy="52" r="4" className="animate-pulse" />
-                  <circle cx="166" cy="42" r="5" className="animate-pulse" />
-                  <circle cx="182" cy="30" r="6" className="animate-pulse" />
-                </g>
-              )}
+          {/* Professor 2D juiz: cenario tribunal, olho piscando, boca pela voz */}
+          <div className="relative mt-2 flex justify-center" aria-hidden="true">
+            <svg width="300" height="210" viewBox="0 0 300 210" className="max-w-full">
+              <defs>
+                <linearGradient id="profFundo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b0a16"/><stop offset="1" stopColor="#15060b"/></linearGradient>
+                <linearGradient id="profPele" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6cf9f"/><stop offset="1" stopColor="#e5a878"/></linearGradient>
+                <radialGradient id="profLuz"><stop offset="0" stopColor="#fbbf24" stopOpacity="0.35"/><stop offset="1" stopColor="#fbbf24" stopOpacity="0"/></radialGradient>
+              </defs>
+              <rect x="0" y="0" width="300" height="210" rx="22" fill="url(#profFundo)"/>
+              <ellipse cx="150" cy="92" rx="110" ry="92" fill="url(#profLuz)"/>
+              {[28,58,242,272].map((x)=>(<g key={x}><rect x={x-9} y="18" width="18" height="150" rx="4" fill="#571222"/><rect x={x-13} y="12" width="26" height="10" rx="3" fill="#7f1d2d"/><rect x={x-13} y="164" width="26" height="10" rx="3" fill="#7f1d2d"/><line x1={x-4} y1="26" x2={x-4} y2="160" stroke="#8a2438" strokeWidth="2"/><line x1={x+4} y1="26" x2={x+4} y2="160" stroke="#8a2438" strokeWidth="2"/></g>))}
+              <path d="M78 34 Q150 8 222 34 L222 52 Q150 30 78 52 Z" fill="#6d1426"/>
+              <circle cx="150" cy="34" r="13" fill="#45101d" stroke="#d97706" strokeWidth="2"/>
+              <path d="M150 26 v16 M138 31 h24 M138 31 l-5 9 h10 Z M162 31 l-5 9 h10 Z" stroke="#fbbf24" strokeWidth="2" fill="none" strokeLinecap="round"/>
+              <rect x="62" y="176" width="176" height="34" rx="6" fill="#2a0d14"/>
+              <rect x="62" y="176" width="176" height="7" fill="#7c2d12"/>
+              <g className={estado === 'falando' ? 'animate-[professorBob_1.6s_ease-in-out_infinite]' : ''} style={{ transformOrigin: '150px 120px' }}>
+                <path d="M92 210 C98 168 120 154 150 154 C180 154 202 168 208 210 Z" fill="#151923"/>
+                <path d="M132 156 L150 188 L168 156 L160 150 L140 150 Z" fill="#f8fafc"/>
+                <path d="M145 160 L155 160 L153 198 L150 206 L147 198 Z" fill="#991b1b"/>
+                <path d="M132 156 L116 210 L140 210 L145 172 Z" fill="#0d1017"/>
+                <path d="M168 156 L184 210 L160 210 L155 172 Z" fill="#0d1017"/>
+                <circle cx="150" cy="166" r="4" fill="#d97706"/>
+                <rect x="140" y="132" width="20" height="26" rx="8" fill="#dda06f"/>
+                <ellipse cx="106" cy="102" rx="8" ry="13" fill="#e5a878"/>
+                <ellipse cx="194" cy="102" rx="8" ry="13" fill="#e5a878"/>
+                <ellipse cx="150" cy="98" rx="45" ry="52" fill="url(#profPele)"/>
+                <ellipse cx="122" cy="122" rx="10" ry="6" fill="#e88f6a" opacity="0.45"/>
+                <ellipse cx="178" cy="122" rx="10" ry="6" fill="#e88f6a" opacity="0.45"/>
+                <path d="M105 94 C100 48 124 34 150 34 C176 34 200 48 195 94 C190 62 174 52 150 52 C126 52 110 62 105 94 Z" fill="#e7e5e4"/>
+                <path d="M112 66 Q150 44 188 66" stroke="#c9c4c0" strokeWidth="3" fill="none"/>
+                <path d={estado === 'pensando' ? 'M118 86 Q132 80 145 86' : 'M118 88 Q132 83 145 88'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
+                <path d={estado === 'pensando' ? 'M155 86 Q168 80 182 86' : 'M155 88 Q168 83 182 88'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
+                <ellipse cx="132" cy="99" rx="8" ry={piscando ? 0.8 : 5.5} fill="#fff7ed"/>
+                <ellipse cx="168" cy="99" rx="8" ry={piscando ? 0.8 : 5.5} fill="#fff7ed"/>
+                {!piscando && (<><circle cx="132" cy="99" r="3.6" fill="#292524"/><circle cx="168" cy="99" r="3.6" fill="#292524"/><circle cx="133.4" cy="97.6" r="1.2" fill="#fff"/><circle cx="169.4" cy="97.6" r="1.2" fill="#fff"/></>)}
+                <path d="M123 99 Q132 93 141 99 M159 99 Q168 93 177 99" stroke="#b45309" strokeWidth="1.6" fill="none"/>
+                <circle cx="132" cy="99" r="16" fill="none" stroke="#d97706" strokeWidth="2.6"/>
+                <circle cx="168" cy="99" r="16" fill="none" stroke="#d97706" strokeWidth="2.6"/>
+                <path d="M148 99 L152 99 M116 96 L106 92 M184 96 L194 92" stroke="#d97706" strokeWidth="2.6"/>
+                <path d="M150 103 L145 118 Q150 122 155 118" stroke="#c97e4e" strokeWidth="3" fill="none" strokeLinecap="round"/>
+                <ellipse cx="150" cy="133" rx={estado === 'falando' ? 12 : 10} ry={estado === 'falando' ? 2.5 + nivelSaida * 9 : estado === 'pensando' ? 2 : 3.6} fill="#7f1d1d" style={{ transition: 'ry 90ms linear' }}/>
+                {estado === 'falando' && <ellipse cx="150" cy={134 + nivelSaida * 4} rx="6" ry={1.5 + nivelSaida * 3} fill="#c2410c"/>}
+              </g>
+              <style>{`@keyframes professorBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }`}</style>
             </svg>
+            {cameraLigada && (
+              <video ref={videoRef} muted playsInline className="absolute bottom-2 right-2 h-24 w-32 rounded-xl border border-amber-300/50 object-cover shadow-lg" />
+            )}
           </div>
           <div className="mt-1 flex h-10 items-center justify-center gap-1.5" aria-hidden="true">
             {Array.from({ length: 28 }).map((_, i) => {
@@ -355,7 +444,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           <div className="mt-4 max-h-[220px] space-y-2.5 overflow-y-auto pr-1">
             {falas.length === 0 && estado !== 'erro' && (
               <p className="text-[13px] leading-relaxed text-white/55">
-                Ao tocar em conversar, o navegador pede o microfone. Sua voz vai para o Professor
+                Ao abrir, o Professor já cumprimenta e o navegador pede o microfone. Você pode enviar imagem ou ligar a câmera para ele explicar o que você aponta. Sua voz vai para o Professor
                 responder falando, e a transcrição aparece aqui.
               </p>
             )}
@@ -376,7 +465,17 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
             ))}
           </div>
 
-          <div className="mt-6 flex justify-center gap-3">
+          <input ref={arquivoRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarImagem(f); e.target.value = ''; }} />
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={() => arquivoRef.current?.click()} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-white/10">
+              <ImagePlus className="h-4 w-4 text-amber-200" /> Enviar imagem
+            </button>
+            <button type="button" onClick={() => void alternarCamera()} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-white/10">
+              {cameraLigada ? <VideoOff className="h-4 w-4 text-red-300" /> : <Camera className="h-4 w-4 text-amber-200" />}
+              {cameraLigada ? 'Desligar câmera' : 'Câmera ao vivo'}
+            </button>
+          </div>
+          <div className="mt-5 flex justify-center gap-3">
             {estado === 'ouvindo' || estado === 'pensando' || estado === 'falando' || estado === 'conectando' ? (
               <button
                 type="button"
