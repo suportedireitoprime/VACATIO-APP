@@ -1,7 +1,6 @@
 import React, { useRef, useEffect, useState, useMemo, lazy, Suspense } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
-import DesktopPageLayout from '@/components/layout/DesktopPageLayout';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import { useAudioaulas } from '@/hooks/useAudioaulas';
 import { AudioaulasHero } from '@/components/audioaulas/home/AudioaulasHero';
@@ -93,10 +92,8 @@ const Audioaulas = () => {
 
   const content = (
     <div
-      className={`w-full bg-zinc-950 text-foreground relative ${
-        isDesktop
-          ? 'rounded-2xl pb-16 min-h-[700px] border border-white/5 overflow-hidden'
-          : 'min-h-screen'
+      className={`w-full bg-zinc-950 text-foreground relative overflow-x-clip ${
+        isDesktop ? 'pb-16 min-h-dvh' : 'min-h-screen'
       }`}
       style={{
         paddingBottom: isDesktop || areaAtual
@@ -320,13 +317,9 @@ const Audioaulas = () => {
     </div>
   );
 
-  return isDesktop ? (
-    <DesktopPageLayout activeId="audioaulas" title={areaAtual ? `Audioaulas - ${areaAtual}` : "Audioaulas"}>
-      {content}
-    </DesktopPageLayout>
-  ) : (
-    content
-  );
+  // Igual Pílulas: painel próprio grudado no topo, sem layout antigo,
+  // sem abas Legislação e Ferramentas e sem cabeçalho global.
+  return content;
 };
 
 export default Audioaulas;

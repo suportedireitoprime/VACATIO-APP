@@ -133,7 +133,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#070b14] text-white flex flex-col overflow-hidden select-none">
+    <div className="fixed inset-0 z-50 bg-[#070b14] text-white flex flex-col overflow-hidden select-none lg:left-[var(--desktop-sidebar-w,0px)]">
       {/* ══════════════════════════════════════════════════════════════════
           TELA 1: LISTA DE MATÉRIAS DA ÁREA (COM COR BASEADA NA CAPA)
          ══════════════════════════════════════════════════════════════════ */}
@@ -142,10 +142,10 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
       >
         {/* Topbar com Glassmorphism, Safe Area e Acentos da Capa */}
         <header
-          className="relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 shadow-lg"
+          className="relative z-20 shrink-0 px-6 sm:px-8 lg:px-14 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 shadow-lg"
           style={{ paddingTop: 'max(1.25rem, calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 0.85rem))' }}
         >
-          <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-3">
+          <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -199,7 +199,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
           </div>
 
           {/* Barra de Pesquisa Responsiva */}
-          <div className="max-w-[1200px] mx-auto mt-3">
+          <div className="max-w-[1360px] mx-auto mt-3">
             <div className="relative flex items-center w-full">
               <Search
                 className="w-5 h-5 absolute left-3.5 sm:left-4 pointer-events-none transition-colors"
@@ -230,9 +230,9 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
         </header>
 
         {/* Lista de Matérias com Mesma Altura e Barra de Progresso */}
-        <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 py-4 overscroll-contain">
-          <div className="max-w-[1200px] mx-auto space-y-3 pb-28">
-            <div className="flex items-center justify-between px-1 mb-2">
+        <div className="relative z-10 flex-1 overflow-y-auto px-6 sm:px-8 lg:px-14 py-4 overscroll-contain">
+          <div className="max-w-[1360px] mx-auto space-y-3 pb-28 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+            <div className="flex items-center justify-between px-1 mb-2 lg:col-span-2">
               <p className="font-card text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
                 <span
                   className="w-1.5 h-4 rounded-full"
@@ -309,7 +309,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
                       borderColor: temTocando ? theme.primaryAlpha60 : undefined,
                       boxShadow: temTocando ? theme.glowShadow : undefined,
                     }}
-                    className={`w-full group rounded-2xl sm:rounded-3xl border transition-[transform,opacity] duration-300 text-left cursor-pointer backdrop-blur-md shadow-md h-[86px] sm:h-[92px] min-h-[86px] sm:min-h-[92px] max-h-[86px] sm:max-h-[92px] px-3.5 sm:px-5 flex items-center justify-between gap-3 overflow-hidden ${
+                    className={`w-full group rounded-2xl sm:rounded-3xl border transition-[transform,opacity] duration-300 text-left cursor-pointer backdrop-blur-md shadow-md h-[76px] sm:h-[80px] min-h-[76px] sm:min-h-[80px] max-h-[76px] sm:max-h-[80px] px-3.5 sm:px-5 flex items-center justify-between gap-3 overflow-hidden ${
                       temTocando
                         ? 'ring-1'
                         : 'bg-gradient-to-r from-white/[0.05] via-white/[0.03] to-white/[0.02] hover:bg-white/[0.08] border-white/10 hover:border-white/25'
@@ -397,14 +397,14 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
          ══════════════════════════════════════════════════════════════════ */}
         {materiaSelecionada && (
           <div
-            className="fixed inset-0 z-50 bg-[#070b14] text-white flex flex-col overflow-hidden"
+            className="fixed inset-0 z-50 bg-[#070b14] text-white flex flex-col overflow-hidden lg:left-[var(--desktop-sidebar-w,0px)]"
           >
             {/* Topbar da Matéria com Glassmorphism e Acentos da Capa */}
             <header
-              className="relative z-20 shrink-0 px-4 sm:px-6 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 shadow-lg"
+              className="relative z-20 shrink-0 px-6 sm:px-8 lg:px-14 pb-3.5 border-b border-white/[0.08] bg-[#080d19]/90 shadow-lg"
               style={{ paddingTop: 'max(1.25rem, calc(var(--sai-top, env(safe-area-inset-top, 0px)) + 0.85rem))' }}
             >
-              <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-3">
+              <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
@@ -452,7 +452,7 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
               </div>
 
               {/* Sub-barra de busca dentro da matéria */}
-              <div className="max-w-[1200px] mx-auto mt-3 flex items-center justify-between gap-2">
+              <div className="max-w-[1360px] mx-auto mt-3 flex items-center justify-between gap-2">
                 <div className="relative flex items-center flex-1">
                   <Search
                     className="w-5 h-5 absolute left-3.5 sm:left-4 pointer-events-none transition-colors"
@@ -494,8 +494,8 @@ export const AudioaulasAreaView: React.FC<AudioaulasAreaViewProps> = ({
             </header>
 
             {/* Lista das Aulas da Matéria: Mesma Altura, Tipografia Não-Negrito e Progresso */}
-            <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 py-4 overscroll-contain">
-              <div className="max-w-[1200px] mx-auto space-y-2.5 pb-28">
+            <div className="relative z-10 flex-1 overflow-y-auto px-6 sm:px-8 lg:px-14 py-4 overscroll-contain">
+              <div className="max-w-[1360px] mx-auto space-y-2.5 pb-28">
                 {aulasDaMateriaAtiva.length === 0 ? (
                   <div className="py-16 text-center text-sm text-zinc-400 bg-white/[0.02] border border-white/5 rounded-2xl p-6 font-card">
                     Nenhuma aula encontrada nesta matéria.

@@ -15,6 +15,7 @@ const EXCLUDED_EXACT = new Set<string>([
   '/ferramentas/dicionario',
   '/boletins',
   '/boletins-noticias',
+  '/audioaulas',
   '/aulas',
   '/feed',
   '/auth',
@@ -29,16 +30,19 @@ const EXCLUDED_EXACT = new Set<string>([
   '/radar-360',
 ]);
 
-const EXCLUDED_PREFIXES = ['/desktop-link/', '/legislacao', '/boletins/', '/boletins-noticias/'];
+const EXCLUDED_PREFIXES = ['/desktop-link/', '/legislacao', '/boletins/', '/boletins-noticias/', '/audioaulas/'];
+
+export const rotaSemCabecalhoGlobal = (pathnameBruto: string) => {
+  const pathname = pathnameBruto.length > 1 ? pathnameBruto.replace(/\/+$/, '') : pathnameBruto;
+  return EXCLUDED_EXACT.has(pathname) || EXCLUDED_PREFIXES.some((p) => pathname.startsWith(p));
+};
 
 const GlobalDesktopHeader = () => {
   const isDesktop = useIsDesktop();
   const location = useLocation();
 
   if (!isDesktop) return null;
-  const pathname = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
-  if (EXCLUDED_EXACT.has(pathname)) return null;
-  if (EXCLUDED_PREFIXES.some((p) => pathname.startsWith(p))) return null;
+  if (rotaSemCabecalhoGlobal(location.pathname)) return null;
 
   return (
     <>

@@ -187,7 +187,7 @@ export const AudioaulasHero: React.FC<AudioaulasHeroProps> = React.memo(
           <HeroAnimatedWave themeColor="#2563EB" />
 
           {/* Barra Superior Padronizada: Botão Voltar e Botão Pesquisar */}
-          <header className="relative z-20 px-4 sm:px-6 lg:px-10 pt-3.5 pb-2 flex items-center justify-between">
+          <header className="relative z-20 px-6 sm:px-8 lg:px-14 pt-3.5 pb-2 flex items-center justify-between">
             <button
               onClick={() => {
                 haptic.light();
@@ -215,7 +215,8 @@ export const AudioaulasHero: React.FC<AudioaulasHeroProps> = React.memo(
           </header>
 
           {/* Conteúdo Principal do Painel Azul à Esquerda */}
-          <div className="relative z-10 px-4 sm:px-6 lg:px-10 pt-4 sm:pt-5 pb-3 sm:pb-4 flex-1 flex flex-col justify-center max-w-[48%] sm:max-w-[44%] lg:max-w-[38%]">
+          <div className="relative z-10 px-6 sm:px-8 lg:px-14 pt-4 sm:pt-5 pb-3 sm:pb-4 flex-1 flex flex-col justify-center max-w-[48%] sm:max-w-[44%] lg:max-w-[38%]">
+            <Headphones className="mb-1.5 h-8 w-8 text-amber-200 [filter:drop-shadow(0_0_7px_rgba(251,191,36,0.65))]" strokeWidth={1.4} aria-hidden="true" />
             <h1 className="font-title italic text-white text-[24px] sm:text-[28px] leading-[1.05] font-semibold tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.55)] whitespace-nowrap">
               {heroTitulo}
             </h1>

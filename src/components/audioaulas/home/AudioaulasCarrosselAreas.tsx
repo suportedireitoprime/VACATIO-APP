@@ -105,7 +105,7 @@ export const AudioaulasCarrosselAreas = React.memo(function AudioaulasCarrosselA
                   haptic.selection();
                   navigate(`/audioaulas/${encodeURIComponent(nome)}`);
                 }}
-                className="group relative w-[160px] sm:w-[190px] md:w-[210px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-[transform,opacity] duration-300 hover:shadow-2xl hover:shadow-black/60 border border-white/10 hover:border-white/20 focus-visible:outline-none snap-start bg-zinc-900"
+                className="group relative w-[148px] sm:w-[170px] md:w-[182px] shrink-0 aspect-[4/5] rounded-2xl overflow-hidden text-left transition-[transform,opacity] duration-300 hover:shadow-2xl hover:shadow-black/60 border border-white/10 hover:border-white/20 focus-visible:outline-none snap-start bg-zinc-900"
               >
                 {/* Capa com cores originais brilhantes e reluzentes */}
                 <CapaOtimizada
