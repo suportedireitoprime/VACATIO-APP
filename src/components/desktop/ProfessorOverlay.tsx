@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, Mic, Pause, PhoneOff, Play, VideoOff, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
-type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'pausado' | 'erro' | 'encerrado';
+type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'analisando' | 'pausado' | 'erro' | 'encerrado';
 type Fala = { quem: 'voce' | 'professor'; texto: string };
 
 const SUGESTOES = [
@@ -369,17 +369,58 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
 
   const enviarImagem = useCallback(async (arquivo: File) => {
     const ws = wsRef.current;
-    if (!ws || ws.readyState !== WebSocket.OPEN) { setErro('Comece a conversa primeiro, depois envie a imagem.'); return; }
-    const bitmap = await createImageBitmap(arquivo).catch(() => null);
-    const canvas = document.createElement('canvas');
-    const escala = bitmap ? Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height)) : 1;
-    canvas.width = bitmap ? Math.round(bitmap.width * escala) : 640;
-    canvas.height = bitmap ? Math.round(bitmap.height * escala) : 480;
-    const cx = canvas.getContext('2d');
-    if (bitmap && cx) cx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const data = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
-    ws.send(JSON.stringify({ realtimeInput: { video: { data, mimeType: 'image/jpeg' }, text: 'Explique o que esta imagem mostra, leia o texto visivel e tire a duvida juridica dela em frases curtas.' } }));
-    juntarFala('voce', 'Imagem enviada para o Professor.');
+    if (!ws || ws.readyState !== WebSocket.OPEN) { setErro('Comece a conversa primeiro, depois envie a imagem ou o PDF.'); return; }
+    setEstado('analisando');
+    try {
+      const ehPdf = arquivo.type === 'application/pdf' || arquivo.name.toLowerCase().endsWith('.pdf');
+      let contextoArquivo = '';
+      let imagemData = '';
+      if (ehPdf) {
+        // Analisa o PDF antes: texto das primeiras paginas e imagem da capa.
+        const pdfjsLib: any = await import('pdfjs-dist');
+        const workerMod: any = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
+        const pdf = await pdfjsLib.getDocument({ data: await arquivo.arrayBuffer() }).promise;
+        const textos: string[] = [];
+        for (let n = 1; n <= Math.min(6, pdf.numPages); n++) {
+          const pagina = await pdf.getPage(n);
+          const conteudo = await pagina.getTextContent();
+          textos.push(conteudo.items.map((item: any) => item.str || '').join(' '));
+          if (n === 1) {
+            const viewport = pagina.getViewport({ scale: 1.2 });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
+            await pagina.render({ canvas, viewport }).promise;
+            imagemData = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+          }
+        }
+        contextoArquivo = `PDF enviado, ${pdf.numPages} paginas. Texto extraido das primeiras paginas:\n${textos.join('\n').slice(0, 6000)}`;
+      } else {
+        const bitmap = await createImageBitmap(arquivo).catch(() => null);
+        const canvas = document.createElement('canvas');
+        const escala = bitmap ? Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height)) : 1;
+        canvas.width = bitmap ? Math.round(bitmap.width * escala) : 640;
+        canvas.height = bitmap ? Math.round(bitmap.height * escala) : 480;
+        const cx = canvas.getContext('2d');
+        if (bitmap && cx) cx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        imagemData = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+        contextoArquivo = 'Imagem enviada pela pessoa.';
+      }
+      // Erro 1007: realtimeInput aceita um campo por mensagem. Imagem e
+      // texto vao separados, nunca juntos no mesmo realtimeInput.
+      if (imagemData) {
+        ws.send(JSON.stringify({ realtimeInput: { video: { data: imagemData, mimeType: 'image/jpeg' } } }));
+      }
+      ws.send(JSON.stringify({
+        realtimeInput: {
+          text: `${contextoArquivo}\n\nAnalise esse material com calma, leia o texto visivel ou extraido e responda explicando a duvida juridica em frases curtas, citando o trecho importante.`,
+        },
+      }));
+      juntarFala('voce', ehPdf ? `PDF enviado para o Professor: ${arquivo.name}` : 'Imagem enviada para o Professor.');
+    } catch {
+      setErro('Não deu para analisar esse arquivo. Tente uma imagem ou PDF menor.');
+      setEstado('ouvindo');
+    }
   }, [juntarFala]);
 
   const alternarCamera = useCallback(async () => {
@@ -418,6 +459,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     estado === 'conectando' ? `Conectando, espera ${esperaSegundos}s`
     : estado === 'ouvindo' ? 'Ouvindo, pode falar'
     : estado === 'pensando' ? 'Professor pensando'
+    : estado === 'analisando' ? 'Professor analisando'
     : estado === 'falando' ? 'Professor falando'
     : estado === 'pausado' ? 'Conversa pausada'
     : estado === 'erro' ? 'Não deu para conversar'
@@ -530,6 +572,13 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
               </g>
               <style>{`@keyframes professorBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }`}</style>
             </svg>
+            {estado === 'analisando' && (
+              <div className="pointer-events-none absolute inset-x-6 top-3 overflow-hidden rounded-full bg-black/45 px-3 py-1.5 text-center text-[11px] font-semibold text-amber-100" role="status" aria-live="polite">
+                Professor analisando<span className="animate-pulse">...</span>
+                <span className="mt-1 block h-1 animate-[professorScan_1.2s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
+                <style>{`@keyframes professorScan { 0% { transform: translateX(-60%) } 100% { transform: translateX(60%) } }`}</style>
+              </div>
+            )}
             {cameraLigada && (
               <video ref={videoRef} muted playsInline className="absolute bottom-2 right-2 h-24 w-32 rounded-xl border border-amber-300/50 object-cover shadow-lg" />
             )}
@@ -554,7 +603,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
             </p>
           )}
 
-          <input ref={arquivoRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarImagem(f); e.target.value = ''; }} />
+          <input ref={arquivoRef} type="file" accept="image/*,application/pdf" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarImagem(f); e.target.value = ''; }} />
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button type="button" onClick={() => arquivoRef.current?.click()} className="flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2 py-2.5 text-[12px] font-semibold text-white transition hover:bg-white/10">
               <ImagePlus className="h-4 w-4 text-amber-200" /> Enviar imagem
