@@ -20,6 +20,7 @@ export default {
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const path = url.pathname;
+    headers.set("x-frame-options", "SAMEORIGIN");
     if (path.startsWith("/assets/") || path.endsWith(".wasm")) {
       headers.set("cache-control", "public, max-age=31536000, immutable");
       headers.set("x-content-type-options", "nosniff");
