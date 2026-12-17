@@ -13,6 +13,8 @@ const EXCLUDED_EXACT = new Set<string>([
   '/blog',
   '/pilulas',
   '/ferramentas/dicionario',
+  '/boletins',
+  '/boletins-noticias',
   '/aulas',
   '/feed',
   '/auth',
@@ -27,7 +29,7 @@ const EXCLUDED_EXACT = new Set<string>([
   '/radar-360',
 ]);
 
-const EXCLUDED_PREFIXES = ['/desktop-link/', '/legislacao'];
+const EXCLUDED_PREFIXES = ['/desktop-link/', '/legislacao', '/boletins/', '/boletins-noticias/'];
 
 const GlobalDesktopHeader = () => {
   const isDesktop = useIsDesktop();

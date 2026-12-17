@@ -5,6 +5,7 @@ import brasaoImg from '@/assets/brasao-republica.webp';
 import swooshAsset from '@/assets/swoosh.mp3.asset.json';
 import swooshBundled from '@/assets/swoosh.mp3';
 import { pickAsset } from '@/lib/assetUrl';
+import { BOLETIM_LEI_PADRAO, BOLETIM_SOM_FUNDO } from '@/lib/boletimMidia';
 
 const swooshSrc = pickAsset(swooshBundled, swooshAsset.url);
 
@@ -130,15 +131,22 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
     else audioRef.current.pause();
   }, [playing]);
 
-  // Trilha de fundo
+  // Som de fundo de notícia, baixinho sob a narração com ducking:
+  // abaixa quando a voz entra, sobe um pouco na abertura e no fechamento.
   useEffect(() => {
     const bg = bgAudioRef.current;
     if (!bg) return;
-    bg.volume = 0.18;
     bg.loop = true;
+    bg.volume = scene?.kind === 'norma' ? 0.06 : 0.12;
     if (playing) bg.play().catch(() => {});
     else bg.pause();
-  }, [playing]);
+  }, [playing, idx, scene?.kind]);
+
+  // Fecha ou troca de boletim: para narração e fundo na hora.
+  useEffect(() => () => {
+    audioRef.current?.pause();
+    bgAudioRef.current?.pause();
+  }, []);
 
 
   // Sessão do usuário
@@ -306,6 +314,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
 
 
   const isNorma = scene.kind === 'norma';
+  const imagemCena = scene.imagem_url || BOLETIM_LEI_PADRAO;
   const fonteLabel = (() => {
     if (!scene.url_fonte) return null;
     try {
@@ -334,7 +343,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
             <>
               {/* Fundo desfocado da mesma imagem só para ambientação */}
               <img
-                src={scene.imagem_url}
+                src={imagemCena}
                 alt=""
                 aria-hidden
                 className="absolute inset-0 w-full h-full object-cover opacity-30 blur-2xl scale-110"
@@ -350,7 +359,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
             <>
               <motion.img
                 key={`img-${idx}`}
-                src={scene.imagem_url}
+                src={imagemCena}
                 alt=""
                 initial={{ scale: 1 }}
                 animate={{ scale: 1.15 }}
@@ -442,7 +451,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
 
       {/* Cena */}
       <div
-        className={`relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col p-6 pb-40 ${
+        className={`relative z-10 flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col p-6 pb-40 lg:px-14 lg:pb-36 ${
           scene.kind === 'intro' ? 'items-center justify-center text-center' : 'justify-end'
         }`}
       >
@@ -453,7 +462,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}
             transition={{ duration: 0.5 }}
-            className={scene.kind === 'intro' ? 'flex flex-col items-center' : ''}
+            className={scene.kind === 'intro' ? 'flex flex-col items-center' : 'lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-12 lg:items-center lg:w-full lg:max-w-6xl lg:mx-auto'}
           >
             {scene.kind === 'intro' ? (
               <>
@@ -490,7 +499,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                     initial={{ scale: 0.6, opacity: 0, rotate: -8 }}
                     animate={{ scale: 1, opacity: 1, rotate: 0 }}
                     transition={{ type: 'spring', damping: 14, stiffness: 220, delay: 0.05 }}
-                    className="flex items-center gap-3 mb-4"
+                    className="flex items-center gap-3 mb-4 lg:col-start-1"
                   >
                     <img
                       src={brasaoImg}
@@ -516,30 +525,31 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
                     )}
                   </motion.div>
                 )}
-                {scene.kind === 'norma' && (
+                {scene.kind !== 'intro' && (
                   <motion.div
                     key={`hero-img-${idx}`}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, ease: 'easeOut' }}
-                    className="relative mb-5 w-full max-w-md mx-auto aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-black/40"
+                    className="relative mb-5 w-full max-w-md mx-auto aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-black/40 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:max-w-none lg:aspect-[4/3] lg:mb-0"
                   >
                     <motion.img
                       key={`hero-img-inner-${idx}`}
-                      src={scene.imagem_url}
+                      src={imagemCena}
                       alt=""
                       initial={{ scale: 1 }}
                       animate={{ scale: 1.18 }}
                       transition={{ duration: scene.duracao_s || 8, ease: 'linear' }}
                       className="absolute inset-0 w-full h-full object-cover"
+                      onError={(e) => { const el = e.currentTarget; if (!el.src.endsWith('lei-padrao.webp')) el.src = BOLETIM_LEI_PADRAO; }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                   </motion.div>
                 )}
-                <h1 className="font-display text-3xl md:text-5xl font-black text-white leading-tight mb-4">
+                <h1 className="font-display text-3xl md:text-5xl font-black text-white leading-tight mb-4 lg:col-start-1">
                   {scene.titulo}
                 </h1>
-                <p className="text-base md:text-lg text-white/85 leading-relaxed line-clamp-6">
+                <p className="text-base md:text-lg text-white/85 leading-relaxed line-clamp-6 lg:col-start-1 lg:line-clamp-none">
                   {scene.texto}
                 </p>
               </>
@@ -704,7 +714,7 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
       </div>
 
       <audio ref={audioRef} onEnded={onEnded} preload="auto" />
-      <audio ref={bgAudioRef} src="/news-bg.mp3" preload="auto" loop />
+      <audio ref={bgAudioRef} src={BOLETIM_SOM_FUNDO} preload="auto" loop />
 
     </div>
   );

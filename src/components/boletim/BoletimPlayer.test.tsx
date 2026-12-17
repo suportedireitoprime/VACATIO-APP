@@ -54,4 +54,14 @@ describe("BoletimPlayer cena sem narração", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
     expect(screen.queryByText(/sem narração/i)).toBeNull();
   });
+
+  it("cena de lei sem imagem usa a imagem padrão do R2 e o fundo de notícia toca do R2", () => {
+    const { container } = render(
+      <BoletimPlayer scenes={[cena("Lei nova", "https://exemplo.test/lei.mp3")]} onClose={() => {}} />,
+    );
+    const imgs = Array.from(container.querySelectorAll("img")).map((i) => i.getAttribute("src") || "");
+    expect(imgs.some((src) => src.includes("boletins/lei-padrao.webp"))).toBe(true);
+    const audios = Array.from(container.querySelectorAll("audio")).map((a) => a.getAttribute("src") || "");
+    expect(audios.some((src) => src.includes("boletins/news-bg.mp3"))).toBe(true);
+  });
 });

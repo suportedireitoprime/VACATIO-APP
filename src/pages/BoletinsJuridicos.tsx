@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/vademecum/PageHeader';
 import BoletimPlayer, { type BoletimScene } from '@/components/boletim/BoletimPlayer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { pickAsset } from '@/lib/assetUrl';
+import { BOLETIM_CAPA_JURIDICO, BOLETIM_CAPA_NOTICIAS } from '@/lib/boletimMidia';
 import boletimJuridicoAsset from '@/assets/boletins/boletim-juridico.webp.asset.json';
 import boletimJuridicoBundled from '@/assets/boletins/boletim-juridico.webp';
 import boletimNoticiasAsset from '@/assets/boletins/boletim-noticias.webp.asset.json';
@@ -160,7 +161,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
   );
 
   return (
-    <DesktopPageLayout activeId="boletins" title={titulo} subtitle={subtitulo} mobileHeader={header} painel={{ cor: corPainel, Icone: Clapperboard, compacto: true }}>
+    <DesktopPageLayout activeId="boletins" title={titulo} subtitle={subtitulo} mobileHeader={header} semAbas painel={{ cor: corPainel, Icone: Clapperboard, compacto: true }}>
       <div className="px-4 sm:px-6 py-4 lg:px-0 space-y-4">
         {/* Toggle Jurídico / Notícias — estilo Radares */}
         <div className="relative grid grid-cols-2 bg-secondary/60 rounded-full p-1 border border-border">
@@ -311,7 +312,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
               </motion.div>
             );
           }
-          const cover = b.thumbnail_url || b.roteiro_json?.find((s: any) => s.kind === 'norma')?.imagem_url || b.roteiro_json?.[0]?.imagem_url;
+          const cover = b.thumbnail_url || b.roteiro_json?.find((s: any) => s.kind === 'norma' && s.imagem_url)?.imagem_url || (isNoticias ? BOLETIM_CAPA_NOTICIAS : BOLETIM_CAPA_JURIDICO);
           const cor = (b.roteiro_json?.find((s: any) => s.kind === 'norma') as any)?.cor_hex || '#3B82F6';
           return (
             <motion.button
@@ -324,7 +325,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
             >
               <div className="flex items-stretch gap-0">
                 <div className="relative w-32 shrink-0 aspect-square">
-                  {cover && <img src={cover} alt="" className="absolute inset-0 w-full h-full object-cover"  loading="lazy" decoding="async" />}
+                  <img src={cover} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" onError={(e) => { const el = e.currentTarget; const fb = isNoticias ? BOLETIM_CAPA_NOTICIAS : BOLETIM_CAPA_JURIDICO; if (el.src !== fb) el.src = fb; }} />
                   <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${cor}55, transparent 60%)` }} />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center group-hover:scale-110 transition">

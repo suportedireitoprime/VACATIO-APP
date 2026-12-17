@@ -25,9 +25,11 @@ interface DesktopPageLayoutProps {
    * painel em degradê animado. Sem isto, comportamento de sempre.
    */
   painel?: { cor: string; Icone: LucideIcon; compacto?: boolean };
+  /** Tela nova com painel próprio não mostra as abas antigas Legislação e Ferramentas. */
+  semAbas?: boolean;
 }
 
-const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, hideHero = false, painel }: DesktopPageLayoutProps) => {
+const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, hideHero = false, painel, semAbas = false }: DesktopPageLayoutProps) => {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const location = useLocation();
@@ -65,6 +67,7 @@ const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, 
 
 
       {/* Tab bar */}
+      {!semAbas && (
       <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="flex items-center justify-center gap-1 h-12">
           {TABS.map((tab) => {
@@ -92,6 +95,8 @@ const DesktopPageLayout = ({ children, activeId, title, subtitle, mobileHeader, 
           })}
         </div>
       </div>
+
+      )}
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
