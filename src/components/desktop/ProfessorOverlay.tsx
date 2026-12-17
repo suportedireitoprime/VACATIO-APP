@@ -5,6 +5,15 @@ import { supabase } from '@/integrations/supabase/client';
 type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'pausado' | 'erro' | 'encerrado';
 type Fala = { quem: 'voce' | 'professor'; texto: string };
 
+const SUGESTOES = [
+  'Aprofunde esse tema',
+  'Explique com um exemplo prático',
+  'Faça uma questão de prova sobre isso',
+  'Resuma em um minuto',
+  'Cite o artigo da lei',
+  'Qual a pegadinha disso?',
+];
+
 function base64DePcm(pcm: Int16Array): string {
   const bytes = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength);
   let bin = '';
@@ -49,6 +58,8 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const ctxRef = useRef<AudioContext | null>(null);
   const procRef = useRef<ScriptProcessorNode | null>(null);
   const filaRef = useRef<AudioBufferSourceNode[]>([]);
+  const analisadorRef = useRef<AnalyserNode | null>(null);
+  const labioRafRef = useRef<number | null>(null);
   const proximoInicioRef = useRef(0);
   const timerRef = useRef<number | null>(null);
   const ativoRef = useRef(false);
@@ -75,6 +86,10 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     pararAudio();
+    if (labioRafRef.current) cancelAnimationFrame(labioRafRef.current);
+    labioRafRef.current = null;
+    analisadorRef.current = null;
+    setNivelSaida(0);
     if (wsRef.current && wsRef.current.readyState <= WebSocket.OPEN) {
       try { wsRef.current.close(1000, 'Encerrado'); } catch { /* noop */ }
     }
@@ -136,7 +151,22 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     for (let i = 0; i < pcm.length; i++) canal[i] = pcm[i] / 32768;
     const fonte = ctx.createBufferSource();
     fonte.buffer = buffer;
-    fonte.connect(ctx.destination);
+    if (!analisadorRef.current) {
+      const analisador = ctx.createAnalyser();
+      analisador.fftSize = 512;
+      analisador.connect(ctx.destination);
+      analisadorRef.current = analisador;
+      const dados = new Float32Array(analisador.fftSize);
+      const medir = () => {
+        analisador.getFloatTimeDomainData(dados);
+        let acc = 0;
+        for (let i = 0; i < dados.length; i++) acc += dados[i] * dados[i];
+        setNivelSaida(Math.min(1, Math.sqrt(acc / dados.length) * 6));
+        labioRafRef.current = requestAnimationFrame(medir);
+      };
+      labioRafRef.current = requestAnimationFrame(medir);
+    }
+    fonte.connect(analisadorRef.current);
     const inicio = Math.max(ctx.currentTime + 0.03, proximoInicioRef.current);
     fonte.start(inicio);
     proximoInicioRef.current = inicio + buffer.duration;
@@ -169,7 +199,13 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     setEstado('conectando');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true },
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: { ideal: 16000 },
+        },
       });
       streamRef.current = stream;
 
@@ -226,7 +262,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           timerRef.current = window.setInterval(() => { if (!pausadoRef.current) setSegundos((s) => s + 1); }, 1000);
           window.setInterval(() => setNivelSaida((n) => n * 0.55), 110);
           const fonte = ctx.createMediaStreamSource(stream);
-          const proc = ctx.createScriptProcessor(4096, 1, 1);
+          const proc = ctx.createScriptProcessor(2048, 1, 1);
           procRef.current = proc;
           proc.onaudioprocess = (e) => {
             if (!ativoRef.current || pausadoRef.current || ws.readyState !== WebSocket.OPEN) return;
@@ -238,7 +274,12 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
             const total = Math.floor(entrada.length / razao);
             const pcm = new Int16Array(total);
             for (let i = 0; i < total; i++) {
-              const amostra = entrada[Math.floor(i * razao)];
+              // Media do trecho, nao amostra solta: voz mais limpa no 16k.
+              const inicioTrecho = Math.floor(i * razao);
+              const fimTrecho = Math.max(inicioTrecho + 1, Math.floor((i + 1) * razao));
+              let acc = 0;
+              for (let j = inicioTrecho; j < fimTrecho && j < entrada.length; j++) acc += entrada[j];
+              const amostra = acc / (fimTrecho - inicioTrecho);
               pcm[i] = Math.max(-32768, Math.min(32767, Math.round(amostra * 32767)));
             }
             ws.send(JSON.stringify({
@@ -306,6 +347,17 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const iniciarRef = useRef(iniciar);
   iniciarRef.current = iniciar;
 
+  const enviarSugestao = useCallback((texto: string) => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN || pausadoRef.current) {
+      setErro('Comece ou retome a conversa primeiro, depois toque numa sugestão.');
+      return;
+    }
+    juntarFala('voce', texto);
+    setEstado('pensando');
+    ws.send(JSON.stringify({ realtimeInput: { text: texto } }));
+  }, [juntarFala]);
+
   const enviarImagem = useCallback(async (arquivo: File) => {
     const ws = wsRef.current;
     if (!ws || ws.readyState !== WebSocket.OPEN) { setErro('Comece a conversa primeiro, depois envie a imagem.'); return; }
@@ -365,7 +417,16 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-label="Professor por voz">
-      <div className="relative flex max-h-[92dvh] w-full max-w-[880px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121014] shadow-[0_32px_80px_rgba(0,0,0,0.7)]">
+      <div className="relative w-full max-w-[880px]">
+      <div className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121014] shadow-[0_32px_80px_rgba(0,0,0,0.7)]">
+        <nav aria-label="Sugestões para aprofundar" className="absolute -right-[212px] top-24 z-10 hidden w-[196px] flex-col gap-2 xl:flex">
+          <p className="px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white/70">Aprofundar</p>
+          {SUGESTOES.map((sugestao) => (
+            <button key={sugestao} type="button" onClick={() => enviarSugestao(sugestao)} className="rounded-2xl border border-white/15 bg-[#1a1216]/95 px-3.5 py-2.5 text-left text-[12.5px] font-medium leading-snug text-white/90 shadow-lg transition hover:border-amber-300/50 hover:bg-[#24161c]">
+              {sugestao}
+            </button>
+          ))}
+        </nav>
         <div className="relative shrink-0 bg-gradient-to-br from-red-800 via-red-700 to-[#3d0714] px-5 pb-4 pt-5 sm:px-7">
           <div className="absolute right-4 top-4 flex items-center gap-2">
             <button
@@ -396,7 +457,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
         </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(148px,42%)_1fr] md:grid-cols-[320px_1fr]">
-          <div className="min-h-0 overflow-y-auto px-4 py-5 sm:px-6">
+          <div className="flex min-h-0 flex-col overflow-y-auto px-4 py-5 sm:px-6">
           <div className="flex items-center justify-between">
             <p className="text-[13px] font-semibold text-white">{rotuloEstado}</p>
             <p className="font-mono text-[13px] text-white/60">{tempo}</p>
@@ -434,18 +495,19 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
                 <ellipse cx="178" cy="122" rx="10" ry="6" fill="#e88f6a" opacity="0.45"/>
                 <path d="M105 94 C100 48 124 34 150 34 C176 34 200 48 195 94 C190 62 174 52 150 52 C126 52 110 62 105 94 Z" fill="#e7e5e4"/>
                 <path d="M112 66 Q150 44 188 66" stroke="#c9c4c0" strokeWidth="3" fill="none"/>
-                <path d={estado === 'pensando' ? 'M118 86 Q132 80 145 86' : 'M118 88 Q132 83 145 88'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
-                <path d={estado === 'pensando' ? 'M155 86 Q168 80 182 86' : 'M155 88 Q168 83 182 88'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
+                <path d={estado === 'pensando' ? 'M118 87 Q132 82 145 87' : 'M118 86 Q132 81 145 86'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
+                <path d={estado === 'pensando' ? 'M155 87 Q168 82 182 87' : 'M155 86 Q168 81 182 86'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
                 <ellipse cx="132" cy="99" rx="8" ry={piscando ? 0.8 : 5.5} fill="#fff7ed"/>
                 <ellipse cx="168" cy="99" rx="8" ry={piscando ? 0.8 : 5.5} fill="#fff7ed"/>
                 {!piscando && (<><circle cx="132" cy="99" r="3.6" fill="#292524"/><circle cx="168" cy="99" r="3.6" fill="#292524"/><circle cx="133.4" cy="97.6" r="1.2" fill="#fff"/><circle cx="169.4" cy="97.6" r="1.2" fill="#fff"/></>)}
-                <path d="M123 99 Q132 93 141 99 M159 99 Q168 93 177 99" stroke="#b45309" strokeWidth="1.6" fill="none"/>
+                <path d={estado === 'falando' || estado === 'ouvindo' ? "M123 101 Q132 94 141 101 M159 101 Q168 94 177 101" : "M123 99 Q132 94 141 99 M159 99 Q168 94 177 99"} stroke="#b45309" strokeWidth="1.8" fill="none" strokeLinecap="round"/>
                 <circle cx="132" cy="99" r="16" fill="none" stroke="#d97706" strokeWidth="2.6"/>
                 <circle cx="168" cy="99" r="16" fill="none" stroke="#d97706" strokeWidth="2.6"/>
                 <path d="M148 99 L152 99 M116 96 L106 92 M184 96 L194 92" stroke="#d97706" strokeWidth="2.6"/>
                 <path d="M150 103 L145 118 Q150 122 155 118" stroke="#c97e4e" strokeWidth="3" fill="none" strokeLinecap="round"/>
-                <ellipse cx="150" cy="133" rx={estado === 'falando' ? 12 : 10} ry={estado === 'falando' ? 2.5 + nivelSaida * 9 : estado === 'pensando' ? 2 : 3.6} fill="#7f1d1d" style={{ transition: 'ry 90ms linear' }}/>
+                <ellipse cx="150" cy="133" rx={estado === 'falando' ? 12 : 10} ry={estado === 'falando' ? 1.6 + nivelSaida * 10 : estado === 'pensando' ? 2 : 3.2} fill="#7f1d1d" style={{ transition: 'ry 90ms linear' }}/>
                 {estado === 'falando' && <ellipse cx="150" cy={134 + nivelSaida * 4} rx="6" ry={1.5 + nivelSaida * 3} fill="#c2410c"/>}
+                {estado !== 'falando' && <path d="M140 136 Q150 141 160 136" stroke="#9a3412" strokeWidth="2.4" fill="none" strokeLinecap="round"/>}
               </g>
               <style>{`@keyframes professorBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }`}</style>
             </svg>
@@ -455,7 +517,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           </div>
           <div className="mt-1 flex h-10 items-center justify-center gap-1.5" aria-hidden="true">
             {Array.from({ length: 28 }).map((_, i) => {
-              const base = estado === 'falando' ? Math.max(0.35, nivelSaida) : nivel;
+              const base = estado === 'falando' ? Math.max(0.12, nivelSaida) : nivel;
               const altura = 6 + Math.abs(Math.sin(i * 1.7)) * 42 * Math.max(0.08, base);
               return (
                 <span
@@ -474,16 +536,16 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           )}
 
           <input ref={arquivoRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarImagem(f); e.target.value = ''; }} />
-          <div className="mt-4 flex flex-col gap-2">
-            <button type="button" onClick={() => arquivoRef.current?.click()} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-white/10">
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => arquivoRef.current?.click()} className="flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2 py-2.5 text-[12px] font-semibold text-white transition hover:bg-white/10">
               <ImagePlus className="h-4 w-4 text-amber-200" /> Enviar imagem
             </button>
-            <button type="button" onClick={() => void alternarCamera()} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-white/10">
+            <button type="button" onClick={() => void alternarCamera()} className="flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2 py-2.5 text-[12px] font-semibold text-white transition hover:bg-white/10">
               {cameraLigada ? <VideoOff className="h-4 w-4 text-red-300" /> : <Camera className="h-4 w-4 text-amber-200" />}
               {cameraLigada ? 'Desligar câmera' : 'Câmera ao vivo'}
             </button>
           </div>
-          <div className="mt-4 flex flex-col gap-2">
+          <div className="sticky bottom-0 mt-4 flex shrink-0 flex-col gap-2 bg-[#121014] pb-1 pt-2">
             {estado === 'ouvindo' || estado === 'pensando' || estado === 'falando' || estado === 'conectando' || estado === 'pausado' ? (
               <button
                 type="button"
@@ -504,6 +566,13 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           </div>
           </div>
           <div className="min-h-0 space-y-2.5 overflow-y-auto border-l border-white/[0.07] bg-black/20 px-4 py-5 sm:px-5">
+            <div className="flex flex-wrap gap-1.5 pb-1 xl:hidden" aria-label="Sugestões para aprofundar">
+              {SUGESTOES.map((sugestao) => (
+                <button key={sugestao} type="button" onClick={() => enviarSugestao(sugestao)} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-medium text-white/90 transition hover:border-amber-300/50">
+                  {sugestao}
+                </button>
+              ))}
+            </div>
             {falas.length === 0 && estado !== 'erro' && (
               <p className="text-[13px] leading-relaxed text-white/55">
                 Ao abrir, o Professor já cumprimenta e o navegador pede o microfone. Você pode enviar imagem ou ligar a câmera para ele explicar o que você aponta. Sua voz vai para o Professor
@@ -528,6 +597,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           </div>
 
         </div>
+      </div>
       </div>
     </div>
   );
