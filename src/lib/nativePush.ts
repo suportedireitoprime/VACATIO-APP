@@ -199,7 +199,7 @@ export async function ensureNativePushListeners() {
             window.dispatchEvent(new CustomEvent('vacatio:push-navigate', { detail: { path } }));
             // Fallback: se ninguém tratar em 250ms, faz navegação hard.
             window.setTimeout(() => {
-              if (window.location.pathname !== path.split('?')[0]) {
+              if (`${window.location.pathname}${window.location.search}` !== path) {
                 window.location.assign(path);
               }
             }, 250);

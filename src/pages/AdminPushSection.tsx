@@ -714,32 +714,7 @@ export default function AdminPushSection() {
           /></div>
         )}
 
-        {section === "historico" && (
-          <div className="space-y-2">
-            <div className="flex justify-end">
-              <Button size="sm" variant="ghost" onClick={loadCampaigns}><RefreshCw className="w-3 h-3 mr-1" />Atualizar</Button>
-            </div>
-            {campaigns.filter((c) => c.status === "sent" || c.status === "cancelled" || c.status === "failed").map((c) => (
-              <Card key={c.id} className="p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-sm truncate">{c.title}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {new Date(c.created_at).toLocaleString("pt-BR")} · <Badge variant="outline" className="text-[10px]">{c.status}</Badge>
-                    </div>
-                    <div className="text-xs mt-1 text-muted-foreground">
-                      Enviado {c.sent_count} · Aberto {c.opened_count} · Convertido {c.converted_count}
-                    </div>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={() => setDetailCampaign(c)}><Eye className="w-3 h-3" /></Button>
-                </div>
-              </Card>
-            ))}
-            {campaigns.filter((c) => c.status === "sent" || c.status === "cancelled" || c.status === "failed").length === 0 && (
-              <p className="text-center text-muted-foreground text-sm py-8">Nenhum envio ainda</p>
-            )}
-          </div>
-        )}
+        {section === "historico" && <HistoricoEnvios />}
 
         {section === "diagnostico" && <PushDiagnosticoTab />}
       </div>
@@ -965,6 +940,172 @@ function DashboardSection({ campaigns, loading, tipoFiltro, setTipoFiltro, onRef
       {!loading && filtered.length === 0 && (
         <p className="text-center text-muted-foreground text-sm py-8">Nenhuma campanha</p>
       )}
+    </div>
+  );
+}
+
+
+// Historico por envio, um registro por pessoa. Antes a tela listava so
+// campanhas com status sent, cancelled ou failed, e a grade termina como
+// completed, entao os envios da grade sumiam e nao havia detalhe clicavel.
+function HistoricoEnvios() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, { name: string; email: string }>>({});
+  const [loading, setLoading] = useState(false);
+  const [erro, setErro] = useState("");
+  const [tipo, setTipo] = useState("todos");
+  const [status, setStatus] = useState("todos");
+  const [busca, setBusca] = useState("");
+  const [detalhe, setDetalhe] = useState<any | null>(null);
+  const [logs, setLogs] = useState<any[]>([]);
+  const [eventos, setEventos] = useState<any[]>([]);
+
+  async function load() {
+    setLoading(true); setErro("");
+    const { data, error } = await (supabase as any)
+      .from("push_content_history")
+      .select("*")
+      .order("sent_at", { ascending: false })
+      .limit(300);
+    if (error) { setErro(error.message); setRows([]); setLoading(false); return; }
+    const list = data ?? [];
+    setRows(list);
+    const ids = Array.from(new Set(list.map((r: any) => r.user_id).filter(Boolean)));
+    if (ids.length) {
+      const { data: profs } = await supabase.from("profiles").select("id, full_name, email").in("id", ids);
+      const map: Record<string, { name: string; email: string }> = {};
+      (profs ?? []).forEach((x: any) => { map[x.id] = { name: x.full_name || "Sem nome", email: x.email || "" }; });
+      setProfiles(map);
+    }
+    setLoading(false);
+  }
+  useEffect(() => { load(); }, []);
+
+  async function abrir(r: any) {
+    setDetalhe(r); setLogs([]); setEventos([]);
+    if (r.campaign_id) {
+      const [l, e] = await Promise.all([
+        (supabase as any).from("push_delivery_log").select("*").eq("campaign_id", r.campaign_id).order("created_at", { ascending: false }).limit(50),
+        supabase.from("push_events").select("id, event_type, user_id, platform, error, created_at, metadata").eq("campaign_id", r.campaign_id).order("created_at", { ascending: true }).limit(100),
+      ]);
+      setLogs(l.data ?? []); setEventos(e.data ?? []);
+    }
+  }
+
+  const tipos = Array.from(new Set(rows.map((r) => r.content_type).filter(Boolean)));
+  const filtradas = rows.filter((r) => {
+    if (tipo !== "todos" && r.content_type !== tipo) return false;
+    if (status !== "todos" && r.status !== status) return false;
+    if (busca) {
+      const p = profiles[r.user_id];
+      const alvo = `${r.content_title || ""} ${r.content_tema || ""} ${p?.name || ""} ${p?.email || ""} ${r.error_message || ""}`.toLowerCase();
+      if (!alvo.includes(busca.toLowerCase())) return false;
+    }
+    return true;
+  });
+  const fmt = (v: any) => v ? new Date(v).toLocaleString("pt-BR") : "nao registrado";
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2 items-center">
+        <Select value={tipo} onValueChange={setTipo}>
+          <SelectTrigger className="w-44 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todos">Todos os tipos</SelectItem>
+            {tipos.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={status} onValueChange={setStatus}>
+          <SelectTrigger className="w-40 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todos">Todos os status</SelectItem>
+            <SelectItem value="sent">Enviado</SelectItem>
+            <SelectItem value="error">Erro</SelectItem>
+          </SelectContent>
+        </Select>
+        <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar artigo, tema, pessoa ou erro" className="h-8 text-xs flex-1 min-w-48" />
+        <Button size="sm" variant="ghost" onClick={load} disabled={loading}><RefreshCw className="w-3 h-3 mr-1" />Atualizar</Button>
+      </div>
+      {loading && <p className="text-center text-muted-foreground text-sm py-8">Carregando envios</p>}
+      {erro && <p className="text-center text-amber-500 text-sm py-8">Nao foi possivel ler o historico: {erro}</p>}
+      {!loading && !erro && filtradas.length === 0 && (
+        <p className="text-center text-muted-foreground text-sm py-8">Nenhum envio neste filtro</p>
+      )}
+      {filtradas.map((r) => {
+        const p = profiles[r.user_id];
+        return (
+          <Card key={r.id} className="p-3 cursor-pointer hover:bg-muted/30 transition" onClick={() => abrir(r)}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex-1 min-w-0">
+                <div className="font-medium text-sm truncate">{r.content_title || r.content_id}</div>
+                <div className="text-xs text-muted-foreground flex gap-1 flex-wrap items-center">
+                  <Badge variant="outline" className="text-[10px]">{r.content_type}</Badge>
+                  {r.slot && <Badge variant="outline" className="text-[10px]">{r.slot}</Badge>}
+                  <Badge variant="outline" className="text-[10px]">{r.status}</Badge>
+                  <span>{fmt(r.sent_at)}</span>
+                </div>
+                <div className="text-xs mt-1 text-muted-foreground truncate">
+                  {p ? `${p.name}${p.email ? " · " + p.email : ""}` : r.user_id}
+                  {r.content_tema ? ` · ${r.content_tema}` : ""}
+                  {r.opened_at ? " · abriu" : " · nao abriu"}
+                  {r.dwell_seconds ? ` · ${r.dwell_seconds}s` : ""}
+                </div>
+                {r.error_message && <div className="text-xs mt-1 text-amber-500 break-words">{r.error_code ? r.error_code + ": " : ""}{r.error_message}</div>}
+              </div>
+              <Eye className="w-4 h-4 text-muted-foreground shrink-0" />
+            </div>
+          </Card>
+        );
+      })}
+      <Dialog open={!!detalhe} onOpenChange={(o) => !o && setDetalhe(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader><DialogTitle className="text-base">{detalhe?.content_title || "Detalhe do envio"}</DialogTitle></DialogHeader>
+          {detalhe && (
+            <div className="space-y-3 text-sm">
+              {[
+                ["Pessoa", profiles[detalhe.user_id] ? `${profiles[detalhe.user_id].name} ${profiles[detalhe.user_id].email}` : detalhe.user_id],
+                ["Tipo e slot", `${detalhe.content_type} ${detalhe.slot || ""}`],
+                ["Tema", detalhe.content_tema || "nao registrado"],
+                ["Artigo ou conteudo", detalhe.content_id],
+                ["Link do clique", detalhe.content_url || "nao registrado"],
+                ["Enviado em", fmt(detalhe.sent_at)],
+                ["Status", detalhe.status],
+                ["Abriu ou clicou em", fmt(detalhe.opened_at)],
+                ["Tempo na tela", detalhe.dwell_seconds ? `${detalhe.dwell_seconds} segundos` : "nao registrado"],
+                ["Concluiu em", fmt(detalhe.completed_at)],
+                ["Voltou em", fmt(detalhe.returned_at)],
+                ["Erro completo", detalhe.error_message ? `${detalhe.error_code || ""} ${detalhe.error_message}` : "sem erro"],
+                ["Campanha", detalhe.campaign_id || "sem campanha"],
+              ].map(([k, v]) => (
+                <div key={k} className="flex gap-2 text-xs border-b border-border/40 pb-1">
+                  <span className="w-36 shrink-0 text-muted-foreground">{k}</span>
+                  <span className="break-words min-w-0">{String(v)}</span>
+                </div>
+              ))}
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Eventos do aparelho</div>
+                {eventos.length === 0 && <p className="text-xs text-muted-foreground">Nenhum evento registrado para esta campanha.</p>}
+                {eventos.map((e: any) => (
+                  <div key={e.id} className="text-xs border-b border-border/30 py-1">
+                    {e.event_type} · {e.platform || "aparelho nao registrado"} · {fmt(e.created_at)}
+                    {e.error ? <span className="text-amber-500"> · {e.error}</span> : null}
+                  </div>
+                ))}
+              </div>
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Registro de entrega</div>
+                {logs.length === 0 && <p className="text-xs text-muted-foreground">Nenhum registro de entrega para esta campanha.</p>}
+                {logs.map((l: any) => (
+                  <div key={l.id} className="text-xs border-b border-border/30 py-1 break-words">
+                    {l.status} · {l.slot || ""} · {fmt(l.created_at)}
+                    {l.error_message ? <span className="text-amber-500"> · {l.error_code || ""} {l.error_message}</span> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
