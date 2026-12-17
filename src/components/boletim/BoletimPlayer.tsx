@@ -17,7 +17,7 @@ export type BoletimScene = {
   tipo_label?: string;
   titulo: string;
   texto: string;
-  audio_url: string;
+  audio_url: string | null;
   imagem_url: string;
   cor_hex?: string;
   duracao_s?: number;
@@ -96,6 +96,11 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
       const t = setTimeout(() => setShowTransition(false), 900);
       cleanup = () => clearTimeout(t);
     }
+    if (!scene.audio_url) {
+      audioRef.current.removeAttribute('src');
+      audioRef.current.load();
+      return cleanup;
+    }
     audioRef.current.src = scene.audio_url;
     audioRef.current.load();
     if (playing) {
@@ -107,8 +112,20 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
 
 
 
+  // Cena sem narração: não trava muda. Avança pelo tempo estimado da
+  // cena enquanto estiver tocando, com aviso honesto na tela.
   useEffect(() => {
-    if (!audioRef.current) return;
+    if (!scene || scene.audio_url || !playing) return;
+    const espera = Math.max(3, scene.duracao_s || 8) * 1000;
+    const t = setTimeout(() => {
+      if (idx + 1 < scenes.length) setIdx(idx + 1);
+      else setPlaying(false);
+    }, espera);
+    return () => clearTimeout(t);
+  }, [idx, playing, scene, scenes.length]);
+
+  useEffect(() => {
+    if (!audioRef.current || !scene?.audio_url) return;
     if (playing) audioRef.current.play().catch(() => {});
     else audioRef.current.pause();
   }, [playing]);
@@ -416,6 +433,12 @@ export default function BoletimPlayer({ boletimId, scenes, youtubeUrl, onClose }
           <X className="w-5 h-5 text-white" />
         </button>
       </div>
+
+      {!scene.audio_url && (
+        <div className="relative z-10 mx-4 mt-2 rounded-full bg-amber-500/20 border border-amber-300/40 px-4 py-2 text-center text-xs font-semibold text-amber-100">
+          Esta cena está sem narração. O texto segue na tela e avança sozinho.
+        </div>
+      )}
 
       {/* Cena */}
       <div

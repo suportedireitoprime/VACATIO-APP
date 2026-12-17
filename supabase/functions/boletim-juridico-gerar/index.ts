@@ -219,6 +219,71 @@ const TEXT_MODEL = "gemini-flash-lite-latest";
 const BUCKET_AUDIO = "boletins-audio";
 const BUCKET_IMG = "boletins-thumbnails";
 
+// Narração vai para o R2 público vacatio-midias, prefixo boletins/.
+// Credencial vem do ambiente da função na VPS, nunca do código.
+// Sem credencial que alcance o bucket, a geração falha visível em vez
+// de gravar cena muda e marcar pronto.
+const R2_ENDPOINT = (Deno.env.get("R2_ENDPOINT") || "https://f654819db5e99f6d7f9475abf6e3f834.r2.cloudflarestorage.com").replace(/\/+$/, "");
+const R2_ACCESS_KEY_ID = Deno.env.get("R2_ACCESS_KEY_ID") || "";
+const R2_SECRET_ACCESS_KEY = Deno.env.get("R2_SECRET_ACCESS_KEY") || "";
+const R2_BUCKET = "vacatio-midias";
+const R2_PUBLIC = "https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev";
+
+async function sha256Hex(data: Uint8Array): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", data as BufferSource);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function hmac(key: Uint8Array, msg: string): Promise<Uint8Array> {
+  const k = await crypto.subtle.importKey("raw", key as BufferSource, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(msg)));
+}
+async function subirAudioR2(key: string, wav: Uint8Array): Promise<string> {
+  if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) {
+    throw new Error("Credencial R2 ausente no ambiente da funcao, narracao nao subiu");
+  }
+  const host = new URL(R2_ENDPOINT).host;
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const dateStamp = amzDate.slice(0, 8);
+  const payloadHash = await sha256Hex(wav);
+  const canonicalUri = `/${R2_BUCKET}/${key.split("/").map(encodeURIComponent).join("/")}`;
+  const canonicalHeaders = `content-type:audio/wav\nhost:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
+  const signedHeaders = "content-type;host;x-amz-content-sha256;x-amz-date";
+  const canonicalRequest = ["PUT", canonicalUri, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const scope = `${dateStamp}/auto/s3/aws4_request`;
+  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, await sha256Hex(new TextEncoder().encode(canonicalRequest))].join("\n");
+  let signingKey = await hmac(new TextEncoder().encode(`AWS4${R2_SECRET_ACCESS_KEY}`), dateStamp);
+  signingKey = await hmac(signingKey, "auto");
+  signingKey = await hmac(signingKey, "s3");
+  signingKey = await hmac(signingKey, "aws4_request");
+  const signature = [...await hmac(signingKey, stringToSign)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const res = await fetch(`${R2_ENDPOINT}${canonicalUri}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "audio/wav",
+      "x-amz-content-sha256": payloadHash,
+      "x-amz-date": amzDate,
+      Authorization: `AWS4-HMAC-SHA256 Credential=${R2_ACCESS_KEY_ID}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
+    },
+    body: wav as BodyInit,
+  });
+  if (!res.ok) throw new Error(`Upload R2 falhou: ${res.status} ${(await res.text()).slice(0, 200)}`);
+  return `${R2_PUBLIC}/${key}`;
+}
+
+async function comRetentativas<T>(rotulo: string, fn: () => Promise<T>, tentativas = 3): Promise<T> {
+  let ultimo: unknown;
+  for (let t = 1; t <= tentativas; t++) {
+    try { return await fn(); } catch (e) {
+      ultimo = e;
+      console.warn(`[boletim] ${rotulo} tentativa ${t} falhou:`, e);
+      if (t < tentativas) await new Promise((r) => setTimeout(r, 1500 * t));
+    }
+  }
+  throw ultimo;
+}
+
+
 const TIPO_KEYS = [
   "lei",
   "decreto",
@@ -476,8 +541,8 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { data: jaExiste } = await supa.from("boletins_juridicos").select("id,status").eq("data_ref", dataRef).eq("tipo", "juridico").maybeSingle();
-    if (jaExiste?.status === "pronto" && !body.force) {
+    const { data: jaExiste } = await supa.from("boletins_juridicos").select("id,status,roteiro_json").eq("data_ref", dataRef).eq("tipo", "juridico").maybeSingle();
+    if (jaExiste?.status === "pronto" && !body.force && Array.isArray(jaExiste.roteiro_json) && jaExiste.roteiro_json.length > 0 && jaExiste.roteiro_json.every((c: any) => c?.audio_url)) {
       return new Response(JSON.stringify({ skipped: true, reason: "ja_pronto", boletim_id: jaExiste.id, dataRef }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     if (jaExiste) await supa.from("boletins_juridicos").delete().eq("id", jaExiste.id);
@@ -530,55 +595,53 @@ Deno.serve(async (req) => {
         "Foi isso por hoje. Compartilhe o boletim com um colega, tenha um ótimo dia e nos vemos amanhã com mais direito quentinho. Vacatio, com você todo dia.",
     });
 
-    // Gera TTS cena por cena e faz upload
+    // Gera TTS cena por cena, sobe ao R2 e só marca pronto com áudio em todas.
     const audioUrls: string[] = [];
+    const falhasAudio: string[] = [];
     for (let i = 0; i < scenes.length; i++) {
       const s = scenes[i];
-      let wav: Uint8Array | null = null;
-      let durationS = Math.max(3, Math.round((s.texto || "").split(/\s+/).length / 2.5));
-      try { const t = await gerarTTS(s.texto, voz, promptExtra); wav = t.wav; durationS = t.durationS; }
-      catch (e) { console.warn(`[boletim] TTS cena ${i} recusado, gravando sem audio:`, e); }
-      if (wav) {
-      const path = `${boletimId}/${String(i).padStart(2, "0")}-${s.kind}.wav`;
-      const up = await supa.storage.from(BUCKET_AUDIO).upload(path, wav, {
-        contentType: "audio/wav",
-        upsert: true,
-        cacheControl: "31536000, immutable",
-      });
-      if (up.error) throw up.error;
-      const { data: signed } = await supa.storage
-        .from(BUCKET_AUDIO)
-        .createSignedUrl(path, 60 * 60 * 24 * 30); // 30d
-      const url = signed?.signedUrl || "";
       const imgPadrao = getImg(s.tipo as TipoKey);
-      s.audio_url = url;
-      s.audio_path = path;
-      s.duracao_s = Math.max(2, Math.round(durationS * 10) / 10);
       s.cor_hex = imgPadrao.cor;
       s.tipo_label = imgPadrao.nome;
-
-      }
-      const imgPadrao2 = getImg(s.tipo as TipoKey);
-      s.cor_hex = s.cor_hex || imgPadrao2.cor;
-      s.tipo_label = s.tipo_label || imgPadrao2.nome;
-      s.imagem_url = imgPadrao2.url || null;
+      s.imagem_url = imgPadrao.url || null;
       s.imagem_fonte = "tipo_padrao";
       s.imagem_credito = null;
-      if (!s.audio_url) { s.audio_url = null; s.audio_path = null; s.duracao_s = Math.max(2, Math.round(durationS * 10) / 10); }
+      try {
+        const t = await comRetentativas(`TTS cena ${i}`, () => gerarTTS(s.texto, voz, promptExtra));
+        const path = `boletins/${dataRef}-juridico-${String(i).padStart(2, "0")}-${s.kind}.wav`;
+        s.audio_url = await comRetentativas(`R2 cena ${i}`, () => subirAudioR2(path, t.wav));
+        s.audio_path = path;
+        s.duracao_s = Math.max(2, Math.round(t.durationS * 10) / 10);
+      } catch (e) {
+        console.error(`[boletim] cena ${i} sem audio apos retentativas:`, e);
+        falhasAudio.push(`cena ${i}: ${String((e as Error).message || e).slice(0, 200)}`);
+        s.audio_url = null;
+        s.audio_path = null;
+        s.duracao_s = Math.max(3, Math.round((s.texto || "").split(/\s+/).length / 2.5));
+      }
       audioUrls.push(s.audio_url || "");
     }
 
     const duracaoTotal = scenes.reduce((acc, s) => acc + (s.duracao_s || 0), 0);
+    const completo = falhasAudio.length === 0 && scenes.every((s) => s.audio_url);
 
     await supa
       .from("boletins_juridicos")
       .update({
-        status: "pronto",
+        status: completo ? "pronto" : "erro",
+        erro: completo ? null : `Narracao incompleta, ${falhasAudio.length} de ${scenes.length} cenas sem audio. ${falhasAudio.join(" | ")}`.slice(0, 1000),
         roteiro_json: scenes,
         audio_urls: audioUrls,
         duracao_s: Math.round(duracaoTotal),
       })
       .eq("id", boletimId);
+
+    if (!completo) {
+      return new Response(
+        JSON.stringify({ error: "boletim sem narracao completa", boletim_id: boletimId, cenas: scenes.length, falhas: falhasAudio }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     // Push fora desta funcao autossuficiente, boletim gravado e pronto.
 
