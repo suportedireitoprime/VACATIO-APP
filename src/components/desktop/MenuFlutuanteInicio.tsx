@@ -24,7 +24,7 @@ export default function MenuFlutuanteInicio({ unreadCount, onNotificacoes, onPro
       aria-label="Atalhos do início"
       className="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-6 transition-[left] duration-300 lg:flex lg:left-[var(--desktop-sidebar-w,0px)] lg:right-0"
     >
-      <div className="pointer-events-auto flex items-end gap-1 rounded-[28px] border border-red-300/30 bg-gradient-to-br from-red-700 via-red-800 to-[#4a0613] px-3 pb-2.5 pt-2 shadow-[0_24px_60px_rgba(153,27,27,0.55)] backdrop-blur-xl">
+      <div className="pointer-events-auto flex items-end gap-1 rounded-[28px] border border-red-300/30 bg-hero-panel-yellow px-3 pb-2.5 pt-2 shadow-[0_24px_60px_rgba(153,27,27,0.55)] backdrop-blur-xl">
         <button type="button" className={item} onClick={() => navigate('/pessoal/favoritos')}>
           <Heart className="h-6 w-6 text-amber-200" strokeWidth={1.9} />
           <span className={rotulo}>Favoritos</span>
