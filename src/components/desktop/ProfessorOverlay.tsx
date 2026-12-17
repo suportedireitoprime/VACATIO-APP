@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, Mic, PhoneOff, VideoOff, X } from 'lucide-react';
+import { Camera, ImagePlus, Mic, Pause, PhoneOff, Play, VideoOff, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
-type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'erro' | 'encerrado';
+type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'pausado' | 'erro' | 'encerrado';
 type Fala = { quem: 'voce' | 'professor'; texto: string };
 
 function base64DePcm(pcm: Int16Array): string {
@@ -36,6 +36,8 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const [nivelSaida, setNivelSaida] = useState(0);
   const [falas, setFalas] = useState<Fala[]>([]);
   const [cameraLigada, setCameraLigada] = useState(false);
+  const [pausado, setPausado] = useState(false);
+  const pausadoRef = useRef(false);
   const [piscando, setPiscando] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
@@ -80,7 +82,23 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     if (ctxRef.current && ctxRef.current.state !== 'closed') void ctxRef.current.close().catch(() => {});
     ctxRef.current = null;
     setNivel(0);
+    pausadoRef.current = false;
+    setPausado(false);
     setEstado((atual) => (atual === 'erro' && novoEstado === 'encerrado' ? atual : novoEstado));
+  }, [pararAudio]);
+
+  const alternarPausa = useCallback(() => {
+    if (!ativoRef.current) return;
+    if (pausadoRef.current) {
+      pausadoRef.current = false;
+      setPausado(false);
+      setEstado('ouvindo');
+    } else {
+      pausadoRef.current = true;
+      setPausado(true);
+      pararAudio();
+      setEstado('pausado');
+    }
   }, [pararAudio]);
 
   useEffect(() => {
@@ -189,7 +207,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
         if (!formato.includes('restrito')) {
           setup.systemInstruction = {
             parts: [{
-              text: 'Você é o Professor do Vacatio, voz masculina, especialista em Direito brasileiro. Converse por voz em português do Brasil, natural, direto e reto, frases curtas. Antes de responder dúvida de lei, use o contexto do Vacatio enviado nesta conversa, leis, notícias e sugestões. Explique para leigo primeiro e cite o artigo quando ajudar. Não invente lei, artigo ou jurisprudência. Se a pessoa mostrar imagem ou câmera, explique em tempo real o que ela aponta. Faça uma pergunta por vez.',
+              text: 'Você é o Professor do Vacatio, voz masculina, especialista em Direito brasileiro. Converse por voz em português do Brasil, natural, direto e reto, frases curtas. Antes de responder dúvida de lei, use o contexto do Vacatio enviado nesta conversa, leis, notícias e sugestões. Explique para leigo primeiro e cite o artigo quando ajudar. Não invente lei, artigo ou jurisprudência. Se a pessoa mostrar imagem ou câmera, explique em tempo real o que ela aponta. Na abertura, cumprimente e pergunte o que a pessoa quer estudar hoje, sem falar de leis recentes ou novidades. Faça uma pergunta por vez.',
             }],
           };
           setup.inputAudioTranscription = {};
@@ -205,13 +223,13 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
 
         if (msg.setupComplete) {
           setEstado('ouvindo');
-          timerRef.current = window.setInterval(() => setSegundos((s) => s + 1), 1000);
+          timerRef.current = window.setInterval(() => { if (!pausadoRef.current) setSegundos((s) => s + 1); }, 1000);
           window.setInterval(() => setNivelSaida((n) => n * 0.55), 110);
           const fonte = ctx.createMediaStreamSource(stream);
           const proc = ctx.createScriptProcessor(4096, 1, 1);
           procRef.current = proc;
           proc.onaudioprocess = (e) => {
-            if (!ativoRef.current || ws.readyState !== WebSocket.OPEN) return;
+            if (!ativoRef.current || pausadoRef.current || ws.readyState !== WebSocket.OPEN) return;
             const entrada = e.inputBuffer.getChannelData(0);
             let soma = 0;
             for (let i = 0; i < entrada.length; i++) soma += entrada[i] * entrada[i];
@@ -242,7 +260,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
               void leis;
             } catch { contexto = 'Contexto Vacatio indisponivel agora, responda com cautela sem inventar.'; }
             if (ws.readyState !== WebSocket.OPEN) return;
-            ws.send(JSON.stringify({ realtimeInput: { text: `${contexto}\n\nAgora cumprimente em uma frase curta, sugira um tema das leis recentes ou pergunte a duvida da pessoa.` } }));
+            ws.send(JSON.stringify({ realtimeInput: { text: `${contexto}\n\nAgora cumprimente em uma frase curta e pergunte o que a pessoa quer estudar hoje. Nao fale de leis recentes nem de novidades na abertura, esse contexto fica so para tirar duvidas se ela perguntar.` } }));
           })();
           return;
         }
@@ -340,22 +358,35 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     : estado === 'ouvindo' ? 'Ouvindo, pode falar'
     : estado === 'pensando' ? 'Professor pensando'
     : estado === 'falando' ? 'Professor falando'
+    : estado === 'pausado' ? 'Conversa pausada'
     : estado === 'erro' ? 'Não deu para conversar'
     : estado === 'encerrado' ? 'Conversa encerrada'
     : 'Pronto para conversar';
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-label="Professor por voz">
-      <div className="relative max-h-[92dvh] w-full max-w-[560px] overflow-y-auto overflow-x-hidden rounded-[28px] border border-white/10 bg-[#121014] shadow-[0_32px_80px_rgba(0,0,0,0.7)]">
-        <div className="bg-gradient-to-br from-red-800 via-red-700 to-[#3d0714] px-7 pb-6 pt-7">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar Professor"
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white/85 transition hover:bg-black/50"
-          >
-            <X className="h-5 w-5" />
-          </button>
+      <div className="relative flex max-h-[92dvh] w-full max-w-[880px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121014] shadow-[0_32px_80px_rgba(0,0,0,0.7)]">
+        <div className="relative shrink-0 bg-gradient-to-br from-red-800 via-red-700 to-[#3d0714] px-5 pb-4 pt-5 sm:px-7">
+          <div className="absolute right-4 top-4 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={alternarPausa}
+              disabled={estado !== 'ouvindo' && estado !== 'pensando' && estado !== 'falando' && estado !== 'pausado'}
+              aria-label={pausado ? 'Retomar conversa' : 'Pausar conversa'}
+              className="flex h-9 items-center gap-1.5 rounded-full bg-black/30 px-3 text-[12px] font-semibold text-white/90 transition hover:bg-black/50 disabled:opacity-40"
+            >
+              {pausado ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+              {pausado ? 'Retomar' : 'Pausar'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fechar Professor"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white/85 transition hover:bg-black/50"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
           <Mic className="h-7 w-7 text-amber-200" strokeWidth={1.9} />
           <h2 className="mt-2 font-serif text-[30px] font-semibold italic leading-none text-white">Professor</h2>
           <p className="mt-2 flex items-center gap-2.5 text-[13px] text-white/85">
@@ -364,7 +395,8 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           </p>
         </div>
 
-        <div className="px-7 py-6">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(148px,42%)_1fr] md:grid-cols-[320px_1fr]">
+          <div className="min-h-0 overflow-y-auto px-4 py-5 sm:px-6">
           <div className="flex items-center justify-between">
             <p className="text-[13px] font-semibold text-white">{rotuloEstado}</p>
             <p className="font-mono text-[13px] text-white/60">{tempo}</p>
@@ -423,7 +455,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           </div>
           <div className="mt-1 flex h-10 items-center justify-center gap-1.5" aria-hidden="true">
             {Array.from({ length: 28 }).map((_, i) => {
-              const base = estado === 'falando' ? 0.55 : nivel;
+              const base = estado === 'falando' ? Math.max(0.35, nivelSaida) : nivel;
               const altura = 6 + Math.abs(Math.sin(i * 1.7)) * 42 * Math.max(0.08, base);
               return (
                 <span
@@ -441,32 +473,8 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
             </p>
           )}
 
-          <div className="mt-4 max-h-[220px] space-y-2.5 overflow-y-auto pr-1">
-            {falas.length === 0 && estado !== 'erro' && (
-              <p className="text-[13px] leading-relaxed text-white/55">
-                Ao abrir, o Professor já cumprimenta e o navegador pede o microfone. Você pode enviar imagem ou ligar a câmera para ele explicar o que você aponta. Sua voz vai para o Professor
-                responder falando, e a transcrição aparece aqui.
-              </p>
-            )}
-            {falas.map((fala, i) => (
-              <div
-                key={i}
-                className={`rounded-2xl px-4 py-2.5 text-[13px] leading-relaxed ${
-                  fala.quem === 'voce'
-                    ? 'ml-10 bg-white/[0.07] text-white/90'
-                    : 'mr-10 border border-red-400/25 bg-red-500/10 text-white'
-                }`}
-              >
-                <span className="mb-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/90">
-                  {fala.quem === 'voce' ? 'Você' : 'Professor'}
-                </span>
-                {fala.texto}
-              </div>
-            ))}
-          </div>
-
           <input ref={arquivoRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarImagem(f); e.target.value = ''; }} />
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <div className="mt-4 flex flex-col gap-2">
             <button type="button" onClick={() => arquivoRef.current?.click()} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-white/10">
               <ImagePlus className="h-4 w-4 text-amber-200" /> Enviar imagem
             </button>
@@ -475,8 +483,8 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
               {cameraLigada ? 'Desligar câmera' : 'Câmera ao vivo'}
             </button>
           </div>
-          <div className="mt-5 flex justify-center gap-3">
-            {estado === 'ouvindo' || estado === 'pensando' || estado === 'falando' || estado === 'conectando' ? (
+          <div className="mt-4 flex flex-col gap-2">
+            {estado === 'ouvindo' || estado === 'pensando' || estado === 'falando' || estado === 'conectando' || estado === 'pausado' ? (
               <button
                 type="button"
                 onClick={() => encerrar('encerrado')}
@@ -494,6 +502,31 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
               </button>
             )}
           </div>
+          </div>
+          <div className="min-h-0 space-y-2.5 overflow-y-auto border-l border-white/[0.07] bg-black/20 px-4 py-5 sm:px-5">
+            {falas.length === 0 && estado !== 'erro' && (
+              <p className="text-[13px] leading-relaxed text-white/55">
+                Ao abrir, o Professor já cumprimenta e o navegador pede o microfone. Você pode enviar imagem ou ligar a câmera para ele explicar o que você aponta. Sua voz vai para o Professor
+                responder falando, e a transcrição aparece aqui.
+              </p>
+            )}
+            {falas.map((fala, i) => (
+              <div
+                key={i}
+                className={`rounded-2xl px-4 py-2.5 text-[13px] leading-relaxed ${
+                  fala.quem === 'voce'
+                    ? 'ml-6 bg-white/[0.07] text-white/90'
+                    : 'mr-6 border border-red-400/25 bg-red-500/10 text-white'
+                }`}
+              >
+                <span className="mb-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/90">
+                  {fala.quem === 'voce' ? 'Você' : 'Professor'}
+                </span>
+                {fala.texto}
+              </div>
+            ))}
+          </div>
+
         </div>
       </div>
     </div>
