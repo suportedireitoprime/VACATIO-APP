@@ -87,6 +87,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
   const [view, setView] = useState<'cover' | 'lista'>('lista');
 
   const isNoticias = tipo === 'noticias';
+  const corPainel = isNoticias ? '#C2410C' : '#B45309';
   const titulo = isNoticias ? 'Boletins de Notícias' : 'Boletins Jurídicos';
   const subtitulo = isNoticias ? 'As manchetes que importam, todo dia' : 'Seu vídeo diário de direito';
 
