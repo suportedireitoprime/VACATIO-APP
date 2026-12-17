@@ -12,7 +12,6 @@ import {
   Pause,
   Square,
   Volume2,
-  VolumeX,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Capacitor } from "@capacitor/core";
@@ -24,7 +23,17 @@ import {
   aplicacaoNoDireito,
   termosRelacionados,
 } from "@/lib/dicionarioCategorias";
-import { dividirFrases, montarSegmentosNarracao } from "@/lib/dicionarioNarracao";
+import {
+  carregarManifestoDicionario,
+  dividirFrases,
+  formatarTempo,
+  fraseNoTempo,
+  mapearFrasesManifesto,
+  montarSegmentosNarracao,
+  slugTermo,
+  urlAudioTermo,
+  type TermoManifesto,
+} from "@/lib/dicionarioNarracao";
 import { listarVozes } from "@/lib/aulaNarrator";
 import { acquireScrollLock } from "@/lib/overlayStack";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,7 +46,8 @@ interface Props {
   emAltaClicks?: number;
 }
 
-type EstadoNarracao = "parado" | "falando" | "pausado";
+type EstadoNarracao = "parado" | "carregando" | "falando" | "pausado";
+type FonteNarracao = "r2" | "aparelho";
 
 const VELOCIDADES = [1, 1.25] as const;
 
@@ -75,10 +85,16 @@ export default function DicionarioTermoSheet({ termo, todos, onClose, onSelectRe
   const [atual, setAtual] = useState(-1);
   const [velocidade, setVelocidade] = useState<number>(1);
   const [aviso, setAviso] = useState("");
+  const [fonte, setFonte] = useState<FonteNarracao>("r2");
+  const [tempoAtual, setTempoAtual] = useState(0);
+  const [duracaoAudio, setDuracaoAudio] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const manifestoTermoRef = useRef<TermoManifesto | null>(null);
   const geracaoRef = useRef(0);
   const velocidadeRef = useRef(velocidade);
   velocidadeRef.current = velocidade;
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const atualRef = useRef(-1);
   const fraseRefs = useRef(new Map<string, HTMLElement>());
 
   const cancelarVoz = useCallback(() => {
@@ -90,12 +106,24 @@ export default function DicionarioTermoSheet({ termo, todos, onClose, onSelectRe
     }
   }, []);
 
+  const pararAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    }
+  }, []);
+
   const parar = useCallback(() => {
     geracaoRef.current += 1;
     cancelarVoz();
+    pararAudio();
     setEstado("parado");
+    atualRef.current = -1;
     setAtual(-1);
-  }, [cancelarVoz]);
+    setTempoAtual(0);
+  }, [cancelarVoz, pararAudio]);
 
   // Trocar de termo, fechar ou sair da tela para a voz na hora.
   useEffect(() => {
@@ -107,12 +135,13 @@ export default function DicionarioTermoSheet({ termo, todos, onClose, onSelectRe
   useEffect(() => () => {
     geracaoRef.current += 1;
     cancelarVoz();
-  }, [cancelarVoz]);
+    pararAudio();
+  }, [cancelarVoz, pararAudio]);
 
   const rolarParaFrase = useCallback((chave: string) => {
     const caixa = scrollRef.current;
     const el = fraseRefs.current.get(chave);
-    if (!caixa || !el) return;
+    if (!caixa || !el || typeof caixa.scrollTo !== "function") return;
     const delta = el.getBoundingClientRect().top - caixa.getBoundingClientRect().top;
     caixa.scrollTo({
       top: caixa.scrollTop + delta - caixa.clientHeight / 3,
@@ -150,15 +179,18 @@ export default function DicionarioTermoSheet({ termo, todos, onClose, onSelectRe
   }, []);
 
   const narrarDe = useCallback(
-    async (inicio: number) => {
+    async (inicio: number, avisoInicial = "") => {
       if (!suportado || segmentos.length === 0) return;
       const geracao = ++geracaoRef.current;
       cancelarVoz();
-      setAviso("");
+      pararAudio();
+      setFonte("aparelho");
+      setAviso(avisoInicial);
       setEstado("falando");
       for (let i = inicio; i < segmentos.length; i++) {
         if (geracaoRef.current !== geracao) return;
         const seg = segmentos[i];
+        atualRef.current = i;
         setAtual(i);
         if (seg.indiceNaParte >= 0 && seg.parte !== "Termo") {
           rolarParaFrase(`${seg.parte}-${seg.indiceNaParte}`);
@@ -181,28 +213,124 @@ export default function DicionarioTermoSheet({ termo, todos, onClose, onSelectRe
         setAtual(-1);
       }
     },
-    [suportado, segmentos, cancelarVoz, falarFrase, rolarParaFrase],
+    [suportado, segmentos, cancelarVoz, pararAudio, falarFrase, rolarParaFrase],
   );
 
-  // Pausa por cancelamento guardando a frase: pause e resume da Web Speech
+
+  // Fonte principal: MP3 do R2 com tempos do manifesto. Reserva: voz do aparelho.
+  const ouvir = useCallback(async () => {
+    if (!termo) return;
+    const geracao = ++geracaoRef.current;
+    cancelarVoz();
+    pararAudio();
+    setAviso("");
+    setEstado("carregando");
+    setAtual(-1);
+    setTempoAtual(0);
+    try {
+      const manifesto = await carregarManifestoDicionario();
+      if (geracaoRef.current !== geracao) return;
+      const item = manifesto.termos[slugTermo(termo.palavra)];
+      if (!item) throw new Error("termo fora do manifesto");
+      manifestoTermoRef.current = item;
+      setDuracaoAudio(item.duracao || 0);
+      const audio = audioRef.current ?? new Audio();
+      audioRef.current = audio;
+      audio.preload = "auto";
+      audio.src = urlAudioTermo(item);
+      audio.playbackRate = velocidadeRef.current;
+      const mapa = mapearFrasesManifesto(item.frases);
+      audio.ontimeupdate = () => {
+        if (geracaoRef.current !== geracao) return;
+        setTempoAtual(audio.currentTime);
+        if (audio.duration && Number.isFinite(audio.duration)) setDuracaoAudio(audio.duration);
+        const idx = fraseNoTempo(item.frases, audio.currentTime);
+        if (idx >= 0) {
+          const alvo = mapa[idx];
+          const segIdx = segmentos.findIndex(
+            (seg) => seg.parte === alvo.parte && seg.indiceNaParte === alvo.indiceNaParte,
+          );
+          if (segIdx >= 0 && segIdx !== atualRef.current && alvo.indiceNaParte >= 0 && alvo.parte !== "Termo") {
+            rolarParaFrase(`${alvo.parte}-${alvo.indiceNaParte}`);
+          }
+          atualRef.current = segIdx;
+          setAtual(segIdx);
+        }
+      };
+      audio.onended = () => {
+        if (geracaoRef.current !== geracao) return;
+        setEstado("parado");
+        setAtual(-1);
+        setTempoAtual(0);
+      };
+      audio.onerror = () => {
+        if (geracaoRef.current !== geracao) return;
+        if (suportado) {
+          void narrarDe(0, "Áudio do servidor indisponível agora, tocando na voz do aparelho.");
+        } else {
+          setEstado("parado");
+          setAviso("A narração não conseguiu começar neste aparelho.");
+        }
+      };
+      setFonte("r2");
+      await audio.play();
+      if (geracaoRef.current !== geracao) {
+        audio.pause();
+        return;
+      }
+      setEstado("falando");
+    } catch {
+      if (geracaoRef.current !== geracao) return;
+      if (suportado) {
+        void narrarDe(0, "Áudio do servidor indisponível agora, tocando na voz do aparelho.");
+      } else {
+        setEstado("parado");
+        setAviso("A narração não conseguiu começar neste aparelho.");
+      }
+    }
+  }, [termo, segmentos, suportado, cancelarVoz, pararAudio, narrarDe, rolarParaFrase]);
+
+  const retomar = useCallback(() => {
+    if (fonte === "r2" && audioRef.current?.src) {
+      audioRef.current.playbackRate = velocidadeRef.current;
+      void audioRef.current.play().then(() => setEstado("falando")).catch(() => {
+        void narrarDe(Math.max(atual, 0), "Áudio do servidor indisponível agora, tocando na voz do aparelho.");
+      });
+    } else {
+      void narrarDe(Math.max(atual, 0));
+    }
+  }, [fonte, atual, narrarDe]);
+
+  // Pausa da reserva por cancelamento guardando a frase: pause e resume da Web Speech
   // são falhos no Android e no WebView, retomar da frase é confiável.
   const pausar = useCallback(() => {
+    if (fonte === "r2" && audioRef.current) {
+      audioRef.current.pause();
+      setEstado("pausado");
+      return;
+    }
     geracaoRef.current += 1;
     cancelarVoz();
     setEstado("pausado");
-  }, [cancelarVoz]);
+  }, [fonte, cancelarVoz]);
 
   const trocarVelocidade = useCallback(
     (v: number) => {
       setVelocidade(v);
       velocidadeRef.current = v;
-      if (estado === "falando" && atual >= 0) void narrarDe(atual);
+      if (fonte === "r2" && audioRef.current) audioRef.current.playbackRate = v;
+      else if (estado === "falando" && atual >= 0) void narrarDe(atual);
     },
-    [estado, atual, narrarDe],
+    [estado, atual, fonte, narrarDe],
   );
 
   const segmentoAtual = atual >= 0 ? segmentos[atual] : null;
-  const progresso = segmentos.length > 0 && atual >= 0 ? ((atual + 1) / segmentos.length) * 100 : 0;
+  const progresso =
+    fonte === "r2" && duracaoAudio > 0
+      ? Math.min(100, (tempoAtual / duracaoAudio) * 100)
+      : segmentos.length > 0 && atual >= 0
+        ? ((atual + 1) / segmentos.length) * 100
+        : 0;
 
   const copy = async () => {
     if (!termo) return;
@@ -298,25 +426,21 @@ export default function DicionarioTermoSheet({ termo, todos, onClose, onSelectRe
 
             {/* Player de narração, fixo abaixo da faixa enquanto o texto rola */}
             <div className="shrink-0 border-b border-white/10 bg-[#0E1220] px-6 py-3 sm:px-8" data-testid="player-narracao">
-              {!suportado ? (
-                <p className="flex items-center gap-2 text-xs font-semibold text-white/60">
-                  <VolumeX className="h-4 w-4 shrink-0" />
-                  Narração não disponível neste aparelho.
-                </p>
-              ) : estado === "parado" ? (
+              {estado === "parado" || estado === "carregando" ? (
                 <button
                   type="button"
-                  onClick={() => void narrarDe(0)}
+                  onClick={() => void ouvir()}
+                  disabled={estado === "carregando"}
                   className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#3B82F6] text-sm font-bold text-white shadow-lg shadow-blue-950/50 active:scale-[0.98]"
                 >
-                  <Volume2 className="h-5 w-5" /> Ouvir narração
+                  <Volume2 className="h-5 w-5" /> {estado === "carregando" ? "Carregando narração..." : "Ouvir narração"}
                 </button>
               ) : (
                 <div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => (estado === "falando" ? pausar() : void narrarDe(Math.max(atual, 0)))}
+                      onClick={() => (estado === "falando" ? pausar() : retomar())}
                       aria-label={estado === "falando" ? "Pausar narração" : "Retomar narração"}
                       className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#2563EB] text-white active:scale-95"
                     >
@@ -347,7 +471,11 @@ export default function DicionarioTermoSheet({ termo, todos, onClose, onSelectRe
                     <span className="min-w-0 flex-1 truncate text-xs font-bold text-white/80">
                       {estado === "pausado" ? "Pausado. " : ""}
                       {segmentoAtual ? segmentoAtual.parte : ""}
-                      {segmentos.length > 0 && atual >= 0 ? `, frase ${atual + 1} de ${segmentos.length}` : ""}
+                      {fonte === "r2"
+                        ? `, ${formatarTempo(tempoAtual)} de ${formatarTempo(duracaoAudio)}`
+                        : segmentos.length > 0 && atual >= 0
+                          ? `, frase ${atual + 1} de ${segmentos.length}`
+                          : ""}
                     </span>
                     <span className="flex shrink-0 overflow-hidden rounded-full border border-white/15">
                       {VELOCIDADES.map((v) => (
