@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Loader2, Download, ShieldAlert, KeyRound, Copy, Github, CheckCircle2, XCircle, BookOpen, ExternalLink } from 'lucide-react';
 import { PageHeader } from '@/components/vademecum/PageHeader';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { AdminGithubTabs } from '@/components/admin/AdminGithubTabs';
 import { useSharedGithubRepo } from '@/hooks/useSharedGithubRepo';
@@ -156,7 +156,7 @@ export default function AdminSecretsDownload() {
   const fetchSecret = async (name: string): Promise<{ blob: Blob; text: string } | null> => {
     if (!password) { toast.error('Digite a senha admin'); return null; }
     const { data: sess } = await supabase.auth.getSession();
-    const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-download-secret`;
+    const url = `${SUPABASE_URL}/functions/v1/admin-download-secret`;
     const res = await fetch(url, {
       method: 'POST',
       headers: {

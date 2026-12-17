@@ -126,16 +126,22 @@ export const safeStorageUrl = (url: string | null | undefined): string | null =>
   // IMPORTANTE: NUNCA substituir 'dnjrgpldcwcpoywamorr.supabase.co', pois é o storage host ativo onde vivem as capas da biblioteca ('biblioteca-obras') e as audioaulas.
   if (sanitized.includes('vooaldsmaddplxhcaouw.supabase.co') || sanitized.includes('iftdrbxvekrhzstayjwp.supabase.co')) {
     sanitized = sanitized
-      .replace('vooaldsmaddplxhcaouw.supabase.co', 'vacatio.com.br')
-      .replace('iftdrbxvekrhzstayjwp.supabase.co', 'vacatio.com.br');
+      .replace('vooaldsmaddplxhcaouw.supabase.co', 'api.vacatio.com.br')
+      .replace('iftdrbxvekrhzstayjwp.supabase.co', 'api.vacatio.com.br');
   }
+
+  // URLs de storage gravadas no banco com o domínio principal passam a ir
+  // direto na API, sem invocar o Worker da ponte.
+  sanitized = sanitized
+    .replace('https://vacatio.com.br/storage/v1/', 'https://api.vacatio.com.br/storage/v1/')
+    .replace('https://www.vacatio.com.br/storage/v1/', 'https://api.vacatio.com.br/storage/v1/');
 
   // Converte caminhos relativos conhecidos do bucket (ex: 'biblioteca-obras/...' ou 'covers/minha-capa.webp')
   if (!sanitized.startsWith('http://') && !sanitized.startsWith('https://') && !sanitized.startsWith('/') && !sanitized.startsWith('data:') && !sanitized.startsWith('blob:')) {
     if (sanitized.startsWith('biblioteca-obras/')) {
       return `https://dnjrgpldcwcpoywamorr.supabase.co/storage/v1/object/public/${sanitized}`;
     }
-    return `https://vacatio.com.br/storage/v1/object/public/${sanitized}`;
+    return `https://api.vacatio.com.br/storage/v1/object/public/${sanitized}`;
   }
 
   // Se for caminho absoluto sem domínio (ex: '/storage/v1/object/public/biblioteca-obras/...')
@@ -143,7 +149,7 @@ export const safeStorageUrl = (url: string | null | undefined): string | null =>
     return `https://dnjrgpldcwcpoywamorr.supabase.co${sanitized}`;
   }
   if (sanitized.startsWith('/storage/v1/')) {
-    return `https://vacatio.com.br${sanitized}`;
+    return `https://api.vacatio.com.br${sanitized}`;
   }
 
   // Arquivos da pasta public gravados no banco como /images/... precisam
@@ -165,7 +171,7 @@ export const safeStorageUrl = (url: string | null | undefined): string | null =>
 export const getStoragePublicUrl = (bucket: string, path: string): string => {
   const cleanBucket = (bucket || '').replace(/^\/+|\/+$/g, '');
   const cleanPath = (path || '').replace(/^\/+|\/+$/g, '').replace(/\\/g, '/');
-  return `https://vacatio.com.br/storage/v1/object/public/${cleanBucket}/${cleanPath}`;
+  return `https://api.vacatio.com.br/storage/v1/object/public/${cleanBucket}/${cleanPath}`;
 };
 
 /**

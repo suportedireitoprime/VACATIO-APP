@@ -5,7 +5,7 @@ import { Loader2, Monitor, CheckCircle2, AlertTriangle, ArrowLeft } from 'lucide
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 
-const SUPABASE_URL = 'https://vacatio.com.br';
+const SUPABASE_URL = 'https://api.vacatio.com.br';
 const SUPABASE_ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk2NjA4NDQ4LCJleHAiOjE5NTQyODg0NDh9.27MoaZPMCavCPBw4uzldb1SaaMlJTxlTLyrHh039O6w';
 

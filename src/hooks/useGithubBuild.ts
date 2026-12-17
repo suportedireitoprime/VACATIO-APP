@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
 
 export type GhRun = {
   id: number;
@@ -28,7 +28,7 @@ const call = async (body: Record<string, unknown>) => {
 
 const invokeRaw = async (body: Record<string, unknown>): Promise<Blob> => {
   const { data: sess } = await supabase.auth.getSession();
-  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/github-actions`;
+  const url = `${SUPABASE_URL}/functions/v1/github-actions`;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
