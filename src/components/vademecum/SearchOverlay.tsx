@@ -26,6 +26,7 @@ import { getRecentes, getPopularLeiIds, bumpLeiSearch, pushRecente, LEIS_RECENTE
 import { getFavoritos, isFavorito, toggleFavorito, LEIS_FAVORITOS_EVENT, type LeiFavorita } from '@/lib/leisFavoritos';
 import ConteudoBusca from './ConteudoBusca';
 import { useBuscaArtigosTermo, type ArtigoTermoResultado } from '@/hooks/useBuscaArtigosTermo';
+import { fetchTabelasComArtigo } from '@/services/legislacaoService';
 import HomeAmbientGlow from './home/HomeAmbientGlow';
 import { useOverlayRegistration } from '@/lib/overlayStack';
 
@@ -270,15 +271,31 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
     [artQuery],
   );
 
+  // Existencia real do artigo na base. Sem isso a lista vinha so do
+  // catalogo e lei sem o numero aparecia, ex. Maria da Penha no 232.
+  const [tabelasComArtigo, setTabelasComArtigo] = useState<Set<string> | null>(null);
+  const [conferindoArtigo, setConferindoArtigo] = useState(false);
+  useEffect(() => {
+    if (!artigoQueryDigits) { setTabelasComArtigo(null); setConferindoArtigo(false); return; }
+    let vivo = true;
+    setConferindoArtigo(true);
+    fetchTabelasComArtigo(artigoQueryDigits).then((tabelas) => {
+      if (!vivo) return;
+      setTabelasComArtigo(tabelas);
+      setConferindoArtigo(false);
+    });
+    return () => { vivo = false; };
+  }, [artigoQueryDigits]);
+
   const baseArtigoLeis = useMemo(
     () =>
       sortByRelevance(
         LEIS_CATALOG.filter((l) => {
-          if (mode !== 'todos') return l.tipo === mode;
-          return l.tipo === 'constituicao' || l.tipo === 'codigo' || l.tipo === 'estatuto';
+          if (mode !== 'todos' && l.tipo !== mode) return false;
+          return tabelasComArtigo?.has(l.tabela_nome) ?? false;
         }),
       ),
-    [mode],
+    [mode, tabelasComArtigo],
   );
 
   const artigoLeis = useMemo(() => {
@@ -605,7 +622,7 @@ const SearchOverlay = ({ open, onClose, onSelectLei }: SearchOverlayProps) => {
 
                     {artigoLeis.length === 0 ? (
                       <p className="text-center text-sm text-white/55 py-10">
-                        Nenhuma lei nesta categoria
+                        {conferindoArtigo ? 'Conferindo quais leis têm esse artigo…' : tabelasComArtigo === null ? 'Não deu para conferir agora, tente de novo' : 'Nenhuma lei nesta categoria tem esse artigo'}
                       </p>
                     ) : (
                       <div className="space-y-2 pt-0.5">

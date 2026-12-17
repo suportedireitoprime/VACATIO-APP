@@ -233,6 +233,52 @@ async function resolveLeiRef(tabelaNome: string): Promise<LeiRef | undefined> {
 }
 
 
+// Leis do catalogo que realmente tem o artigo pedido na base.
+// Busca por numero nao pode listar lei pelo catalogo: Maria da Penha
+// tem 46 artigos e aparecia para o art. 232. Consulta a existencia
+// real em vade_mecum_artigos e devolve as tabela_nome donas do artigo.
+// null = nao deu para conferir, quem chama nao mostra lista chutada.
+const leisComArtigoCache = new Map<string, Promise<Set<string> | null>>();
+
+export function fetchTabelasComArtigo(numeroRaw: string): Promise<Set<string> | null> {
+  const m = String(numeroRaw || '').trim().match(/^(\d+)\s*[º°o]?\s*(?:[-–—]\s*([A-Za-z]{1,2}))?$/);
+  if (!m) return Promise.resolve(new Set());
+  const base = String(Number(m[1]));
+  const sufixo = m[2] ? `-${m[2].toUpperCase()}` : '';
+  const variantes = sufixo
+    ? [`${base}${sufixo}`, `${base}º${sufixo}`]
+    : [base, `${base}º`];
+  const chave = variantes[0];
+  const cached = leisComArtigoCache.get(chave);
+  if (cached) return cached;
+  const promise = (async (): Promise<Set<string> | null> => {
+    try {
+      const inList = variantes.map((v) => `"${v}"`).join(',');
+      const [res, idx] = await Promise.all([
+        fetch(
+          `${supabaseUrl}/rest/v1/vade_mecum_artigos?select=lei_id&numero=in.(${encodeURIComponent(inList)})&limit=1000`,
+          { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } },
+        ),
+        getLegacyToVMIndex(),
+      ]);
+      if (!res.ok) return null;
+      const rows: Array<{ lei_id: string }> = await res.json();
+      const donas = new Set(rows.map((r) => r.lei_id));
+      const tabelas = new Set<string>();
+      for (const [tabela, ref] of idx.entries()) {
+        if (donas.has(ref.id)) tabelas.add(tabela);
+      }
+      return tabelas;
+    } catch {
+      return null;
+    }
+  })();
+  leisComArtigoCache.set(chave, promise);
+  // Falha nao fica guardada: proxima abertura tenta de novo.
+  promise.then((r) => { if (r === null) leisComArtigoCache.delete(chave); });
+  return promise;
+}
+
 async function fetchFromVadeMecum(leiId: string, offset: number, limit: number): Promise<ArtigoLei[]> {
   try {
     const res = await fetch(
