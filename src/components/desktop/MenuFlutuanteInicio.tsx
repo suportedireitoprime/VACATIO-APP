@@ -65,9 +65,19 @@ export default function MenuFlutuanteInicio({ unreadCount, onNotificacoes, onPro
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(90deg, rgba(64,6,18,0.96) 0%, rgba(92,9,26,0.88) 38%, rgba(74,5,18,0.45) 72%, rgba(28,4,10,0.65) 100%)',
+                'linear-gradient(90deg, rgba(64,6,18,0.72) 0%, rgba(92,9,26,0.58) 38%, rgba(74,5,18,0.28) 72%, rgba(28,4,10,0.42) 100%)',
             }}
           />
+          {/* Vermelho do painel mais forte embaixo, mesmas cores oficiais */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, hsl(352 58% 44% / 0.10) 0%, hsl(348 80% 50% / 0.42) 58%, hsl(348 84% 52% / 0.88) 100%)',
+            }}
+          />
+          {/* Brilhinho discreto passando pelo menu */}
+          <div aria-hidden="true" className="menu-rodape-brilho absolute inset-y-0 left-0 w-1/3" />
           <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-red-200/70 to-transparent" />
         </div>
 
@@ -80,13 +90,13 @@ export default function MenuFlutuanteInicio({ unreadCount, onNotificacoes, onPro
           }`}
         >
           <button type="button" className={item} tabIndex={foco} onClick={() => navigate('/pessoal/favoritos')}>
-            <Heart className="h-6 w-6 text-amber-200" strokeWidth={1.9} />
+            <Heart className="menu-rodape-svg h-6 w-6 text-amber-200" strokeWidth={1.9} />
             <span className={rotulo}>Favoritos</span>
           </button>
 
           <button type="button" className={item} tabIndex={foco} onClick={onNotificacoes}>
             <span className="relative">
-              <Bell className="h-6 w-6 text-amber-200" strokeWidth={1.9} />
+              <Bell className="menu-rodape-svg h-6 w-6 text-amber-200 [animation-delay:0.45s]" strokeWidth={1.9} />
               {unreadCount > 0 && (
                 <span className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-300 px-1 text-[10px] font-bold text-red-900 shadow">
                   {unreadCount > 99 ? '99+' : unreadCount}
@@ -104,18 +114,18 @@ export default function MenuFlutuanteInicio({ unreadCount, onNotificacoes, onPro
             className="group mx-1 flex w-[104px] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 pb-2.5 pt-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80"
           >
             <span className="-mt-9 flex h-[68px] w-[68px] items-center justify-center rounded-full bg-gradient-to-br from-amber-100 via-white to-amber-200 shadow-[0_16px_36px_rgba(0,0,0,0.5)] ring-4 ring-red-950/70 transition group-hover:scale-105">
-              <Mic className="h-8 w-8 text-red-700" strokeWidth={2} />
+              <Mic className="menu-rodape-svg h-8 w-8 text-red-700 [animation-delay:0.9s]" strokeWidth={2} />
             </span>
             <span className="text-[12px] font-bold leading-none tracking-wide">Professor</span>
           </button>
 
           <button type="button" className={item} tabIndex={foco} onClick={() => navigate('/radar-360')}>
-            <Radar className="h-6 w-6 text-amber-200" strokeWidth={1.9} />
+            <Radar className="menu-rodape-svg h-6 w-6 text-amber-200 [animation-delay:1.35s]" strokeWidth={1.9} />
             <span className={rotulo}>Radar</span>
           </button>
 
           <button type="button" className={item} tabIndex={foco} onClick={() => navigate('/boletins')}>
-            <Newspaper className="h-6 w-6 text-amber-200" strokeWidth={1.9} />
+            <Newspaper className="menu-rodape-svg h-6 w-6 text-amber-200 [animation-delay:1.8s]" strokeWidth={1.9} />
             <span className={rotulo}>Boletins</span>
           </button>
         </div>

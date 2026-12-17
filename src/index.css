@@ -802,6 +802,30 @@ body {
 .hero-legal-icon.float-b { animation: hero-legal-float-b 7s ease-in-out infinite; }
 .hero-legal-icon.float-c { animation: hero-legal-float-c 8s ease-in-out infinite; }
 
+/* Menu de rodapé desktop: SVG sobe leve em onda e brilhinho passa */
+@keyframes menu-rodape-svg-sobe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.menu-rodape-svg {
+  animation: menu-rodape-svg-sobe 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes menu-rodape-brilho {
+  0% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+  18% { opacity: 1; }
+  55% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+.menu-rodape-brilho {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 215, 160, 0.42) 52%, transparent 65%);
+  animation: menu-rodape-brilho 5.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-rodape-svg, .menu-rodape-brilho { animation: none; }
+}
+
 
 
 
