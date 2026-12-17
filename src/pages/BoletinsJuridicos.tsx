@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Play, Clock, Sparkles, Scale, Newspaper, ArrowRight, CheckCircle2, Moon, Clapperboard } from 'lucide-react';
@@ -90,8 +90,7 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
   const titulo = isNoticias ? 'Boletins de Notícias' : 'Boletins Jurídicos';
   const subtitulo = isNoticias ? 'As manchetes que importam, todo dia' : 'Seu vídeo diário de direito';
 
-  useEffect(() => {
-    (async () => {
+  const carregar = useCallback(async () => {
       const SNAPSHOT_KEY = `boletins:snapshot:v1:${tipo}`;
       // 1) Hidrata do snapshot local (funciona offline).
       try {
@@ -120,22 +119,36 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
         .eq('tipo', tipo)
         .order('data_ref', { ascending: false })
         .limit(30);
-      if (error) setErro(error.message); else setItems((data || []) as any);
+      if (error) setErro(error.message); else { setErro(null); setItems((data || []) as any); }
       setLoading(false);
       // 3) Persiste snapshot para próximas aberturas offline.
       try {
         if (data && data.length) {
           localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ savedAt: Date.now(), items: data }));
+        } else if (data) {
+          localStorage.removeItem(SNAPSHOT_KEY);
         }
       } catch { /* quota */ }
       if (id) {
         const found = (data || []).find((b: any) => b.id === id);
         if (found) setAtivo(found as any);
       }
-    })();
   }, [id, tipo]);
 
-  const corPainel = isNoticias ? '#C2410C' : '#B45309';
+  useEffect(() => { void carregar(); }, [carregar]);
+
+  // Boletim gerado com a tela aberta ou em segundo plano aparece sem
+  // precisar fechar e abrir o aplicativo: busca de novo ao voltar o foco.
+  useEffect(() => {
+    const aoVoltar = () => { if (document.visibilityState === 'visible') void carregar(); };
+    document.addEventListener('visibilitychange', aoVoltar);
+    window.addEventListener('focus', aoVoltar);
+    return () => {
+      document.removeEventListener('visibilitychange', aoVoltar);
+      window.removeEventListener('focus', aoVoltar);
+    };
+  }, [carregar]);
+
   const header = (
     <PageHeader
       title={titulo}
@@ -256,12 +269,12 @@ export default function BoletinsJuridicos({ tipo = 'juridico' }: Props) {
           </div>
         )}
 
-        {erro && <p className="text-sm text-destructive text-center py-8">Nao foi possivel carregar os boletins: {erro}</p>}
+        {erro && (<div className="text-center py-8 space-y-3"><p className="text-sm text-destructive">Nao foi possivel carregar os boletins: {erro}</p><button onClick={() => { setLoading(true); void carregar(); }} className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold">Tentar de novo</button></div>)}
         {!loading && !erro && items.length === 0 && (
           <div className="text-center py-16 opacity-70">
             <Sparkles className="w-10 h-10 mx-auto mb-3 text-primary" />
             <p className="font-display font-bold text-lg">Sem boletins ainda</p>
-            <p className="text-sm text-muted-foreground mt-1">{isNoticias ? 'O próximo chega às 21h.' : 'O primeiro chega às 9h da manhã.'}</p>
+            <p className="text-sm text-muted-foreground mt-1">{isNoticias ? 'O próximo chega às 21h.' : 'O primeiro chega às 9h da manhã.'}</p><button onClick={() => { setLoading(true); void carregar(); }} className="mt-4 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold">Atualizar</button>
           </div>
         )}
 
