@@ -375,8 +375,8 @@ function Hero() {
             alt="Direito do Trabalho"
             width={1024} height={1024}
             className="absolute inset-0 w-full h-full object-cover"
-            loading="eager"
-            {...({ fetchpriority: 'high' } as Record<string, string>)}
+            loading="lazy"
+            {...({ fetchpriority: 'low' } as Record<string, string>)}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-black/60" />
           <div className="absolute inset-0 bg-gradient-to-l from-black/50 via-black/70 to-black" />
@@ -521,7 +521,7 @@ function Hero() {
             <span className="inline-block mb-2 font-body text-[10px] uppercase tracking-[0.4em] text-[hsl(348,90%,66%)]">
               A Bíblia Jurídica Digital
             </span>
-            <h1 className="font-display uppercase text-white leading-[0.9] text-[clamp(34px,10vw,44px)]">
+            <p className="font-display uppercase text-white leading-[0.9] text-[clamp(34px,10vw,44px)]">
               <span className="block">Todas as leis</span>
               <span className="block">do Brasil</span>
               <span className="block relative h-[1em] overflow-hidden mt-0.5">
@@ -538,7 +538,7 @@ function Hero() {
                   </motion.span>
                 </AnimatePresence>
               </span>
-            </h1>
+            </p>
             <p className="mt-3 font-body text-[13.5px] leading-snug text-white/80 max-w-[320px] mx-auto">
               Narrada, comentada e sempre atualizada — para você <span className="text-white font-semibold">dominar o Direito</span> onde estiver.
             </p>
