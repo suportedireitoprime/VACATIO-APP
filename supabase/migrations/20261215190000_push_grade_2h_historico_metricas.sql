@@ -92,9 +92,9 @@ do $$ declare n text; begin
   if exists(select 1 from pg_extension where extname='pg_cron') then
     foreach n in array array['blog-push-manha','blog-push-tarde','blog-push-noite','recalcular-horarios-pico','article-reminders-tick-1min','personalizada-app','trial-reminders-tick']
     loop begin perform cron.unschedule(n); exception when others then null; end; end loop;
+    -- Grade push tem um chamador so: o cron do sistema do ubuntu.
+    -- Nao agendar pg_cron aqui. Em 2026-12-17 os dois chamadores
+    -- ativos duplicaram o slot das 11h, 14 envios para 7 pessoas.
     begin perform cron.unschedule('push-grade-2h'); exception when others then null; end;
-    perform cron.schedule('push-grade-2h','0 10,12,14,16,18,20,22,0 * * *',
-      $c$select net.http_post(url:='https://api.vacatio.com.br/functions/v1/push-grade-2h',
-        headers:='{"Content-Type":"application/json"}'::jsonb, body:='{}'::jsonb)$c$);
   end if;
 end $$;

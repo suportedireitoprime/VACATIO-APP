@@ -51,6 +51,11 @@ Deno.serve(async(req)=>{
     const escolha=escolherItem(pool,histRes.data||[]);
     const item=escolha.item;
     if(!item){skipped++;await log({user_id:uid,content_type:cfg.type,slot:cfg.slot,status:"skipped",error_code:escolha.motivo});continue;}
+    // Trava de um envio por pessoa por slot no dia, 2026-12-17.
+    // Segunda chamada no mesmo horario nao manda nada. Se a trava
+    // falhar por erro, segue o envio para nao calar a grade.
+    const claim=await db.rpc("claim_push_slot",{p_user:uid,p_slot:cfg.slot});
+    if(!claim.error && claim.data===false){skipped++;await log({user_id:uid,content_type:cfg.type,content_id:item.id,slot:cfg.slot,status:"skipped",error_code:"slot_ja_enviado_hoje"});continue;}
     const {data:camp}=await db.from("push_campaigns").insert({title:item.pushTitle||cfg.title,body:item.pushBody||cfg.body(item.title),url:item.url,image_url:item.image||null,tipo:cfg.type,automation_key:`grade-2h-${cfg.slot}`,status:"sending",audience:{user_ids:[uid]}}).select("id").single();
     const campaign_id=camp?.id||null;
     let histIns=await db.from("push_content_history").insert({user_id:uid,content_type:cfg.type,content_id:item.id,content_title:item.title,content_tema:item.tema||null,content_url:item.url,slot:cfg.slot,campaign_id,status:"sent"});
