@@ -131,6 +131,9 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
       const { data, error } = await supabase.functions.invoke('professor-live-token', { body: {} });
       const token = (data as { token?: string } | null)?.token;
       const model = (data as { model?: string } | null)?.model || 'gemini-live-1';
+      // Token efêmero do Gemini Live só vale na v1alpha, na criação e no
+      // WebSocket. A v1beta recusava e a conversa morria na abertura.
+      const versao = (data as { versao?: string } | null)?.versao === 'v1beta' ? 'v1beta' : 'v1alpha';
       if (error || !token) {
         throw new Error(
           'O Professor ainda não está ativo no servidor. A função de token temporário precisa subir na VPS.',
@@ -142,7 +145,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
       await ctx.resume();
 
       const ws = new WebSocket(
-        `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(token)}`,
+        `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${versao}.GenerativeService.BidiGenerateContentConstrained?access_token=${token}`,
       );
       wsRef.current = ws;
       ativoRef.current = true;
@@ -152,6 +155,11 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           setup: {
             model: `models/${model}`,
             generationConfig: { responseModalities: ['AUDIO'] },
+            systemInstruction: {
+              parts: [{
+                text: 'Você é o Professor do Vacatio, especialista em Direito brasileiro. Converse por voz em português do Brasil, direto e reto, frases curtas. Explique para leigo primeiro e cite o artigo quando ajudar. Não invente lei, artigo ou jurisprudência. Se não tiver certeza, diga. Faça uma pergunta por vez para guiar o estudo.',
+              }],
+            },
             inputAudioTranscription: {},
             outputAudioTranscription: {},
           },
