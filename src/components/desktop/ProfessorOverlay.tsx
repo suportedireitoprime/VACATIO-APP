@@ -41,6 +41,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const [estado, setEstado] = useState<Estado>('idle');
   const [erro, setErro] = useState('');
   const [segundos, setSegundos] = useState(0);
+  const [esperaSegundos, setEsperaSegundos] = useState(0);
   const [nivel, setNivel] = useState(0);
   const [nivelSaida, setNivelSaida] = useState(0);
   const [falas, setFalas] = useState<Fala[]>([]);
@@ -123,6 +124,14 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     return () => { window.clearTimeout(t); encerrar('idle'); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // Espera da conexao visivel, contando os segundos.
+  useEffect(() => {
+    if (estado !== 'conectando') { setEsperaSegundos(0); return; }
+    setEsperaSegundos(0);
+    const t = window.setInterval(() => setEsperaSegundos((v) => v + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [estado]);
 
   // Piscada natural, intervalo irregular.
   useEffect(() => {
@@ -406,7 +415,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
 
   const tempo = `${String(Math.floor(segundos / 60)).padStart(2, '0')}:${String(segundos % 60).padStart(2, '0')}`;
   const rotuloEstado =
-    estado === 'conectando' ? 'Conectando'
+    estado === 'conectando' ? `Conectando, espera ${esperaSegundos}s`
     : estado === 'ouvindo' ? 'Ouvindo, pode falar'
     : estado === 'pensando' ? 'Professor pensando'
     : estado === 'falando' ? 'Professor falando'
@@ -462,6 +471,16 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
             <p className="text-[13px] font-semibold text-white">{rotuloEstado}</p>
             <p className="font-mono text-[13px] text-white/60">{tempo}</p>
           </div>
+          {estado === 'conectando' && (
+            <div className="mt-2" role="status" aria-live="polite">
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full rounded-full bg-gradient-to-r from-red-500 to-amber-300 transition-[width] duration-1000" style={{ width: `${Math.min(100, esperaSegundos * 14)}%` }} />
+              </div>
+              <p className="mt-1.5 text-[12px] text-white/65">
+                {esperaSegundos < 4 ? 'Ligando para o Professor, só alguns segundos.' : esperaSegundos < 9 ? 'Quase lá, preparando a voz.' : 'Demorando um pouco, confira a internet se passar de 15s.'}
+              </p>
+            </div>
+          )}
 
 
           {/* Professor 2D juiz: cenario tribunal, olho piscando, boca pela voz */}
