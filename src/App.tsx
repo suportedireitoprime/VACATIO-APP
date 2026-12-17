@@ -250,6 +250,7 @@ const Lembretes = lazy(() => import("./pages/Lembretes.tsx"));
 const MeusLembretes = lazy(() => import("./pages/MeusLembretes.tsx"));
 const Suporte = lazy(() => import("./pages/Suporte.tsx"));
 const SuportePublico = lazy(() => import("./pages/SuportePublico.tsx"));
+const ArtigosPublico = lazy(() => import("./pages/ArtigosPublico.tsx"));
 const PreferenciasLembretes = lazy(() => import("./pages/PreferenciasLembretes.tsx"));
 const AssistenteHorus = lazy(() => import("./pages/AssistenteHorus.tsx"));
 const ChatJuridico = lazy(() => import("./pages/ChatJuridico.tsx"));
@@ -709,6 +710,8 @@ function AnimatedRoutes() {
           <Route path="/termos" element={<Termos />} />
           <Route path="/excluir-conta" element={<ExcluirContaPublico />} />
           <Route path="/suporte-publico" element={<SuportePublico />} />
+          <Route path="/artigos" element={<ArtigosPublico />} />
+          <Route path="/artigos/:id" element={<ArtigosPublico />} />
 
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/desktop-link/:token" element={<DesktopLinkConfirm />} />
