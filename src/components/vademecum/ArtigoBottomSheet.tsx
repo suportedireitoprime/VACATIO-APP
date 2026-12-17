@@ -2288,6 +2288,14 @@ Separe cada julgado com:
   const isVetado = artigoSemTextoVigente && rawLines.some(isLineVetada);
   const isRevogado = !isVetado && ((processedLines.length === 0 && rawLines.length > 0)
     || (artigoSemTextoVigente && rawLines.some(isLineVetadoOuRevogado)));
+  // Artigo todo revogado ou vetado nao tem estudo: sem Ideia, Explicacao,
+  // Raio-X, Exemplo, Termos, Pegadinhas e Jurisprudencia. So texto e selo,
+  // regra de Mason em 2026-12-16. Forca a aba Artigo mesmo vindo de link
+  // direto para outra aba, para nao gerar conteudo de estudo sem vigencia.
+  const artigoSemVigencia = isVetado || isRevogado;
+  useEffect(() => {
+    if (artigoSemVigencia && activeTab !== 'artigo') setActiveTab('artigo');
+  }, [artigoSemVigencia, activeTab]);
   const initialDisplayLines = isRevogado ? rawLines : processedLines;
   const displayLines: string[] = [];
   initialDisplayLines.forEach(line => {
@@ -2937,7 +2945,7 @@ Separe cada julgado com:
           )}
         </AnimatePresence>
 
-        <Tabs value={activeTab} onValueChange={(v) => {
+        <Tabs value={artigoSemVigencia ? 'artigo' : activeTab} onValueChange={(v) => {
           if (!isPremium && v !== 'artigo') {
             const keyMap: Record<string, PremiumFeatureKey> = {
               ideia: 'ideia',
@@ -2954,7 +2962,7 @@ Separe cada julgado com:
           }
           setActiveTab(v);
         }} className="flex flex-col">
-          {(() => {
+          {!artigoSemVigencia && (() => {
             return (
               <TabsList className="ml-5 mr-0 bg-secondary/60 rounded-l-2xl rounded-r-none h-11 flex overflow-x-auto p-1 pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden justify-start snap-x snap-mandatory">
                 <TabsTrigger value="artigo" className="rounded-xl flex-shrink-0 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-4 py-2 snap-start">
