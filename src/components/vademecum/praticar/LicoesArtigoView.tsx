@@ -32,8 +32,10 @@ import { CasosPraticosView } from './CasosPraticosView';
 import { CacaPalavrasView } from './CacaPalavrasView';
 import { RelacioneColunasView } from './RelacioneColunasView';
 import { ContraRelogioView } from './ContraRelogioView';
+import { LicoesSalvasView, useLicoesSalvas } from './LicoesSalvasView';
 
 export interface LicoesArtigoViewProps {
+  tabelaCodigo?: string;
   artigoNumero: string;
   artigoTexto: string;
   leiNome: string;
@@ -117,6 +119,7 @@ const ETAPAS_LICAO: EtapaLicao[] = [
 ];
 
 export const LicoesArtigoView: React.FC<LicoesArtigoViewProps> = ({
+  tabelaCodigo,
   artigoNumero,
   artigoTexto,
   leiNome,
@@ -126,6 +129,7 @@ export const LicoesArtigoView: React.FC<LicoesArtigoViewProps> = ({
   const [etapasConcluidas, setEtapasConcluidas] = useState<Set<number>>(new Set());
   const [licaoFinalizada, setLicaoFinalizada] = useState(false);
 
+  const { desafios: desafiosSalvos, carregando: carregandoSalvos } = useLicoesSalvas(tabelaCodigo, artigoNumero);
   const etapaAtual = ETAPAS_LICAO[etapaIndex];
   const progressoPorcentagem = Math.round(((etapasConcluidas.size) / ETAPAS_LICAO.length) * 100);
 
@@ -158,6 +162,17 @@ export const LicoesArtigoView: React.FC<LicoesArtigoViewProps> = ({
     setEtapasConcluidas(new Set());
     setLicaoFinalizada(false);
   };
+
+  if (carregandoSalvos) {
+    return <div className="p-8 text-center text-sm text-foreground/60">Carregando lições do artigo...</div>;
+  }
+  if (desafiosSalvos?.length) {
+    return (
+      <div className="flex-1 overflow-y-auto min-h-0">
+        <LicoesSalvasView desafios={desafiosSalvos} artigoNumero={artigoNumero} onVoltar={onVoltar} />
+      </div>
+    );
+  }
 
   if (licaoFinalizada) {
     return (

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, RotateCw, Sparkles, Lightbulb } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, RotateCw, Sparkles, Lightbulb, Shuffle, Check, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,7 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
+  const [marcados, setMarcados] = useState<Record<number, 'sei' | 'nao'>>({});
 
   const numLimpo = useMemo(() => chaveArtigoCanonica(artigoNumero), [artigoNumero]);
 
@@ -38,8 +39,8 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
     setFlipped(false);
     setIndex(0);
 
-    const cacheKey1 = `vacatio_flashcards_v2_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
-    const cacheKey2 = `vacatio_flashcards_v2_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
+    const cacheKey1 = `vacatio_flashcards_v3_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
+    const cacheKey2 = `vacatio_flashcards_v3_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
 
     try {
       if (!forceRegen) {
@@ -60,8 +61,8 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
         // 2. Tenta carregar do cache local
         try {
           const localData = [cacheKey1, cacheKey2, ...variantesChaveArtigo(numLimpo).flatMap((v) => [
-            `vacatio_flashcards_v2_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
-            `vacatio_flashcards_v2_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
+            `vacatio_flashcards_v3_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
+            `vacatio_flashcards_v3_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
           ])].map((k) => localStorage.getItem(k)).find(Boolean);
           if (localData) {
             const parsed = JSON.parse(localData);
@@ -117,6 +118,23 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
 
   const next = () => { setFlipped(false); setIndex(i => Math.min(cards.length - 1, i + 1)); };
   const prev = () => { setFlipped(false); setIndex(i => Math.max(0, i - 1)); };
+  const embaralhar = () => {
+    setCards(prevCards => {
+      const copia = [...prevCards];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    });
+    setIndex(0); setFlipped(false); setMarcados({});
+  };
+  const marcar = (valor: 'sei' | 'nao') => {
+    setMarcados(prevM => ({ ...prevM, [index]: valor }));
+    if (index < cards.length - 1) next();
+  };
+  const seiCount = Object.values(marcados).filter(v => v === 'sei').length;
+  const naoCount = Object.values(marcados).filter(v => v === 'nao').length;
 
   const current = cards[index];
 
@@ -155,6 +173,11 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
               <span className="text-xs text-muted-foreground font-medium">
                 {index + 1} / {cards.length}
               </span>
+              <span className="text-xs font-semibold text-emerald-400">Sei {seiCount}</span>
+              <span className="text-xs font-semibold text-rose-400">Não sei {naoCount}</span>
+              <button onClick={embaralhar} className="text-xs text-muted-foreground hover:text-amber-400 flex items-center gap-1.5">
+                <Shuffle className="w-3.5 h-3.5" /> Embaralhar
+              </button>
               <button
                 onClick={() => { setRegenerating(true); load(true); }}
                 disabled={regenerating}
@@ -179,8 +202,7 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
               >
                 {/* Frente */}
                 <div
-                  className="absolute inset-0 rounded-3xl bg-gradient-to-br from-amber-500 to-orange-600 p-6 flex flex-col items-center justify-center text-center shadow-xl"
-                  style={{ backfaceVisibility: 'hidden' }}
+                  className="absolute inset-0 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-2xl border border-amber-400/30 overflow-hidden" style={{ backfaceVisibility: 'hidden', background: 'radial-gradient(120% 120% at 20% 0%, rgba(250,204,21,0.28), transparent 55%), linear-gradient(150deg, #3b0a12 0%, #7f1d1d 48%, #991b1b 100%)' }}
                 >
                   <p className="text-[10px] uppercase tracking-widest text-white/70 mb-4">Pergunta</p>
                   <p className="text-xl md:text-2xl font-display font-bold text-white leading-snug">
@@ -191,7 +213,7 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
 
                 {/* Verso */}
                 <div
-                  className="absolute inset-0 rounded-3xl bg-card border-2 border-amber-500/40 p-6 flex flex-col shadow-xl overflow-y-auto"
+                  className="absolute inset-0 rounded-3xl border border-amber-400/40 p-6 flex flex-col shadow-2xl overflow-y-auto bg-gradient-to-br from-zinc-900 via-zinc-950 to-red-950"
                   style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
                 >
                   <p className="text-[10px] uppercase tracking-widest text-amber-500 mb-2">Resposta</p>
@@ -213,6 +235,15 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
                   )}
                 </div>
               </motion.div>
+            </div>
+
+            <div className="flex items-center gap-3 mt-5">
+              <Button onClick={() => marcar('nao')} variant="outline" className={`flex-1 h-11 border-rose-500/50 text-rose-400 hover:bg-rose-500/10 ${marcados[index] === 'nao' ? 'bg-rose-500/15' : ''}`}>
+                <X className="w-4 h-4 mr-1" /> Não sei
+              </Button>
+              <Button onClick={() => marcar('sei')} className={`flex-1 h-11 bg-emerald-600 hover:bg-emerald-500 text-white ${marcados[index] === 'sei' ? 'ring-2 ring-emerald-300' : ''}`}>
+                <Check className="w-4 h-4 mr-1" /> Sei
+              </Button>
             </div>
 
             {/* Nav */}

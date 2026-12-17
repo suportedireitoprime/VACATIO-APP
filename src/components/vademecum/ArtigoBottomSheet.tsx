@@ -4135,7 +4135,7 @@ Separe cada julgado com:
                       <QuizView
                         tabelaNome={String(tabelaNome || '')}
                         artigoNumero={String(artigo?.numero || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
                         onBack={() => setActivePraticarMode(null)}
                         hideHeader={true}
@@ -4148,7 +4148,7 @@ Separe cada julgado com:
                       <FlashcardView
                         tabelaNome={String(tabelaNome || '')}
                         artigoNumero={String(artigo?.numero || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
                         onBack={() => setActivePraticarMode(null)}
                         hideHeader={true}
@@ -4159,9 +4159,10 @@ Separe cada julgado com:
                   {activePraticarMode === 'licoes' && (
                     <Suspense fallback={<div className="p-8 text-center text-sm text-foreground/60 flex items-center justify-center gap-2"><Loader2 className="w-5 h-5 animate-spin text-[#38BDF8]" />Carregando lições de fixação...</div>}>
                       <LicoesArtigoView
+                        tabelaCodigo={String(tabelaNome || '')}
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4172,7 +4173,7 @@ Separe cada julgado com:
                       <CompleteArtigoView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4183,7 +4184,7 @@ Separe cada julgado com:
                       <MonteArtigoView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4194,7 +4195,7 @@ Separe cada julgado com:
                       <VerdadeiroFalsoView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4205,7 +4206,7 @@ Separe cada julgado com:
                       <CasosPraticosView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4216,7 +4217,7 @@ Separe cada julgado com:
                       <ContraRelogioView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4227,7 +4228,7 @@ Separe cada julgado com:
                       <CacaPalavrasView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4238,7 +4239,7 @@ Separe cada julgado com:
                       <RelacioneColunasView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4249,7 +4250,7 @@ Separe cada julgado com:
                       <IdentifiqueErroView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
@@ -4260,7 +4261,7 @@ Separe cada julgado com:
                       <OucaReciteView
                         artigoNumero={String(artigo?.numero || '')}
                         artigoTexto={String(artigo?.texto || artigo?.caput || '')}
-                        leiNome={String(tabelaNome || '')}
+                        leiNome={friendlyLeiNome}
                         onVoltar={() => setActivePraticarMode(null)}
                       />
                     </Suspense>
