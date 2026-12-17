@@ -11,7 +11,6 @@ const LABEL_MAP: Record<string, string> = {
   'leis-ordinarias': 'Leis Ordinárias',
   'leis-especiais': 'Principais Leis',
   decretos: 'Decretos',
-  aprender: 'Aprender',
   ferramentas: 'Ferramentas',
   noticias: 'Notícias',
   blog: 'Blog',

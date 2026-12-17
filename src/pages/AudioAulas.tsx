@@ -321,7 +321,7 @@ const Audioaulas = () => {
   );
 
   return isDesktop ? (
-    <DesktopPageLayout activeId="aprender" title={areaAtual ? `Audioaulas - ${areaAtual}` : "Audioaulas"}>
+    <DesktopPageLayout activeId="audioaulas" title={areaAtual ? `Audioaulas - ${areaAtual}` : "Audioaulas"}>
       {content}
     </DesktopPageLayout>
   ) : (

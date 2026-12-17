@@ -6,12 +6,11 @@ import { routePrefetch, type PrefetchKey } from './routePrefetch';
 
 // Map: current path prefix -> keys likely to be visited next.
 const NEARBY: Array<[RegExp, PrefetchKey[]]> = [
-  [/^\/$/,                    ['ferramentas', 'estudos', 'biblioteca', 'blog', 'assistenteHorus', 'aprender']],
+  [/^\/$/,                    ['ferramentas', 'estudos', 'biblioteca', 'blog', 'assistenteHorus']],
   [/^\/legislacao\//,         ['assistenteHorus', 'ferramentas']],
   [/^\/ferramentas/,          ['estudos', 'perfil']],
   [/^\/blog/,                 ['noticias', 'boletins']],
   [/^\/biblioteca/,           ['modoOffline', 'pessoal']],
-  [/^\/aprender/,             ['estudos', 'tematica']],
   [/^\/radar/,                ['radares', 'boletins']],
   [/^\/estudos/,              ['tematica', 'resumosJuridicos']],
   [/^\/perfil/,               ['pessoal']],

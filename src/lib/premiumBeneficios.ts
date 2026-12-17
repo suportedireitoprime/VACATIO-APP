@@ -17,7 +17,6 @@ export const BENEFICIOS_PREMIUM: BeneficioPremium[] = [
   { icon: Layers, title: 'Praticar ilimitado', description: 'Questões e flashcards gerados a partir de qualquer conteúdo.' },
   { icon: Heart, title: 'Favoritos e lembretes ilimitados', description: 'Salve quantos artigos quiser e programe alertas por horário.' },
   { icon: Radar, title: 'Radar Legislativo e Blog', description: 'Projetos de lei em tempo real e todos os artigos exclusivos do blog.' },
-  { icon: GraduationCap, title: 'Trilha Aprender ilimitada', description: 'Estude com trilhas guiadas e conteúdo sem limite diário.' },
   { icon: Bot, title: 'Horus 24h no WhatsApp', description: 'Sua assistente jurídica pessoal, com imagem, áudio e PDF.' },
   { icon: Download, title: 'Modo offline e desktop', description: 'Baixe conteúdos para ler sem internet e continue no computador.' },
 ];

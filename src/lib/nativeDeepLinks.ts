@@ -78,8 +78,6 @@ function parseDeepLink(url: string): string | null {
         return '/chat-juridico';
       case 'radar-360':
         return '/radar-360';
-      case 'aprender':
-        return rest[0] ? `/aprender/${rest[0]}` : '/aprender';
       case 'audio':
         return '/anotacoes/audio';
       case 'lembretes':
@@ -214,8 +212,7 @@ export function buildSmartLink(
     | 'resumo'
     | 'dicionario'
     | 'radar/pl'
-    | 'radar/deputado'
-    | 'aprender',
+    | 'radar/deputado',
   params: { slug?: string; id?: string; artigo?: string } = {},
 ): string {
   const base = SMART_LINK_ORIGIN + '/ir';
@@ -230,7 +227,6 @@ export function buildSmartLink(
     case 'frase':
     case 'resumo':
     case 'dicionario':
-    case 'aprender':
       return params.id ? `${base}/${tipo}/${encodeURIComponent(params.id)}` : `${base}/${tipo}`;
     case 'radar/pl':
     case 'radar/deputado':

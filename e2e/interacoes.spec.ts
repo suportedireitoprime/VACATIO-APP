@@ -15,7 +15,6 @@ const TELAS = [
   '/boletins',
   '/ferramentas',
   '/jurisprudencia',
-  '/aprender',
   '/praticar',
   '/audioaulas',
   '/audio-leis',

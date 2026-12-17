@@ -9,7 +9,6 @@ import { prefetchRoute, type PrefetchKey } from '@/lib/routePrefetch';
 
 const TABS: Array<{ id: string; label: string; icon: any; path: string; prefetch?: PrefetchKey }> = [
   { id: 'legislacao', label: 'Legislação', icon: Scale, path: '/' },
-  { id: 'aprender', label: 'Aprender', icon: BookOpen, path: '/aprender', prefetch: 'aprender' },
   { id: 'ferramentas', label: 'Ferramentas', icon: Gavel, path: '/ferramentas', prefetch: 'ferramentas' },
 ];
 

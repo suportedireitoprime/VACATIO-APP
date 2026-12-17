@@ -194,7 +194,6 @@ export const FASES_TUTORIAIS: FaseTutoriais[] = [
     titulo: 'Fase 2, Estudo',
     tutoriais: [
       fila(13, 'Pílulas'),
-      fila(14, 'Aprender'),
       fila(15, 'Praticar com questões'),
       fila(16, 'Flashcards'),
       fila(17, 'Desempenho'),

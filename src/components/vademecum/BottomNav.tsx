@@ -324,14 +324,6 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
       prefetch: "newsletter",
     },
     {
-      id: "aprender",
-      label: "Aprender",
-      desc: "Artigos educacionais e conteúdos complementares",
-      icon: BookOpen,
-      action: () => navigate("/aprender"),
-      prefetch: "aprender",
-    },
-    {
       id: "modo-offline",
       label: "Modo Offline",
       desc: "Baixe leis para consultar sem internet",

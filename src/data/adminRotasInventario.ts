@@ -69,105 +69,6 @@ export const ROTAS_INVENTARIO: RotaInventario[] = [
     "recomendacao": "Manter no admin"
   },
   {
-    "rota": "/admin-aprender",
-    "tela": "AdminAprender",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter no admin"
-  },
-  {
-    "rota": "/admin-aprender-aulas",
-    "tela": "AdminAprenderAulas",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter no admin"
-  },
-  {
-    "rota": "/admin-aprender-leis",
-    "tela": "AdminAprenderLeis",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter no admin"
-  },
-  {
-    "rota": "/admin-aprender-leis/criar",
-    "tela": "AdminAprenderLeisCriar",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter no admin"
-  },
-  {
-    "rota": "/admin-aprender-leis/laboratorio",
-    "tela": "AdminAprenderLeisLaboratorio",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter no admin"
-  },
-  {
-    "rota": "/admin-aprender-livros",
-    "tela": "Redirecionamento",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "duplicada",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "/admin-aprender",
-    "risco": "Baixo, só endereço antigo",
-    "recomendacao": "Manter como redirecionamento para /admin-aprender ou tirar se ninguém usa o endereço antigo"
-  },
-  {
-    "rota": "/admin-aprender/:area",
-    "tela": "AdminAprenderArea",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter no admin"
-  },
-  {
     "rota": "/admin-assinantes",
     "tela": "AdminAssinantes",
     "plataforma": "ambos",
@@ -964,136 +865,6 @@ export const ROTAS_INVENTARIO: RotaInventario[] = [
     "recomendacao": "Criar a rota ou apontar para a tela certa de anotações em áudio"
   },
   {
-    "rota": "/aprender",
-    "tela": "Aprender",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "src/components/layout/DesktopPageLayout.tsx, src/components/layout/DesktopSidebar.tsx, src/components/vademecum/BottomNav.tsx",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/:slug",
-    "tela": "ArtigoEducacional",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/area/:slug",
-    "tela": "AprenderArea",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/aula/:aulaId",
-    "tela": "AprenderAula",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/categoria/:categoriaId",
-    "tela": "CategoriaAprender",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/desempenho",
-    "tela": "AprenderDesempenho",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/flashcards",
-    "tela": "AprenderFlashcards",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/questoes",
-    "tela": "AprenderQuestoes",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/teoria",
-    "tela": "AprenderTeoria",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/aprender/trilhas",
-    "tela": "AprenderTrilhas",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
     "rota": "/apresentacao/:id",
     "tela": "ApresentacaoPlayer",
     "plataforma": "ambos",
@@ -1506,7 +1277,7 @@ export const ROTAS_INVENTARIO: RotaInventario[] = [
       "mobile"
     ],
     "origem": "URL direta",
-    "substituta": "/aprender",
+    "substituta": "",
     "risco": "Médio, roteador antigo de estudos",
     "recomendacao": "Conferir destino atual antes de tirar"
   },
@@ -2339,9 +2110,9 @@ export const ROTAS_INVENTARIO: RotaInventario[] = [
       "mobile"
     ],
     "origem": "Só URL direta e links internos",
-    "substituta": "/aprender",
+    "substituta": "",
     "risco": "Médio, subrotas de prática ligadas",
-    "recomendacao": "Conferir se Aprender cobre tudo antes de tirar"
+    "recomendacao": "Manter, rota atual"
   },
   {
     "rota": "/praticar/:leiSlug",
@@ -2391,7 +2162,7 @@ export const ROTAS_INVENTARIO: RotaInventario[] = [
       "mobile",
       "quebrada"
     ],
-    "origem": "AprenderLembretesSheet",
+    "origem": "Link antigo",
     "substituta": "/lembretes/preferencias",
     "risco": "Baixo",
     "recomendacao": "Trocar o clique para /lembretes/preferencias"

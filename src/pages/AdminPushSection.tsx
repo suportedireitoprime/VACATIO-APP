@@ -93,7 +93,6 @@ const DESTINOS: { group: string; items: { label: string; path: string }[] }[] = 
       { label: "Novidades", path: "/novidades" },
       { label: "Notícias", path: "/noticias" },
       { label: "Radar 360", path: "/radar-360" },
-      { label: "Aprender", path: "/aprender" },
       { label: "Estudar", path: "/estudos" },
       { label: "Ferramentas", path: "/ferramentas" },
       { label: "Biblioteca", path: "/biblioteca" },

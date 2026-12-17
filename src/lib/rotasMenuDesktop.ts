@@ -32,7 +32,6 @@ export const ROTAS_MENU_DESKTOP: RotaMenuDesktop[] = [
   { id: "radar", label: "Radar", path: "/radar-360", matchPrefixes: ["/radar-360", "/radar", "/radares", "/novidades"], grupo: "navegacao" },
   { id: "boletins", label: "Boletins", path: "/boletins", matchPrefixes: ["/boletins", "/boletins-noticias"], grupo: "navegacao" },
   { id: "ferramentas", label: "Ferramentas", path: "/ferramentas", matchPrefixes: ["/ferramentas", "/tematica-juridica", "/modo-offline"], grupo: "navegacao" },
-  { id: "aprender", label: "Aprender", path: "/aprender", matchPrefixes: ["/aprender", "/estudos"], grupo: "estudar" },
   { id: "praticar", label: "Praticar", path: "/praticar", matchPrefixes: ["/praticar"], grupo: "estudar" },
   { id: "jurisprudencia", label: "Jurisprudência", path: "/jurisprudencia", matchPrefixes: ["/jurisprudencia"], grupo: "estudar" },
   { id: "audioaulas", label: "Audioaulas", path: "/audioaulas", matchPrefixes: ["/audioaulas", "/audio-aulas", "/audio-leis", "/audioleis"], grupo: "estudar" },

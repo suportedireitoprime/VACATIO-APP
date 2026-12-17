@@ -10,7 +10,6 @@ const RULES: { test: RegExp; label: string; grupo: string }[] = [
   { test: /^\/legislacao/, label: 'Categorias de Legislação', grupo: 'Vade Mecum' },
   { test: /^\/normas/, label: 'Normas', grupo: 'Vade Mecum' },
   { test: /^\/praticar/, label: 'Praticar', grupo: 'Estudo' },
-  { test: /^\/aprender/, label: 'Aprender', grupo: 'Estudo' },
   { test: /^\/resumos/, label: 'Resumos Jurídicos', grupo: 'Estudo' },
   { test: /^\/jurisprudencia/, label: 'Jurisprudência', grupo: 'Pesquisa' },
   { test: /^\/dicionario|^\/termo/, label: 'Dicionário Jurídico', grupo: 'Pesquisa' },

@@ -99,7 +99,6 @@ const STATIC_ROUTES: Record<string, string> = {
   '/narracao': 'Narração',
   '/explicacao-lei': 'Explicação de Lei',
   '/resumos-juridicos': 'Resumos Jurídicos',
-  '/aprender': 'Aprender',
   '/sobre': 'Sobre',
   '/blog': 'Blog',
   '/newsletter': 'Newsletter',
@@ -157,11 +156,6 @@ function getRouteLabel(route: string | null): string {
     if (parts.length >= 4) return `Lei Estadual · ${parts[1].toUpperCase()} · ${seg(3)}`;
     if (parts.length >= 2) return `Legislação · ${parts[1].toUpperCase()}`;
     return 'Legislação Estadual';
-  }
-  if (parts[0] === 'aprender') {
-    if (parts[1] === 'categoria' && parts[2]) return `Aprender · ${seg(2)}`;
-    if (parts[1]) return `Aprender · ${seg(1)}`;
-    return 'Aprender';
   }
   if (parts[0] === 'radar') return `Radar · ${seg(1)}`;
   if (parts[0] === 'resumos-juridicos') {

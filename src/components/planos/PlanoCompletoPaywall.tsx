@@ -55,7 +55,7 @@ export type PremiumFeatureKey =
   | 'jurisprudencia' | 'videoaula' | 'aulas' | 'pilulas' | 'grafo' | 'mapa_mental' | 'lembretes'
   | 'baixar' | 'anotacoes' | 'grifo' | 'flashcards' | 'questoes'
   | 'praticar' | 'favorito' | 'ideia' | 'desdobramento' | 'historico' | 'pegadinhas'
-  | 'radar' | 'blog' | 'biblioteca' | 'aprender' | 'horus'
+  | 'radar' | 'blog' | 'biblioteca' | 'horus'
   | 'chat_juridico' | 'chat_web' | 'chat_anexo' | 'audioaula' | 'default';
 
 type FeatureContext = {
@@ -267,14 +267,6 @@ const FEATURE_CONTEXTS: Record<PremiumFeatureKey, FeatureContext> = {
     previewBody: 'Projetos, votações e mudanças no Congresso acompanhados em tempo real.',
     previewFooter: 'Radar liberado no Premium',
     icon: Radar,
-  },
-  aprender: {
-    contextLine: 'As trilhas Aprender fazem parte do plano completo.',
-    headline: 'Siga um caminho pronto',
-    previewTitle: 'Trilhas de estudo',
-    previewBody: 'Jornadas guiadas para OAB, carreiras jurídicas e faculdade.',
-    previewFooter: 'Trilhas liberadas no Premium',
-    icon: GraduationCap,
   },
   horus: {
     contextLine: 'O Horus no WhatsApp faz parte do plano completo.',

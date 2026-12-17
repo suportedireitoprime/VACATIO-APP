@@ -58,11 +58,6 @@ const PREFETCH: Record<string, () => Promise<unknown>> = {
   '/configuracoes': () => import('./Configuracoes'),
   '/admin-omniroute': () => import('./AdminOmniRoute'),
   '/admin-fontes-legislacao': () => import('./AdminFontesLegislacao'),
-  '/admin-aprender-aulas': () => import('./AdminAprenderAulas'),
-  '/admin-aprender': () => import('./AdminAprender'),
-  '/admin-aprender-leis': () => import('./AdminAprenderLeis'),
-  '/admin-aprender-leis/laboratorio': () => import('./AdminAprenderLeisLaboratorio'),
-  '/admin-aprender-leis/criar': () => import('./AdminAprenderLeisCriar'),
 };
 const prefetched = new Set<string>();
 const prefetching = new Map<string, Promise<unknown>>();

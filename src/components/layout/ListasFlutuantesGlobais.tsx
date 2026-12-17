@@ -32,7 +32,6 @@ const ROTAS_LISTA: RegExp[] = [
   /^\/radares$/,
   /^\/normas\/.*$/,
   /^\/resumos-juridicos(\/.*)?$/,
-  /^\/aprender(\/(categoria|area)\/.*|\/(teoria|trilhas|questoes|flashcards))?$/,
   /^\/tematica-juridica$/,
   /^\/modo-offline(\/.*)?$/,
   /^\/praticar(\/area\/.*)?$/,

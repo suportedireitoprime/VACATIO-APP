@@ -133,16 +133,6 @@ const PraticarLei = lazy(() => import("./pages/PraticarLei.tsx"));
 const PraticarSessao = lazy(() => import("./pages/PraticarSessao.tsx"));
 const Estudar = lazy(() => import("./pages/Estudar.tsx"));
 const EstudosHub = lazy(() => import("./pages/EstudosHub.tsx"));
-const Aprender = lazy(() => import("./pages/Aprender.tsx"));
-const ArtigoEducacional = lazy(() => import("./pages/ArtigoEducacional.tsx"));
-const CategoriaAprender = lazy(() => import("./pages/CategoriaAprender.tsx"));
-const AprenderArea = lazy(() => import("./pages/AprenderArea.tsx"));
-const AprenderTeoria = lazy(() => import("./pages/AprenderTeoria.tsx"));
-const AprenderTrilhas = lazy(() => import("./pages/AprenderTrilhas.tsx"));
-const AprenderQuestoes = lazy(() => import("./pages/AprenderQuestoes.tsx"));
-const AprenderFlashcards = lazy(() => import("./pages/AprenderFlashcards.tsx"));
-const AprenderDesempenho = lazy(() => import("./pages/AprenderDesempenho.tsx"));
-const AprenderAula = lazy(() => import("./pages/AprenderAula.tsx"));
 const JurisprudenciaArtigo = lazy(() => import("./pages/JurisprudenciaArtigo.tsx"));
 const Jurisprudencia = lazy(() => import("./pages/Jurisprudencia.tsx"));
 const PesquisasProntasLista = lazy(() => import("./pages/PesquisasProntasLista.tsx"));
@@ -192,18 +182,12 @@ const AdminMonitoramento = lazy(() => import("./pages/AdminMonitoramento.tsx"));
 const AdminMonitorApis = lazy(() => import("./pages/AdminMonitorApis.tsx"));
 const AdminOmniRoute = lazy(() => import("./pages/AdminOmniRoute.tsx"));
 const AdminFontesLegislacao = lazy(() => import("./pages/AdminFontesLegislacao.tsx"));
-const AdminAprender = lazy(() => import("./pages/AdminAprender.tsx"));
-const AdminAprenderLeis = lazy(() => import("./pages/AdminAprenderLeis.tsx"));
-const AdminAprenderLeisLaboratorio = lazy(() => import("./pages/AdminAprenderLeisLaboratorio.tsx"));
-const AdminAprenderLeisCriar = lazy(() => import("./pages/AdminAprenderLeisCriar.tsx"));
 const AdminAudioAulas = lazy(() => import("./pages/AdminAudioAulas.tsx"));
 const AudioAulas = lazy(routePrefetch.audioaulas);
 const AudioLeisPage = lazy(routePrefetch.audioLeis);
 const AdminNarracaoArtigos = lazy(() => import("./pages/AdminNarracaoArtigos.tsx"));
 const AdminRoboResumos = lazy(() => import("./pages/AdminRoboResumos.tsx"));
 const AdminPopularConteudo = lazy(() => import("./pages/AdminPopularConteudo.tsx"));
-const AdminAprenderArea = lazy(() => import("./pages/AdminAprenderArea.tsx"));
-const AdminAprenderAulas = lazy(() => import("./pages/AdminAprenderAulas.tsx"));
 const AdminJurisprudencia = lazy(() => import("./pages/AdminJurisprudencia.tsx"));
 const AdminHorus = lazy(() => import("./pages/AdminHorus.tsx"));
 const AdminTriagem = lazy(() => import("./pages/AdminTriagem.tsx"));
@@ -762,15 +746,6 @@ function AnimatedRoutes() {
           <Route path="/praticar/:leiSlug/sessao" element={<ProtectedRoute><PageTransition><PraticarSessao /></PageTransition></ProtectedRoute>} />
           <Route path="/compartilhado" element={<ProtectedRoute><PageTransition><Compartilhado /></PageTransition></ProtectedRoute>} />
           <Route path="/estudos" element={<ProtectedRoute><PageTransition><EstudosRouter /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender" element={<ProtectedRoute><PageTransition><Aprender /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/categoria/:categoriaId" element={<ProtectedRoute><PageTransition><CategoriaAprender /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/area/:slug" element={<ProtectedRoute><PageTransition><AprenderArea /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/teoria" element={<ProtectedRoute><PageTransition><AprenderTeoria /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/trilhas" element={<ProtectedRoute><PageTransition><AprenderTrilhas /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/questoes" element={<ProtectedRoute><PageTransition><AprenderQuestoes /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/flashcards" element={<ProtectedRoute><PageTransition><AprenderFlashcards /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/desempenho" element={<ProtectedRoute><PageTransition><AprenderDesempenho /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/aula/:aulaId" element={<ProtectedRoute><AprenderAula /></ProtectedRoute>} />
           <Route path="/jurisprudencia/:slugLei/:numeroArtigo" element={<ProtectedRoute><PageTransition><JurisprudenciaArtigo /></PageTransition></ProtectedRoute>} />
           <Route path="/jurisprudencia/prontas/:tribunal" element={<ProtectedRoute><PageTransition><PesquisasProntasLista /></PageTransition></ProtectedRoute>} />
           <Route path="/jurisprudencia/prontas/:tribunal/:slug" element={<ProtectedRoute><PageTransition><PesquisasProntasTema /></PageTransition></ProtectedRoute>} />
@@ -783,7 +758,6 @@ function AnimatedRoutes() {
         <Route path="/jurisprudencia/teses-stj" element={<ProtectedRoute><PageTransition><TesesSTJ /></PageTransition></ProtectedRoute>} />
         <Route path="/jurisprudencia/teses-stf" element={<ProtectedRoute><PageTransition><TesesSTF /></PageTransition></ProtectedRoute>} />
           <Route path="/jurisprudencia" element={<ProtectedRoute><PageTransition><Jurisprudencia /></PageTransition></ProtectedRoute>} />
-          <Route path="/aprender/:slug" element={<ProtectedRoute><PageTransition><ArtigoEducacional /></PageTransition></ProtectedRoute>} />
           <Route path="/resumos" element={<Navigate to="/resumos-juridicos" replace />} />
           {/* Rotas quebradas do inventario Admin Rotas: clique antigo cai na tela certa. */}
           <Route path="/admin" element={<Navigate to="/admin-funcoes" replace />} />
@@ -841,15 +815,8 @@ function AnimatedRoutes() {
           <Route path="/planos/ativos" element={<ProtectedRoute><PageTransition><PlanosAtivos /></PageTransition></ProtectedRoute>} />
           <Route path="/planos" element={<Navigate to="/assinatura" replace />} />
           <Route path="/suporte" element={<ProtectedRoute><PageTransition><Suporte /></PageTransition></ProtectedRoute>} />
-          <Route path="/admin-aprender" element={<ProtectedRoute><PageTransition><AdminAprender /></PageTransition></ProtectedRoute>} />
-          <Route path="/admin-aprender-aulas" element={<ProtectedRoute><PageTransition><AdminAprenderAulas /></PageTransition></ProtectedRoute>} />
-          <Route path="/admin-aprender-livros" element={<Navigate to="/admin-aprender" replace />} />
-          <Route path="/admin-aprender-leis" element={<ProtectedRoute><PageTransition><AdminAprenderLeis /></PageTransition></ProtectedRoute>} />
-          <Route path="/admin-aprender-leis/laboratorio" element={<ProtectedRoute><PageTransition><AdminAprenderLeisLaboratorio /></PageTransition></ProtectedRoute>} />
-          <Route path="/admin-aprender-leis/criar" element={<ProtectedRoute><PageTransition><AdminAprenderLeisCriar /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-robo-resumos" element={<ProtectedRoute><PageTransition><AdminRoboResumos /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-popular-conteudo" element={<ProtectedRoute><PageTransition><AdminPopularConteudo /></PageTransition></ProtectedRoute>} />
-          <Route path="/admin-aprender/:area" element={<ProtectedRoute><PageTransition><AdminAprenderArea /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-jurisprudencia" element={<ProtectedRoute><PageTransition><AdminJurisprudencia /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-push" element={<ProtectedRoute><PageTransition><AdminPush /></PageTransition></ProtectedRoute>} />
           <Route path="/admin-cadastros" element={<ProtectedRoute><PageTransition><AdminCadastros /></PageTransition></ProtectedRoute>} />

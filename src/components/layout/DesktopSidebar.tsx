@@ -83,7 +83,6 @@ const ICONES_MENU: Record<string, LucideIcon> = {
   radar: Radar,
   boletins: Clapperboard,
   ferramentas: Wrench,
-  aprender: GraduationCap,
   praticar: Target,
   jurisprudencia: Gavel,
   audioaulas: Headphones,
