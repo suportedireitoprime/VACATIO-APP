@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
     newSessionExpireTime: new Date(agora + 2 * 60 * 1000).toISOString(),
   };
   const config = {
-    responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } },
+    responseModalities: ["AUDIO"], speechConfig: { languageCode: "pt-BR", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } },
     systemInstruction: { parts: [{ text: INSTRUCAO }] },
     inputAudioTranscription: {},
     outputAudioTranscription: {},

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, Mic, Pause, PhoneOff, Play, VideoOff, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
-type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'analisando' | 'pausado' | 'erro' | 'encerrado';
-type Fala = { quem: 'voce' | 'professor'; texto: string };
+type Estado = 'idle' | 'conectando' | 'ouvindo' | 'pensando' | 'falando' | 'analisando' | 'pausado' | 'saindo' | 'erro' | 'encerrado';
+type Fala = { quem: 'voce' | 'professor'; texto: string; imagem?: string };
 
 const SUGESTOES = [
   'Aprofunde esse tema',
@@ -47,6 +47,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const [falas, setFalas] = useState<Fala[]>([]);
   const [cameraLigada, setCameraLigada] = useState(false);
   const [pausado, setPausado] = useState(false);
+  const [perguntasMaterial, setPerguntasMaterial] = useState<string[]>([]);
   const pausadoRef = useRef(false);
   const [piscando, setPiscando] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -103,6 +104,31 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     setEstado((atual) => (atual === 'erro' && novoEstado === 'encerrado' ? atual : novoEstado));
   }, [pararAudio]);
 
+  const tocarSom = useCallback((ligando: boolean) => {
+    try {
+      const ctx = ctxRef.current && ctxRef.current.state !== 'closed' ? ctxRef.current : new AudioContext();
+      const notas = ligando ? [660, 880] : [880, 520];
+      notas.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const ganho = ctx.createGain();
+        osc.frequency.value = freq;
+        osc.type = 'sine';
+        ganho.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.14);
+        ganho.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + i * 0.14 + 0.03);
+        ganho.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.16);
+        osc.connect(ganho); ganho.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.18);
+      });
+    } catch { /* sem som, conversa segue */ }
+  }, []);
+
+  const encerrarComTchau = useCallback(() => {
+    tocarSom(false);
+    setEstado('saindo');
+    window.setTimeout(() => encerrar('encerrado'), 1500);
+  }, [encerrar, tocarSom]);
+
   const alternarPausa = useCallback(() => {
     if (!ativoRef.current) return;
     if (pausadoRef.current) {
@@ -120,7 +146,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   useEffect(() => {
     if (!open) { encerrar('idle'); return; }
     // Ele comeca a falar ao abrir a tela, sem esperar toque.
-    const t = window.setTimeout(() => { void iniciarRef.current(); }, 350);
+    const t = window.setTimeout(() => { void iniciarRef.current(); }, 0);
     return () => { window.clearTimeout(t); encerrar('idle'); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -207,18 +233,19 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     setSegundos(0);
     setEstado('conectando');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: 1,
-          sampleRate: { ideal: 16000 },
-        },
-      });
+      const [stream, { data, error }] = await Promise.all([
+        navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1,
+            sampleRate: { ideal: 16000 },
+          },
+        }),
+        supabase.functions.invoke('professor-live-token', { body: {} }),
+      ]);
       streamRef.current = stream;
-
-      const { data, error } = await supabase.functions.invoke('professor-live-token', { body: {} });
       const token = (data as { token?: string } | null)?.token;
       const model = (data as { model?: string } | null)?.model || 'gemini-live-1';
       // Token efêmero do Gemini Live só vale na v1alpha, na criação e no
@@ -247,7 +274,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
         // na abertura, relógio em 00:00. Só token mínimo recebe setup cheio.
         const setup: Record<string, unknown> = {
           model: `models/${model}`,
-           generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Charon' } } } },
+           generationConfig: { responseModalities: ['AUDIO'], speechConfig: { languageCode: 'pt-BR', voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Charon' } } } },
         };
         if (!formato.includes('restrito')) {
           setup.systemInstruction = {
@@ -267,6 +294,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
         try { msg = JSON.parse(bruto); } catch { return; }
 
         if (msg.setupComplete) {
+          tocarSom(true);
           setEstado('ouvindo');
           timerRef.current = window.setInterval(() => { if (!pausadoRef.current) setSegundos((s) => s + 1); }, 1000);
           window.setInterval(() => setNivelSaida((n) => n * 0.55), 110);
@@ -306,11 +334,17 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
                 supabase.from('vade_mecum_artigos').select('lei_nome').limit(1),
               ]);
               const atos = (resenha.data || []).map((r: Record<string, unknown>) => `- ${r.data_dou || ''} ${r.tipo_ato || ''} ${r.numero_ato || ''}: ${String(r.ementa || '').slice(0, 140)}`).join('\n');
+              let nomePessoa = '';
+              try {
+                const { data: auth } = await supabase.auth.getUser();
+                const meta = (auth.user?.user_metadata || {}) as Record<string, unknown>;
+                nomePessoa = String(meta.full_name || meta.name || '').trim().split(' ')[0] || '';
+              } catch { nomePessoa = ''; }
               contexto = `Contexto atual do Vacatio, consultado no Supabase antes desta conversa. Leis e atos recentes:\n${atos || 'sem atos recentes retornados'}\nCatalogo de leis disponivel no aplicativo Vacatio, com artigos, pilulas, biblioteca, boletins e radar. Use isso para tirar duvidas e sugerir estudo. Se pedirem artigo especifico fora deste contexto, responda pelo conhecimento com cautela e sugira abrir a lei no Vacatio, sem inventar texto.`;
               void leis;
             } catch { contexto = 'Contexto Vacatio indisponivel agora, responda com cautela sem inventar.'; }
             if (ws.readyState !== WebSocket.OPEN) return;
-            ws.send(JSON.stringify({ realtimeInput: { text: `${contexto}\n\nAgora cumprimente em uma frase curta e pergunte o que a pessoa quer estudar hoje. Nao fale de leis recentes nem de novidades na abertura, esse contexto fica so para tirar duvidas se ela perguntar.` } }));
+            ws.send(JSON.stringify({ realtimeInput: { text: `${contexto}\n\nAgora cumprimente ${nomePessoa ? `citando o nome ${nomePessoa}` : 'a pessoa'} em uma frase curta e pergunte o que ela deseja estudar hoje. Nao fale de leis recentes nem de novidades na abertura, esse contexto fica so para tirar duvidas se ela perguntar.` } }));
           })();
           return;
         }
@@ -351,7 +385,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
       );
       encerrar('erro');
     }
-  }, [encerrar, juntarFala, pararAudio, tocarPcm]);
+  }, [encerrar, juntarFala, pararAudio, tocarPcm, tocarSom]);
 
   const iniciarRef = useRef(iniciar);
   iniciarRef.current = iniciar;
@@ -416,7 +450,17 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           text: `${contextoArquivo}\n\nAnalise esse material com calma, leia o texto visivel ou extraido e responda explicando a duvida juridica em frases curtas, citando o trecho importante.`,
         },
       }));
-      juntarFala('voce', ehPdf ? `PDF enviado para o Professor: ${arquivo.name}` : 'Imagem enviada para o Professor.');
+      setFalas((prev) => [...prev, {
+        quem: 'voce' as const,
+        texto: ehPdf ? `PDF enviado para o Professor: ${arquivo.name}` : 'Imagem enviada para o Professor.',
+        imagem: imagemData ? `data:image/jpeg;base64,${imagemData}` : undefined,
+      }].slice(-30));
+      setPerguntasMaterial([
+        'Explique o conteúdo desse material',
+        'Quais perguntas podem cair disso?',
+        'Resuma os pontos principais',
+        'Faça uma questão sobre esse material',
+      ]);
     } catch {
       setErro('Não deu para analisar esse arquivo. Tente uma imagem ou PDF menor.');
       setEstado('ouvindo');
@@ -462,6 +506,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     : estado === 'analisando' ? 'Professor analisando'
     : estado === 'falando' ? 'Professor falando'
     : estado === 'pausado' ? 'Conversa pausada'
+    : estado === 'saindo' ? 'Tchau, até logo'
     : estado === 'erro' ? 'Não deu para conversar'
     : estado === 'encerrado' ? 'Conversa encerrada'
     : 'Pronto para conversar';
@@ -472,7 +517,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
       <div className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121014] shadow-[0_32px_80px_rgba(0,0,0,0.7)]">
         <nav aria-label="Sugestões para aprofundar" className="absolute -right-[212px] top-24 z-10 hidden w-[196px] flex-col gap-2 xl:flex">
           <p className="px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white/70">Aprofundar</p>
-          {SUGESTOES.map((sugestao) => (
+          {[...perguntasMaterial, ...SUGESTOES].map((sugestao) => (
             <button key={sugestao} type="button" onClick={() => enviarSugestao(sugestao)} className="rounded-2xl border border-white/15 bg-[#1a1216]/95 px-3.5 py-2.5 text-left text-[12.5px] font-medium leading-snug text-white/90 shadow-lg transition hover:border-amber-300/50 hover:bg-[#24161c]">
               {sugestao}
             </button>
@@ -541,7 +586,13 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
               <path d="M150 26 v16 M138 31 h24 M138 31 l-5 9 h10 Z M162 31 l-5 9 h10 Z" stroke="#fbbf24" strokeWidth="2" fill="none" strokeLinecap="round"/>
               <rect x="62" y="176" width="176" height="34" rx="6" fill="#2a0d14"/>
               <rect x="62" y="176" width="176" height="7" fill="#7c2d12"/>
-              <g className={estado === 'falando' ? 'animate-[professorBob_1.6s_ease-in-out_infinite]' : ''} style={{ transformOrigin: '150px 120px' }}>
+              <g className={estado === 'falando' ? 'animate-[professorBob_1.6s_ease-in-out_infinite]' : estado === 'saindo' ? 'animate-[professorSair_1.5s_ease-in_forwards]' : ''} style={{ transformOrigin: '150px 120px' }}>
+                {estado === 'saindo' && (
+                  <g className="animate-[professorTchau_0.45s_ease-in-out_3]" style={{ transformOrigin: '198px 150px' }}>
+                    <path d="M198 152 Q224 128 228 104" stroke="#151923" strokeWidth="15" fill="none" strokeLinecap="round"/>
+                    <circle cx="229" cy="100" r="9" fill="#e5a878"/>
+                  </g>
+                )}
                 <path d="M92 210 C98 168 120 154 150 154 C180 154 202 168 208 210 Z" fill="#151923"/>
                 <path d="M132 156 L150 188 L168 156 L160 150 L140 150 Z" fill="#f8fafc"/>
                 <path d="M145 160 L155 160 L153 198 L150 206 L147 198 Z" fill="#991b1b"/>
@@ -570,7 +621,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
                 {estado === 'falando' && <ellipse cx="150" cy={134 + nivelSaida * 4} rx="6" ry={1.5 + nivelSaida * 3} fill="#c2410c"/>}
                 {estado !== 'falando' && <path d="M140 136 Q150 141 160 136" stroke="#9a3412" strokeWidth="2.4" fill="none" strokeLinecap="round"/>}
               </g>
-              <style>{`@keyframes professorBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } }`}</style>
+              <style>{`@keyframes professorBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } } @keyframes professorSair { 0% { transform: translate(0,0) } 35% { transform: translate(0,-14px) } 100% { transform: translate(120px,-18px); opacity: 0 } } @keyframes professorTchau { 0%,100% { transform: rotate(0deg) } 50% { transform: rotate(-22deg) } }`}</style>
             </svg>
             {estado === 'analisando' && (
               <div className="pointer-events-none absolute inset-x-6 top-3 overflow-hidden rounded-full bg-black/45 px-3 py-1.5 text-center text-[11px] font-semibold text-amber-100" role="status" aria-live="polite">
@@ -617,7 +668,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
             {estado === 'ouvindo' || estado === 'pensando' || estado === 'falando' || estado === 'conectando' || estado === 'pausado' ? (
               <button
                 type="button"
-                onClick={() => encerrar('encerrado')}
+                onClick={encerrarComTchau}
                 className="flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-[14px] font-bold text-white shadow-[0_14px_32px_rgba(220,38,38,0.45)] transition hover:bg-red-500"
               >
                 <PhoneOff className="h-5 w-5" /> Encerrar
@@ -635,7 +686,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
           </div>
           <div className="min-h-0 space-y-2.5 overflow-y-auto border-l border-white/[0.07] bg-black/20 px-4 py-5 sm:px-5">
             <div className="flex flex-wrap gap-1.5 pb-1 xl:hidden" aria-label="Sugestões para aprofundar">
-              {SUGESTOES.map((sugestao) => (
+              {[...perguntasMaterial, ...SUGESTOES].map((sugestao) => (
                 <button key={sugestao} type="button" onClick={() => enviarSugestao(sugestao)} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11.5px] font-medium text-white/90 transition hover:border-amber-300/50">
                   {sugestao}
                 </button>
@@ -659,6 +710,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
                 <span className="mb-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/90">
                   {fala.quem === 'voce' ? 'Você' : 'Professor'}
                 </span>
+                {fala.imagem && <img src={fala.imagem} alt="Anexo enviado" className="mb-2 max-h-36 w-auto rounded-xl border border-white/15 object-cover" />}
                 {fala.texto}
               </div>
             ))}
