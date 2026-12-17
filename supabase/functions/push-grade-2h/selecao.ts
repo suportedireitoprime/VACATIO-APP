@@ -9,7 +9,73 @@ export type ItemGrade = {
   url: string;
   tema?: string;
   image?: string;
+  pushTitle?: string;
+  pushBody?: string;
 };
+
+// Push de boletim, pedido de Mason em 2026-12-17: juridico as 7h e
+// noticias as 13h, so se pronto com audio em todas as cenas, capa do
+// R2 por tipo, headline da norma ou manchete principal e clique direto
+// no boletim certo. Sem boletim pronto, nao manda nada.
+const R2_BOLETINS =
+  "https://pub-0c1a0e4ebbdd44dfa883dd36c269f19f.r2.dev/boletins";
+
+export type BoletimGrade = {
+  id: string;
+  tipo: string;
+  titulo?: string | null;
+  subtitulo?: string | null;
+  status?: string | null;
+  roteiro_json?: unknown;
+};
+
+type CenaBoletim = {
+  kind?: string;
+  titulo?: string;
+  audio_url?: string | null;
+};
+
+function cenas(boletim: BoletimGrade): CenaBoletim[] {
+  return Array.isArray(boletim.roteiro_json)
+    ? (boletim.roteiro_json as CenaBoletim[])
+    : [];
+}
+
+export function boletimProntoComAudio(boletim: BoletimGrade): boolean {
+  if (boletim.status !== "pronto") return false;
+  const lista = cenas(boletim);
+  return lista.length > 0 &&
+    lista.every((c) => typeof c.audio_url === "string" && c.audio_url.trim());
+}
+
+export function headlineBoletim(boletim: BoletimGrade): string {
+  const principal = cenas(boletim).find(
+    (c) => c.kind === "norma" && c.titulo?.trim(),
+  );
+  const texto = principal?.titulo || boletim.subtitulo || boletim.titulo || "";
+  return texto.replace(/\s+/g, " ").trim().slice(0, 110);
+}
+
+export function montarItemBoletim(boletim: BoletimGrade): ItemGrade | null {
+  if (!boletimProntoComAudio(boletim)) return null;
+  const noticias = boletim.tipo === "noticias";
+  const headline = headlineBoletim(boletim);
+  if (!headline) return null;
+  return {
+    id: String(boletim.id),
+    title: headline,
+    url: noticias
+      ? `/boletins-noticias/${boletim.id}`
+      : `/boletins/${boletim.id}`,
+    tema: noticias ? "boletim_noticias" : "boletim_juridico",
+    image: `${R2_BOLETINS}/capa-${noticias ? "noticias" : "juridico"}.webp`,
+    pushTitle: noticias
+      ? "📰 Saiu o boletim de notícias de hoje"
+      : "⚖️ Saiu o boletim jurídico de hoje",
+    pushBody:
+      `${headline}. Toque para ouvir o boletim completo com narração.`,
+  };
+}
 
 export type HistoricoGrade = {
   content_id: string;
