@@ -88,8 +88,14 @@ export async function geminiFetch(
   if (RESERVA && Date.now() >= reservaExhaustedUntil) pushUnique(RESERVA);
 
   if (candidates.length === 0) {
-    // Sem nenhuma chave — devolve a resposta da URL original para o chamador tratar.
-    return fetch(url, init);
+    // Sem chave direta, a reserva do OmniRoute e o caminho, nao o
+    // Google sem chave. Era a causa do 503 nenhuma chave configurada.
+    const reserva = await tentarGeminiReserva(init);
+    if (reserva) return reserva;
+    return new Response(
+      JSON.stringify({ error: { message: "sem chave direta e reserva indisponivel" } }),
+      { status: 503, headers: { "Content-Type": "application/json" } },
+    );
   }
 
   let lastResponse: Response | null = null;

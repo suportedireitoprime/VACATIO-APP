@@ -354,6 +354,10 @@ function recusarRevogadoOuVetado(texto: string, lei: LeiResolvida, numero: strin
 async function callAi(prompt: string): Promise<string> {
   const model = "gemini-flash-latest";
   const keys = [GEMINI_API_KEY, GEMINI_API_KEY_RESERVA].filter(Boolean);
+  // Sem chave direta no ambiente, chama mesmo assim: o geminiFetch
+  // cai na Gemini Reserva do OmniRoute. Sem isto a reserva nunca era
+  // tentada e a funcao devolvia 503 nenhuma chave configurada.
+  if (!keys.length) keys.push("");
   const falhas: string[] = [];
 
   for (const key of keys) {
