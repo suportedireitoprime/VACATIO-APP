@@ -4,11 +4,12 @@ import "./index.css";
 import { setNativeStatusBar } from "./lib/nativeStatusBar";
 import { initCrashlytics, installGlobalErrorHandlers } from "./lib/nativeCrashlytics";
 import { Capacitor } from "@capacitor/core";
-// Preload síncrono das duas imagens críticas de marca (aparecem no primeiro paint).
+// Preload só da logo, que aparece na primeira tela. A coruja do Horus
+// saiu do preload: ela só aparece em folha e sobreposição, e disputava
+// rede com o JS em toda rota, inclusive onde nunca aparece.
 // Import estático com ?url faz o Vite empacotar a URL com hash já resolvida no bundle
 // inicial — o <link rel="preload"> é injetado ANTES do createRoot, garantindo download
 // paralelo ao parse do JS. Sem isso, a webp só começa a baixar depois do primeiro render.
-import horusOwlUrl from "./assets/horus/horus-owl.webp?url";
 import vacatioLogoUrl from "./assets/bundled/logo-vacatio-v2-434.webp?url";
 
 function preloadImage(url: string) {
@@ -19,13 +20,8 @@ function preloadImage(url: string) {
   link.type = "image/webp";
   link.fetchPriority = "high";
   document.head.appendChild(link);
-  // Aquece também o cache de decode do browser
-  const img = new Image();
-  img.decoding = "async";
-  img.src = url;
 }
 preloadImage(vacatioLogoUrl);
-preloadImage(horusOwlUrl);
 
 // Inicializa safe-area no Android/iOS. O @capacitor-community/safe-area v8
 // injeta automaticamente --safe-area-inset-* no :root ao carregar; aqui só
