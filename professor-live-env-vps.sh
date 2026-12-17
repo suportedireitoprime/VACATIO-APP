@@ -7,6 +7,11 @@
 # Correcao: chave e modelo ja gravados na VPS entram como variaveis de
 # ambiente do servico functions pelo docker compose, que a funcao ja le
 # via Deno.env. Valor nunca impresso. Saida curta para nao truncar.
+# Oracle Run Command: plugin roda como ocarun, sem admin por padrao.
+# Sudo so existe se admin concedeu antes em /etc/sudoers.d, docs Oracle.
+# Nada de cd na pasta do Supabase nem leitura direta do host, ocarun
+# nao atravessa /home/ubuntu. Compose roda em conteiner descartavel
+# root com socket do Docker e pasta montada no mesmo caminho.
 # No fim: 401 sem login, usuario temporario, token logado, conversa real
 # Gemini Live v1alpha, audio e transcricao, usuario temporario apagado.
 set -u
@@ -19,8 +24,9 @@ DEST=$(docker inspect -f '{{range .Mounts}}{{.Destination}}{{"\n"}}{{end}}' "$FN
 IMG=$(docker inspect -f '{{.Config.Image}}' "$FN")
 SVC=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$FN")
 WDIR=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$FN")
-echo "FN=$FN DEST=$DEST SVC=$SVC WDIR=$WDIR"
-[ -n "$DEST" ] && [ -n "$SVC" ] && [ -n "$WDIR" ] || { echo "ERRO labels compose ausentes"; exit 1; }
+PROJ=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$FN")
+echo "FN=$FN DEST=$DEST SVC=$SVC WDIR=$WDIR PROJ=$PROJ USUARIO=$(id -un)"
+[ -n "$DEST" ] && [ -n "$SVC" ] && [ -n "$WDIR" ] && [ -n "$PROJ" ] || { echo "ERRO labels compose ausentes"; exit 1; }
 
 # Diagnostico curto, sem valor.
 docker exec "$FN" sh -c "ls -ln $DEST/professor-live-token/.gemini-api-live-professor | awk '{print \"CHAVE_ARQ\",\$1,\$3,\$4,\$5}'; ps -o uid,comm 2>/dev/null | head -4" || true
@@ -110,13 +116,20 @@ PY
 docker run --rm -i -v "$WDIR:/mnt" --entrypoint sh "$IMG" -c "cat > /mnt/docker-compose.yml" < "$TMP/compose.yml" \
   || { echo "ERRO gravar compose"; exit 1; }
 
-cd "$WDIR" || { echo "ERRO cd compose"; exit 1; }
-if docker compose config >/dev/null 2>"$TMP/compose-erro.txt"; then
+# Compose dentro de conteiner descartavel: root le a pasta montada,
+# socket fala com o daemon, caminho igual ao do host para os volumes
+# relativos resolverem certo. Sem cd e sem sudo no host.
+compose_vps() {
+  docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+    -v "$WDIR:$WDIR" -w "$WDIR" docker:cli \
+    compose -p "$PROJ" --project-directory "$WDIR" "$@"
+}
+if compose_vps config >/dev/null 2>"$TMP/compose-erro.txt"; then
   echo "COMPOSE_CONFIG_OK"
 else
   echo "ERRO compose config:"; head -c 300 "$TMP/compose-erro.txt"; echo; exit 1
 fi
-docker compose up -d --no-deps "$SVC" >/dev/null 2>"$TMP/up-erro.txt" \
+compose_vps up -d --no-deps "$SVC" >/dev/null 2>"$TMP/up-erro.txt" \
   || { echo "ERRO compose up:"; head -c 300 "$TMP/up-erro.txt"; echo; exit 1; }
 echo "FUNCTIONS_RECRIADO"
 sleep 10
