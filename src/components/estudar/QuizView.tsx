@@ -61,7 +61,8 @@ function normalizarQuestoes(rawList: any[]): QuestionMC[] {
 
     return {
       tipo: item.tipo || 'multipla_escolha',
-      enunciado: item.enunciado || item.pergunta || `Questão sobre o dispositivo legal`,
+      enunciado: String(item.enunciado || item.pergunta || `Questão sobre o dispositivo legal`)
+        .replace(/\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/g, 'Código Penal'),
       alternativas: altMap,
       gabarito: gab,
       comentario: item.comentario || item.explicacao || 'Fundamentação extraída do próprio dispositivo legal.',
@@ -77,6 +78,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [respondida, setRespondida] = useState(false);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [finished, setFinished] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
@@ -104,11 +106,12 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
     setError(null);
     setIndex(0);
     setSelected(null);
+    setRespondida(false);
     setAnswers({});
     setFinished(false);
 
-    const cacheKey1 = `vacatio_questoes_v2_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
-    const cacheKey2 = `vacatio_questoes_v2_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
+    const cacheKey1 = `vacatio_questoes_v3_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
+    const cacheKey2 = `vacatio_questoes_v3_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${numLimpo}`;
 
     try {
       if (!forceRegen) {
@@ -118,7 +121,18 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
           .select('tabela_nome, artigo_numero, questions')
           .in('tabela_nome', variantesTabelaLei(tabelaNome, leiNome))
           .in('artigo_numero', variantesChaveArtigo(numLimpo));
-        const cached = preferirLinhaCanonica(cachedRows as any[], numLimpo);
+        const linhas = ((cachedRows as any[]) || []).filter((r) => r.questions?.length);
+        // Entre linhas do mesmo artigo, a canônica é nome da lei por extenso
+        // com artigo ordinal. Linha genérica gravada sob o código interno
+        // nunca vence o conteúdo salvo de verdade.
+        linhas.sort((a, b) => {
+          const score = (r: any) =>
+            (String(r.artigo_numero) === numLimpo ? 4 : 0) +
+            (String(r.tabela_nome) === leiNome ? 2 : 0) +
+            Math.min((r.questions?.length || 0) / 100, 1);
+          return score(b) - score(a);
+        });
+        const cached = linhas[0] || preferirLinhaCanonica(cachedRows as any[], numLimpo);
 
         if (cached && (cached as any).questions?.length) {
           const norm = normalizarQuestoes((cached as any).questions);
@@ -132,8 +146,8 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
         // 2. Tenta carregar do cache local (compatibilidade bidirecional com QuestoesOverlay)
         try {
           const localData = [cacheKey1, cacheKey2, ...variantesChaveArtigo(numLimpo).flatMap((v) => [
-            `vacatio_questoes_v2_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
-            `vacatio_questoes_v2_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
+            `vacatio_questoes_v3_${(leiNome || tabelaNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
+            `vacatio_questoes_v3_${(tabelaNome || leiNome).toLowerCase().replace(/\s+/g, '_')}_art_${v}`,
           ])].map((k) => localStorage.getItem(k)).find(Boolean);
           if (localData) {
             const parsed = JSON.parse(localData);
@@ -199,7 +213,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
   }, [tabelaNome, leiNome, numLimpo, user?.id]);
 
   const current = questions[index];
-  const answered = selected !== null;
+  const answered = respondida;
   const isCorrect = answered && selected === current?.gabarito;
   const correctCount = useMemo(
     () => questions.reduce((acc, q, i) => acc + (answers[i] === q.gabarito ? 1 : 0), 0),
@@ -209,20 +223,25 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
   const handleAnswer = (letter: string) => {
     if (answered) return;
     setSelected(letter);
-    setAnswers(prev => ({ ...prev, [index]: letter }));
+  };
+
+  const responder = () => {
+    if (!selected || answered) return;
+    setRespondida(true);
+    setAnswers(prev => ({ ...prev, [index]: selected }));
   };
 
   const next = async () => {
     if (index < questions.length - 1) {
       setIndex(i => i + 1);
       setSelected(null);
+      setRespondida(false);
     } else {
       setFinished(true);
       // Persistir sessão
       if (user && questions.length) {
         const total = questions.length;
-        const correct = questions.reduce((acc, q, i) => acc + (answers[i] === q.gabarito ? 1 : 0), 0)
-          + (selected === current?.gabarito ? 1 : 0);
+        const correct = questions.reduce((acc, q, i) => acc + (answers[i] === q.gabarito ? 1 : 0), 0);
         await supabase.from('study_sessions').insert({
           user_id: user.id,
           tabela_nome: tabelaNome,
@@ -237,7 +256,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
   };
 
   const restart = () => {
-    setIndex(0); setSelected(null); setAnswers({}); setFinished(false);
+    setIndex(0); setSelected(null); setRespondida(false); setAnswers({}); setFinished(false);
   };
 
   const avgPct = useMemo(() => {
@@ -372,7 +391,7 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
                 const isSelected = selected === letter;
                 const isRight = letter === current.gabarito;
                 const state = !answered
-                  ? 'idle'
+                  ? (isSelected ? 'selected' : 'idle')
                   : isRight
                     ? 'correct'
                     : isSelected
@@ -387,12 +406,14 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
                     className={`w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-[transform,opacity] ${
                       state === 'correct' ? 'bg-emerald-500/10 border-emerald-500/60' :
                       state === 'wrong' ? 'bg-rose-500/10 border-rose-500/60' :
-                      'bg-card border-border hover:border-primary/40'
+                      state === 'selected' ? 'bg-amber-400/10 border-amber-400 shadow-[0_0_0_1px_rgba(250,204,21,0.5)]' :
+                      'bg-card border-border hover:border-amber-400/50'
                     }`}
                   >
                     <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold text-xs ${
                       state === 'correct' ? 'bg-emerald-500 text-white' :
                       state === 'wrong' ? 'bg-rose-500 text-white' :
+                      state === 'selected' ? 'bg-amber-400 text-black' :
                       'bg-muted text-muted-foreground'
                     }`}>
                       {state === 'correct' ? <CheckCircle2 className="w-4 h-4" /> :
@@ -407,12 +428,14 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
             <AnimatePresence>
               {answered && (
                 <motion.div
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 12 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 26 }}
                   className={`mt-4 p-4 rounded-xl border ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-rose-500/10 border-rose-500/40'}`}
                 >
                   <p className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${isCorrect ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {isCorrect ? 'Correto!' : `Resposta certa: ${current.gabarito}`}
+                    {isCorrect ? 'Você acertou!' : `Você errou. Resposta certa: ${current.gabarito}`}
                   </p>
                   {current.comentario && (
                     <p className="text-sm text-foreground leading-relaxed">{current.comentario}</p>
@@ -427,11 +450,22 @@ const QuizView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hide
               )}
             </AnimatePresence>
 
-            {answered && (
-              <Button onClick={next} className="w-full mt-4">
-                {index < questions.length - 1 ? 'Próxima' : 'Finalizar'}
-              </Button>
-            )}
+            <AnimatePresence mode="wait">
+              {!answered && selected && (
+                <motion.div key="responder" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
+                  <Button onClick={responder} className="w-full mt-4 h-12 text-base font-bold bg-red-600 hover:bg-red-500 text-white">
+                    Responder
+                  </Button>
+                </motion.div>
+              )}
+              {answered && (
+                <motion.div key="proxima" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
+                  <Button onClick={next} className="w-full mt-4 h-12 text-base font-bold">
+                    {index < questions.length - 1 ? 'Próxima questão' : 'Ver resultado'}
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div className="mt-4 h-1.5 bg-muted rounded-full overflow-hidden">
               <div
