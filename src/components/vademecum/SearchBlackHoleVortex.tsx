@@ -66,9 +66,9 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
 }
 
-// 20 partículas luminosas sugadas continuamente para o horizonte de eventos (determinístico)
-const PARTICLES: readonly ParticleSpec[] = Array.from({ length: 20 }, (_, i) => {
-  const angle = (i * (360 / 20) + (i % 3) * 7) * (Math.PI / 180);
+// 30 partículas luminosas sugadas continuamente para o horizonte de eventos (determinístico)
+const PARTICLES: readonly ParticleSpec[] = Array.from({ length: 30 }, (_, i) => {
+  const angle = (i * (360 / 30) + (i % 3) * 7) * (Math.PI / 180);
   const radius = 148 + (i % 4) * 28;
   return {
     sx: Math.round(Math.cos(angle) * radius),
@@ -83,18 +83,18 @@ const PARTICLES: readonly ParticleSpec[] = Array.from({ length: 20 }, (_, i) => 
 
 const LEGAL_ICONS: readonly LucideIcon[] = [Scale, Gavel, ScrollText, Landmark];
 
-// 8 micro-ícones jurídicos sendo puxados em espiral para dentro do buraco negro
-const SUCKED_ICONS: readonly SuckedIconSpec[] = Array.from({ length: 8 }, (_, i) => {
-  const angle = (i * 45 + 22) * (Math.PI / 180);
-  const radius = 162 + (i % 2) * 26;
+// 12 ícones SVG do Direito sendo sugados em espiral para dentro do buraco negro
+const SUCKED_ICONS: readonly SuckedIconSpec[] = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i * 30 + 15) * (Math.PI / 180);
+  const radius = 168 + (i % 3) * 24;
   return {
     Icon: LEGAL_ICONS[i % LEGAL_ICONS.length],
     sx: Math.round(Math.cos(angle) * radius),
     sy: Math.round(Math.sin(angle) * (radius * 0.78)),
     sr: i % 2 === 0 ? 120 : -120,
-    size: 14 + (i % 2) * 3,
-    dur: 4.4 + (i % 3) * 0.85,
-    delay: i * 0.55,
+    size: 17 + (i % 3) * 3,
+    dur: 4.6 + (i % 3) * 0.8,
+    delay: i * 0.42,
   };
 });
 
@@ -248,7 +248,7 @@ const SearchBlackHoleVortex = ({
             />
           ))}
 
-        {/* Micro-ícones jurídicos sendo puxados pela gravidade */}
+        {/* Ícones SVG do Direito sendo sugados pela gravidade */}
         {active &&
           !compact &&
           SUCKED_ICONS.map(({ Icon, sx, sy, sr, size, dur, delay }, i) => (
@@ -266,9 +266,30 @@ const SearchBlackHoleVortex = ({
                 } as CSSProperties
               }
             >
-              <Icon style={{ width: size, height: size }} strokeWidth={1.3} />
+              <Icon style={{ width: size, height: size }} strokeWidth={1.6} />
             </div>
           ))}
+
+        {/* Jatos polares finos saindo dos polos, luz escapando na vertical */}
+        {[0, 180].map((deg) => (
+          <div
+            key={deg}
+            className="absolute"
+            style={{
+              zIndex: 1,
+              width: compact ? 54 : 72,
+              height: compact ? 150 : 196,
+              background: `linear-gradient(180deg, ${hexToRgba(palette.bright, 0.34)} 0%, ${hexToRgba(palette.hot, 0.16)} 45%, transparent 100%)`,
+              WebkitMaskImage: 'radial-gradient(ellipse 34% 100% at 50% 0%, #000 0%, transparent 72%)',
+              maskImage: 'radial-gradient(ellipse 34% 100% at 50% 0%, #000 0%, transparent 72%)',
+              transform: `rotate(${deg - 6}deg) translateY(-38%)`,
+              transformOrigin: '50% 100%',
+              opacity: 0.8,
+              animation: active ? 'vacatio-bh-flicker 3.8s ease-in-out infinite' : undefined,
+              willChange: 'opacity',
+            }}
+          />
+        ))}
 
         {/* Disco de acreção, metade traseira, atrás do horizonte */}
         {renderDiskHalf('inset(0 0 48% 0)', 1)}
@@ -338,7 +359,17 @@ const SearchBlackHoleVortex = ({
             boxShadow: palette.horizonShadow,
           }}
         >
-          {showDisplay && (
+        </div>
+
+        {/* Disco de acreção, metade frontal, cruzando na frente do horizonte */}
+        {renderDiskHalf('inset(50% 0 0 0)', 5)}
+
+        {/* Número por cima do disco frontal, leitura sempre limpa */}
+        {showDisplay && (
+          <div
+            className="absolute flex flex-col items-center justify-center px-3 text-center pointer-events-none"
+            style={{ zIndex: 6, width: horizonSize, height: horizonSize, textShadow: '0 2px 14px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.9)' }}
+          >
             <div className="flex flex-col items-center justify-center px-3 text-center">
               <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/45 mb-0.5">
                 {trimmed ? 'Artigo' : 'Art.'}
@@ -368,11 +399,8 @@ const SearchBlackHoleVortex = ({
                 />
               </div>
             </div>
-          )}
-        </div>
-
-        {/* Disco de acreção, metade frontal, cruzando na frente do horizonte */}
-        {renderDiskHalf('inset(50% 0 0 0)', 5)}
+          </div>
+        )}
       </div>
     </div>
   );
