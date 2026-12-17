@@ -21,9 +21,9 @@
 # commit imutavel.
 set -u
 
-COMMIT="__COMMIT_MASTER__"
-SHA_INDEX_ESPERADO="__SHA256_GERAR_ESTUDO_INDEX__"
-SHA_SHARED_ESPERADO="__SHA256_GEMINI_FETCH__"
+COMMIT="71ad33048fa8acaebf3a100e9cf0e1015200e964"
+SHA_INDEX_ESPERADO="55fe516f8c1b737d341195a0ff6ff5ab8612fcf19f9f7ae71a671267098ed6a7"
+SHA_SHARED_ESPERADO="e4ba2e13859407824d57bae8d53cd26bdebc023935e992ce4bbaa81a0c04e3f4"
 BASE="https://raw.githubusercontent.com/suportedireitoprime/VACATIO-APP/$COMMIT"
 API="https://api.vacatio.com.br"
 LEI_SLUG="lei-interceptacao-telefonica"
@@ -34,7 +34,7 @@ LEI_NOME="Lei de Interceptação Telefônica"
 LEI_CODIGO="${LEI_CODIGO:-}"
 
 echo "== INICIO FASE1 PILOTO $(date -Is) usuario=$(whoami) commit=$COMMIT =="
-if [ "$COMMIT" = "__COMMIT_MASTER__" ]; then
+if [ "$COMMIT" = "b76af67314e5959a3708cf053412e42d8ac61b06" ]; then
   echo "ERRO commit nao preenchido, publicar na master antes de rodar na VPS"
   exit 1
 fi
