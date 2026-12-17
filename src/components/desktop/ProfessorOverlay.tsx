@@ -254,8 +254,8 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     : 'Pronto para conversar';
 
   return (
-    <div className="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-6 backdrop-blur-sm lg:flex" role="dialog" aria-modal="true" aria-label="Professor por voz">
-      <div className="relative w-full max-w-[560px] overflow-hidden rounded-[28px] border border-white/10 bg-[#121014] shadow-[0_32px_80px_rgba(0,0,0,0.7)]">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-label="Professor por voz">
+      <div className="relative max-h-[92dvh] w-full max-w-[560px] overflow-y-auto overflow-x-hidden rounded-[28px] border border-white/10 bg-[#121014] shadow-[0_32px_80px_rgba(0,0,0,0.7)]">
         <div className="bg-gradient-to-br from-red-800 via-red-700 to-[#3d0714] px-7 pb-6 pt-7">
           <button
             type="button"

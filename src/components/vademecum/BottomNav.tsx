@@ -39,12 +39,14 @@ import {
   Heart,
   Feather,
   Headphones,
-  Pill,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 const MentorOverlay = lazy(() => import("./MentorOverlay"));
 // PessoalSheet removido — Meu Espaço agora é rota dedicada (/meu-espaco).
 const AssistenteOverlay = lazy(() => import("./AssistenteOverlay"));
+const ProfessorOverlay = lazy(
+  () => import("@/components/desktop/ProfessorOverlay"),
+);
 
 import { motion, AnimatePresence } from "framer-motion";
 import { haptic } from "@/lib/nativeHaptics";
@@ -154,6 +156,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
   const [externalMenuOpen, setExternalMenuOpen] = useState(false);
   // pessoalOpen removido — Meu Espaço é rota agora.
   const [chatOpen, setChatOpen] = useState(false);
+  const [professorOpen, setProfessorOpen] = useState(false);
   const [horusView, setHorusView] = useState<
     "chooser" | "main" | "funcoes" | "notificacoes"
   >("chooser");
@@ -163,6 +166,7 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
   const dicionarioEver = useEverOpened(dicionarioOpen);
   const mentorEver = useEverOpened(mentorOpen);
   const chatEver = useEverOpened(chatOpen);
+  const professorEver = useEverOpened(professorOpen);
   const jurisprudenciaEver = useEverOpened(jurisprudenciaOpen);
   const [pickerTipo, setPickerTipo] = useState<string | null>(null);
   const { ids: favIds, toggle: toggleFav, isFav } = useFavoritasLeis();
@@ -487,35 +491,24 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
             );
           })()}
 
-          {/* 4. Pílulas */}
-          {(() => {
-            const active = path.startsWith("/pilulas");
-            return (
-              <button
-                onClick={() => {
-                  haptic.selection();
-                  navigate("/pilulas");
-                }}
-                data-track="bottom_nav_click"
-                data-track-destino="pilulas"
-                data-route="/pilulas"
-                className={`flex flex-col items-center justify-center gap-1.5 py-2 px-1 rounded-full transition-transform duration-200 active:scale-95 ${
-                  active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-white/75 hover:text-white"
-                }`}
-                aria-label="Pílulas"
-              >
-                <Pill
-                  className={`w-6 h-6 transition-transform ${active ? "scale-105" : ""}`}
-                  strokeWidth={active ? 2.2 : 1.7}
-                />
-                <span className={`font-body text-[11px] leading-none truncate ${active ? "font-semibold" : "font-medium"}`}>
-                  Pílulas
-                </span>
-              </button>
-            );
-          })()}
+          {/* 4. Professor, no lugar de Pílulas, que fica só em Ferramentas */}
+          <button
+            onClick={() => {
+              haptic.selection();
+              setProfessorOpen(true);
+            }}
+            data-track="bottom_nav_click"
+            data-track-destino="professor"
+            className="group flex flex-col items-center justify-center gap-1.5 px-1 py-1 rounded-full transition-transform duration-200 active:scale-95 text-white"
+            aria-label="Professor, conversar por voz em tempo real"
+          >
+            <span className="-mt-7 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-700 shadow-[0_12px_28px_rgba(220,38,38,0.55)] ring-4 ring-[#1C1C1E] transition group-hover:scale-105">
+              <Mic className="h-6 w-6 text-white" strokeWidth={2} />
+            </span>
+            <span className="font-body text-[11px] leading-none truncate font-semibold">
+              Professor
+            </span>
+          </button>
 
           {/* 5. Chat */}
           <button
@@ -1106,6 +1099,16 @@ const BottomNav = ({ forceVisible = false }: BottomNavProps = {}) => {
       {chatEver && (
         <Suspense fallback={null}>
           <AssistenteOverlay open={chatOpen} onClose={() => setChatOpen(false)} />
+        </Suspense>
+      )}
+
+      {/* Professor por voz */}
+      {professorEver && (
+        <Suspense fallback={null}>
+          <ProfessorOverlay
+            open={professorOpen}
+            onClose={() => setProfessorOpen(false)}
+          />
         </Suspense>
       )}
 
