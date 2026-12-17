@@ -108,7 +108,6 @@ const STATIC_ROUTES: Record<string, string> = {
   '/grafo-artigos': 'Grafo de Artigos',
   '/tematica-juridica': 'Temática Jurídica',
   '/gerador-post': 'Gerador de Post',
-  '/legislacao-estadual': 'Legislação Estadual',
   '/admin-funcoes': 'Admin · Funções',
   '/admin-monitor': 'Admin · Monitor',
   '/admin-monitor-usuarios': 'Admin · Usuários',
@@ -151,11 +150,6 @@ function getRouteLabel(route: string | null): string {
     if (parts.length >= 3) return `Legislação · ${seg(2)}`;
     if (parts.length === 2) return `Legislação · ${seg(1)}`;
     return 'Legislação';
-  }
-  if (parts[0] === 'legislacao-estadual') {
-    if (parts.length >= 4) return `Lei Estadual · ${parts[1].toUpperCase()} · ${seg(3)}`;
-    if (parts.length >= 2) return `Legislação · ${parts[1].toUpperCase()}`;
-    return 'Legislação Estadual';
   }
   if (parts[0] === 'radar') return `Radar · ${seg(1)}`;
   if (parts[0] === 'resumos-juridicos') {

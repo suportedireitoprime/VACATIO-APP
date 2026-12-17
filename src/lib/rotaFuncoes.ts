@@ -4,7 +4,6 @@ const RULES: { test: RegExp; label: string; grupo: string }[] = [
   { test: /^\/$/, label: 'Início', grupo: 'Navegação' },
   { test: /^\/auth|^\/reset-password/, label: 'Login / Cadastro', grupo: 'Conta' },
   { test: /^\/onboarding/, label: 'Onboarding', grupo: 'Conta' },
-  { test: /^\/legislacao-estadual/, label: 'Leis Estaduais', grupo: 'Vade Mecum' },
   { test: /^\/legislacao\/[^/]+\/[^/]+\/[^/]+/, label: 'Leitura de Artigo', grupo: 'Vade Mecum' },
   { test: /^\/legislacao\/[^/]+\/[^/]+/, label: 'Leitura de Lei', grupo: 'Vade Mecum' },
   { test: /^\/legislacao/, label: 'Categorias de Legislação', grupo: 'Vade Mecum' },

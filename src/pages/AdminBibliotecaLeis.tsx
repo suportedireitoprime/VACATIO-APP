@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import {
   Loader2, ExternalLink, RefreshCw, CheckCircle2, AlertTriangle,
   Circle, Search, Play, Download, Ban, Sparkles, Eye, Trash2,
-  MapPin, FileWarning, Landmark, Radar as RadarIcon, CheckCheck, ArrowLeft, LayoutGrid,
+  FileWarning, Landmark, Radar as RadarIcon, CheckCheck, ArrowLeft, LayoutGrid,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
@@ -291,7 +291,6 @@ export default function AdminBibliotecaLeis() {
   const HUB_CARDS = [
     { id: 'geral' as const, title: 'Geral', desc: 'Todas as leis · reextrair e narrar', count: leis.length, icon: LayoutGrid },
     { id: 'auditoria' as const, title: 'Leis Faltantes', desc: 'No catálogo, fora do banco', count: auditoria.faltando.length, icon: FileWarning },
-    { id: 'estadual' as const, title: 'Legislação Estadual', desc: '27 portais estaduais', count: 27, icon: MapPin },
     { id: 'verificacao' as const, title: 'Federal', desc: 'Leis populadas', count: leis.length, icon: Landmark },
     { id: 'radar' as const, title: 'Radar', desc: 'Impactos pendentes', count: impactosPendentes, icon: RadarIcon },
     { id: 'concluidos' as const, title: 'Concluídos', desc: 'Popularam com sucesso', count: Object.keys(concluidos).length, icon: CheckCheck },
@@ -310,8 +309,7 @@ export default function AdminBibliotecaLeis() {
             {HUB_CARDS.map(c => {
               const Icon = c.icon;
               const onClick = () => {
-                if (c.id === 'estadual') navigate('/admin-biblioteca-leis/estadual');
-                else if (c.id === 'geral') navigate('/admin-biblioteca-leis/geral');
+                if (c.id === 'geral') navigate('/admin-biblioteca-leis/geral');
                 else setTab(c.id);
               };
               return (

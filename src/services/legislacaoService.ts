@@ -319,8 +319,8 @@ async function fetchFromVadeMecum(leiId: string, offset: number, limit: number):
 
 
 export async function getLeisPorTipo(tipo: string) {
-  // Tipos dinâmicos (estaduais/municipais) vêm direto do banco unificado.
-  if (/^(estadual|municipal)_/.test(tipo)) {
+  // Tipos dinâmicos municipais vêm direto do banco unificado.
+  if (/^municipal_/.test(tipo)) {
     try {
       const res = await fetch(
         `${supabaseUrl}/rest/v1/vade_mecum_leis?select=id,slug,nome,nome_curto,categoria,planalto_url&categoria=eq.${encodeURIComponent(tipo)}&order=nome.asc&limit=1000`,

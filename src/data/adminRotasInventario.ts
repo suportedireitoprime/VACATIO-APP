@@ -125,34 +125,6 @@ export const ROTAS_INVENTARIO: RotaInventario[] = [
     "recomendacao": "Manter no admin"
   },
   {
-    "rota": "/admin-biblioteca-leis/estadual",
-    "tela": "AdminBibliotecaLeisEstaduais",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter no admin"
-  },
-  {
-    "rota": "/admin-biblioteca-leis/estadual/:uf",
-    "tela": "AdminBibliotecaLeisEstaduais",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "interna",
-      "mobile"
-    ],
-    "origem": "Funções Admin",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter no admin"
-  },
-  {
     "rota": "/admin-biblioteca-leis/geral",
     "tela": "AdminBibliotecaLeisGeral",
     "plataforma": "ambos",
@@ -1596,46 +1568,6 @@ export const ROTAS_INVENTARIO: RotaInventario[] = [
       "mobile"
     ],
     "origem": "src/pages/AdminPushSection.tsx, src/pages/Auth.tsx, src/pages/Landing.tsx",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/legislacao-estadual",
-    "tela": "LegislacaoEstadual",
-    "plataforma": "ambos",
-    "tags": [
-      "antiga",
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta",
-    "substituta": "",
-    "risco": "Médio, órfã na navegação principal",
-    "recomendacao": "Decidir se volta ao menu ou sai"
-  },
-  {
-    "rota": "/legislacao-estadual/:uf",
-    "tela": "EstadoDetalhe",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
-    "substituta": "",
-    "risco": "Baixo",
-    "recomendacao": "Manter, rota atual"
-  },
-  {
-    "rota": "/legislacao-estadual/:uf/lei/:slug",
-    "tela": "LeiEstadualView",
-    "plataforma": "ambos",
-    "tags": [
-      "desktop",
-      "mobile"
-    ],
-    "origem": "Só URL direta ou navegação por modelo de endereço",
     "substituta": "",
     "risco": "Baixo",
     "recomendacao": "Manter, rota atual"

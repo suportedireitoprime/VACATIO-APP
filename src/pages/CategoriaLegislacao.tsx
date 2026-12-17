@@ -788,12 +788,7 @@ const CategoriaLegislacao = () => {
   };
 
 
-  const UF_ESTADUAL = tipo && /^estadual_([a-z]{2})$/i.exec(tipo)?.[1]?.toUpperCase();
-  const config = tipo
-    ? (TIPO_CONFIG[tipo] || (UF_ESTADUAL
-        ? { label: `Legislação ${UF_ESTADUAL}`, icon: Landmark, bg: 'from-emerald-500/90 to-emerald-700/80' }
-        : null))
-    : null;
+  const config = tipo ? (TIPO_CONFIG[tipo] || null) : null;
   const Icon = config?.icon || Scale;
 
 
@@ -904,7 +899,7 @@ const CategoriaLegislacao = () => {
       if (targetArtigo) setPendingArtigoNumero(targetArtigo);
       return;
     }
-    // Fallback: tipos dinâmicos (estaduais) — casa contra a lista carregada do banco
+    // Fallback: tipos dinâmicos, casa contra a lista carregada do banco
     const s = leiSlugParam.toLowerCase();
     const dyn = leis.find(l => l.tabela_nome.toLowerCase() === s);
     if (dyn) {

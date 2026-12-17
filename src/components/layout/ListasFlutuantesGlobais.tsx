@@ -16,7 +16,6 @@ const ROTAS_LISTA: RegExp[] = [
   /^\/bibliotecas?(\/.*)?$/,
   /^\/biblioteca-offline$/,
   /^\/legislacao\/(codigos|estatutos)$/,
-  /^\/legislacao-estadual(\/.*)?$/,
   /^\/feed(\/posts)?$/,
   /^\/noticias$/,
   /^\/novidades$/,
