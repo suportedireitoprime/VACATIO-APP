@@ -2,10 +2,6 @@
   X-Content-Type-Options: nosniff
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
-/*.js
-  Cache-Control: public, max-age=31536000, immutable
-/*.css
-  Cache-Control: public, max-age=31536000, immutable
 /*.woff2
   Cache-Control: public, max-age=31536000, immutable
 /*.webp
@@ -39,5 +35,8 @@
 /*.webmanifest
   Cache-Control: no-cache
 /manifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
+/sw-cache.js
   ! Cache-Control
   Cache-Control: no-cache
