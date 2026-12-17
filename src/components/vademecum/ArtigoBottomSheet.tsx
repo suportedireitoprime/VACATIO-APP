@@ -2293,9 +2293,12 @@ Separe cada julgado com:
   // regra de Mason em 2026-12-16. Forca a aba Artigo mesmo vindo de link
   // direto para outra aba, para nao gerar conteudo de estudo sem vigencia.
   const artigoSemVigencia = isVetado || isRevogado;
-  useEffect(() => {
-    if (artigoSemVigencia && activeTab !== 'artigo') setActiveTab('artigo');
-  }, [artigoSemVigencia, activeTab]);
+  // Sem useEffect aqui: este trecho fica depois do retorno antecipado
+  // if (!artigo), entao hook neste ponto muda a quantidade de hooks entre
+  // a renderizacao sem artigo e a com artigo, erro React 310 na tela do
+  // usuario. Ajuste de estado na propria renderizacao e o padrao do React
+  // para estado derivado, ele refaz a renderizacao antes de mostrar.
+  if (artigoSemVigencia && activeTab !== 'artigo') setActiveTab('artigo');
   const initialDisplayLines = isRevogado ? rawLines : processedLines;
   const displayLines: string[] = [];
   initialDisplayLines.forEach(line => {
