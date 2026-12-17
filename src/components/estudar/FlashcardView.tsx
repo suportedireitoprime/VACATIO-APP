@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, RotateCw, Sparkles, Lightbulb, Shuffle, Check, X, Layers } from 'lucide-react';
-import { PainelPraticar } from '@/components/vademecum/praticar/PainelPraticar';
+import { ChevronLeft, ChevronRight, RotateCw, Sparkles, Lightbulb, Shuffle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader } from '@/components/vademecum/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -23,6 +22,32 @@ interface Props {
   hideHeader?: boolean;
 }
 
+
+// Som de virar o cartão, sintetizado na hora, sem arquivo de áudio.
+let flipCtx: AudioContext | null = null;
+const tocarFlip = () => {
+  try {
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!Ctx) return;
+    flipCtx = flipCtx || new Ctx();
+    if (flipCtx.state === 'suspended') void flipCtx.resume();
+    const ctx = flipCtx; const t = ctx.currentTime;
+    const dur = 0.28; const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const filtro = ctx.createBiquadFilter(); filtro.type = 'bandpass'; filtro.Q.value = 1.2;
+    filtro.frequency.setValueAtTime(500, t);
+    filtro.frequency.exponentialRampToValueAtTime(2400, t + dur * 0.55);
+    filtro.frequency.exponentialRampToValueAtTime(700, t + dur);
+    const ganho = ctx.createGain();
+    ganho.gain.setValueAtTime(0.0001, t);
+    ganho.gain.exponentialRampToValueAtTime(0.22, t + 0.05);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filtro).connect(ganho).connect(ctx.destination); src.start(t);
+  } catch { /* sem som, o cartão vira igual */ }
+};
+
 const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack, hideHeader }: Props) => {
   const [cards, setCards] = useState<Flashcard[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +55,6 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
-  const [marcados, setMarcados] = useState<Record<number, 'sei' | 'nao'>>({});
 
   const numLimpo = useMemo(() => chaveArtigoCanonica(artigoNumero), [artigoNumero]);
 
@@ -128,14 +152,8 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
       }
       return copia;
     });
-    setIndex(0); setFlipped(false); setMarcados({});
+    setIndex(0); setFlipped(false);
   };
-  const marcar = (valor: 'sei' | 'nao') => {
-    setMarcados(prevM => ({ ...prevM, [index]: valor }));
-    if (index < cards.length - 1) next();
-  };
-  const seiCount = Object.values(marcados).filter(v => v === 'sei').length;
-  const naoCount = Object.values(marcados).filter(v => v === 'nao').length;
 
   const current = cards[index];
 
@@ -147,14 +165,14 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
           subtitle={`${leiNome} · Art. ${numLimpo}`}
           onBack={onBack}
           leading={
-            <div className="w-10 h-10 rounded-full bg-amber-500/15 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-amber-500" />
+            <div className="w-10 h-10 rounded-full bg-red-500/15 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-red-300" />
             </div>
           }
         />
       )}
 
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6">
+      <div className="max-w-xl mx-auto px-4 sm:px-6 py-4">
         <GeracaoAnimacaoOverlay
           open={loading}
           titulo="Gerando flashcards com IA"
@@ -170,20 +188,11 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
           </div>
         ) : current ? (
           <>
-            <PainelPraticar
-              titulo={`Flashcards · Art. ${numLimpo}`}
-              subtitulo="Toque no cartão para virar e marque se já sabe a resposta."
-              Icone={Layers}
-              progresso={((index + 1) / cards.length) * 100}
-              rotuloProgresso={`Cartão ${index + 1} de ${cards.length}`}
-            />
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs text-muted-foreground font-medium">
                 {index + 1} / {cards.length}
               </span>
-              <span className="text-xs font-semibold text-emerald-400">Sei {seiCount}</span>
-              <span className="text-xs font-semibold text-rose-400">Não sei {naoCount}</span>
-              <button onClick={embaralhar} className="text-xs text-muted-foreground hover:text-amber-400 flex items-center gap-1.5">
+              <button onClick={embaralhar} className="text-xs text-muted-foreground hover:text-red-400 flex items-center gap-1.5">
                 <Shuffle className="w-3.5 h-3.5" /> Embaralhar
               </button>
               <button
@@ -198,9 +207,9 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
 
             {/* Flip card */}
             <div
-              className="relative w-full h-[420px] cursor-pointer select-none"
+              className="relative w-full h-[330px] sm:h-[350px] cursor-pointer select-none"
               style={{ perspective: '1200px' }}
-              onClick={() => setFlipped(f => !f)}
+              onClick={() => { tocarFlip(); setFlipped(f => !f); }}
             >
               <motion.div
                 className="relative w-full h-full"
@@ -210,29 +219,30 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
               >
                 {/* Frente */}
                 <div
-                  className="absolute inset-0 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-2xl border border-amber-400/30 overflow-hidden" style={{ backfaceVisibility: 'hidden', background: 'radial-gradient(120% 120% at 20% 0%, rgba(250,204,21,0.28), transparent 55%), linear-gradient(150deg, #3b0a12 0%, #7f1d1d 48%, #991b1b 100%)' }}
+                  className="absolute inset-0 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-2xl border border-red-400/30 overflow-hidden" style={{ backfaceVisibility: 'hidden', background: 'linear-gradient(150deg, #7f1d1d 0%, #b91c1c 52%, #dc2626 100%)' }}
                 >
-                  <p className="text-[10px] uppercase tracking-widest text-white/70 mb-4">Pergunta</p>
-                  <p className="text-xl md:text-2xl font-display font-bold text-white leading-snug">
+                  <img src={`${import.meta.env.BASE_URL}images/hero-themis-v4.webp`} alt="" aria-hidden className="pointer-events-none absolute bottom-0 right-0 h-32 w-44 object-cover object-top opacity-35" style={{ maskImage: 'linear-gradient(to top, black 55%, transparent), linear-gradient(to left, black 55%, transparent)', WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent)', maskComposite: 'intersect' }} />
+                  <p className="relative text-[10px] uppercase tracking-widest text-white/70 mb-4">Pergunta</p>
+                  <p className="relative text-xl md:text-2xl font-display font-bold text-white leading-snug">
                     {current.frente}
                   </p>
-                  <p className="text-[11px] text-white/60 mt-6">Toque para ver a resposta</p>
+                  <p className="relative text-[11px] text-white/70 mt-6">Toque para ver a resposta</p>
                 </div>
 
                 {/* Verso */}
                 <div
-                  className="absolute inset-0 rounded-3xl border border-amber-400/40 p-6 flex flex-col shadow-2xl overflow-y-auto bg-gradient-to-br from-zinc-900 via-zinc-950 to-red-950"
+                  className="absolute inset-0 rounded-3xl border border-red-400/40 p-6 flex flex-col shadow-2xl overflow-y-auto bg-gradient-to-br from-red-950 via-zinc-950 to-zinc-900"
                   style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
                 >
-                  <p className="text-[10px] uppercase tracking-widest text-amber-500 mb-2">Resposta</p>
+                  <p className="text-[10px] uppercase tracking-widest text-red-300 mb-2">Resposta</p>
                   <p className="text-[17px] md:text-lg font-medium text-foreground leading-[1.55] whitespace-pre-wrap">
                     {current.verso}
                   </p>
                   {current.exemplo_pratico && (
                     <div className="mt-4 pt-4 border-t border-border">
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                        <p className="text-[10px] uppercase tracking-widest text-amber-500 font-semibold">
+                        <Lightbulb className="w-3.5 h-3.5 text-red-300" />
+                        <p className="text-[10px] uppercase tracking-widest text-red-300 font-semibold">
                           Exemplo prático
                         </p>
                       </div>
@@ -245,21 +255,12 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
               </motion.div>
             </div>
 
-            <div className="flex items-center gap-3 mt-5">
-              <Button onClick={() => marcar('nao')} variant="outline" className={`flex-1 h-11 border-rose-500/50 text-rose-400 hover:bg-rose-500/10 ${marcados[index] === 'nao' ? 'bg-rose-500/15' : ''}`}>
-                <X className="w-4 h-4 mr-1" /> Não sei
-              </Button>
-              <Button onClick={() => marcar('sei')} className={`flex-1 h-11 bg-emerald-600 hover:bg-emerald-500 text-white ${marcados[index] === 'sei' ? 'ring-2 ring-emerald-300' : ''}`}>
-                <Check className="w-4 h-4 mr-1" /> Sei
-              </Button>
-            </div>
-
             {/* Nav */}
-            <div className="flex items-center justify-between mt-6 gap-3">
-              <Button variant="outline" onClick={prev} disabled={index === 0} className="flex-1">
-                <ChevronLeft className="w-4 h-4 mr-1" /> Anterior
+            <div className="flex items-center justify-between mt-4 gap-3">
+              <Button variant="outline" onClick={prev} disabled={index === 0} className="flex-1 h-11">
+                <ChevronLeft className="w-4 h-4 mr-1" /> Voltar
               </Button>
-              <Button variant="outline" onClick={next} disabled={index >= cards.length - 1} className="flex-1">
+              <Button onClick={next} disabled={index >= cards.length - 1} className="flex-1 h-11 bg-red-600 hover:bg-red-500 text-white">
                 Próximo <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
@@ -267,7 +268,7 @@ const FlashcardView = ({ tabelaNome, artigoNumero, leiNome, artigoTexto, onBack,
             {/* Progresso */}
             <div className="mt-4 h-1.5 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-amber-500 to-orange-600 transition-[transform,opacity]"
+                className="h-full bg-gradient-to-r from-red-700 to-red-500 transition-[transform,opacity]"
                 style={{ width: `${((index + 1) / cards.length) * 100}%` }}
               />
             </div>
