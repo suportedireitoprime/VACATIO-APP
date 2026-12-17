@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { devePerguntarNovamente } from '@/lib/pushPermission';
 import { useAuth } from '@/hooks/useAuth';
 

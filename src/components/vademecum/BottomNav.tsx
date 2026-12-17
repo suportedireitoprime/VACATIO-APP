@@ -1,4 +1,5 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   GraduationCap,

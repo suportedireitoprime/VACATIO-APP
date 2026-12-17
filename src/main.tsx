@@ -44,7 +44,9 @@ if (Capacitor.isNativePlatform()) {
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
   void import('./lib/lazyWithRetry').then((m) => {
-    if (!m.reloadOnceForChunk()) window.location.reload();
+    // Se a trava de recarregamentos já estourou, não força outro reload:
+    // a tela de erro aparece e o botão faz a limpeza manual.
+    m.reloadOnceForChunk();
   }).catch(() => window.location.reload());
 });
 

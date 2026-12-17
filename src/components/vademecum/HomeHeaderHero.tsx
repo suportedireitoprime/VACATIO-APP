@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useMemo, Suspense } from 'react';
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Heart, Menu as MenuIcon, Monitor } from 'lucide-react';
 import { useProfileSummary } from '@/hooks/useProfileSummary';

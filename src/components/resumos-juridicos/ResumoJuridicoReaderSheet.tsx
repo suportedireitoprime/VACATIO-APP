@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, lazy, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDown,

@@ -1,4 +1,5 @@
-import { cloneElement, isValidElement, useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
+import { cloneElement, isValidElement, useState, useCallback, useRef, useEffect, useMemo, Suspense } from 'react';
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, Eye, EyeOff, Star, Heart, Highlighter, Copy, Plus, Minus, Type, MessageSquare, ChevronUp, ChevronDown, ArrowUp, ChevronLeft, ChevronRight, ExternalLink, Volume2, VolumeX, Pause, Target, StickyNote, MessageCircle, Loader2, Share2, Network, BookOpen, Sparkles, GraduationCap, Play, Camera, Feather, LayoutGrid, Mic, Square, Bell, Scale, Download, Trash2, Lock, Pencil, Layers } from 'lucide-react';

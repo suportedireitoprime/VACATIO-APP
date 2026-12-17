@@ -1,4 +1,5 @@
-import { useState, useEffect, lazy, Suspense, useMemo, useCallback } from 'react';
+import { useState, useEffect, Suspense, useMemo, useCallback } from 'react';
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useHotkeys } from 'react-hotkeys-hook';
 import {

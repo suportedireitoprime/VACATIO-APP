@@ -1,7 +1,8 @@
 // Seletor de rotas por dispositivo — mobile/tablet e desktop têm árvores de
 // componentes isoladas. IndexMobile é carregado de forma síncrona/eager no mobile
 // para eliminar completamente spinners e cascatas de carregamento na tela inicial.
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { useIsDesktop } from '@/hooks/use-desktop';
 import IndexMobile from './IndexMobile';
 
