@@ -1840,6 +1840,18 @@ a,
   }
 }
 
+@keyframes vacatio-bh-flicker {
+  0%, 100% {
+    opacity: 0.82;
+  }
+  38% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0.9;
+  }
+}
+
 @keyframes vacatio-bh-pulse {
   0%, 100% {
     opacity: 0.72;
@@ -1874,6 +1886,12 @@ a,
   }
   50% {
     opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*="vacatio-bh-"] {
+    animation: none !important;
   }
 }
 
