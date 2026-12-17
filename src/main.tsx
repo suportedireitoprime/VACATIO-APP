@@ -102,11 +102,18 @@ const scheduleBoot = () => {
     void m.syncLawsDelta();
   });
   // Prefetch de capas do blog (nativo): baixa em background, guarda em Filesystem.
-  import('./services/blogAssetsPrefetch').then(m => void m.prefetchBlogCovers());
+  if (Capacitor.isNativePlatform()) {
+    import('./services/blogAssetsPrefetch').then(m => void m.prefetchBlogCovers());
+  }
 };
-if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+// Na web comum esses modulos sao no-op, mas o import dinamico baixava os
+// chunks e dependencias na abertura do visitante. So agenda onde o bundle
+// de leis existe, aplicativo nativo ou desktop Electron.
+const temBundleLocal = Capacitor.isNativePlatform()
+  || (typeof window !== 'undefined' && (window as any).desktopApp?.isElectron === true);
+if (temBundleLocal && typeof window !== 'undefined' && 'requestIdleCallback' in window) {
   (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback(scheduleBoot, { timeout: 3000 });
-} else {
+} else if (temBundleLocal) {
   setTimeout(scheduleBoot, 1200);
 }
 

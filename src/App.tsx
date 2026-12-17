@@ -17,8 +17,12 @@ if (typeof window !== "undefined") {
   initAnalytics();
   initNavTelemetry();
   installRoutePrefetchOnIntent();
-  import("@/lib/enableMouseDragScroll").then((m) => m.enableMouseDragScroll());
-  import("@/lib/appMetrics").then((m) => m.startAppMetrics());
+  // Arrastar com mouse so existe com ponteiro fino. No celular o import
+  // baixava chunk sem uso na abertura.
+  if (window.matchMedia?.('(pointer: fine)').matches) {
+    import("@/lib/enableMouseDragScroll").then((m) => m.enableMouseDragScroll());
+  }
+  // Metricas de uso so comecam depois do login, em NativeBootstrap.
 }
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -499,6 +503,7 @@ function NativeBootstrap() {
       }
       return;
     }
+    import("@/lib/appMetrics").then((m) => m.startAppMetrics()).catch(() => {});
     if (conexaoEconomica()) return;
     // Adia tudo para após o primeiro paint, não compete pela primeira renderização.
     const run = () => {
