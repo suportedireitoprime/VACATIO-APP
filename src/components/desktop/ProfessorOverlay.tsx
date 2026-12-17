@@ -134,6 +134,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
       // Token efêmero do Gemini Live só vale na v1alpha, na criação e no
       // WebSocket. A v1beta recusava e a conversa morria na abertura.
       const versao = (data as { versao?: string } | null)?.versao === 'v1beta' ? 'v1beta' : 'v1alpha';
+      const formato = (data as { formato?: string } | null)?.formato || '';
       if (error || !token) {
         throw new Error(
           'O Professor ainda não está ativo no servidor. A função de token temporário precisa subir na VPS.',
@@ -151,19 +152,23 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
       ativoRef.current = true;
 
       ws.onopen = () => {
-        ws.send(JSON.stringify({
-          setup: {
-            model: `models/${model}`,
-            generationConfig: { responseModalities: ['AUDIO'] },
-            systemInstruction: {
-              parts: [{
-                text: 'Você é o Professor do Vacatio, especialista em Direito brasileiro. Converse por voz em português do Brasil, direto e reto, frases curtas. Explique para leigo primeiro e cite o artigo quando ajudar. Não invente lei, artigo ou jurisprudência. Se não tiver certeza, diga. Faça uma pergunta por vez para guiar o estudo.',
-              }],
-            },
-            inputAudioTranscription: {},
-            outputAudioTranscription: {},
-          },
-        }));
+        // Token restrito já trava modelo, instrução e transcrição no
+        // servidor. Repetir campo no setup faz o Google encerrar a sessão
+        // na abertura, relógio em 00:00. Só token mínimo recebe setup cheio.
+        const setup: Record<string, unknown> = {
+          model: `models/${model}`,
+          generationConfig: { responseModalities: ['AUDIO'] },
+        };
+        if (!formato.includes('restrito')) {
+          setup.systemInstruction = {
+            parts: [{
+              text: 'Você é o Professor do Vacatio, especialista em Direito brasileiro. Converse por voz em português do Brasil, direto e reto, frases curtas. Explique para leigo primeiro e cite o artigo quando ajudar. Não invente lei, artigo ou jurisprudência. Se não tiver certeza, diga. Faça uma pergunta por vez para guiar o estudo.',
+            }],
+          };
+          setup.inputAudioTranscription = {};
+          setup.outputAudioTranscription = {};
+        }
+        ws.send(JSON.stringify({ setup }));
       };
 
       ws.onmessage = async (event) => {
@@ -224,7 +229,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
       ws.onclose = (event) => {
         if (!ativoRef.current) return;
         if (event.code !== 1000) {
-          setErro('A sessão do Professor foi encerrada pelo servidor. Toque em conversar para começar outra.');
+          setErro(`A sessão do Professor foi encerrada pelo servidor, código ${event.code}${event.reason ? `, ${event.reason}` : ''}. Toque em conversar para começar outra.`);
           encerrar('erro');
         }
       };
