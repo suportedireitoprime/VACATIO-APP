@@ -70,6 +70,8 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const proximoInicioRef = useRef(0);
   const timerRef = useRef<number | null>(null);
   const ativoRef = useRef(false);
+  const aguardandoPrimeiraFalaRef = useRef(false);
+  const nomePessoaRef = useRef('');
 
   const pararAudio = useCallback(() => {
     filaRef.current.forEach((s) => {
@@ -81,6 +83,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
 
   const encerrar = useCallback((novoEstado: Estado = 'encerrado') => {
     ativoRef.current = false;
+    aguardandoPrimeiraFalaRef.current = false;
     if (timerRef.current) window.clearInterval(timerRef.current);
     timerRef.current = null;
     try { procRef.current?.disconnect(); } catch { /* noop */ }
@@ -257,7 +260,11 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
     segundosRef.current = 0;
     setEstado('conectando');
     try {
-      const [stream, { data, error }] = await Promise.all([
+      const [, stream, { data, error }] = await Promise.all([
+        supabase.auth.getUser().then(({ data: auth }) => {
+          const meta = (auth.user?.user_metadata || {}) as Record<string, unknown>;
+          nomePessoaRef.current = String(meta.full_name || meta.name || '').trim().split(' ')[0] || '';
+        }).catch(() => { nomePessoaRef.current = ''; }),
         navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: true,
@@ -332,14 +339,21 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
               sessaoIdRef.current = (sessao as { id?: string } | null)?.id || null;
             } catch { sessaoIdRef.current = null; }
           })();
-          setEstado('ouvindo');
+          // Professor fala primeiro: saudacao imediata no setupComplete,
+          // sem esperar contexto do Supabase, e microfone segurado ate a
+          // primeira fala dele sair, para o aluno nao falar antes.
+          aguardandoPrimeiraFalaRef.current = true;
+          window.setTimeout(() => { aguardandoPrimeiraFalaRef.current = false; }, 9000);
+          setEstado('pensando');
+          const nome = nomePessoaRef.current;
+          ws.send(JSON.stringify({ realtimeInput: { text: `Comece agora, voce fala primeiro, exatamente nesta ideia, em voz masculina e natural: "Ola${nome ? `, ${nome}` : ''}. Estou te ouvindo. O que voce deseja estudar hoje?" Nao fale de leis recentes nem novidades na abertura.` } }));
           timerRef.current = window.setInterval(() => { if (!pausadoRef.current) setSegundos((s) => { segundosRef.current = s + 1; return s + 1; }); }, 1000);
           window.setInterval(() => setNivelSaida((n) => n * 0.55), 110);
           const fonte = ctx.createMediaStreamSource(stream);
           const proc = ctx.createScriptProcessor(2048, 1, 1);
           procRef.current = proc;
           proc.onaudioprocess = (e) => {
-            if (!ativoRef.current || pausadoRef.current || ws.readyState !== WebSocket.OPEN) return;
+            if (!ativoRef.current || pausadoRef.current || aguardandoPrimeiraFalaRef.current || ws.readyState !== WebSocket.OPEN) return;
             const entrada = e.inputBuffer.getChannelData(0);
             let soma = 0;
             for (let i = 0; i < entrada.length; i++) soma += entrada[i] * entrada[i];
@@ -371,17 +385,12 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
                 supabase.from('vade_mecum_artigos').select('lei_nome').limit(1),
               ]);
               const atos = (resenha.data || []).map((r: Record<string, unknown>) => `- ${r.data_dou || ''} ${r.tipo_ato || ''} ${r.numero_ato || ''}: ${String(r.ementa || '').slice(0, 140)}`).join('\n');
-              let nomePessoa = '';
-              try {
-                const { data: auth } = await supabase.auth.getUser();
-                const meta = (auth.user?.user_metadata || {}) as Record<string, unknown>;
-                nomePessoa = String(meta.full_name || meta.name || '').trim().split(' ')[0] || '';
-              } catch { nomePessoa = ''; }
               contexto = `Contexto atual do Vacatio, consultado no Supabase antes desta conversa. Leis e atos recentes:\n${atos || 'sem atos recentes retornados'}\nCatalogo de leis disponivel no aplicativo Vacatio, com artigos, pilulas, biblioteca, boletins e radar. Use isso para tirar duvidas e sugerir estudo. Se pedirem artigo especifico fora deste contexto, responda pelo conhecimento com cautela e sugira abrir a lei no Vacatio, sem inventar texto.`;
               void leis;
             } catch { contexto = 'Contexto Vacatio indisponivel agora, responda com cautela sem inventar.'; }
             if (ws.readyState !== WebSocket.OPEN) return;
-            ws.send(JSON.stringify({ realtimeInput: { text: `${contexto}\n\nAgora cumprimente ${nomePessoa ? `citando o nome ${nomePessoa}` : 'a pessoa'} em uma frase curta e pergunte o que ela deseja estudar hoje. Nao fale de leis recentes nem de novidades na abertura, esse contexto fica so para tirar duvidas se ela perguntar.` } }));
+            // Contexto silencioso: turnComplete false guarda sem disparar fala.
+            ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: contexto }] }], turnComplete: false } }));
           })();
           return;
         }
@@ -389,6 +398,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
         const conteudo = msg.serverContent as Record<string, unknown> | undefined;
         if (!conteudo) return;
         if (conteudo.interrupted) pararAudio();
+        if (conteudo.turnComplete) aguardandoPrimeiraFalaRef.current = false;
         const entrada = conteudo.inputTranscription as { text?: string } | undefined;
         if (entrada?.text) { juntarFala('voce', entrada.text); setEstado((a) => (a === 'falando' ? a : 'pensando')); }
         const saida = conteudo.outputTranscription as { text?: string } | undefined;
@@ -541,7 +551,7 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
   const rotuloEstado =
     estado === 'conectando' ? `Conectando, espera ${esperaSegundos}s`
     : estado === 'ouvindo' ? 'Ouvindo, pode falar'
-    : estado === 'pensando' ? 'Professor pensando'
+    : estado === 'pensando' ? 'Professor vai falar, estou te ouvindo'
     : estado === 'analisando' ? 'Professor analisando'
     : estado === 'falando' ? 'Professor falando'
     : estado === 'pausado' ? 'Conversa pausada'
@@ -632,6 +642,18 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
                     <circle cx="229" cy="100" r="9" fill="#e5a878"/>
                   </g>
                 )}
+
+                {/* Maos gesticulando: sobem e descem alternadas enquanto fala */}
+                <g className={estado === 'falando' ? 'animate-[professorGestoEsq_0.9s_ease-in-out_infinite]' : estado === 'ouvindo' ? 'animate-[professorGestoCalmo_2.6s_ease-in-out_infinite]' : ''} style={{ transformOrigin: '104px 196px' }}>
+                  <path d="M104 198 Q84 182 80 162" stroke="#151923" strokeWidth="16" fill="none" strokeLinecap="round"/>
+                  <circle cx="79" cy="158" r="9.5" fill="#e5a878"/>
+                  <path d="M72 150 q-3 -8 2 -11 M79 148 q0 -9 5 -11 M86 151 q3 -8 8 -8" stroke="#e5a878" strokeWidth="4" fill="none" strokeLinecap="round"/>
+                </g>
+                <g className={estado === 'falando' ? 'animate-[professorGestoDir_0.9s_ease-in-out_infinite]' : estado === 'ouvindo' ? 'animate-[professorGestoCalmo_2.6s_ease-in-out_infinite_reverse]' : ''} style={{ transformOrigin: '196px 196px' }}>
+                  <path d="M196 198 Q216 182 220 162" stroke="#151923" strokeWidth="16" fill="none" strokeLinecap="round"/>
+                  <circle cx="221" cy="158" r="9.5" fill="#e5a878"/>
+                  <path d="M214 151 q-3 -8 -8 -8 M221 148 q0 -9 -5 -11 M228 150 q3 -8 -2 -11" stroke="#e5a878" strokeWidth="4" fill="none" strokeLinecap="round"/>
+                </g>
                 <path d="M92 210 C98 168 120 154 150 154 C180 154 202 168 208 210 Z" fill="#151923"/>
                 <path d="M132 156 L150 188 L168 156 L160 150 L140 150 Z" fill="#f8fafc"/>
                 <path d="M145 160 L155 160 L153 198 L150 206 L147 198 Z" fill="#991b1b"/>
@@ -646,21 +668,21 @@ export default function ProfessorOverlay({ open, onClose }: { open: boolean; onC
                 <ellipse cx="178" cy="122" rx="10" ry="6" fill="#e88f6a" opacity="0.45"/>
                 <path d="M105 94 C100 48 124 34 150 34 C176 34 200 48 195 94 C190 62 174 52 150 52 C126 52 110 62 105 94 Z" fill="#e7e5e4"/>
                 <path d="M112 66 Q150 44 188 66" stroke="#c9c4c0" strokeWidth="3" fill="none"/>
-                <path d={estado === 'pensando' ? 'M118 87 Q132 82 145 87' : 'M118 86 Q132 81 145 86'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
-                <path d={estado === 'pensando' ? 'M155 87 Q168 82 182 87' : 'M155 86 Q168 81 182 86'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
+                <path d={estado === 'pensando' ? 'M118 87 Q132 82 145 87' : estado === 'falando' ? 'M118 84 Q132 78 145 84' : 'M118 86 Q132 81 145 86'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
+                <path d={estado === 'pensando' ? 'M155 87 Q168 82 182 87' : estado === 'falando' ? 'M155 84 Q168 78 182 84' : 'M155 86 Q168 81 182 86'} stroke="#6b6259" strokeWidth="4.5" fill="none" strokeLinecap="round"/>
                 <ellipse cx="132" cy="99" rx="8" ry={piscando ? 0.8 : 5.5} fill="#fff7ed"/>
                 <ellipse cx="168" cy="99" rx="8" ry={piscando ? 0.8 : 5.5} fill="#fff7ed"/>
-                {!piscando && (<><circle cx="132" cy="99" r="3.6" fill="#292524"/><circle cx="168" cy="99" r="3.6" fill="#292524"/><circle cx="133.4" cy="97.6" r="1.2" fill="#fff"/><circle cx="169.4" cy="97.6" r="1.2" fill="#fff"/></>)}
+                {!piscando && (<g className="animate-[professorOlhar_5s_ease-in-out_infinite]"><circle cx="132" cy="99" r="3.6" fill="#292524"/><circle cx="168" cy="99" r="3.6" fill="#292524"/><circle cx="133.4" cy="97.6" r="1.2" fill="#fff"/><circle cx="169.4" cy="97.6" r="1.2" fill="#fff"/></g>)}
                 <path d={estado === 'falando' || estado === 'ouvindo' ? "M123 101 Q132 94 141 101 M159 101 Q168 94 177 101" : "M123 99 Q132 94 141 99 M159 99 Q168 94 177 99"} stroke="#b45309" strokeWidth="1.8" fill="none" strokeLinecap="round"/>
                 <circle cx="132" cy="99" r="16" fill="none" stroke="#d97706" strokeWidth="2.6"/>
                 <circle cx="168" cy="99" r="16" fill="none" stroke="#d97706" strokeWidth="2.6"/>
                 <path d="M148 99 L152 99 M116 96 L106 92 M184 96 L194 92" stroke="#d97706" strokeWidth="2.6"/>
                 <path d="M150 103 L145 118 Q150 122 155 118" stroke="#c97e4e" strokeWidth="3" fill="none" strokeLinecap="round"/>
-                <ellipse cx="150" cy="133" rx={estado === 'falando' ? 12 : 10} ry={estado === 'falando' ? 1.6 + nivelSaida * 10 : estado === 'pensando' ? 2 : 3.2} fill="#7f1d1d" style={{ transition: 'ry 90ms linear' }}/>
+                <ellipse cx="150" cy="133" rx={estado === 'falando' ? 9 + nivelSaida * 5 : 10} ry={estado === 'falando' ? 1.6 + nivelSaida * 10 : estado === 'pensando' ? 2 : 3.2} fill="#7f1d1d" style={{ transition: 'ry 90ms linear' }}/>
                 {estado === 'falando' && <ellipse cx="150" cy={134 + nivelSaida * 4} rx="6" ry={1.5 + nivelSaida * 3} fill="#c2410c"/>}
                 {estado !== 'falando' && <path d="M140 136 Q150 141 160 136" stroke="#9a3412" strokeWidth="2.4" fill="none" strokeLinecap="round"/>}
               </g>
-              <style>{`@keyframes professorBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-2.5px) } } @keyframes professorSair { 0% { transform: translate(0,0) } 35% { transform: translate(0,-14px) } 100% { transform: translate(120px,-18px); opacity: 0 } } @keyframes professorTchau { 0%,100% { transform: rotate(0deg) } 50% { transform: rotate(-22deg) } }`}</style>
+              <style>{`@keyframes professorBob { 0%,100% { transform: translateY(0) rotate(0deg) } 30% { transform: translateY(-2.5px) rotate(-1.1deg) } 65% { transform: translateY(-1px) rotate(1.1deg) } } @keyframes professorGestoEsq { 0%,100% { transform: rotate(0deg) } 50% { transform: rotate(-16deg) } } @keyframes professorGestoDir { 0%,100% { transform: rotate(16deg) } 50% { transform: rotate(0deg) } } @keyframes professorGestoCalmo { 0%,100% { transform: rotate(0deg) } 50% { transform: rotate(-5deg) } } @keyframes professorOlhar { 0%,55%,100% { transform: translate(0,0) } 65%,80% { transform: translate(2.2px,0.6px) } 88%,96% { transform: translate(-2.2px,0.6px) } } @keyframes professorSair { 0% { transform: translate(0,0) } 35% { transform: translate(0,-14px) } 100% { transform: translate(120px,-18px); opacity: 0 } } @keyframes professorTchau { 0%,100% { transform: rotate(0deg) } 50% { transform: rotate(-22deg) } }`}</style>
             </svg>
             {estado === 'analisando' && (
               <div className="pointer-events-none absolute inset-x-6 top-3 overflow-hidden rounded-full bg-black/45 px-3 py-1.5 text-center text-[11px] font-semibold text-amber-100" role="status" aria-live="polite">
