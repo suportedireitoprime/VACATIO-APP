@@ -43,3 +43,41 @@ describe("montarSegmentosNarracao", () => {
     expect(segmentos).toHaveLength(2);
   });
 });
+
+import {
+  formatarTempo,
+  fraseNoTempo,
+  mapearFrasesManifesto,
+  slugTermo,
+  type FraseManifesto,
+} from "./dicionarioNarracao";
+
+describe("narração do R2", () => {
+  it("slug do termo casa com o nome do MP3", () => {
+    expect(slugTermo("Ação popular")).toBe("acao-popular");
+    expect(slugTermo("Habeas corpus")).toBe("habeas-corpus");
+    expect(slugTermo("Usucapião")).toBe("usucapiao");
+  });
+
+  it("mapeia frases do manifesto e acha a frase pelo tempo do áudio", () => {
+    const frases: FraseManifesto[] = [
+      { secao: "termo", texto: "Ação popular.", inicio: 0, fim: 1.7 },
+      { secao: "definicao", texto: "Permite pedir a anulação.", inicio: 1.7, fim: 8 },
+      { secao: "definicao", texto: "Está na Constituição.", inicio: 8, fim: 12 },
+      { secao: "exemplo", texto: "Exemplo prático.", inicio: 12, fim: 13.5 },
+      { secao: "exemplo", texto: "Um eleitor pode propor.", inicio: 13.5, fim: 20 },
+    ];
+    expect(mapearFrasesManifesto(frases)).toEqual([
+      { parte: "Termo", indiceNaParte: 0 },
+      { parte: "Definição", indiceNaParte: 0 },
+      { parte: "Definição", indiceNaParte: 1 },
+      { parte: "Exemplo prático", indiceNaParte: -1 },
+      { parte: "Exemplo prático", indiceNaParte: 0 },
+    ]);
+    expect(fraseNoTempo(frases, 0.5)).toBe(0);
+    expect(fraseNoTempo(frases, 9)).toBe(2);
+    expect(fraseNoTempo(frases, 19)).toBe(4);
+    expect(formatarTempo(41.4)).toBe("0:41");
+    expect(formatarTempo(65)).toBe("1:05");
+  });
+});
