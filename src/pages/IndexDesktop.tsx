@@ -17,6 +17,8 @@ import HomeExplorarCatalogo from '@/components/vademecum/home/HomeExplorarCatalo
 import HomeAreasDireitoSection from '@/components/vademecum/home/HomeAreasDireitoSection';
 import FerramentasHomeCarousel from '@/components/vademecum/FerramentasHomeCarousel';
 import NotificationsSheet, { useUnreadNotifCount } from '@/components/vademecum/NotificationsSheet';
+import MenuFlutuanteInicio from '@/components/desktop/MenuFlutuanteInicio';
+import ProfessorOverlay from '@/components/desktop/ProfessorOverlay';
 import { HOME_SEARCH_TITLES } from '@/components/vademecum/home/homeConstants';
 import { getLeiColor } from '@/lib/leiTheme';
 import { LEIS_CATALOG } from '@/data/leisCatalog';
@@ -71,6 +73,7 @@ const IndexDesktop = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [assistenteOpen, setAssistenteOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [professorOpen, setProfessorOpen] = useState(false);
   const [recentes, setRecentes] = useState<LeiRecente[]>([]);
 
   const perfilLabel = useMemo(() => {
@@ -325,7 +328,7 @@ const IndexDesktop = () => {
       </div>
 
       {/* 3. CONTEÚDO PRINCIPAL EM FUNDO ESCURO NEUTRO (#09090B) COM A PALETA MULTICOR DO APLICATIVO */}
-      <main className="flex-1 w-full max-w-[1360px] mx-auto px-8 py-8 space-y-9">
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-8 pt-8 pb-36 space-y-9">
         {/* Dia a Dia, 8 Leis com a paleta multicor original */}
         <HomeMaisAcessadosGrid shouldAnimate={true} />
 
@@ -409,6 +412,13 @@ const IndexDesktop = () => {
         {/* Áreas do Direito, Grid de 2/3 colunas com ícones finos coloridos */}
         <HomeAreasDireitoSection />
       </main>
+
+      <MenuFlutuanteInicio
+        unreadCount={unreadCount}
+        onNotificacoes={() => setNotifOpen(true)}
+        onProfessor={() => setProfessorOpen(true)}
+      />
+      <ProfessorOverlay open={professorOpen} onClose={() => setProfessorOpen(false)} />
 
       {/* Modais e Overlays Globais */}
       <NotificationsSheet open={notifOpen} onClose={() => setNotifOpen(false)} />
